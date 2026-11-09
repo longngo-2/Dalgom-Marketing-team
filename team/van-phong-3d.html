@@ -288,7 +288,7 @@ h1 span { color: var(--honey); }
   const AGENTS = [
     // ---- Tầng 1: gặp khách, sự kiện, duyệt và đăng ----
     { id: "esport", floor: 1, name: "Gấu Esport", emoji: "🎮", slug: "gau-esport", team: "event",
-      role: "Trưởng nhóm sự kiện eSport", x: 4.2, z: 2.0, fur: 0x7a4a30, scarf: 0xd23a32, acc: "headset",
+      role: "Trưởng nhóm sự kiện eSport", x: 5.2, z: -0.4, fur: 0x7a4a30, scarf: 0xd23a32, acc: "headset",
       duties: ["Tra lịch LCK, MSI, CKTG, quy về giờ Việt Nam, ghi nguồn", "Phân hạng trận S, A, B để chọn quy mô", "Lên viewing party: timeline, combo, minigame, recap thắng và thua"],
       output: "Kế hoạch viewing party" },
     { id: "kpop", floor: 1, name: "Gấu K-pop", emoji: "💜", slug: "gau-kpop", team: "event",
@@ -904,7 +904,7 @@ h1 span { color: var(--honey); }
     mirror(-4.3, ["COFFEE.", "CULTURE.", "CONVERSATION."]);
     mirror(-0.25, ["HEY!", "LET'S TALK ABOUT", "COFFEE."]);
     mirror(3.8, ["OOPS!", "YOU JUST MADE THE", "PLACE BRIGHTER!"]);
-    [-5.2, -2.4, 1.0, 5.1].forEach(z => { roundTable(P, -9.15, z, 0.42); chair(P, -8.3, z, -9.15, z, z > 0 ? 0xbfbab3 : 0); });
+    [-4.0, -1.2, 1.6, 5.2].forEach(z => { roundTable(P, -9.15, z, 0.42); chair(P, -8.3, z, -9.15, z, z > 0 ? 0xbfbab3 : 0); });
 
     // --- red discs and convex mirrors on the wall, travertine columns ---
     for (let c = 0; c < 2; c++) for (let r = 0; r < 4; r++) {
@@ -924,10 +924,8 @@ h1 span { color: var(--honey); }
     mesh(box(0.45, 0.5, RECESS.z - FL.z0), mat(0xd9cfc2, { roughness: 0.9 }), CX, 4.75, (FL.z0 + RECESS.z) / 2, P);
     // behind the inner column the column line is a solid plaster wall up to the beam, running to the back wall,
     // with a half-embedded travertine column on the seating side (as in the bar-side render)
-    const WALL_Z1 = -1.4;
+    const WALL_Z1 = -2.0;   // stops before the inner column (z -1.4, r 0.36) so the column stands free
     mesh(box(0.3, 4.55, WALL_Z1 - FL.z0), mat(0xd3c7b8, { roughness: 0.92 }), CX, 2.275, (FL.z0 + WALL_Z1) / 2, P);
-    const half = mesh(new THREE.CylinderGeometry(0.3, 0.3, 4.55, 24, 1, false, Math.PI, Math.PI), travertineMat, CX - 0.15, 2.275, -4.2, P);
-    mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.06, 24, 1, false, Math.PI, Math.PI), steelMat, CX - 0.15, 0.03, -4.2, P);
     // wood panel with red shelves and coffee bags beside the "dalgom..." nook, as in the render
     const shelfPanel = new THREE.Group();
     mesh(box(1.2, 2.7, 0.06), mat(0xa0703f, { roughness: 0.6 }), 0, 2.45, 0, shelfPanel);
@@ -960,13 +958,17 @@ h1 span { color: var(--honey); }
     mug(P, -6.3, -4.6, 0x6b3e22, 0.86);
 
     // --- tables in the main room ---
-    tableSet(P, -1.2, 0.6, [Math.PI * 0.5, Math.PI * 1.5]);
-    tableSet(P, 2.2, 0.6, [0.2, Math.PI * 0.9, Math.PI * 1.5], [0, 0xbfbab3, 0]);
-    tableSet(P, -5.6, 4.6, [Math.PI * 0.5, Math.PI * 1.5]);
-    tableSet(P, 1.6, -4.6, [Math.PI * 0.5, Math.PI * 1.5]);
-    tableSet(P, 4.6, -4.6, [Math.PI * 0.5, Math.PI * 1.5], [0xbfbab3, 0]);
-    tableSet(P, -3.0, -4.2, [Math.PI * 0.5, Math.PI * 1.5], [0xbfbab3, 0]);
-    tableSet(P, 3.4, -2.6, [Math.PI * 0.5, Math.PI * 1.5]);
+    const two = [Math.PI * 0.5, Math.PI * 1.5];
+    // seating side, two columns of tables behind and in front of aisle B
+    tableSet(P, -5.6, -2.6, two);
+    tableSet(P, -5.6, -0.2, two, [0xbfbab3, 0]);
+    tableSet(P, -5.6, 3.8, two);
+    tableSet(P, -2.4, -3.4, two, [0xbfbab3, 0]);
+    tableSet(P, -2.4, -0.2, two);
+    // bar side: behind the column wall, and in the corner left of the door
+    tableSet(P, 3.4, -3.6, two);
+    tableSet(P, 6.2, -3.6, two, [0xbfbab3, 0]);
+    tableSet(P, 2.4, 5.6, two, [0, 0xbfbab3]);
     plant(P, 10.3, -5.9, 0.9);
   })();
 
