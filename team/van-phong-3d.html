@@ -300,7 +300,7 @@ h1 span { color: var(--honey); }
       duties: ["Trả lời bình luận, inbox theo giọng nhà Gấu", "Xử lý review tiêu cực theo khung C.A.R.E.", "Gắn mức báo động xanh, vàng, đỏ"],
       output: "Câu trả lời, mức báo động" },
     { id: "kiem", floor: 1, name: "Gấu Kiểm Duyệt", emoji: "🛡️", slug: "gau-kiem-duyet", team: "control",
-      role: "Giữ thương hiệu, kiểm tra bản quyền", x: 1.0, z: 6.2, fur: 0x7c4c32, scarf: 0xc39af0, acc: "shield",
+      role: "Giữ thương hiệu, kiểm tra bản quyền", x: 2.4, z: 7.1, fur: 0x7c4c32, scarf: 0xc39af0, acc: "shield",
       duties: ["Chấm checklist 8 mục trước khi đăng", "Chặn thông tin bịa, lỗi bản quyền T1, Riot, idol", "Trả về ĐẠT, CẦN SỬA hoặc KHÔNG ĐĂNG"],
       output: "Kết luận kiểm duyệt" },
     { id: "owner", floor: 1, name: "Chủ quán", emoji: "☕", slug: "người thật, không phải AI", team: "owner",
@@ -507,6 +507,8 @@ h1 span { color: var(--honey); }
   const FL = { x0: -11, x1: 11, z0: -6.5, z1: 9.5 };
   const fw = FL.x1 - FL.x0, fd = FL.z1 - FL.z0, fcz = (FL.z0 + FL.z1) / 2;
   const STAIR = { x0: -11, x1: -8.0, z0: -6.5, z1: -1.8 };
+  // the left bay is set back from the street line, leaving an outdoor sân in front of its window
+  const RECESS = { x1: 1.0, z: 6.0 };
 
   const woodTex = canvasTex(512, 512, (ctx, w, h) => {
     const rows = 8, ph = h / rows;
@@ -722,7 +724,8 @@ h1 span { color: var(--honey); }
 
   (function buildF1() {
     const P = F1;
-    mesh(box(fw, 0.3, fd), terrazzoMat, 0, -0.15, fcz, P);
+    mesh(box(RECESS.x1 - FL.x0, 0.3, RECESS.z - FL.z0), terrazzoMat, (FL.x0 + RECESS.x1) / 2, -0.15, (FL.z0 + RECESS.z) / 2, P);
+    mesh(box(FL.x1 - RECESS.x1, 0.3, fd), terrazzoMat, (RECESS.x1 + FL.x1) / 2, -0.15, fcz, P);
     mesh(box(fw + 0.5, 0.6, fd + 0.5), mat(0x2b1b22), 0, -0.62, fcz, P);
     walls(P, 5, { color: 0xd3c7b8, wainMat: whiteTileMat(18, 1.3), wainH: 1.3 });
     glow(P, 0xffe2b8, 1.2, 14, -4, 3.8, -3.2);
@@ -839,13 +842,13 @@ h1 span { color: var(--honey); }
 
     // --- red banquette along the left wall with the two slogan mirrors ---
     const bq = new THREE.Group(), redLeather = mat(RED, { roughness: 0.6 });
-    mesh(box(0.75, 0.42, 8.6), mat(0x46464a, { roughness: 0.9 }), 0, 0.21, 0, bq);
-    for (let k = 0; k < 6; k++) {
-      const zc = -4.3 + 0.72 + k * 1.43;
+    mesh(box(0.75, 0.42, 5.6), mat(0x46464a, { roughness: 0.9 }), 0, 0.21, 0, bq);
+    for (let k = 0; k < 4; k++) {
+      const zc = -2.8 + 0.7 + k * 1.4;
       mesh(box(0.7, 0.12, 1.36), redLeather, 0.02, 0.48, zc, bq);
       mesh(box(0.14, 0.5, 1.36), redLeather, -0.3, 0.86, zc, bq);
     }
-    bq.position.set(FL.x0 + 0.4, 0, 4.3); P.add(bq);
+    bq.position.set(FL.x0 + 0.4, 0, 2.9); P.add(bq);
     function mirror(z, lines) {
       const tex = canvasTex(768, 300, (ctx, w, h) => {
         ctx.fillStyle = "#7a1219"; roundRect(ctx, 0, 0, w, h, 56); ctx.fill();
@@ -860,10 +863,10 @@ h1 span { color: var(--honey); }
       });
       const m = plane(2.9, 1.13, tex, { transparent: true }); m.rotation.y = Math.PI / 2; m.position.set(FL.x0 + 0.03, 2.35, z); P.add(m);
     }
-    mirror(2.0, ["HEY!", "LET'S TALK ABOUT", "COFFEE."]);
-    mirror(6.2, ["OOPS!", "YOU JUST MADE THE", "PLACE BRIGHTER!"]);
-    roundTable(P, -9.15, 1.0, 0.42); roundTable(P, -9.15, 6.3, 0.42);
-    chair(P, -8.3, 1.0, -9.15, 1.0, 0xbfbab3); chair(P, -8.3, 6.3, -9.15, 6.3, 0xbfbab3);
+    mirror(1.4, ["HEY!", "LET'S TALK ABOUT", "COFFEE."]);
+    mirror(4.45, ["OOPS!", "YOU JUST MADE THE", "PLACE BRIGHTER!"]);
+    roundTable(P, -9.15, 1.0, 0.42); roundTable(P, -9.15, 5.3, 0.42);
+    chair(P, -8.3, 1.0, -9.15, 1.0, 0xbfbab3); chair(P, -8.3, 5.3, -9.15, 5.3, 0xbfbab3);
 
     // --- red discs and convex mirrors on the wall, travertine columns ---
     for (let c = 0; c < 2; c++) for (let r = 0; r < 4; r++) {
@@ -897,7 +900,7 @@ h1 span { color: var(--honey); }
     // --- tables in the main room ---
     tableSet(P, -1.6, 2.6, [Math.PI * 0.5, Math.PI * 1.5]);
     tableSet(P, 1.9, 3.4, [0.2, Math.PI * 0.9, Math.PI * 1.5], [0, 0xbfbab3, 0]);
-    tableSet(P, -2.6, 6.6, [Math.PI * 0.5, Math.PI * 1.5]);
+    tableSet(P, -4.6, 4.7, [Math.PI * 0.5, Math.PI * 1.5]);
     tableSet(P, 7.6, 1.0, [Math.PI * 0.5, Math.PI], [0xbfbab3, 0]);
     tableSet(P, 9.2, 4.2, [Math.PI, Math.PI * 1.5]);
     plant(P, 10.3, -5.9, 0.9);
@@ -1280,7 +1283,7 @@ h1 span { color: var(--honey); }
     // café façade, rebuilt from the storefront renders: left bay with the big window over a tiered
     // white-tile bench, right bay with the lit sign box, black double glass door and split steps.
     // The café floor sits 0.55 above the pavement (the street group is lowered), so the steps are real.
-    const FA = scene, FZ = FL.z1, SW = -0.55;
+    const FA = scene, FZ = FL.z1, SW = -0.55, RZ = RECESS.z, ST = -0.3;
     const stucco = mat(0xa9a49c, { roughness: 0.95 });
     const frameMat = mat(0x1b1b1d, { roughness: 0.4 });
     const glassMat = new THREE.MeshStandardMaterial({ color: 0xcfe0ea, transparent: true, opacity: 0.08, roughness: 0.05, metalness: 0.1, depthWrite: false });
@@ -1302,21 +1305,31 @@ h1 span { color: var(--honey); }
     [[FL.x0, FZ], [FL.x1, FZ], [FL.x1, FL.z0]].forEach(([x, z]) => sb(0.55, 5.55, 0.55, stucco, x, 2.225, z));
     sb(fw + 0.55, 0.9, 0.55, stucco, 0, 4.6, FZ);
     sb(0.55, 0.9, fd + 0.55, stucco, FL.x1, 4.6, fcz);
-    sb(fw + 0.55, 0.56, 0.35, stucco, 0, -0.27, FZ + 0.02);
+    sb(FL.x1 - RECESS.x1 + 0.3, 0.56, 0.35, stucco, (RECESS.x1 + FL.x1) / 2 + 0.1, -0.27, FZ + 0.02);
+    // the sân: raised grey concrete forecourt in front of the recessed window wall
+    const sanTex = canvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = "#8f8b85"; ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 900; i++) { const v = 120 + rand() * 40; ctx.fillStyle = `rgba(${v},${v - 3},${v - 6},.35)`; ctx.fillRect(rand() * w, rand() * h, 2, 2); }
+      ctx.strokeStyle = "rgba(60,58,55,.35)"; ctx.lineWidth = 2; ctx.strokeRect(0, 0, w, h);
+    }, { static: true, repeat: [4, 1.2] });
+    sb(RECESS.x1 - FL.x0 + 0.3, ST - SW, FZ - RZ + 0.3, mat(0xffffff, { map: sanTex, roughness: 0.9 }), (FL.x0 + RECESS.x1) / 2 - 0.15, (ST + SW) / 2, (RZ + FZ) / 2 + 0.15);
+    sb(RECESS.x1 - FL.x0, -ST + 0.01, 0.32, stucco, (FL.x0 + RECESS.x1) / 2, ST / 2, RZ + 0.02);
+    // side wall of the forward door bay, facing the sân
+    sb(0.3, 4.7, FZ - RZ + 0.3, stucco, RECESS.x1 + 0.15, 1.8, (RZ + FZ) / 2);
     sb(0.35, 0.56, fd + 0.55, stucco, FL.x1 + 0.02, -0.27, fcz);
     // wall between openings: window x -9.6..-1.4, door x 3.4..7.6
-    [[-10.72, -9.6], [-1.4, 3.4], [7.6, 10.72]].forEach(([a, b]) => sb(b - a, 4.15, 0.3, stucco, (a + b) / 2, 2.075, FZ));
-    sb(8.2, 0.75, 0.3, stucco, -5.5, 0.375, FZ);
-    sb(8.2, 0.3, 0.3, stucco, -5.5, 4.0, FZ);
+    [[-10.72, -9.6, RZ], [-1.4, RECESS.x1, RZ], [RECESS.x1, 3.4, FZ], [7.6, 10.72, FZ]].forEach(([a, b, z]) => sb(b - a, 4.15, 0.3, stucco, (a + b) / 2, 2.075, z));
+    sb(8.2, 0.75, 0.3, stucco, -5.5, 0.375, RZ);
+    sb(8.2, 0.3, 0.3, stucco, -5.5, 4.0, RZ);
     sb(4.2, 0.55, 0.3, stucco, 5.5, 3.875, FZ);
-    function frameRect(x0, x1, y0, y1, mids) {
+    function frameRect(x0, x1, y0, y1, mids, z) {
       const w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2;
-      sb(w, 0.09, 0.12, frameMat, cx, y0, FZ + 0.02); sb(w, 0.09, 0.12, frameMat, cx, y1, FZ + 0.02);
-      [x0, x1].concat(mids || []).forEach(x => sb(0.09, h, 0.12, frameMat, x, y0 + h / 2, FZ + 0.02));
-      const gl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), glassMat); gl.position.set(cx, y0 + h / 2, FZ); FA.add(gl);
+      sb(w, 0.09, 0.12, frameMat, cx, y0, z + 0.02); sb(w, 0.09, 0.12, frameMat, cx, y1, z + 0.02);
+      [x0, x1].concat(mids || []).forEach(x => sb(0.09, h, 0.12, frameMat, x, y0 + h / 2, z + 0.02));
+      const gl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), glassMat); gl.position.set(cx, y0 + h / 2, z); FA.add(gl);
     }
-    frameRect(-9.6, -1.4, 0.75, 3.85);
-    frameRect(3.4, 7.6, 0.0, 3.6, [5.5]);
+    frameRect(-9.6, -1.4, 0.75, 3.85, null, RZ);
+    frameRect(3.4, 7.6, 0.0, 3.6, [5.5], FZ);
     [5.36, 5.64].forEach(x => sb(0.04, 0.7, 0.05, steelMat, x, 1.45, FZ + 0.1));
 
     // right bay: protruding sign box with the lit serif letters
@@ -1339,22 +1352,28 @@ h1 span { color: var(--honey); }
       mesh(box(w, 0.24, 0.04), cloth, cx, fy - 0.12, fz, FA);
       mesh(box(w, 0.03, 0.03), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), cx, fy - 0.25, fz - 0.03, FA);
       mesh(box(w + 0.1, 0.1, 0.12), mat(0xdcdcdc, { metalness: 0.6 }), cx, y + 0.02, z0 + 0.02, FA);
-      glowDecal(FA, cx, SW + 0.02, fz + 0.8, w, 2.4, 0xfff4e6, 0.16);
+      glowDecal(FA, cx, (z0 < FZ ? ST : SW) + 0.02, fz + 0.8, w, 2.4, 0xfff4e6, 0.16);
     }
-    awning(-10.6, 0.8, 4.12, FZ + 0.3);
+    awning(-10.6, 0.8, 4.12, RZ + 0.3);
     awning(1.4, 10.9, 3.78, FZ + 0.64);
 
     // left bay: tiered white-tile bench, red backrest against the glass, red pads, pole tables
-    sb(9.4, 0.85, 0.5, tileFor(9.4, 0.85), -5.7, SW + 0.425, FZ + 0.42);
-    [-7.95, -3.45].forEach(x => sb(4.4, 0.32, 0.14, redPad, x, 0.47, FZ + 0.24));
-    sb(9.4, 0.45, 0.62, tileFor(9.4, 0.45), -5.7, SW + 0.225, FZ + 0.98);
-    sb(1.1, 0.45, 1.25, tileFor(1.1, 0.45), -0.45, SW + 0.225, FZ + 1.3);
-    [-9.7, -8.4, -6.6, -5.3, -3.5, -2.2].forEach(x => sb(1.0, 0.07, 0.42, redPad, x, SW + 0.485, FZ + 1.0));
-    sb(0.9, 0.07, 0.6, redPad, -0.45, SW + 0.485, FZ + 1.5);
+    sb(9.4, 0.6, 0.5, tileFor(9.4, 0.6), -5.7, ST + 0.3, RZ + 0.42);
+    [-7.95, -3.45].forEach(x => sb(4.4, 0.32, 0.14, redPad, x, 0.47, RZ + 0.24));
+    sb(9.4, 0.4, 0.62, tileFor(9.4, 0.4), -5.7, ST + 0.2, RZ + 0.98);
+    sb(1.1, 0.4, 1.25, tileFor(1.1, 0.4), -0.45, ST + 0.2, RZ + 1.3);
+    [-9.7, -8.4, -6.6, -5.3, -3.5, -2.2].forEach(x => sb(1.0, 0.07, 0.42, redPad, x, ST + 0.435, RZ + 1.0));
+    sb(0.9, 0.07, 0.6, redPad, -0.45, ST + 0.435, RZ + 1.5);
     [-7.5, -4.4, -1.35].forEach(x => {
-      sb(0.04, 0.6, 0.04, steelMat, x, SW + 0.75, FZ + 1.0);
-      mesh(cyl(0.2, 0.2, 0.03, 18), steelMat, x, SW + 1.06, FZ + 1.0, FA);
+      sb(0.04, 0.6, 0.04, steelMat, x, ST + 0.7, RZ + 1.0);
+      mesh(cyl(0.2, 0.2, 0.03, 18), steelMat, x, ST + 1.01, RZ + 1.0, FA);
     });
+    // outdoor tables on the sân, the café's own red-pedestal set
+    [[-8.2, 8.3], [-4.6, 8.4]].forEach(([x, z]) => {
+      const t = roundTable(FA, x, z, 0.45); t.position.y = ST;
+      [[0.8, 0], [-0.8, 0]].forEach(([dx, dz]) => { const c = chair(FA, x + dx, z + dz, x, z); c.position.y = ST; });
+    });
+    halo(FA, -5.5, 3.9, RZ + 1.2, 9, 1.6, 0xfff0d8, 0.12);
 
     // right bay: split steps, black marble on the left, white tile with red pads on the right
     const rise = 0.55 / 3;
@@ -1372,15 +1391,15 @@ h1 span { color: var(--honey); }
     mesh(cyl(0.04, 0.05, 0.9, 6), mat(0x5a4030), 2.2, SW + 1.1, FZ + 0.7, FA); bush(2.2, SW + 1.4, FZ + 0.7, 0.9);
     sb(1.4, 0.85, 1.2, planterMat, 9.95, SW + 0.425, FZ + 0.6);
     for (let i = 0; i < 9; i++) { const g = mesh(new THREE.ConeGeometry(0.08, 0.7, 5), mat(0x5d8f45), 9.45 + (i % 3) * 0.5, 0.6, FZ + 0.25 + Math.floor(i / 3) * 0.35, FA); g.rotation.z = (rand() - 0.5) * 0.9; g.rotation.x = (rand() - 0.5) * 0.6; }
-    [[-10.9, FZ + 0.9]].forEach(([x, z]) => {
-      mesh(cyl(0.3, 0.22, 0.65, 14), mat(0x7a5a44), x, SW + 0.33, z, FA);
-      mesh(cyl(0.05, 0.06, 1.3, 8), mat(0x5a4030), x, SW + 1.25, z, FA);
-      [[0, 2.05, 0, 0.45], [0.25, 1.8, 0.1, 0.3], [-0.22, 2.3, -0.05, 0.3]].forEach(([px, py, pz, r]) => mesh(sph(r, 12, 10), mat(0x5d8a50), x + px, SW + py, z + pz, FA));
+    [[-10.3, FZ - 0.6], [-10.3, RZ + 1.4]].forEach(([x, z]) => {
+      mesh(cyl(0.3, 0.22, 0.65, 14), mat(0x7a5a44), x, ST + 0.33, z, FA);
+      mesh(cyl(0.05, 0.06, 1.3, 8), mat(0x5a4030), x, ST + 1.25, z, FA);
+      [[0, 2.05, 0, 0.45], [0.25, 1.8, 0.1, 0.3], [-0.22, 2.3, -0.05, 0.3]].forEach(([px, py, pz, r]) => mesh(sph(r, 12, 10), mat(0x5d8a50), x + px, ST + py, z + pz, FA));
     });
-    [-10.1, -0.95, 3.0, 8.0].forEach(x => {
-      sb(0.14, 0.32, 0.12, mat(0x161618), x, 3.0, FZ + 0.21);
-      halo(FA, x, 3.28, FZ + 0.3, 0.5, 0.9, 0xffd9a0, 0.6);
-      halo(FA, x, 2.72, FZ + 0.3, 0.5, 0.9, 0xffd9a0, 0.6);
+    [[-10.1, RZ], [-0.95, RZ], [3.0, FZ], [8.0, FZ]].forEach(([x, z]) => {
+      sb(0.14, 0.32, 0.12, mat(0x161618), x, 3.0, z + 0.21);
+      halo(FA, x, 3.28, z + 0.3, 0.5, 0.9, 0xffd9a0, 0.6);
+      halo(FA, x, 2.72, z + 0.3, 0.5, 0.9, 0xffd9a0, 0.6);
     });
     sb(0.5, 0.42, 0.12, mat(0xe7e3dc), 2.7, 1.75, FZ + 0.21);
     [2.58, 2.82].forEach(x => mesh(cyl(0.05, 0.04, 0.12, 10), mat(0xf4f1ea), x, 1.45, FZ + 0.25, FA));
@@ -1389,8 +1408,8 @@ h1 span { color: var(--honey); }
       ctx.fillStyle = "#3a3633"; ctx.font = 'italic 600 26px "Lora", Georgia, serif'; ctx.textAlign = "center"; ctx.fillText("dalgom coffee", w / 2, 40);
       ctx.fillStyle = "#7a1219"; ctx.fillRect(28, 64, w - 56, h - 92);
     });
-    const lb = plane(0.55, 0.76, boxTex); lb.position.set(-10.16, 2.3, FZ + 0.16); FA.add(lb);
-    halo(FA, -10.16, 2.3, FZ + 0.35, 1.2, 1.4, 0xfff4e0, 0.35);
+    const lb = plane(0.55, 0.76, boxTex); lb.position.set(-10.16, 2.3, RZ + 0.16); FA.add(lb);
+    halo(FA, -10.16, 2.3, RZ + 0.35, 1.2, 1.4, 0xfff4e0, 0.35);
     const numTex = canvasTex(128, 96, (ctx, w, h) => {
       ctx.fillStyle = "#1f4fa0"; roundRect(ctx, 0, 0, w, h, 10); ctx.fill();
       ctx.strokeStyle = "#fff"; ctx.lineWidth = 4; roundRect(ctx, 7, 7, w - 14, h - 14, 7); ctx.stroke();
@@ -1403,14 +1422,14 @@ h1 span { color: var(--honey); }
       ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.font = '500 64px "Be Vietnam Pro", sans-serif';
       ["Coffee.", "Culture.", "Conversation."].forEach((t, i) => ctx.fillText(t, 10, 80 + i * 82));
     });
-    const slogan = plane(2.6, 1.52, sloganTex, { transparent: true }); slogan.position.set(-7.6, 2.0, FZ + 0.02); FA.add(slogan);
+    const slogan = plane(2.6, 1.52, sloganTex, { transparent: true }); slogan.position.set(-7.6, 2.0, RZ + 0.02); FA.add(slogan);
     [[-3.0, 3.25, 0.12, 0xf29ac8], [-2.2, 2.75, -0.08, 0x9fd0ff], [-3.4, 2.4, 0.05, 0x2a2a30], [6.6, 2.3, -0.04, 0x7a1219]].forEach(([x, y, r, c]) => {
       const t = canvasTex(120, 150, (ctx, w, h) => {
         ctx.fillStyle = "#f6f3ee"; ctx.fillRect(0, 0, w, h);
         ctx.fillStyle = hex(c); ctx.fillRect(10, 10, w - 20, h - 46);
         ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.arc(w / 2, 58, 22, 0, 7); ctx.fill();
       }, { static: true });
-      const p = plane(0.55, 0.7, t); p.position.set(x, y, FZ + 0.03); p.rotation.z = r; FA.add(p);
+      const p = plane(0.55, 0.7, t); p.position.set(x, y, (x < RECESS.x1 ? RZ : FZ) + 0.03); p.rotation.z = r; FA.add(p);
     });
     glowDecal(S, -1, -0.03, 11.6, 26, 4.6, 0xffb760, 0.2);
 
@@ -1668,7 +1687,8 @@ h1 span { color: var(--honey); }
     [1, "Quầy bar", -1.9, 1.55, -3.9],
     [1, "Cầu thang xoắn lên tầng 2", -9.6, 6.0, -4.3],
     [1, "Tủ trưng bày", FL.x0 + 0.6, 3.25, -1.25],
-    [1, "Ghế băng đỏ", FL.x0 + 0.4, 3.4, 7.6],
+    [1, "Ghế băng đỏ", FL.x0 + 0.4, 3.4, 5.4],
+    [1, "Sân ngồi ngoài trời", -5.0, 1.7, 8.2],
     [1, "Góc ghế bành", 7.5, 4.75, -4.0],
     [2, "Bảng kế hoạch tháng", -3.4, 4.3, FL.z0 + 0.2],
     [2, "Góc nghỉ", -5.6, 1.7, 6.6]

@@ -26,6 +26,7 @@
 
 ## Không gian quán (theo ảnh thiết kế chủ quán gửi, 09/11/2026)
 
+- **Bố cục:** hai khối lệch nhau. Khối trái lùi vào, phía trước là **sân ngồi ngoài trời** lát xi măng xám, có ghế bậc ốp gạch trắng sát cửa kính. Khối phải nhô ra mặt đường, chứa cửa chính và bậc lên.
 - **Mặt tiền:** tường xám, hai mái che đỏ đô có viền đèn LED, chữ phát sáng "dalgom coffee" (serif nghiêng, viết thường), cửa kính lớn in "Coffee. Culture. Conversation.", băng ghế ốp gạch trắng nệm đỏ ngoài cửa sổ, bậc cửa đá đen, chậu cây, đèn tường đen.
 - **Tầng 1:** sàn terrazzo trắng, tường kem, ốp gạch trắng ô vuông. Quầy bar trắng bo tròn mặt đen, 3 ghế bar nhung đỏ; sau quầy là máy pha, máy xay, bồn rửa inox. Màn hình xem chung trong khung gỗ tối, hai bên là kệ đỏ đựng túi cà phê.
 - **Chỗ ngồi:** ghế băng nệm đỏ dọc tường với hai gương viền đỏ có chữ; bàn tròn mặt kim loại chân đỏ, ghế gỗ khung sắt, vài ghế bọc nỉ xám; góc ghế bành có vách ốp lam dọc và biển kim loại "dalgom...".
