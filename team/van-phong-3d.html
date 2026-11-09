@@ -922,6 +922,12 @@ h1 span { color: var(--honey); }
       mesh(cyl(0.4, 0.4, 0.05, 24), steelMat, x, 4.53, z, P);
     });
     mesh(box(0.45, 0.5, RECESS.z - FL.z0), mat(0xd9cfc2, { roughness: 0.9 }), CX, 4.75, (FL.z0 + RECESS.z) / 2, P);
+    // behind the inner column the column line is a solid plaster wall up to the beam, running to the back wall,
+    // with a half-embedded travertine column on the seating side (as in the bar-side render)
+    const WALL_Z1 = -1.4;
+    mesh(box(0.3, 4.55, WALL_Z1 - FL.z0), mat(0xd3c7b8, { roughness: 0.92 }), CX, 2.275, (FL.z0 + WALL_Z1) / 2, P);
+    const half = mesh(new THREE.CylinderGeometry(0.3, 0.3, 4.55, 24, 1, false, Math.PI, Math.PI), travertineMat, CX - 0.15, 2.275, -4.2, P);
+    mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.06, 24, 1, false, Math.PI, Math.PI), steelMat, CX - 0.15, 0.03, -4.2, P);
     // wood panel with red shelves and coffee bags beside the "dalgom..." nook, as in the render
     const shelfPanel = new THREE.Group();
     mesh(box(1.2, 2.7, 0.06), mat(0xa0703f, { roughness: 0.6 }), 0, 2.45, 0, shelfPanel);
