@@ -67,10 +67,14 @@
 
 ## 3. Phong cách hình ảnh
 
-> Bảng màu chính thức đang `[CẦN XÁC NHẬN]`. Dưới đây là **hướng đề xuất** dựa trên tên và định vị quán.
+> Theo ảnh thiết kế nội thất và mặt tiền do chủ quán cung cấp (09/11/2026). Mã màu là ước lượng từ ảnh; khi có file brand chính thức thì thay.
 
-- **Màu chủ đạo (đề xuất):** nâu gấu, mật ong, kem sữa. Ấm và ngọt, khớp với "달콤".
-- **Màu nhấn theo chủ đề:** đỏ đen cho ngày có trận (chỉ làm cảm hứng, **không dùng logo T1** trừ khi đã được phép); màu fandom của idol cho sự kiện K-pop.
+- **Màu chủ đạo:** kem xám (tường vữa, mặt tiền xám ấm), trắng terrazzo, trắng gạch ô vuông.
+- **Màu nhấn:** **đỏ đô** (mái che, nệm ghế băng, ghế bar nhung, kệ, chân bàn, viền gương), đen (mặt quầy, khung kính), gỗ tối (khung màn hình), inox, gỗ sáng (ghế).
+  - Gợi ý mã: đỏ đô `#7A1219`, kem xám `#D3C7B8`, xám mặt tiền `#A9A49C`, đen `#1D1B1D`, gỗ `#B8743A`.
+- **Chữ thương hiệu:** "dalgom coffee" viết thường, kiểu chữ có chân nghiêng (serif italic), chữ phát sáng trắng trên mặt tiền và biển kim loại xước "dalgom..." trong quán.
+- **Câu chữ có sẵn tại quán:** "Coffee. Culture. Conversation." (kính mặt tiền), "HEY! LET'S TALK ABOUT COFFEE." và "OOPS! YOU JUST MADE THE PLACE BRIGHTER!" (gương). Dùng lại được cho bài đăng và ảnh.
+- **Màu nhấn theo chủ đề:** ngày có trận dùng đỏ đen làm cảm hứng (**không dùng logo T1** trừ khi đã được phép); màu fandom của idol cho sự kiện K-pop, nhưng nền vẫn giữ kem và đỏ đô.
 - **Linh vật:** chú gấu 🐻 tròn, mặc áo cổ vũ hoặc cầm cốc cà phê. Đề xuất dựng bộ sticker gấu: gấu cổ vũ, gấu khóc, gấu ăn bánh, gấu cầm lightstick.
 - **Ảnh:** ánh sáng ấm; chụp đồ uống cạnh không gian trưng bày; ảnh đám đông viewing party để thể hiện năng lượng.
 - **Bố cục bài:** tiêu đề lớn, ít chữ trên ảnh, thông tin 📍⏰ ở góc dưới.

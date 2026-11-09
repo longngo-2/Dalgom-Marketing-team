@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;500;600&family=Jua&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;500;600&family=Jua&family=Lora:ital,wght@1,500;1,600&display=swap">
 <style>
 /* Layout: full-bleed 3D two-storey café building at night; HUD floats over it: brand + floor switcher top-left, agent card right (bottom sheet on phones), workflow dock along the bottom. Single committed night look. */
 :root {
@@ -288,23 +288,23 @@ h1 span { color: var(--honey); }
   const AGENTS = [
     // ---- Tầng 1: gặp khách, sự kiện, duyệt và đăng ----
     { id: "esport", floor: 1, name: "Gấu Esport", emoji: "🎮", slug: "gau-esport", team: "event",
-      role: "Trưởng nhóm sự kiện eSport", x: -5.4, z: -3.9, fur: 0x7a4a30, scarf: 0xd23a32, acc: "headset",
+      role: "Trưởng nhóm sự kiện eSport", x: -5.6, z: -0.7, fur: 0x7a4a30, scarf: 0xd23a32, acc: "headset",
       duties: ["Tra lịch LCK, MSI, CKTG, quy về giờ Việt Nam, ghi nguồn", "Phân hạng trận S, A, B để chọn quy mô", "Lên viewing party: timeline, combo, minigame, recap thắng và thua"],
       output: "Kế hoạch viewing party" },
     { id: "kpop", floor: 1, name: "Gấu K-pop", emoji: "💜", slug: "gau-kpop", team: "event",
-      role: "Phụ trách sự kiện K-pop", x: -1.9, z: -3.9, fur: 0xa06c48, scarf: 0x9b6bd6, acc: "lightstick",
+      role: "Phụ trách sự kiện K-pop", x: 5.4, z: 4.6, fur: 0xa06c48, scarf: 0x9b6bd6, acc: "lightstick",
       duties: ["Tra sinh nhật idol, comeback, kỷ niệm debut", "Thiết kế gói cupsleeve, birthday cafe cho fanclub", "Đặt tên đồ uống theo idol, luôn credit ban tổ chức"],
       output: "Gói sự kiện fan" },
     { id: "truc", floor: 1, name: "Gấu Trực Page", emoji: "💬", slug: "gau-truc-page", team: "community",
-      role: "Community manager", x: -6.5, z: 3.3, fur: 0x9a6644, scarf: 0x76a7f0, acc: "phone",
+      role: "Community manager", x: -9.9, z: 3.6, rot: Math.PI / 2, fur: 0x9a6644, scarf: 0x76a7f0, acc: "phone",
       duties: ["Trả lời bình luận, inbox theo giọng nhà Gấu", "Xử lý review tiêu cực theo khung C.A.R.E.", "Gắn mức báo động xanh, vàng, đỏ"],
       output: "Câu trả lời, mức báo động" },
     { id: "kiem", floor: 1, name: "Gấu Kiểm Duyệt", emoji: "🛡️", slug: "gau-kiem-duyet", team: "control",
-      role: "Giữ thương hiệu, kiểm tra bản quyền", x: 0, z: 4.5, fur: 0x7c4c32, scarf: 0xc39af0, acc: "shield",
+      role: "Giữ thương hiệu, kiểm tra bản quyền", x: 1.0, z: 6.2, fur: 0x7c4c32, scarf: 0xc39af0, acc: "shield",
       duties: ["Chấm checklist 8 mục trước khi đăng", "Chặn thông tin bịa, lỗi bản quyền T1, Riot, idol", "Trả về ĐẠT, CẦN SỬA hoặc KHÔNG ĐĂNG"],
       output: "Kết luận kiểm duyệt" },
     { id: "owner", floor: 1, name: "Chủ quán", emoji: "☕", slug: "người thật, không phải AI", team: "owner",
-      role: "Người duyệt cuối và đăng bài", x: 0, z: 7.7, human: true,
+      role: "Người duyệt cuối và đăng bài", x: -4.0, z: -5.05, human: true,
       duties: ["Cung cấp menu, giá, số liệu thật", "Duyệt cuối mọi nội dung", "Tự tay đăng bài: AI chỉ soạn thảo"],
       output: "Bài đăng lên Facebook, Instagram, Threads" },
     // ---- Tầng 2: điều phối, nội dung, tăng trưởng ----
@@ -318,7 +318,7 @@ h1 span { color: var(--honey); }
       output: "Bài đăng chuẩn giọng nhà Gấu" },
     { id: "hoa", floor: 2, name: "Gấu Họa", emoji: "🎨", slug: "gau-hoa", team: "content",
       role: "Art director", x: 8, z: -3.9, fur: 0x86553a, scarf: 0x2f8f80, acc: "beret",
-      duties: ["Brief thiết kế đúng kích thước từng kênh", "Prompt ảnh AI với linh vật gấu, tông mật ong", "Shot list chụp ảnh, quay video viewing party"],
+      duties: ["Brief thiết kế đúng kích thước từng kênh", "Prompt ảnh AI với linh vật gấu, tông kem và đỏ đô của quán", "Shot list chụp ảnh, quay video viewing party"],
       output: "Design brief, prompt ảnh" },
     { id: "ads", floor: 2, name: "Gấu Ads", emoji: "📈", slug: "gau-ads", team: "growth",
       role: "Quảng cáo và tăng trưởng", x: 5, z: 3.3, fur: 0x7f4f33, scarf: 0xa9cf5b, acc: "megaphone",
@@ -506,7 +506,7 @@ h1 span { color: var(--honey); }
   /* ================= ROOM SHELLS ================= */
   const FL = { x0: -11, x1: 11, z0: -6.5, z1: 9.5 };
   const fw = FL.x1 - FL.x0, fd = FL.z1 - FL.z0, fcz = (FL.z0 + FL.z1) / 2;
-  const STAIR = { x0: -11, x1: -8.9, z0: -6.5, z1: -1.2 };
+  const STAIR = { x0: -11, x1: -8.0, z0: -6.5, z1: -1.8 };
 
   const woodTex = canvasTex(512, 512, (ctx, w, h) => {
     const rows = 8, ph = h / rows;
@@ -525,32 +525,38 @@ h1 span { color: var(--honey); }
   const woodTex2 = woodTex.clone(); woodTex2.needsUpdate = true; woodTex2.repeat.set(3.2, 2.4);
   const floorMat = mat(0xffffff, { map: woodTex, roughness: 0.85 });
   const floorMat2 = mat(0xd9c6b8, { map: woodTex2, roughness: 0.85 });
-  // gạch bông (encaustic cement tiles) for the ground floor
-  const tileTex = canvasTex(256, 256, (ctx) => {
-    const s = 128, C = [[0, 0], [s, 0], [0, s], [s, s]];
-    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
-      ctx.save(); ctx.translate(i * s, j * s);
-      ctx.fillStyle = "#d8c6a6"; ctx.fillRect(0, 0, s, s);
-      ctx.fillStyle = "#3d6e69"; C.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 36, 0, 7); ctx.fill(); });
-      ctx.fillStyle = "#d8c6a6"; C.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 22, 0, 7); ctx.fill(); });
-      ctx.fillStyle = "#a5513d"; C.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.fill(); });
-      ctx.beginPath(); ctx.moveTo(s / 2, s / 2 - 30); ctx.lineTo(s / 2 + 30, s / 2); ctx.lineTo(s / 2, s / 2 + 30); ctx.lineTo(s / 2 - 30, s / 2); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = "#e0ae4a"; ctx.beginPath(); ctx.arc(s / 2, s / 2, 9, 0, 7); ctx.fill();
-      ctx.strokeStyle = "#a5513d"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(s / 2, s / 2, 46, 0, 7); ctx.stroke();
-      ctx.strokeStyle = "rgba(60,40,30,.35)"; ctx.lineWidth = 2; ctx.strokeRect(0, 0, s, s);
-      ctx.restore();
+  // materials taken from the café's own interior renders
+  const terrazzoTex = canvasTex(512, 512, (ctx, w, h) => {
+    ctx.fillStyle = "#e6dfd4"; ctx.fillRect(0, 0, w, h);
+    const cols = ["#c9b9a3", "#a39b92", "#d4c6b2", "#7d746c", "#b8a48c"];
+    for (let i = 0; i < 2600; i++) {
+      ctx.fillStyle = cols[Math.floor(rand() * cols.length)];
+      const r = 1 + rand() * (rand() > 0.92 ? 5 : 2.4);
+      ctx.beginPath(); ctx.ellipse(rand() * w, rand() * h, r, r * (0.6 + rand() * 0.5), rand() * 3, 0, 7); ctx.fill();
     }
-  }, { repeat: [14, 10], static: true });
-  const tileMat = mat(0xb5a894, { map: tileTex, roughness: 0.55 });
-  const brickTex = canvasTex(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = "#a89482"; ctx.fillRect(0, 0, w, h);
-    const rows = 8, bh = h / rows, bw = w / 4;
-    for (let r = 0; r < rows; r++) for (let c = -1; c < 5; c++) {
-      const x = c * bw + (r % 2) * bw / 2, t = 0.78 + rand() * 0.32;
-      ctx.fillStyle = `rgb(${Math.round(150 * t)},${Math.round(80 * t)},${Math.round(60 * t)})`;
-      ctx.fillRect(x + 2, r * bh + 2, bw - 4, bh - 4);
-    }
-  }, { repeat: [8, 2], static: true });
+    for (let i = 0; i < 40; i++) { ctx.fillStyle = "#9b3a32"; ctx.beginPath(); ctx.arc(rand() * w, rand() * h, 1.6, 0, 7); ctx.fill(); }
+    ctx.strokeStyle = "rgba(150,140,130,.25)"; ctx.lineWidth = 1.5; ctx.strokeRect(0, 0, w, h);
+  }, { repeat: [5.5, 4], static: true });
+  const terrazzoMat = mat(0xf2ede6, { map: terrazzoTex, roughness: 0.35 });
+  const whiteTileTex = canvasTex(128, 128, (ctx, w, h) => {
+    ctx.fillStyle = "#b9b6b0"; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { ctx.fillStyle = "#f3f1ec"; ctx.fillRect(i * 32 + 1.5, j * 32 + 1.5, 29, 29); }
+  }, { static: true });
+  function whiteTileMat(rx, ry) {
+    const t = whiteTileTex.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
+    return mat(0xffffff, { map: t, roughness: 0.3 });
+  }
+  const travertineTex = canvasTex(64, 256, (ctx, w, h) => {
+    ctx.fillStyle = "#d7cbb8"; ctx.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 2) { ctx.fillStyle = `rgba(${150 + rand() * 40},${135 + rand() * 30},${110 + rand() * 25},${0.15 + rand() * 0.3})`; ctx.fillRect(0, y, w, 1 + rand() * 2); }
+  }, { static: true });
+  const travertineMat = mat(0xffffff, { map: travertineTex, roughness: 0.8 });
+  const flutedTex = canvasTex(64, 16, (ctx, w, h) => {
+    const g = ctx.createLinearGradient(0, 0, w, 0);
+    g.addColorStop(0, "#a8998a"); g.addColorStop(0.35, "#e4d8c8"); g.addColorStop(0.7, "#d3c5b3"); g.addColorStop(1, "#a8998a");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  }, { repeat: [42, 1], static: true });
+  const flutedMat = mat(0xffffff, { map: flutedTex, roughness: 0.8 });
   const plasterMat = mat(0xe6d6c2, { roughness: 0.85 });
 
   const bulbs = [];
@@ -573,20 +579,21 @@ h1 span { color: var(--honey); }
     }
     return out;
   }
-  function walls(parent, h, wallColor, map) {
-    const wallMat = map ? mat(0xffffff, { map, roughness: 0.95 }) : mat(wallColor, { roughness: 0.95 });
-    const capMat = mat(0x3a2418, { roughness: 0.6 });
+  function walls(parent, h, o) {
+    const wallMat = mat(o.color, { roughness: 0.92 });
+    mesh(box(fw + 0.3, h, 0.3), wallMat, 0, h / 2, FL.z0 - 0.15, parent);
+    mesh(box(0.3, h, fd), wallMat, FL.x0 - 0.15, h / 2, fcz, parent);
+    const capMat = mat(0x2b2420, { roughness: 0.6 });
     mesh(box(fw + 0.6, 0.18, 0.55), capMat, 0, h + 0.09, FL.z0 - 0.15, parent);
     mesh(box(0.55, 0.18, fd + 0.3), capMat, FL.x0 - 0.15, h + 0.09, fcz, parent);
-    const wainMat = mat(0x3a2230, { roughness: 0.9 });
-    mesh(box(fw + 0.3, h, 0.3), wallMat, 0, h / 2, FL.z0 - 0.15, parent);
-    mesh(box(fw + 0.3, 1.2, 0.36), wainMat, 0, 0.6, FL.z0 - 0.12, parent);
-    mesh(box(0.3, h, fd), wallMat, FL.x0 - 0.15, h / 2, fcz, parent);
-    mesh(box(0.36, 1.2, fd), wainMat, FL.x0 - 0.12, 0.6, fcz, parent);
-    mesh(box(fw + 0.3, 0.12, 0.42), mat(0x6e4430), 0, 1.24, FL.z0 - 0.1, parent);
-    mesh(box(0.42, 0.12, fd), mat(0x6e4430), FL.x0 - 0.1, 1.24, fcz, parent);
-    stringLights(parent, sag(FL.x0 + 0.2, FL.x1 - 0.2, 32, "x", h - 0.25));
-    stringLights(parent, sag(FL.z0 + 0.2, FL.z1 - 0.4, 24, "z", h - 0.25));
+    if (o.wainMat) {
+      mesh(box(fw + 0.3, o.wainH, 0.34), o.wainMat, 0, o.wainH / 2, FL.z0 - 0.13, parent);
+      mesh(box(0.34, o.wainH, fd), o.wainMat, FL.x0 - 0.13, o.wainH / 2, fcz, parent);
+    }
+    if (o.lights) {
+      stringLights(parent, sag(FL.x0 + 0.2, FL.x1 - 0.2, 32, "x", h - 0.25));
+      stringLights(parent, sag(FL.z0 + 0.2, FL.z1 - 0.4, 24, "z", h - 0.25));
+    }
   }
   function windowOnLeft(parent, z, y) {
     const winTex = canvasTex(512, 384, (ctx, w, h) => {
@@ -677,58 +684,143 @@ h1 span { color: var(--honey); }
   }
 
   /* ================= TẦNG 1 ================= */
+  // Interior follows dalgom coffee's own design renders: greige plaster, white terrazzo,
+  // white square tiles, deep red accents, dark wood frames, stainless bar, white spiral stair.
+  const RED = 0x6a0c14, RED_VELVET = 0x7a0a15, BLACK = 0x1d1b1d;
+  const steelMat = mat(0x8f9297, { metalness: 0.7, roughness: 0.3 });
+  function roundTable(parent, x, z, r) {
+    const g = new THREE.Group(), R = r || 0.5;
+    const top = mat(0x8c8a87, { metalness: 0.6, roughness: 0.35 });
+    mesh(cyl(R, R, 0.04, 28), top, 0, 0.76, 0, g);
+    const rim = mesh(new THREE.TorusGeometry(R, 0.02, 6, 28), top, 0, 0.78, 0, g); rim.rotation.x = Math.PI / 2;
+    mesh(cyl(0.065, 0.065, 0.74, 12), mat(RED, { roughness: 0.45 }), 0, 0.38, 0, g);
+    mesh(cyl(0.28, 0.3, 0.03, 24), top, 0, 0.015, 0, g);
+    g.position.set(x, 0, z); parent.add(g); return g;
+  }
+  function chair(parent, x, z, tx, tz, seatColor) {
+    const g = new THREE.Group();
+    const seat = mat(seatColor || 0xb8743a, { roughness: 0.55 });
+    mesh(box(0.44, 0.04, 0.42), seat, 0, 0.46, 0, g);
+    const back = mesh(box(0.46, 0.2, 0.03), seat, 0, 0.8, -0.21, g); back.rotation.x = -0.12;
+    [[-0.19, -0.18], [0.19, -0.18], [-0.19, 0.18], [0.19, 0.18]].forEach(([lx, lz]) => mesh(cyl(0.015, 0.015, 0.46, 6), steelMat, lx, 0.23, lz, g));
+    [-0.19, 0.19].forEach(lx => mesh(cyl(0.012, 0.012, 0.36, 6), steelMat, lx, 0.64, -0.2, g));
+    g.position.set(x, 0, z); g.rotation.y = Math.atan2(tx - x, tz - z); parent.add(g); return g;
+  }
+  function tableSet(parent, x, z, angles, colors) {
+    roundTable(parent, x, z);
+    angles.forEach((a, i) => chair(parent, x + Math.sin(a) * 0.78, z + Math.cos(a) * 0.78, x, z, colors && colors[i]));
+  }
+  function barStool(parent, x, z) {
+    const g = new THREE.Group();
+    const black = mat(BLACK, { metalness: 0.4, roughness: 0.4 }), velvet = mat(RED_VELVET, { roughness: 0.95 });
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; mesh(cyl(0.015, 0.015, 0.7, 6), black, Math.cos(a) * 0.15, 0.35, Math.sin(a) * 0.15, g); }
+    const ring = mesh(new THREE.TorusGeometry(0.17, 0.012, 6, 20), black, 0, 0.25, 0, g); ring.rotation.x = Math.PI / 2;
+    mesh(cyl(0.22, 0.22, 0.09, 20), velvet, 0, 0.74, 0, g);
+    mesh(cyl(0.2, 0.22, 0.09, 20), velvet, 0, 0.84, 0, g);
+    g.position.set(x, 0, z); parent.add(g); return g;
+  }
+
   (function buildF1() {
     const P = F1;
-    mesh(box(fw, 0.3, fd), tileMat, 0, -0.15, fcz, P);
+    mesh(box(fw, 0.3, fd), terrazzoMat, 0, -0.15, fcz, P);
     mesh(box(fw + 0.5, 0.6, fd + 0.5), mat(0x2b1b22), 0, -0.62, fcz, P);
-    walls(P, 5, 0x4b2f3d, brickTex);
-    windowOnLeft(P, 4.6, 2.9);
-    glow(P, 0xf4b740, 1.1, 12, 5.5, 3.6, -5.2);
-    glow(P, 0xff5a46, 0.9, 9, -3.6, 2.6, -5.2);
-    glow(P, 0x9b6bd6, 0.7, 6, -1.9, 2.2, -2.6);
-    glow(P, 0xffc47a, 0.9, 9, 0, 2.6, 7.2);
-    glow(P, 0x9fd0ff, 0.5, 7, -9.5, 2.6, 4.6);
+    walls(P, 5, { color: 0xd3c7b8, wainMat: whiteTileMat(18, 1.3), wainH: 1.3 });
+    glow(P, 0xffe2b8, 1.2, 14, -4, 3.8, -3.2);
+    glow(P, 0xffe2b8, 1.1, 14, 1.5, 3.8, 3);
+    glow(P, 0xffd6a0, 0.8, 10, 7.5, 3.4, -4.2);
+    glow(P, 0xffe2b8, 0.8, 12, -7, 3.4, 4.5);
+    glow(P, 0x9b5cff, 0.6, 7, -4, 3.0, -5.4);
+    // downlight pools on the terrazzo and wall washers
+    [[-4, -2.4], [0.8, 0.6], [4.5, 3.6], [-5, 4.6], [8.4, 0], [-1.2, 6.8], [6.5, 7.2]].forEach(([x, z]) => glowDecal(P, x, 0.015, z, 2.6, 2.6, 0xffe0b0, 0.13));
+    [-9.4, 1.6, 7.6].forEach(x => { const w = plane(2.2, 3.2, glowTex, { transparent: true, blending: THREE.AdditiveBlending, opacity: 0.16, color: 0xffd9a8, depthWrite: false }); w.position.set(x, 3.4, FL.z0 + 0.03); P.add(w); });
 
-    // neon 달콤한 하루 over the guest seating
-    const neonTex = canvasTex(1024, 300, (ctx, w, h) => {
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.shadowColor = "#f4b740"; ctx.shadowBlur = 38; ctx.fillStyle = "#ffd98a";
-      ctx.font = '150px "Jua", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
-      ctx.fillText("달콤한 하루", w / 2, h * 0.42);
-      ctx.shadowBlur = 18; ctx.fillStyle = "#f7ead6"; ctx.font = '800 52px "Baloo 2", sans-serif';
-      ctx.fillText("dalgom coffee", w / 2, h * 0.83);
-    });
-    const neon = plane(6.0, 1.76, neonTex, { transparent: true });
-    neon.position.set(6.2, 3.5, FL.z0 + 0.02); P.add(neon);
-    halo(P, 6.2, 3.5, FL.z0 + 0.35, 9, 3.4, 0xf4a83a, 0.3);
-
-    // viewing-party screen (generic, no team logos)
-    const screenTex = canvasTex(1024, 576, (ctx, w, h) => {
-      const g = ctx.createLinearGradient(0, 0, w, h);
-      g.addColorStop(0, "#14213d"); g.addColorStop(1, "#3b1230");
+    // --- back bar: dark steel counter, espresso machine, white tile splashback ---
+    const bb = new THREE.Group();
+    mesh(box(7.0, 0.9, 0.7), mat(0x2a2a2e, { metalness: 0.5, roughness: 0.35 }), 0, 0.45, 0, bb);
+    for (let i = -3; i <= 3; i++) mesh(box(0.02, 0.8, 0.01), mat(0x6c6f74, { metalness: 0.7 }), i * 1.0, 0.45, 0.355, bb);
+    mesh(box(7.1, 0.06, 0.74), mat(0x111114, { roughness: 0.25 }), 0, 0.93, 0, bb);
+    mesh(box(1.3, 0.55, 0.55), mat(0x121214, { metalness: 0.5, roughness: 0.25 }), -1.6, 1.24, -0.05, bb);
+    mesh(box(1.32, 0.04, 0.57), steelMat, -1.6, 1.52, -0.05, bb);
+    [-1.95, -1.25].forEach(x => mesh(cyl(0.05, 0.05, 0.14, 10), steelMat, x, 1.02, 0.22, bb));
+    [-2.05, -1.8, -1.55, -1.3].forEach(x => mesh(cyl(0.05, 0.04, 0.08, 10), mat(0xf4f1ea), x, 1.58, -0.1, bb));
+    mesh(cyl(0.12, 0.12, 0.36, 14), mat(0x161618), -0.5, 1.14, -0.05, bb);
+    const hopper = mesh(new THREE.ConeGeometry(0.13, 0.26, 14), mat(0x3a2a20, { transparent: true, opacity: 0.85 }), -0.5, 1.45, -0.05, bb); hopper.rotation.x = Math.PI;
+    mesh(cyl(0.02, 0.02, 0.36, 8), steelMat, 1.6, 1.14, -0.22, bb);
+    mesh(box(0.02, 0.02, 0.22), steelMat, 1.6, 1.32, -0.12, bb);
+    mesh(box(0.7, 0.02, 0.42), mat(0x55585d, { metalness: 0.8, roughness: 0.2 }), 1.6, 0.965, 0.05, bb);
+    bb.position.set(-4.0, 0, FL.z0 + 0.4); P.add(bb);
+    mesh(box(7.0, 1.15, 0.04), whiteTileMat(28, 4.6), -4.0, 1.53, FL.z0 + 0.03, P);
+    // dark wood frame with the viewing screen and red shelves
+    const darkWood = mat(0x2e221c, { roughness: 0.7 });
+    mesh(box(7.4, 0.18, 0.32), darkWood, -4.0, 4.3, FL.z0 + 0.16, P);
+    mesh(box(7.4, 0.14, 0.32), darkWood, -4.0, 2.16, FL.z0 + 0.16, P);
+    [-7.62, -6.0, -2.0, -0.38].forEach(x => mesh(box(0.14, 2.3, 0.32), darkWood, x, 3.23, FL.z0 + 0.16, P));
+    mesh(box(3.8, 2.0, 0.1), mat(0x0e0e10, { roughness: 0.3 }), -4.0, 3.23, FL.z0 + 0.1, P);
+    const tvTex = canvasTex(1024, 540, (ctx, w, h) => {
+      const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#1a1530"); g.addColorStop(1, "#0d0c18");
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-      ctx.save(); ctx.translate(w * 0.5, h * 0.52); ctx.rotate(-Math.PI / 4);
-      ctx.strokeStyle = "rgba(160,220,190,.35)"; ctx.lineWidth = 10; ctx.strokeRect(-150, -150, 300, 300);
-      ctx.beginPath(); ctx.moveTo(-150, 150); ctx.lineTo(150, -150); ctx.stroke();
-      ctx.fillStyle = "#4aa3ff"; ctx.beginPath(); ctx.arc(-150, 150, 22, 0, 7); ctx.fill();
-      ctx.fillStyle = "#ff5a46"; ctx.beginPath(); ctx.arc(150, -150, 22, 0, 7); ctx.fill();
-      ctx.restore();
-      ctx.fillStyle = "#ff3b30"; ctx.beginPath(); ctx.arc(52, 52, 12, 0, 7); ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.font = '800 40px "Baloo 2", sans-serif'; ctx.textBaseline = "middle"; ctx.fillText("LIVE", 76, 54);
-      ctx.textAlign = "center"; ctx.font = '800 46px "Baloo 2", sans-serif'; ctx.fillStyle = "#ffd98a";
-      ctx.fillText("XEM CHUNG TẠI NHÀ GẤU", w / 2, h - 50);
+      ctx.strokeStyle = "#8a3dff"; ctx.lineWidth = 18; ctx.strokeRect(9, 9, w - 18, h - 18);
+      ctx.fillStyle = "#8a3dff"; ctx.fillRect(30, 30, 300, 74);
+      ctx.fillStyle = "#fff"; ctx.font = '800 46px "Baloo 2", sans-serif'; ctx.textBaseline = "middle"; ctx.fillText("XEM CHUNG", 52, 70);
+      ctx.textAlign = "right"; ctx.font = '600 34px "Be Vietnam Pro", sans-serif'; ctx.fillText("LIVE", w - 50, 70);
+      ctx.textAlign = "center"; ctx.font = '800 50px "Baloo 2", sans-serif';
+      [["TRẬN 1", 210], ["TRẬN 2", 360]].forEach(([t, y]) => {
+        ctx.fillStyle = "#e9e6f2"; ctx.fillText(t, w / 2, y);
+        ctx.fillStyle = "#c8323c"; ctx.beginPath(); ctx.arc(170, y, 46, 0, 7); ctx.fill();
+        ctx.fillStyle = "#d9d6df"; ctx.beginPath(); ctx.arc(w - 170, y, 46, 0, 7); ctx.fill();
+      });
+      ctx.strokeStyle = "rgba(200,50,90,.7)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(260, 285); ctx.lineTo(w - 260, 285); ctx.stroke();
+      ctx.fillStyle = "#b9b4c8"; ctx.font = '600 30px "Be Vietnam Pro", sans-serif'; ctx.fillText("dalgom coffee · 61 Nguyễn Hy Quang", w / 2, h - 56);
     });
-    mesh(box(4.9, 2.9, 0.16), mat(0x111018, { roughness: 0.4 }), -3.6, 2.75, FL.z0 + 0.06, P);
-    const scr = plane(4.6, 2.6, screenTex); scr.position.set(-3.6, 2.75, FL.z0 + 0.15); P.add(scr);
-    halo(P, -3.6, 2.75, FL.z0 + 0.45, 7.5, 4.8, 0x6a5cff, 0.2);
+    const tv = plane(3.66, 1.9, tvTex); tv.position.set(-4.0, 3.23, FL.z0 + 0.16); P.add(tv);
+    halo(P, -4.0, 3.23, FL.z0 + 0.5, 6.5, 3.8, 0x7a4cff, 0.18);
+    const kraft = [0xb08a5a, 0x1d1b1d, 0xc9a273, 0x2a2624];
+    [-6.81, -1.19].forEach(cx => {
+      for (let r = 0; r < 4; r++) {
+        const y = 2.45 + r * 0.5;
+        mesh(box(1.4, 0.04, 0.32), mat(RED, { roughness: 0.5 }), cx, y, FL.z0 + 0.18, P);
+        if (r < 3) [-0.3, 0.2].forEach((dx, k) => mesh(box(0.24, 0.32, 0.1), mat(kraft[(r + k) % 4]), cx + dx, y + 0.18, FL.z0 + 0.2, P));
+      }
+    });
 
-    // display cabinet (generic jerseys, no logos)
+    // --- white rounded island counter with black top, three red velvet stools ---
+    const isl = new THREE.Group();
+    const plasterW = mat(0xefe9e0, { roughness: 0.95 }), blackTop = mat(0x121214, { roughness: 0.3 });
+    mesh(box(2.6, 1.0, 0.9), plasterW, 0, 0.5, 0, isl);
+    [-1.3, 1.3].forEach(x => mesh(cyl(0.45, 0.45, 1.0, 24), plasterW, x, 0.5, 0, isl));
+    mesh(box(2.6, 0.04, 0.78), blackTop, 0, 1.02, 0, isl);
+    [-1.3, 1.3].forEach(x => mesh(cyl(0.39, 0.39, 0.04, 24), blackTop, x, 1.02, 0, isl));
+    const pos = mesh(box(0.34, 0.24, 0.03), mat(0x111114), 0.8, 1.24, -0.15, isl); pos.rotation.x = -0.4;
+    mesh(box(0.08, 0.14, 0.08), mat(0x111114), 0.8, 1.1, -0.1, isl);
+    mesh(box(0.3, 0.12, 0.2), mat(0x2a2a2e), 0.25, 1.1, -0.15, isl);
+    isl.position.set(-4.0, 0, -3.9); P.add(isl);
+    [-5.1, -4.0, -2.9].forEach(x => barStool(P, x, -2.9));
+
+    // --- white spiral staircase with cast-iron balusters ---
+    const stairG = new THREE.Group(); stairG.position.set(-9.6, 0, -4.3); P.add(stairG);
+    const nSteps = 15, rise = 5.2 / nSteps, sweep = Math.PI * 1.55, a0 = -0.15;
+    const stepMat = mat(0x8f8a84, { roughness: 0.85 }), whiteRail = mat(0xf2eee6, { roughness: 0.45 });
+    mesh(cyl(0.14, 0.14, 5.3, 14), whiteRail, 0, 2.65, 0, stairG);
+    const railPts = [];
+    for (let i = 0; i < nSteps; i++) {
+      const a = a0 + sweep * i / (nSteps - 1), y = rise * (i + 1);
+      const s = new THREE.Group(); s.rotation.y = a; s.position.y = y; stairG.add(s);
+      mesh(box(1.15, 0.09, 0.5), stepMat, 0.72, -0.045, 0, s);
+      const bx = Math.cos(a) * 1.25, bz = -Math.sin(a) * 1.25;
+      mesh(cyl(0.022, 0.022, 0.95, 6), whiteRail, bx, y + 0.47, bz, stairG);
+      const orn = mesh(new THREE.TorusGeometry(0.06, 0.015, 6, 12), whiteRail, bx, y + 0.5, bz, stairG); orn.rotation.y = a;
+      railPts.push(new THREE.Vector3(bx, y + 0.95, bz));
+    }
+    mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(railPts), 90, 0.035, 8, false), whiteRail, 0, 0, 0, stairG);
+    mesh(cyl(0.07, 0.09, 1.2, 10), whiteRail, railPts[0].x, rise + 0.55, railPts[0].z, stairG);
+
+    // --- display cabinet (generic jerseys, no logos) ---
     const cab = new THREE.Group();
-    mesh(box(1.0, 0.7, 2.4), woodDark, 0, 0.35, 0, cab);
-    const glass = new THREE.Mesh(box(0.95, 2.2, 2.35), new THREE.MeshStandardMaterial({ color: 0xcfe6ff, transparent: true, opacity: 0.14, roughness: 0.05, metalness: 0.3, depthWrite: false }));
+    mesh(box(1.0, 0.7, 2.2), darkWood, 0, 0.35, 0, cab);
+    const glass = new THREE.Mesh(box(0.95, 2.2, 2.15), new THREE.MeshStandardMaterial({ color: 0xcfe6ff, transparent: true, opacity: 0.14, roughness: 0.05, metalness: 0.3, depthWrite: false }));
     glass.position.set(0, 1.8, 0); cab.add(glass);
-    mesh(box(1.0, 0.08, 2.4), woodDark, 0, 2.94, 0, cab);
-    mesh(box(0.9, 0.04, 2.3), mat(0x7a5038), 0, 1.5, 0, cab);
+    mesh(box(1.0, 0.08, 2.2), darkWood, 0, 2.94, 0, cab);
+    mesh(box(0.9, 0.04, 2.1), mat(RED), 0, 1.5, 0, cab);
     function jersey(z, body, trim) {
       const j = new THREE.Group();
       mesh(box(0.7, 0.78, 0.08), mat(body), 0, 0, 0, j);
@@ -737,93 +829,78 @@ h1 span { color: var(--honey); }
       mesh(box(0.71, 0.07, 0.085), mat(trim), 0, 0.06, 0, j);
       j.rotation.y = Math.PI / 2; j.position.set(0.05, 2.22, z); cab.add(j);
     }
-    jersey(-0.55, 0xc8102e, 0xf2f2f2);
-    jersey(0.55, 0x1a1a1f, 0xd4a640);
+    jersey(-0.5, 0xc8102e, 0xf2f2f2);
+    jersey(0.5, 0x1a1a1f, 0xd4a640);
     const gold = mat(0xd9a93a, { metalness: 0.75, roughness: 0.25 });
     mesh(cyl(0.18, 0.22, 0.12), gold, 0, 1.58, 0, cab);
     mesh(cyl(0.05, 0.05, 0.25), gold, 0, 1.76, 0, cab);
     const cup = mesh(sph(0.22, 18, 12), gold, 0, 2.0, 0, cab); cup.scale.set(1, 1.1, 1);
-    cab.position.set(FL.x0 + 0.6, 0, 0.9); P.add(cab);
+    cab.position.set(FL.x0 + 0.6, 0, -1.25); P.add(cab);
 
-    // staircase up to floor 2 (back-left corner)
-    const steps = 12, rise = 5.2 / steps, run = (STAIR.z1 - STAIR.z0 - 0.3) / steps;
-    const stepMat = mat(0x9a6a48, { roughness: 0.7 });
-    for (let i = 0; i < steps; i++) {
-      const hgt = rise * (i + 1);
-      mesh(box(1.9, hgt, run), stepMat, (STAIR.x0 + STAIR.x1) / 2 + 0.05, hgt / 2, STAIR.z1 - 0.15 - run * (i + 0.5), P);
-      mesh(box(1.92, 0.04, run + 0.02), mat(0xe9d3b4), (STAIR.x0 + STAIR.x1) / 2 + 0.05, hgt + 0.02, STAIR.z1 - 0.15 - run * (i + 0.5), P);
+    // --- red banquette along the left wall with the two slogan mirrors ---
+    const bq = new THREE.Group(), redLeather = mat(RED, { roughness: 0.6 });
+    mesh(box(0.75, 0.42, 8.6), mat(0x46464a, { roughness: 0.9 }), 0, 0.21, 0, bq);
+    for (let k = 0; k < 6; k++) {
+      const zc = -4.3 + 0.72 + k * 1.43;
+      mesh(box(0.7, 0.12, 1.36), redLeather, 0.02, 0.48, zc, bq);
+      mesh(box(0.14, 0.5, 1.36), redLeather, -0.3, 0.86, zc, bq);
     }
-    const rail = mesh(box(0.08, 0.08, Math.hypot(5.2, STAIR.z1 - STAIR.z0)), mat(0x8e6c5a), STAIR.x1 + 0.02, 0.95 + 2.6, (STAIR.z0 + STAIR.z1) / 2, P);
-    rail.rotation.x = Math.atan2(5.2, STAIR.z1 - STAIR.z0 - 0.3);
-    for (let i = 0; i <= 4; i++) {
-      const t = i / 4, hgt = 5.2 * t;
-      mesh(box(0.06, 0.95, 0.06), mat(0x8e6c5a), STAIR.x1 + 0.02, hgt + 0.48, STAIR.z1 - 0.2 - (STAIR.z1 - STAIR.z0 - 0.4) * t, P);
-    }
-
-    // guest seating
-    function cafeTable(x, z, cupColors) {
-      const g = new THREE.Group();
-      mesh(cyl(0.55, 0.55, 0.06, 28), mat(0xe9d3b4, { roughness: 0.4 }), 0, 0.8, 0, g);
-      mesh(cyl(0.05, 0.05, 0.78, 10), woodDark, 0, 0.4, 0, g);
-      mesh(cyl(0.3, 0.32, 0.04, 20), woodDark, 0, 0.02, 0, g);
-      [0, 2.1, 4.2].forEach((ang, i) => {
-        const sx = Math.cos(ang) * 0.95, sz = Math.sin(ang) * 0.95;
-        mesh(cyl(0.24, 0.24, 0.08, 18), mat([0xef6a4c, 0x9b6bd6, 0xf4b740][i]), sx, 0.52, sz, g);
-        mesh(cyl(0.04, 0.04, 0.5, 8), woodDark, sx, 0.25, sz, g);
+    bq.position.set(FL.x0 + 0.4, 0, 4.3); P.add(bq);
+    function mirror(z, lines) {
+      const tex = canvasTex(768, 300, (ctx, w, h) => {
+        ctx.fillStyle = "#7a1219"; roundRect(ctx, 0, 0, w, h, 56); ctx.fill();
+        const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#b9bcc2"); g.addColorStop(0.5, "#7d8188"); g.addColorStop(1, "#5d6067");
+        ctx.fillStyle = g; roundRect(ctx, 16, 16, w - 32, h - 32, 42); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.beginPath(); ctx.moveTo(140, 16); ctx.lineTo(260, 16); ctx.lineTo(120, h - 16); ctx.lineTo(10, h - 16); ctx.fill();
+        ctx.fillStyle = "#f4f1ea"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.font = '600 22px "Be Vietnam Pro", sans-serif'; ctx.textAlign = "left"; ctx.fillText("dalgom coffee", 40, 44);
+        ctx.textAlign = "right"; ctx.font = '500 16px "Be Vietnam Pro", sans-serif'; ctx.fillText("61 Nguyen Hy Quang", w - 40, h - 36);
+        ctx.textAlign = "center"; ctx.font = '600 38px "Be Vietnam Pro", sans-serif';
+        lines.forEach((t, i) => ctx.fillText(t, w / 2, h / 2 - 44 + i * 46));
       });
-      cupColors.forEach((c, i) => mug(g, -0.18 + i * 0.32, 0.05 * (i ? -1 : 1), c, 0.92));
+      const m = plane(2.9, 1.13, tex, { transparent: true }); m.rotation.y = Math.PI / 2; m.position.set(FL.x0 + 0.03, 2.35, z); P.add(m);
+    }
+    mirror(2.0, ["HEY!", "LET'S TALK ABOUT", "COFFEE."]);
+    mirror(6.2, ["OOPS!", "YOU JUST MADE THE", "PLACE BRIGHTER!"]);
+    roundTable(P, -9.15, 1.0, 0.42); roundTable(P, -9.15, 6.3, 0.42);
+    chair(P, -8.3, 1.0, -9.15, 1.0, 0xbfbab3); chair(P, -8.3, 6.3, -9.15, 6.3, 0xbfbab3);
+
+    // --- red discs and convex mirrors on the wall, travertine columns ---
+    for (let c = 0; c < 2; c++) for (let r = 0; r < 4; r++) {
+      const x = 0.9 + c * 1.3, y = 1.75 + r * 0.62, red = (r + c) % 2 === 0;
+      const d = red ? mesh(cyl(0.24, 0.24, 0.06, 24), mat(RED, { roughness: 0.6 }), x, y, FL.z0 + 0.05, P)
+                    : mesh(sph(0.24, 20, 14), mat(0xd5d8dc, { metalness: 0.95, roughness: 0.08 }), x, y, FL.z0 + 0.02, P);
+      if (red) d.rotation.x = Math.PI / 2; else d.scale.z = 0.35;
+    }
+    [[-0.6, -2.2], [3.4, -2.2]].forEach(([x, z]) => mesh(cyl(0.36, 0.36, 5.0, 24), travertineMat, x, 2.5, z, P));
+
+    // --- lounge nook: fluted wall panel, armchairs, brushed-metal "dalgom..." sign ---
+    mesh(box(6.6, 3.6, 0.08), flutedMat, 7.5, 1.8, FL.z0 + 0.05, P);
+    mesh(box(6.8, 0.5, 0.9), mat(0x9a968f, { metalness: 0.55, roughness: 0.35 }), 7.5, 4.0, FL.z0 + 0.45, P);
+    const plaqueTex = canvasTex(1024, 128, (ctx, w, h) => {
+      ctx.fillStyle = "#4a4743"; ctx.font = 'italic 600 78px "Lora", Georgia, serif'; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("dalgom...", w / 2, h / 2 + 4);
+    });
+    const plaque = plane(4.2, 0.52, plaqueTex, { transparent: true }); plaque.position.set(7.5, 4.0, FL.z0 + 0.91); P.add(plaque);
+    function armchair(x, z) {
+      const g = new THREE.Group(), fab = mat(0xcdbca6, { roughness: 0.95 });
+      const seat = mesh(box(0.95, 0.42, 0.85), fab, 0, 0.26, 0, g);
+      mesh(box(0.95, 0.62, 0.2), fab, 0, 0.72, -0.34, g);
+      [-0.44, 0.44].forEach(ax => mesh(box(0.14, 0.32, 0.8), fab, ax, 0.6, 0.0, g));
+      mesh(box(0.8, 0.12, 0.7), mat(0xd9cab6), 0, 0.53, 0.06, g);
       g.position.set(x, 0, z); P.add(g);
     }
-    cafeTable(4.4, -3.4, [0xf4b740, 0x9b6bd6]);
-    cafeTable(8.1, -3.6, [0x6b3e22]);
-    cafeTable(4.8, 0.5, [0xd23a32, 0xf4b740]);
-    cafeTable(8.4, 0.9, [0x53c2ad]);
-    // pendant lamps over the guest tables
-    [[4.4, -3.4], [8.1, -3.6], [4.8, 0.5], [8.4, 0.9]].forEach(([x, z]) => {
-      mesh(cyl(0.01, 0.01, 1.5, 4), mat(0x1b1014), x, 4.25, z, P);
-      const shade = mesh(new THREE.ConeGeometry(0.32, 0.32, 20, 1, true), mat(0x2f6a66, { side: THREE.DoubleSide, roughness: 0.5 }), x, 3.42, z, P);
-      mesh(sph(0.09, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfff0c8, toneMapped: false }), x, 3.28, z, P);
-      halo(P, x, 3.2, z, 1.6, 1.6, 0xffc777, 0.55);
-      glowDecal(P, x, 0.02, z, 2.6, 2.6, 0xffb760, 0.22);
-    });
+    armchair(6.2, -4.7); armchair(8.8, -4.7);
+    roundTable(P, 7.5, -4.4, 0.36);
+    mug(P, 7.4, -4.4, 0x6b3e22, 0.86);
 
-    // coffee counter + approval stamp
-    const ctr = new THREE.Group();
-    mesh(box(5.6, 1.1, 1.1), mat(0x8a5a3c), 0, 0.55, 0, ctr);
-    mesh(box(5.8, 0.1, 1.3), mat(0xe9d3b4, { roughness: 0.4 }), 0, 1.15, 0, ctr);
-    for (let i = -2; i <= 2; i++) mesh(box(0.06, 0.9, 0.02), mat(0x6a4129), i * 1.05, 0.55, 0.56, ctr);
-    mesh(box(1.1, 0.75, 0.6), mat(0xb9b6bd, { metalness: 0.6, roughness: 0.3 }), -1.8, 1.58, -0.1, ctr);
-    mesh(box(1.12, 0.12, 0.62), mat(0x2b2b30), -1.8, 1.99, -0.1, ctr);
-    [-2.05, -1.55].forEach(x => mesh(cyl(0.07, 0.07, 0.18), mat(0x2b2b30), x, 1.32, 0.18, ctr));
-    mesh(cyl(0.42, 0.42, 0.05, 24), mat(0xf7ead6), 1.7, 1.23, 0, ctr);
-    mesh(cyl(0.3, 0.3, 0.22, 24), mat(0xf3c2c8), 1.7, 1.37, 0, ctr);
-    mesh(cyl(0.3, 0.3, 0.06, 24), mat(0xffffff), 1.7, 1.51, 0, ctr);
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, roughness: 0.05, depthWrite: false }));
-    dome.position.set(1.7, 1.24, 0); ctr.add(dome);
-    [-0.6, -0.25, 0.1].forEach((x, i) => { mesh(cyl(0.11, 0.09, 0.26, 14), mat(0xf7ead6), x, 1.33, 0.25, ctr); mesh(cyl(0.115, 0.115, 0.08, 14), mat([0xf4b740, 0x9b6bd6, 0xd23a32][i]), x, 1.33, 0.25, ctr); });
-    mesh(box(0.34, 0.1, 0.24), mat(0xd23a32), 0.75, 1.25, 0.2, ctr);
-    mesh(cyl(0.05, 0.05, 0.22), woodDark, 0.75, 1.41, 0.2, ctr);
-    mesh(sph(0.1, 12, 10), woodDark, 0.75, 1.56, 0.2, ctr);
-    ctr.position.set(0, 0, 8.6); P.add(ctr);
-
-    // review gate
-    const gate = new THREE.Group();
-    const gm = mat(0x8e6cc0, { roughness: 0.6 });
-    mesh(box(0.26, 2.9, 0.26), gm, -1.6, 1.45, 0, gate);
-    mesh(box(0.26, 2.9, 0.26), gm, 1.6, 1.45, 0, gate);
-    mesh(box(3.6, 0.3, 0.3), gm, 0, 3.0, 0, gate);
-    const signTex = canvasTex(512, 96, (ctx, w, h) => {
-      ctx.fillStyle = "#2a1c28"; roundRect(ctx, 0, 0, w, h, 18); ctx.fill();
-      ctx.fillStyle = "#e9d6ff"; ctx.font = '800 54px "Baloo 2", sans-serif'; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText("KIỂM DUYỆT ✓", w / 2, h / 2 + 4);
-    });
-    const sign = plane(2.6, 0.49, signTex, { transparent: true }); sign.position.set(0, 3.0, 0.16); gate.add(sign);
-    gate.position.set(0, 0, 4.0); P.add(gate);
-
-    rug(P, "event", -3.65, -3.3, 7.0, 4.2, "Nhóm Sự kiện");
-    rug(P, "community", -6.0, 3.9, 6.2, 4, "Nhóm Cộng đồng");
-    rug(P, "control", 0, 4.75, 3.9, 2.4, "");
-    plant(P, 10.2, -5.8, 1.1); plant(P, -10.2, 8.7, 1); plant(P, 10.3, 8.8, 0.85);
+    // --- tables in the main room ---
+    tableSet(P, -1.6, 2.6, [Math.PI * 0.5, Math.PI * 1.5]);
+    tableSet(P, 1.9, 3.4, [0.2, Math.PI * 0.9, Math.PI * 1.5], [0, 0xbfbab3, 0]);
+    tableSet(P, -2.6, 6.6, [Math.PI * 0.5, Math.PI * 1.5]);
+    tableSet(P, 7.6, 1.0, [Math.PI * 0.5, Math.PI], [0xbfbab3, 0]);
+    tableSet(P, 9.2, 4.2, [Math.PI, Math.PI * 1.5]);
+    plant(P, 10.3, -5.9, 0.9);
   })();
 
   /* ================= TẦNG 2 ================= */
@@ -837,7 +914,7 @@ h1 span { color: var(--honey); }
     [s1, s2, edge].forEach(m => { m.userData.noShadow = true; });
     const hole = mesh(box(STAIR.x1 - FL.x0 + 0.02, 0.31, STAIR.z1 - STAIR.z0 + 0.02), mat(0x120c16), (FL.x0 + STAIR.x1) / 2, -0.45, (STAIR.z0 + STAIR.z1) / 2, P);
     hole.userData.noShadow = true;
-    walls(P, 4.2, 0xcbb49a);
+    walls(P, 4.2, { color: 0xd8ccbd, wainMat: whiteTileMat(18, 1.1), wainH: 1.1 });
     [[FL.x1, FL.z1], [FL.x1, FL.z0], [FL.x0, FL.z1]].forEach(([x, z]) => mesh(box(0.45, 4.2, 0.45), plasterMat, x, 2.1, z, P));
     windowOnLeft(P, 5.6, 2.5);
     railing(P, [[STAIR.x1, STAIR.z0 + 0.1], [STAIR.x1, STAIR.z1], [FL.x0 + 0.1, STAIR.z1]]);
@@ -846,15 +923,14 @@ h1 span { color: var(--honey); }
     glow(P, 0x53c2ad, 0.5, 8, 6.5, 2.6, -3.6);
     glow(P, 0xa9cf5b, 0.5, 8, 6.5, 2.6, 3.6);
 
-    // studio neon
-    const neonTex = canvasTex(1024, 220, (ctx, w, h) => {
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.shadowColor = "#53c2ad"; ctx.shadowBlur = 34; ctx.fillStyle = "#c8fff3";
-      ctx.font = '120px "Jua", "Apple SD Gothic Neo", sans-serif';
-      ctx.fillText("달곰 STUDIO", w / 2, h / 2 + 6);
+    // brushed-metal studio sign, same language as the "dalgom..." plaque downstairs
+    mesh(box(5.2, 0.62, 0.12), mat(0x9a968f, { metalness: 0.55, roughness: 0.35 }), 6.4, 3.25, FL.z0 + 0.06, P);
+    const studioTex = canvasTex(1024, 128, (ctx, w, h) => {
+      ctx.fillStyle = "#3f3c38"; ctx.font = 'italic 600 80px "Lora", Georgia, serif'; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("dalgom studio", w / 2, h / 2 + 4);
     });
-    const neon = plane(5.0, 1.07, neonTex, { transparent: true }); neon.position.set(6.4, 3.05, FL.z0 + 0.02); P.add(neon);
-    halo(P, 6.4, 3.05, FL.z0 + 0.35, 7.5, 2.4, 0x53c2ad, 0.3);
+    const studio = plane(4.6, 0.58, studioTex, { transparent: true }); studio.position.set(6.4, 3.25, FL.z0 + 0.13); P.add(studio);
+    halo(P, 6.4, 3.25, FL.z0 + 0.4, 6.5, 2.0, 0xffe2b8, 0.15);
 
     // planning whiteboard (content from /ke-hoach-thang)
     const boardTex = canvasTex(1024, 560, (ctx, w, h) => {
@@ -880,18 +956,18 @@ h1 span { color: var(--honey); }
     board.position.set(-3.4, 2.55, FL.z0 + 0.13); P.add(board);
 
     // lounge corner
-    const sofaM = mat(0x6b4a7a, { roughness: 0.9 });
+    const sofaM = mat(0x8e1f26, { roughness: 0.75 });
     const sofa = new THREE.Group();
     mesh(box(2.8, 0.45, 1.0), sofaM, 0, 0.3, 0, sofa);
     mesh(box(2.8, 0.8, 0.28), sofaM, 0, 0.75, -0.42, sofa);
     mesh(box(0.28, 0.65, 1.0), sofaM, -1.4, 0.55, 0, sofa);
     mesh(box(0.28, 0.65, 1.0), sofaM, 1.4, 0.55, 0, sofa);
-    [-0.65, 0.65].forEach(x => { const c = mesh(box(1.2, 0.18, 0.8), mat(0x80609a), x, 0.6, 0.05, sofa); });
+    [-0.65, 0.65].forEach(x => { const c = mesh(box(1.2, 0.18, 0.8), mat(0xa3262e), x, 0.6, 0.05, sofa); });
     sofa.position.set(-5.6, 0, 6.6); P.add(sofa);
     mesh(cyl(0.6, 0.6, 0.08, 24), woodLight, -5.6, 0.48, 4.9, P);
     mesh(cyl(0.08, 0.1, 0.45, 10), woodDark, -5.6, 0.22, 4.9, P);
     mug(P, -5.8, 4.8, 0xf4b740, 0.6); mug(P, -5.35, 5.05, 0x9b6bd6, 0.6);
-    [[-8.3, 4.4, 0xf4b740], [-3.2, 4.2, 0x53c2ad]].forEach(([x, z, c]) => { const b = mesh(sph(0.6, 20, 14), mat(c, { roughness: 0.95 }), x, 0.38, z, P); b.scale.set(1, 0.62, 1); });
+    [[-8.3, 4.4, 0xe9e1d6], [-3.2, 4.2, 0x8e1f26]].forEach(([x, z, c]) => { const b = mesh(sph(0.6, 20, 14), mat(c, { roughness: 0.95 }), x, 0.38, z, P); b.scale.set(1, 0.62, 1); });
     // bookshelf
     const shelf = new THREE.Group();
     mesh(box(0.45, 2.4, 2.0), woodDark, 0, 1.2, 0, shelf);
@@ -904,7 +980,7 @@ h1 span { color: var(--honey); }
       }
     }
     shelf.position.set(FL.x0 + 0.3, 0, 2.2); P.add(shelf);
-    rug(P, "lead", -5.6, 5.6, 6.4, 4.6, "Góc nghỉ", false, "#6b4a7a");
+    rug(P, "lead", -5.6, 5.6, 6.4, 4.6, "Góc nghỉ", false, "#8e1f26");
 
     rug(P, "lead", -1.2, -0.1, 4.6, 4.6, "", true);
     rug(P, "content", 6.5, -3.3, 7.4, 4.2, "Nhóm Nội dung");
@@ -1020,6 +1096,7 @@ h1 span { color: var(--honey); }
     const P = FLOOR_GROUP[a.floor];
     const actor = a.human ? makeHuman() : makeBear(a);
     actor.group.position.set(a.x, 0, a.z);
+    actor.group.rotation.y = a.rot || 0;
     actor.phase = rand() * Math.PI * 2;
     actor.active = 0; actor.jump = 0;
     P.add(actor.group);
@@ -1043,20 +1120,49 @@ h1 span { color: var(--honey); }
     mesh(cyl(0.015, 0.015, 0.5, 6), woodDark, 0.65, 1.12, -0.35, t);
     mesh(box(0.28, 0.16, 0.01), mat(0xf4b740), 0.79, 1.28, -0.35, t);
 
-    const e = at("esport"); desk(e, 1.9, 0.9);
-    [-0.45, 0.45].forEach(x => { mesh(box(0.8, 0.5, 0.05), mat(0x1c1c22), x, 1.25, -0.25, e); mesh(box(0.08, 0.3, 0.08), mat(0x1c1c22), x, 1.0, -0.25, e); });
-    mesh(box(1.9, 0.03, 0.03), new THREE.MeshBasicMaterial({ color: 0xff4a3a, toneMapped: false }), 0, 0.77, 0.45, e);
-    mesh(box(0.7, 0.03, 0.22), mat(0x2b2b30), 0, 0.89, 0.12, e);
-    mug(e, 0.75, 0.2, 0xd23a32);
+    // F1 bears sit at the café's own red-pedestal tables
+    const eT = roundTable(F1, BY_ID.esport.x, BY_ID.esport.z + 1.0);
+    mesh(box(0.24, 0.06, 0.13), mat(0x1c1c22), -0.1, 0.81, 0.05, eT);
+    [-0.2, 0.0].forEach(x => mesh(sph(0.05, 8, 6), mat(0x1c1c22), x, 0.82, 0.05, eT));
+    const ph = mesh(box(0.14, 0.24, 0.02), mat(0x1c1c22), 0.18, 0.9, -0.2, eT); ph.rotation.x = -0.35;
+    const phs = plane(0.12, 0.2, null, { color: 0x8a3dff }); phs.position.set(0.18, 0.9, -0.188); phs.rotation.x = -0.35; eT.add(phs);
+    mesh(cyl(0.06, 0.05, 0.18, 12), mat(0xffffff, { transparent: true, opacity: 0.45, roughness: 0.1 }), 0.3, 0.87, 0.2, eT);
+    mesh(cyl(0.05, 0.045, 0.12, 12), mat(0x6b3e22), 0.3, 0.84, 0.2, eT);
+    chair(F1, BY_ID.esport.x + 0.85, BY_ID.esport.z + 1.0, BY_ID.esport.x, BY_ID.esport.z + 1.0);
 
-    const k = at("kpop"); desk(k, 1.9, 0.9);
-    mesh(cyl(0.26, 0.26, 0.2, 20), mat(0xf6d6ff), -0.45, 0.97, 0, k);
-    mesh(cyl(0.27, 0.27, 0.04, 20), mat(0x9b6bd6), -0.45, 1.06, 0, k);
-    mesh(cyl(0.015, 0.015, 0.14, 6), mat(0xf7ead6), -0.45, 1.15, 0, k);
-    mesh(sph(0.03, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffc04a, toneMapped: false }), -0.45, 1.24, 0, k);
-    mesh(cyl(0.1, 0.08, 0.3, 14), mat(0xf7ead6), 0.35, 1.02, 0.05, k);
-    mesh(cyl(0.105, 0.09, 0.14, 14), mat(0x9b6bd6), 0.35, 1.0, 0.05, k);
-    [0xf29ac8, 0x9fd0ff, 0xf4b740].forEach((c, i) => { const p = mesh(box(0.14, 0.01, 0.2), mat(c), 0.7 - i * 0.05, 0.88 + i * 0.012, -0.2 + i * 0.05, k); p.rotation.y = i * 0.3; });
+    const k = roundTable(F1, BY_ID.kpop.x, BY_ID.kpop.z + 1.0);
+    mesh(cyl(0.2, 0.2, 0.16, 20), mat(0xf6d6ff), -0.15, 0.86, 0, k);
+    mesh(cyl(0.21, 0.21, 0.03, 20), mat(0x9b6bd6), -0.15, 0.94, 0, k);
+    mesh(cyl(0.012, 0.012, 0.12, 6), mat(0xf7ead6), -0.15, 1.01, 0, k);
+    mesh(sph(0.03, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffc04a, toneMapped: false }), -0.15, 1.09, 0, k);
+    mesh(cyl(0.08, 0.065, 0.24, 14), mat(0xf7ead6), 0.22, 0.9, 0.08, k);
+    mesh(cyl(0.085, 0.07, 0.11, 14), mat(0x9b6bd6), 0.22, 0.88, 0.08, k);
+    [0xf29ac8, 0x9fd0ff, 0xf4b740].forEach((c, i) => { const p = mesh(box(0.12, 0.01, 0.17), mat(c), 0.1 + i * 0.05, 0.785 + i * 0.01, -0.25, k); p.rotation.y = i * 0.3; });
+    chair(F1, BY_ID.kpop.x + 0.85, BY_ID.kpop.z + 1.0, BY_ID.kpop.x, BY_ID.kpop.z + 1.0, 0xbfbab3);
+
+    const tp = new THREE.Group(); tp.position.set(BY_ID.truc.x + 1.15, 0, BY_ID.truc.z); tp.rotation.y = Math.PI / 2; F1.add(tp);
+    roundTable(tp, 0, 0, 0.45);
+    const lp = new THREE.Group(); lp.position.set(0, -0.08, 0.05); tp.add(lp); laptop(lp, 0, 0, 0x2b3a55);
+    mesh(box(0.1, 0.18, 0.02), mat(0x1c1c22), 0.28, 0.82, 0.1, tp);
+    mug(tp, -0.28, 0.15, 0x76a7f0, 0.87);
+
+    // review sandwich sign next to Gấu Kiểm Duyệt
+    const signTex = canvasTex(256, 320, (ctx, w, h) => {
+      ctx.fillStyle = "#2a1c28"; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "#c39af0"; ctx.lineWidth = 8; ctx.strokeRect(10, 10, w - 20, h - 20);
+      ctx.fillStyle = "#e9d6ff"; ctx.textAlign = "center"; ctx.font = '800 46px "Baloo 2", sans-serif';
+      ctx.fillText("KIỂM", w / 2, 120); ctx.fillText("DUYỆT", w / 2, 172);
+      ctx.font = '800 80px "Baloo 2", sans-serif'; ctx.fillStyle = "#a9cf5b"; ctx.fillText("✓", w / 2, 262);
+    });
+    const ks = new THREE.Group();
+    [-1, 1].forEach(sg => {
+      const b = new THREE.Group();
+      mesh(box(0.6, 0.85, 0.04), mat(0x2a1c28), 0, 0, 0, b);
+      const f = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.76), new THREE.MeshBasicMaterial({ map: signTex, toneMapped: false }));
+      f.position.z = 0.025 * sg; if (sg < 0) f.rotation.y = Math.PI; b.add(f);
+      b.position.set(0, 0.43, 0.15 * sg); b.rotation.x = 0.3 * sg; ks.add(b);
+    });
+    ks.position.set(BY_ID.kiem.x + 1.1, 0, BY_ID.kiem.z + 0.2); ks.rotation.y = -0.4; F1.add(ks);
 
     const v = at("viet"); desk(v, 1.9, 0.9);
     const lid = laptop(v, 0, 0, 0x3b3440);
@@ -1088,10 +1194,6 @@ h1 span { color: var(--honey); }
     art.position.set(0, 1.55, 0.08); art.castShadow = true; easel.add(art);
     easel.position.set(1.45, 0, -0.5); easel.rotation.y = -0.55; h.add(easel);
 
-    const tp = at("truc"); desk(tp, 1.9, 0.9);
-    laptop(tp, -0.35, 0, 0x2b3a55);
-    mesh(box(0.2, 0.34, 0.03), mat(0x1c1c22), 0.55, 1.05, -0.05, tp);
-    mug(tp, 0.2, 0.25, 0x76a7f0);
     const bubbleTex = (fill, draw) => canvasTex(256, 200, (ctx, w, hh) => {
       ctx.fillStyle = fill; roundRect(ctx, 10, 10, w - 20, hh - 60, 44); ctx.fill();
       ctx.beginPath(); ctx.moveTo(60, hh - 52); ctx.lineTo(40, hh - 10); ctx.lineTo(110, hh - 52); ctx.fill();
@@ -1155,12 +1257,12 @@ h1 span { color: var(--honey); }
 
     // sidewalks (terracotta tiles) and road
     const paveTex = (rx, ry) => canvasTex(256, 256, (ctx, w, h) => {
-      ctx.fillStyle = "#4e403c"; ctx.fillRect(0, 0, w, h);
-      const n = 4, s = w / n;
-      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-        const t = 0.82 + rand() * 0.28;
-        ctx.fillStyle = `rgb(${Math.round(140 * t)},${Math.round(88 * t)},${Math.round(72 * t)})`;
-        ctx.fillRect(i * s + 3, j * s + 3, s - 6, s - 6);
+      ctx.fillStyle = "#5c5a58"; ctx.fillRect(0, 0, w, h);
+      const rows = 8, bh = h / rows, bw = w / 2;
+      for (let r = 0; r < rows; r++) for (let c = -1; c < 3; c++) {
+        const t = 0.8 + rand() * 0.3, v = Math.round(150 * t);
+        ctx.fillStyle = `rgb(${v},${v},${v + 4})`;
+        ctx.fillRect(c * bw + (r % 2) * bw / 2 + 2, r * bh + 2, bw - 4, bh - 4);
       }
     }, { static: true, repeat: [rx, ry] });
     mesh(box(64, 0.1, ROAD.z0 - 9.6), mat(0xffffff, { map: paveTex(32, 2.2), roughness: 0.9 }), 0, -0.1, (9.6 + ROAD.z0) / 2, S);
@@ -1174,57 +1276,104 @@ h1 span { color: var(--honey); }
     for (let x = -30; x <= 30; x += 3.4) mesh(box(1.7, 0.02, 0.13), mat(0xe9e4d8), x, -0.13, (ROAD.z0 + ROAD.z1) / 2, S).castShadow = false;
     [ROAD.z0, ROAD.z1].forEach(z => { mesh(box(64, 0.18, 0.24), mat(0xa39b92), 0, -0.06, z, S).castShadow = false; });
 
-    // café façade: pillars, beam, blade sign, house number
-    [[FL.x0, FL.z1], [FL.x1, FL.z1], [FL.x1, FL.z0]].forEach(([x, z]) => mesh(box(0.5, 5.0, 0.5), plasterMat, x, 2.5, z, S));
-    mesh(box(fw + 0.5, 0.42, 0.5), plasterMat, 0, 4.79, FL.z1, S);
-    mesh(box(0.5, 0.42, fd + 0.5), plasterMat, FL.x1, 4.79, fcz, S);
-    mesh(box(fw + 0.4, 0.14, 0.6), mat(0x3a2418), 0, 0.02, FL.z1 + 0.05, S);
-    const bladeTex = canvasTex(160, 512, (ctx, w, h) => {
-      ctx.fillStyle = "#2a1608"; ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = "#f4b740"; ctx.lineWidth = 6; ctx.strokeRect(8, 8, w - 16, h - 16);
+    // café façade after the real storefront: grey stucco, burgundy awnings with LED edge,
+    // lit "dalgom coffee" letters, black-framed glazing, white-tile benches with red cushions
+    const stucco = mat(0xa9a49c, { roughness: 0.95 });
+    [[FL.x0, FL.z1], [FL.x1, FL.z1], [FL.x1, FL.z0]].forEach(([x, z]) => mesh(box(0.55, 5.0, 0.55), stucco, x, 2.5, z, S));
+    mesh(box(fw + 0.55, 0.9, 0.55), stucco, 0, 4.6, FL.z1, S);
+    mesh(box(0.55, 0.9, fd + 0.55), stucco, FL.x1, 4.6, fcz, S);
+    [[-1.0, 0.8], [3.4, 0.8]].forEach(([x, w]) => mesh(box(w, 4.15, 0.3), stucco, x, 2.07, FL.z1, S));
+    [[-5.9, 9.0], [7.1, 6.6]].forEach(([x, w]) => mesh(box(w, 0.55, 0.3), stucco, x, 0.27, FL.z1, S));
+    const lettersTex = canvasTex(1024, 150, (ctx, w, h) => {
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.shadowColor = "#f4b740"; ctx.shadowBlur = 16; ctx.fillStyle = "#ffd98a";
-      ctx.font = '78px "Jua", "Apple SD Gothic Neo", sans-serif';
-      ctx.fillText("달", w / 2, 72); ctx.fillText("곰", w / 2, 156);
-      ctx.shadowBlur = 0; ctx.fillStyle = "#c98a5a";
-      ctx.beginPath(); ctx.arc(w / 2, 250, 34, 0, 7); ctx.fill();
-      ctx.beginPath(); ctx.arc(w / 2 - 28, 222, 13, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(w / 2 + 28, 222, 13, 0, 7); ctx.fill();
-      ctx.fillStyle = "#2a1608"; [[-12, 246], [12, 246]].forEach(([dx, y]) => { ctx.beginPath(); ctx.arc(w / 2 + dx, y, 4, 0, 7); ctx.fill(); });
-      ctx.fillStyle = "#f7ead6"; ctx.font = '800 40px "Baloo 2", sans-serif';
-      "COFFEE".split("").forEach((ch, i) => ctx.fillText(ch, w / 2, 316 + i * 32));
+      ctx.shadowColor = "rgba(255,240,215,.9)"; ctx.shadowBlur = 18; ctx.fillStyle = "#fffaf0";
+      ctx.font = 'italic 600 104px "Lora", Georgia, serif';
+      ctx.fillText("dalgom coffee", w / 2, h / 2 + 4);
     });
-    const bladeMat = new THREE.MeshBasicMaterial({ map: bladeTex, toneMapped: false });
-    const bladeSide = mat(0x2a1608);
-    const blade = new THREE.Mesh(box(0.16, 3.0, 0.94), [bladeMat, bladeMat, bladeSide, bladeSide, bladeSide, bladeSide]);
-    blade.position.set(FL.x1 + 0.9, 3.0, FL.z1 + 0.1); S.add(blade);
-    mesh(box(0.7, 0.07, 0.07), mat(0x2b2b30), FL.x1 + 0.55, 4.45, FL.z1 + 0.1, S);
-    mesh(box(0.7, 0.07, 0.07), mat(0x2b2b30), FL.x1 + 0.55, 1.6, FL.z1 + 0.1, S);
-    halo(S, FL.x1 + 1.2, 3.0, FL.z1 + 0.1, 2.6, 4.2, 0xf4a83a, 0.35);
+    const letters = plane(5.4, 0.8, lettersTex, { transparent: true }); letters.position.set(6.0, 4.6, FL.z1 + 0.29); S.add(letters);
+    halo(S, 6.0, 4.6, FL.z1 + 0.5, 7, 1.6, 0xfff0d8, 0.2);
+    const frameMat = mat(0x1b1b1d, { roughness: 0.4 });
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0xcfe0ea, transparent: true, opacity: 0.08, roughness: 0.05, metalness: 0.1, depthWrite: false });
+    function glazing(x0, x1, y0, mid) {
+      const w = x1 - x0, cx = (x0 + x1) / 2, y1 = 4.15, h = y1 - y0, z = FL.z1;
+      [[cx, y0, w, 0.07], [cx, y1, w, 0.07]].forEach(([x, y, ww, hh]) => mesh(box(ww, hh, 0.08), frameMat, x, y, z, S));
+      [x0, x1].concat(mid ? [cx] : []).forEach(x => mesh(box(0.07, h, 0.08), frameMat, x, y0 + h / 2, z, S));
+      const gl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), glassMat); gl.position.set(cx, y0 + h / 2, z); S.add(gl);
+    }
+    glazing(-10.4, -1.4, 0.55, false);
+    glazing(-0.6, 3.0, 0.02, true);
+    glazing(3.8, 10.45, 0.55, false);
+    const sloganTex = canvasTex(512, 300, (ctx, w, h) => {
+      ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.font = '500 64px "Be Vietnam Pro", sans-serif';
+      ["Coffee.", "Culture.", "Conversation."].forEach((t, i) => ctx.fillText(t, 10, 80 + i * 82));
+    });
+    const slogan = plane(2.6, 1.52, sloganTex, { transparent: true }); slogan.position.set(-8.3, 2.3, FL.z1 + 0.02); S.add(slogan);
+    // generic polaroids taped on the glass (no idol photos)
+    [[-3.2, 3.2, 0.12, 0xf29ac8], [-2.4, 2.6, -0.08, 0x9fd0ff], [1.2, 2.9, 0.05, 0x2a2a30], [5.2, 3.1, -0.1, 0xf4b740], [6.1, 2.5, 0.08, 0x8e1f26]].forEach(([x, y, r, c]) => {
+      const t = canvasTex(120, 150, (ctx, w, h) => {
+        ctx.fillStyle = "#f6f3ee"; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = hex(c); ctx.fillRect(10, 10, w - 20, h - 46);
+        ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.arc(w / 2, 58, 22, 0, 7); ctx.fill();
+      }, { static: true });
+      const p = plane(0.5, 0.62, t); p.position.set(x, y, FL.z1 + 0.03); p.rotation.z = r; S.add(p);
+    });
+    // burgundy awnings with a white LED edge
+    function awning(x0, x1, y) {
+      const w = x1 - x0, cx = (x0 + x1) / 2, depth = 0.95, tilt = 0.3;
+      const cloth = new THREE.MeshLambertMaterial({ color: 0x4a1017 });
+      const a = mesh(box(w, 0.05, depth), cloth, cx, y - Math.sin(tilt) * depth / 2, FL.z1 + 0.3 + Math.cos(tilt) * depth / 2, S); a.rotation.x = tilt;
+      const fz = FL.z1 + 0.3 + Math.cos(tilt) * depth, fy = y - Math.sin(tilt) * depth;
+      mesh(box(w, 0.24, 0.04), cloth, cx, fy - 0.12, fz, S);
+      mesh(box(w, 0.03, 0.03), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), cx, fy - 0.25, fz - 0.03, S);
+      mesh(box(w + 0.1, 0.1, 0.12), mat(0xdcdcdc, { metalness: 0.6 }), cx, y + 0.02, FL.z1 + 0.32, S);
+      glowDecal(S, cx, -0.03, fz + 0.6, w, 2.4, 0xfff4e6, 0.18);
+    }
+    awning(-10.6, -1.0, 4.12);
+    awning(-0.4, 10.6, 3.95);
+    // white-tile window benches with red cushions, small round tables, door steps
+    function bench(x0, x1) {
+      const w = x1 - x0, cx = (x0 + x1) / 2;
+      mesh(box(w, 0.45, 0.5), whiteTileMat(w * 2, 0.9), cx, 0.17, FL.z1 + 0.42, S);
+      const n = Math.max(2, Math.round(w / 1.6));
+      for (let k = 0; k < n; k++) mesh(box(w / n - 0.12, 0.08, 0.42), mat(RED, { roughness: 0.6 }), x0 + (k + 0.5) * w / n, 0.44, FL.z1 + 0.42, S);
+      for (let k = 1; k < n; k += 2) {
+        const x = x0 + k * w / n;
+        mesh(cyl(0.025, 0.025, 0.55, 6), steelMat, x, 0.3, FL.z1 + 0.9, S);
+        mesh(cyl(0.18, 0.18, 0.03, 16), steelMat, x, 0.6, FL.z1 + 0.9, S);
+      }
+    }
+    bench(-10.2, -1.7); bench(4.0, 10.2);
+    mesh(box(3.6, 0.16, 0.55), mat(0x1c1c1f, { roughness: 0.2, metalness: 0.2 }), 1.2, -0.02, FL.z1 + 0.35, S);
+    mesh(box(3.6, 0.1, 0.45), whiteTileMat(7, 0.2), 1.2, -0.07, FL.z1 + 0.8, S);
+    [[-1.05, 0xa09a92], [3.45, 0xa09a92]].forEach(([x, c]) => {
+      mesh(box(0.6, 0.6, 0.6), mat(c, { roughness: 0.95 }), x, 0.25, FL.z1 + 0.55, S);
+      [[0, 0.82, 0, 0.36], [0.18, 1.05, 0.05, 0.26], [-0.16, 1.0, -0.06, 0.28]].forEach(([px, py, pz, r]) => mesh(sph(r, 12, 10), mat(0x4e8a48), x + px, py, FL.z1 + 0.55 + pz, S));
+    });
+    [[-10.95, 10.35], [10.95, 10.35]].forEach(([x, z]) => {
+      mesh(cyl(0.3, 0.22, 0.6, 14), mat(0x8a5a3c), x, 0.25, z, S);
+      mesh(cyl(0.05, 0.06, 1.2, 8), mat(0x5a4030), x, 1.1, z, S);
+      [[0, 1.85, 0, 0.45], [0.25, 1.6, 0.1, 0.3], [-0.22, 2.1, -0.05, 0.3]].forEach(([px, py, pz, r]) => mesh(sph(r, 12, 10), mat(0x5d8a50), x + px, py, z + pz, S));
+    });
+    // wall sconces and the small lightbox sign
+    [[-1.0], [3.4], [-10.6], [10.6]].forEach(([x]) => {
+      mesh(box(0.14, 0.32, 0.12), mat(0x161618), x, 3.2, FL.z1 + 0.33, S);
+      halo(S, x, 3.45, FL.z1 + 0.4, 0.5, 0.9, 0xffd9a0, 0.6);
+      halo(S, x, 2.9, FL.z1 + 0.4, 0.5, 0.9, 0xffd9a0, 0.6);
+    });
+    const boxTex = canvasTex(160, 220, (ctx, w, h) => {
+      ctx.fillStyle = "#f7f3ea"; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#3a3633"; ctx.font = 'italic 600 26px "Lora", Georgia, serif'; ctx.textAlign = "center"; ctx.fillText("dalgom coffee", w / 2, 40);
+      ctx.fillStyle = "#8e1f26"; ctx.fillRect(28, 64, w - 56, h - 92);
+    });
+    const lb = plane(0.55, 0.76, boxTex); lb.position.set(-10.55, 2.3, FL.z1 + 0.29); S.add(lb);
+    halo(S, -10.55, 2.3, FL.z1 + 0.45, 1.2, 1.4, 0xfff4e0, 0.35);
     const numTex = canvasTex(128, 96, (ctx, w, h) => {
       ctx.fillStyle = "#1f4fa0"; roundRect(ctx, 0, 0, w, h, 10); ctx.fill();
       ctx.strokeStyle = "#fff"; ctx.lineWidth = 4; roundRect(ctx, 7, 7, w - 14, h - 14, 7); ctx.stroke();
       ctx.fillStyle = "#fff"; ctx.font = '800 54px "Baloo 2", sans-serif'; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("61", w / 2, h / 2 + 3);
     });
-    const num = plane(0.5, 0.38, numTex); num.position.set(FL.x1 - 0.05, 2.5, FL.z1 + 0.26); S.add(num);
-    glowDecal(S, -1, -0.03, 11.4, 26, 4.6, 0xffb760, 0.22);
-
-    // A-frame chalk menu (no prices: menu still to be confirmed)
-    const chalk = canvasTex(256, 320, (ctx, w, h) => {
-      ctx.fillStyle = "#23302b"; ctx.fillRect(0, 0, w, h);
-      ctx.textAlign = "center"; ctx.fillStyle = "#ffd98a"; ctx.font = '56px "Jua", sans-serif'; ctx.fillText("달곰", w / 2, 70);
-      ctx.fillStyle = "#f7ead6"; ctx.font = '800 34px "Baloo 2", sans-serif'; ctx.fillText("MENU", w / 2, 112);
-      ctx.font = '500 26px "Be Vietnam Pro", sans-serif';
-      ["cà phê", "trà", "bánh ngọt", "7:00 – 23:00"].forEach((t, i) => ctx.fillText(t, w / 2, 168 + i * 38));
-    });
-    const aframe = new THREE.Group();
-    [-1, 1].forEach(sgn => {
-      const b = new THREE.Group();
-      mesh(box(0.72, 1.0, 0.04), woodDark, 0, 0, 0, b);
-      const face = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.86), new THREE.MeshStandardMaterial({ map: chalk, roughness: 0.9 }));
-      face.position.z = 0.025 * sgn; if (sgn < 0) face.rotation.y = Math.PI; b.add(face);
-      b.position.set(0, 0.5, 0.17 * sgn); b.rotation.x = 0.33 * sgn; aframe.add(b);
-    });
-    aframe.position.set(3.4, -0.05, 10.6); aframe.rotation.y = -0.25; S.add(aframe);
+    const num = plane(0.45, 0.34, numTex); num.position.set(3.4, 2.55, FL.z1 + 0.16); S.add(num);
+    glowDecal(S, -1, -0.03, 11.4, 26, 4.6, 0xffb760, 0.2);
 
     // neighbouring nhà ống
     function facadeTex(cols, rows) {
@@ -1281,10 +1430,10 @@ h1 span { color: var(--honey); }
       if (storeys === 1) [0.25, 0.5, 0.75].forEach(t => mesh(sph(0.35, 10, 8), mat(0x4f8a4b), x0 + w * t, H + 0.2, z1 - 1.0, g));
       g.traverse(o => { if (o.isMesh) o.castShadow = false; });
     }
-    tubeHouse(-18.0, -11.55, 9.5, 2, 0xc99d52, ["PHỞ BÒ", "#b5332e"]);
+    tubeHouse(-18.0, -11.55, 9.5, 2, 0x2f6b66, ["PHỞ BÒ", "#b5332e"]);
     tubeHouse(-24.4, -18.1, 9.5, 3, 0x86a08d, ["SỬA XE", "#2f5f9e"]);
     tubeHouse(-31.6, -24.5, 9.5, 2, 0xb98577, ["BÁNH MÌ", "#c9821c"]);
-    tubeHouse(14.2, 22.2, 9.5, 1, 0x9c8a78, ["TẠP HOÁ", "#2f7d4f"]);
+    tubeHouse(14.2, 22.2, 9.5, 1, 0xd9d4ca, ["TẠP HOÁ", "#2f7d4f"]);
     tubeHouse(22.4, 31.6, 9.5, 1, 0x7f7592, null);
     // back row of the block
     [[-31.6, -20, 11, 0x4e4a66], [-20, -8, 14, 0x5a4652], [-8, 4, 10, 0x46525e], [4, 16, 13, 0x5e4e44], [16, 31.6, 11, 0x4c445e]].forEach(([x0, x1, h, c]) => {
@@ -1476,11 +1625,12 @@ h1 span { color: var(--honey); }
     tagsEl.appendChild(b); tagEls[a.id] = b;
   });
   const PROP_TAGS = [
-    [1, "Màn hình xem chung", -3.6, 4.45, FL.z0 + 0.2],
-    [1, "Tủ trưng bày", FL.x0 + 0.6, 3.25, 0.9],
-    [1, "Quầy pha chế", 2.4, 1.6, 9.1],
-    [1, "Khu khách ngồi", 6.4, 1.4, -1.4],
-    [1, "Cầu thang lên tầng 2", -9.9, 5.6, -4.2],
+    [1, "Màn hình xem chung", -4.0, 4.75, FL.z0 + 0.3],
+    [1, "Quầy bar", -1.9, 1.55, -3.9],
+    [1, "Cầu thang xoắn lên tầng 2", -9.6, 6.0, -4.3],
+    [1, "Tủ trưng bày", FL.x0 + 0.6, 3.25, -1.25],
+    [1, "Ghế băng đỏ", FL.x0 + 0.4, 3.4, 7.6],
+    [1, "Góc ghế bành", 7.5, 4.75, -4.0],
     [2, "Bảng kế hoạch tháng", -3.4, 4.3, FL.z0 + 0.2],
     [2, "Góc nghỉ", -5.6, 1.7, 6.6]
   ].map(([floor, text, x, y, z]) => { const d = document.createElement("div"); d.className = "tag prop"; d.textContent = text; tagsEl.appendChild(d); return { el: d, floor, pos: new THREE.Vector3(x, y, z) }; });

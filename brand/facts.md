@@ -12,7 +12,7 @@
 | Tagline | **달콤한 하루** (dịch: "Một ngày ngọt ngào") |
 | Định vị trên page | *eSport, K-pop event coffee* · "coffee & chill" |
 | Loại hình (Facebook) | Quán cà phê · Internet cafe · Tiệm bánh |
-| Địa chỉ | 61 Nguyễn Hy Quang, Ô Chợ Dừa, Đống Đa, Hà Nội |
+| Địa chỉ | 61 Nguyễn Hy Quang, Ô Chợ Dừa, Đống Đa, Hà Nội (khớp với chữ in trên gương trong quán) |
 | Giờ mở cửa | 7:00 – 23:00, mỗi ngày |
 | Facebook | facebook.com/profile.php?id=61565981614788 (khoảng 2.690 lượt thích, 3,7K người theo dõi) |
 | Instagram | @dalgom.coffee |
@@ -24,14 +24,20 @@
 - **Viewing party CKTG (Worlds) 2025**: báo chí ghi nhận Dalgom Coffee là một trong các điểm xem chung **chật kín người** tại Hà Nội trong trận chung kết T1 vs IG; quán cũng là một trong các **đơn vị đồng hành** của viewing party tứ kết tại Grand Plaza.
 - Câu chuyện khách kể trên Threads: một bạn fan T1 "trốn ra cafe khóc" sau trận thua, **chủ quán thấy là fan T1 nên tặng bánh**. Đây là chất "người nhà" của quán: chủ quán cũng là fan, hiểu fan.
 
+## Không gian quán (theo ảnh thiết kế chủ quán gửi, 09/11/2026)
+
+- **Mặt tiền:** tường xám, hai mái che đỏ đô có viền đèn LED, chữ phát sáng "dalgom coffee" (serif nghiêng, viết thường), cửa kính lớn in "Coffee. Culture. Conversation.", băng ghế ốp gạch trắng nệm đỏ ngoài cửa sổ, bậc cửa đá đen, chậu cây, đèn tường đen.
+- **Tầng 1:** sàn terrazzo trắng, tường kem, ốp gạch trắng ô vuông. Quầy bar trắng bo tròn mặt đen, 3 ghế bar nhung đỏ; sau quầy là máy pha, máy xay, bồn rửa inox. Màn hình xem chung trong khung gỗ tối, hai bên là kệ đỏ đựng túi cà phê.
+- **Chỗ ngồi:** ghế băng nệm đỏ dọc tường với hai gương viền đỏ có chữ; bàn tròn mặt kim loại chân đỏ, ghế gỗ khung sắt, vài ghế bọc nỉ xám; góc ghế bành có vách ốp lam dọc và biển kim loại "dalgom...".
+- **Chi tiết khác:** cầu thang xoắn lan can sắt trắng hoa văn, cột tròn đá travertine, mảng đĩa đỏ xen gương cầu trên tường, poster dán trên kính mặt tiền.
+
 ## [CẦN XÁC NHẬN] Chưa có dữ liệu
 
 - [ ] Menu đồ uống, bánh và **giá** (quán có mảng bakery)
-- [ ] Số nhà: một nguồn ghi **169** Nguyễn Hy Quang, Facebook ghi **61**. Cần chốt.
 - [ ] Số điện thoại, hotline đặt chỗ
 - [ ] Sức chứa (số ghế), có phòng riêng hay màn chiếu không
 - [ ] Mảng "internet cafe": có máy PC chơi game, wifi mạnh, ổ cắm không
-- [ ] Bảng màu, font và logo chính thức
+- [ ] File logo và font chính thức (đã có hướng màu và kiểu chữ từ ảnh thiết kế, xem mục Không gian quán)
 - [ ] Chính sách cupsleeve / sự kiện sinh nhật idol (phí thuê, đặt cọc)
 - [ ] Ngân sách quảng cáo hằng tháng
 - [ ] Ứng dụng giao hàng (GrabFood / ShopeeFood / BeFood?)
