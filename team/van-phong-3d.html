@@ -296,7 +296,7 @@ h1 span { color: var(--honey); }
       duties: ["Tra sinh nhật idol, comeback, kỷ niệm debut", "Thiết kế gói cupsleeve, birthday cafe cho fanclub", "Đặt tên đồ uống theo idol, luôn credit ban tổ chức"],
       output: "Gói sự kiện fan" },
     { id: "truc", floor: 1, name: "Gấu Trực Page", emoji: "💬", slug: "gau-truc-page", team: "community",
-      role: "Community manager", x: 0.6, z: -5.6, fur: 0x9a6644, scarf: 0x76a7f0, acc: "phone",
+      role: "Community manager", x: -9.9, z: 3.6, rot: Math.PI / 2, fur: 0x9a6644, scarf: 0x76a7f0, acc: "phone",
       duties: ["Trả lời bình luận, inbox theo giọng nhà Gấu", "Xử lý review tiêu cực theo khung C.A.R.E.", "Gắn mức báo động xanh, vàng, đỏ"],
       output: "Câu trả lời, mức báo động" },
     { id: "kiem", floor: 1, name: "Gấu Kiểm Duyệt", emoji: "🛡️", slug: "gau-kiem-duyet", team: "control",
@@ -415,7 +415,7 @@ h1 span { color: var(--honey); }
   scene.fog = new THREE.Fog(0x2a1d36, 85, 170);
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 300);
-  const VIEW_DIR = new THREE.Vector3(-15, 16, 21).normalize();
+  const VIEW_DIR = new THREE.Vector3(0, 19, 21).normalize();
   let homeDist = 34;
 
   const controls = new THREE.OrbitControls(camera, canvas);
@@ -506,7 +506,7 @@ h1 span { color: var(--honey); }
   /* ================= ROOM SHELLS ================= */
   const FL = { x0: -11, x1: 11, z0: -6.5, z1: 9.5 };
   const fw = FL.x1 - FL.x0, fd = FL.z1 - FL.z0, fcz = (FL.z0 + FL.z1) / 2;
-  const STAIR = { x0: 8.0, x1: 11, z0: -1.1, z1: 1.9 };
+  const STAIR = { x0: 7.3, x1: 11, z0: -1.55, z1: 1.75 };
   // the left bay is set back from the street line, leaving an outdoor sân in front of its window
   const RECESS = { x1: 1.0, z: 6.0 };
 
@@ -585,12 +585,15 @@ h1 span { color: var(--honey); }
     const wallMat = mat(o.color, { roughness: 0.92 });
     mesh(box(fw + 0.3, h, 0.3), wallMat, 0, h / 2, FL.z0 - 0.15, parent);
     mesh(box(0.3, h, fd), wallMat, FL.x1 + 0.15, h / 2, fcz, parent);
+    mesh(box(0.3, h, fd), wallMat, FL.x0 - 0.15, h / 2, fcz, parent);
     const capMat = mat(0x2b2420, { roughness: 0.6 });
     mesh(box(fw + 0.6, 0.18, 0.55), capMat, 0, h + 0.09, FL.z0 - 0.15, parent);
     mesh(box(0.55, 0.18, fd + 0.3), capMat, FL.x1 + 0.15, h + 0.09, fcz, parent);
+    mesh(box(0.55, 0.18, fd + 0.3), capMat, FL.x0 - 0.15, h + 0.09, fcz, parent);
     if (o.wainMat) {
       mesh(box(fw + 0.3, o.wainH, 0.34), o.wainMat, 0, o.wainH / 2, FL.z0 - 0.13, parent);
       mesh(box(0.34, o.wainH, fd), o.wainMat, FL.x1 + 0.13, o.wainH / 2, fcz, parent);
+      mesh(box(0.34, o.wainH, fd), o.wainMat, FL.x0 - 0.13, o.wainH / 2, fcz, parent);
     }
     if (o.lights) {
       stringLights(parent, sag(FL.x0 + 0.2, FL.x1 - 0.2, 32, "x", h - 0.25));
@@ -803,23 +806,51 @@ h1 span { color: var(--honey); }
     isl.rotation.y = Math.PI / 2; isl.position.set(8.45, 0, 5.6); P.add(isl);
     [4.5, 5.6, 6.7].forEach(z => barStool(P, 7.4, z));
 
-    // --- white spiral staircase with cast-iron balusters ---
-    const stairG = new THREE.Group(); stairG.position.set(9.5, 0, 0.4); P.add(stairG);
-    const nSteps = 15, rise = 5.2 / nSteps, sweep = Math.PI * 1.55, a0 = -Math.PI / 2 + 0.25;
-    const stepMat = mat(0x8f8a84, { roughness: 0.85 }), whiteRail = mat(0xf2eee6, { roughness: 0.45 });
-    mesh(cyl(0.14, 0.14, 5.3, 14), whiteRail, 0, 2.65, 0, stairG);
-    const railPts = [];
-    for (let i = 0; i < nSteps; i++) {
-      const a = a0 + sweep * i / (nSteps - 1), y = rise * (i + 1);
-      const s = new THREE.Group(); s.rotation.y = a; s.position.y = y; stairG.add(s);
-      mesh(box(1.15, 0.09, 0.5), stepMat, 0.72, -0.045, 0, s);
-      const bx = Math.cos(a) * 1.25, bz = -Math.sin(a) * 1.25;
-      mesh(cyl(0.022, 0.022, 0.95, 6), whiteRail, bx, y + 0.47, bz, stairG);
-      const orn = mesh(new THREE.TorusGeometry(0.06, 0.015, 6, 12), whiteRail, bx, y + 0.5, bz, stairG); orn.rotation.y = a;
-      railPts.push(new THREE.Vector3(bx, y + 0.95, bz));
+    // --- quarter-turn stair from the design: lower flight rises from the end of the bar aisle
+    //     towards the back, four winders turn left, upper flight climbs to floor 2. Grey treads on a
+    //     solid dark-grey body, white cast-iron balusters and a white handrail along the open inner edge ---
+    const stairG = new THREE.Group(); P.add(stairG);
+    const nR = 16, R = 5.2 / nR, tread = mat(0x9a948d, { roughness: 0.8 }), body = mat(0x4b4845, { roughness: 0.9 });
+    const whiteRail = mat(0xf2eee6, { roughness: 0.45 });
+    const PX = 9.6, PZ = -0.1, W = 1.3;          // inner corner of the turn, stair width
+    const railPts = [], posts = [];
+    function block(cx, cz, w, d, top, rotY) {
+      const g = new THREE.Group(); g.position.set(cx, 0, cz); g.rotation.y = rotY || 0; stairG.add(g);
+      const h = Math.min(top, 0.9);
+      mesh(box(w, h, d), body, 0, top - h / 2 - 0.04, 0, g);
+      mesh(box(w + 0.02, 0.06, d + 0.04), tread, 0, top - 0.03, 0.01, g);
     }
-    mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(railPts), 90, 0.035, 8, false), whiteRail, 0, 0, 0, stairG);
-    mesh(cyl(0.07, 0.09, 1.2, 10), whiteRail, railPts[0].x, rise + 0.55, railPts[0].z, stairG);
+    // lower flight: 6 steps rising towards -z
+    for (let i = 0; i < 6; i++) {
+      const top = R * (i + 1), d = 0.3, cz = 1.6 - d * (i + 0.5);
+      block(PX + W / 2, cz, W, d, top);
+      railPts.push(new THREE.Vector3(PX + 0.05, top + 0.95, cz)); posts.push([PX + 0.05, top, cz]);
+    }
+    // four winders around the inner corner
+    for (let i = 0; i < 4; i++) {
+      // each wedge points from the inner corner, sweeping from +x (end of the lower flight) to -z
+      const top = R * (7 + i), t = (i + 0.5) * (Math.PI / 2) / 4;
+      const g = new THREE.Group(); g.position.set(PX, 0, PZ); g.rotation.y = t - Math.PI / 2; stairG.add(g);
+      const h = Math.min(top, 0.9);
+      mesh(box(0.62, h, W + 0.05), body, 0, top - h / 2 - 0.04, -(W + 0.05) / 2, g);
+      mesh(box(0.64, 0.06, W + 0.08), tread, 0, top - 0.03, -(W + 0.05) / 2, g);
+      railPts.push(new THREE.Vector3(PX + 0.12 * Math.cos(t), top + 0.95, PZ - 0.12 * Math.sin(t)));
+    }
+    // upper flight: 6 steps rising towards -x
+    for (let i = 0; i < 6; i++) {
+      const top = R * (11 + i), d = 0.35, cx = PX - d * (i + 0.5);
+      block(cx, PZ - W / 2, d, W, top);
+      railPts.push(new THREE.Vector3(cx, top + 0.95, PZ - 0.05)); posts.push([cx, top, PZ - 0.05]);
+    }
+    // solid under-stair wall on the outer side of the upper flight, as in the photo
+    mesh(box(PX - (PX - 0.35 * 6), 5.2, 0.14), body, PX - 0.35 * 3, 2.6, PZ - W - 0.07, stairG);
+    posts.forEach(([x, top, z]) => {
+      mesh(cyl(0.02, 0.02, 0.92, 6), whiteRail, x, top + 0.48, z, stairG);
+      [0.32, 0.62].forEach(dy => { const o = mesh(new THREE.TorusGeometry(0.055, 0.014, 6, 12), whiteRail, x, top + dy, z, stairG); o.rotation.y = Math.PI / 4; });
+    });
+    mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(railPts), 120, 0.035, 8, false), whiteRail, 0, 0, 0, stairG);
+    mesh(cyl(0.08, 0.1, 1.15, 12), whiteRail, PX + 0.05, R + 0.58, 1.48, stairG);
+    mesh(sph(0.1, 12, 10), whiteRail, PX + 0.05, R + 1.2, 1.48, stairG);
 
     // --- display cabinet (generic jerseys, no logos) ---
     const cab = new THREE.Group();
@@ -852,8 +883,8 @@ h1 span { color: var(--honey); }
       mesh(box(0.7, 0.12, 1.36), redLeather, 0.02, 0.48, zc, bq);
       mesh(box(0.14, 0.5, 1.36), redLeather, -0.3, 0.86, zc, bq);
     }
-    bq.rotation.y = -Math.PI / 2; bq.position.set(2.6, 0, FL.z0 + 0.4); P.add(bq);
-    function mirror(x, lines) {
+    bq.position.set(FL.x0 + 0.4, 0, 2.9); P.add(bq);
+    function mirror(z, lines) {
       const tex = canvasTex(768, 300, (ctx, w, h) => {
         ctx.fillStyle = "#7a1219"; roundRect(ctx, 0, 0, w, h, 56); ctx.fill();
         const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#b9bcc2"); g.addColorStop(0.5, "#7d8188"); g.addColorStop(1, "#5d6067");
@@ -865,12 +896,12 @@ h1 span { color: var(--honey); }
         ctx.textAlign = "center"; ctx.font = '600 38px "Be Vietnam Pro", sans-serif';
         lines.forEach((t, i) => ctx.fillText(t, w / 2, h / 2 - 44 + i * 46));
       });
-      const m = plane(2.9, 1.13, tex, { transparent: true }); m.position.set(x, 2.35, FL.z0 + 0.03); P.add(m);
+      const m = plane(2.9, 1.13, tex, { transparent: true }); m.rotation.y = Math.PI / 2; m.position.set(FL.x0 + 0.03, 2.35, z); P.add(m);
     }
-    mirror(1.1, ["HEY!", "LET'S TALK ABOUT", "COFFEE."]);
-    mirror(4.15, ["OOPS!", "YOU JUST MADE THE", "PLACE BRIGHTER!"]);
-    roundTable(P, 2.6, -4.85, 0.42); roundTable(P, 4.6, -4.85, 0.42);
-    chair(P, 2.6, -4.0, 2.6, -4.85, 0xbfbab3); chair(P, 4.6, -4.0, 4.6, -4.85, 0xbfbab3);
+    mirror(1.4, ["HEY!", "LET'S TALK ABOUT", "COFFEE."]);
+    mirror(4.45, ["OOPS!", "YOU JUST MADE THE", "PLACE BRIGHTER!"]);
+    roundTable(P, -9.15, 1.0, 0.42); roundTable(P, -9.15, 5.3, 0.42);
+    chair(P, -8.3, 1.0, -9.15, 1.0, 0xbfbab3); chair(P, -8.3, 5.3, -9.15, 5.3, 0xbfbab3);
 
     // --- red discs and convex mirrors on the wall, travertine columns ---
     for (let c = 0; c < 2; c++) for (let r = 0; r < 4; r++) {
@@ -905,7 +936,8 @@ h1 span { color: var(--honey); }
     tableSet(P, -1.2, 0.6, [Math.PI * 0.5, Math.PI * 1.5]);
     tableSet(P, 2.2, 0.6, [0.2, Math.PI * 0.9, Math.PI * 1.5], [0, 0xbfbab3, 0]);
     tableSet(P, -5.6, 4.6, [Math.PI * 0.5, Math.PI * 1.5]);
-    tableSet(P, -8.6, 1.4, [0, Math.PI], [0xbfbab3, 0]);
+    tableSet(P, 1.6, -4.6, [Math.PI * 0.5, Math.PI * 1.5]);
+    tableSet(P, 4.6, -4.6, [Math.PI * 0.5, Math.PI * 1.5], [0xbfbab3, 0]);
     tableSet(P, -3.0, -4.2, [Math.PI * 0.5, Math.PI * 1.5], [0xbfbab3, 0]);
     tableSet(P, 6.4, -2.4, [Math.PI * 0.5, Math.PI * 1.5]);
     plant(P, 10.3, -5.9, 0.9);
@@ -925,7 +957,7 @@ h1 span { color: var(--honey); }
     [[FL.x0, FL.z1], [FL.x0, FL.z0], [FL.x1, FL.z1]].forEach(([x, z]) => mesh(box(0.45, 4.2, 0.45), plasterMat, x, 2.1, z, P));
     windowOnLeft(P, -3.2, 2.5);
     railing(P, [[FL.x1 - 0.12, STAIR.z0], [STAIR.x0, STAIR.z0], [STAIR.x0, STAIR.z1], [FL.x1 - 0.12, STAIR.z1]]);
-    railing(P, [[FL.x1 - 0.3, FL.z1 - 0.12], [FL.x0 + 0.12, FL.z1 - 0.12], [FL.x0 + 0.12, FL.z0 + 0.3]]);
+    railing(P, [[FL.x1 - 0.3, FL.z1 - 0.12], [FL.x0 + 0.3, FL.z1 - 0.12]]);
     glow(P, 0xf4b740, 1.0, 12, 0, 3.2, -1);
     glow(P, 0x53c2ad, 0.5, 8, 6.5, 2.6, -3.6);
     glow(P, 0xa9cf5b, 0.5, 8, 6.5, 2.6, 3.6);
@@ -1147,7 +1179,7 @@ h1 span { color: var(--honey); }
     [0xf29ac8, 0x9fd0ff, 0xf4b740].forEach((c, i) => { const p = mesh(box(0.12, 0.01, 0.17), mat(c), 0.1 + i * 0.05, 0.785 + i * 0.01, -0.25, k); p.rotation.y = i * 0.3; });
     chair(F1, BY_ID.kpop.x + 0.85, BY_ID.kpop.z + 1.0, BY_ID.kpop.x, BY_ID.kpop.z + 1.0, 0xbfbab3);
 
-    const tp = new THREE.Group(); tp.position.set(BY_ID.truc.x, 0, BY_ID.truc.z + 1.05); F1.add(tp);
+    const tp = new THREE.Group(); tp.position.set(BY_ID.truc.x + 1.15, 0, BY_ID.truc.z); tp.rotation.y = Math.PI / 2; F1.add(tp);
     roundTable(tp, 0, 0, 0.45);
     const lp = new THREE.Group(); lp.position.set(0, -0.08, 0.05); tp.add(lp); laptop(lp, 0, 0, 0x2b3a55);
     mesh(box(0.1, 0.18, 0.02), mat(0x1c1c22), 0.28, 0.82, 0.1, tp);
@@ -1689,9 +1721,9 @@ h1 span { color: var(--honey); }
   const PROP_TAGS = [
     [1, "Màn hình xem chung", 10.6, 4.75, 5.3],
     [1, "Quầy bar", 8.45, 1.6, 7.6],
-    [1, "Cầu thang lên tầng 2", 9.5, 6.0, 0.4],
+    [1, "Cầu thang lên tầng 2", 9.0, 6.0, -0.6],
     [1, "Tủ trưng bày", 9.4, 3.25, FL.z0 + 0.6],
-    [1, "Ghế băng và gương", 4.8, 3.6, FL.z0 + 0.4],
+    [1, "Ghế băng đỏ và gương", FL.x0 + 0.4, 3.6, 5.3],
     [1, "Sân ngồi ngoài trời", -5.0, 1.7, 8.2],
     [1, "Góc ghế bành", -7.5, 4.75, -4.0],
     [2, "Bảng kế hoạch tháng", -3.4, 4.3, FL.z0 + 0.2],
