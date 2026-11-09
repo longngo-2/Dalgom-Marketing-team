@@ -288,7 +288,7 @@ h1 span { color: var(--honey); }
   const AGENTS = [
     // ---- Tầng 1: gặp khách, sự kiện, duyệt và đăng ----
     { id: "esport", floor: 1, name: "Gấu Esport", emoji: "🎮", slug: "gau-esport", team: "event",
-      role: "Trưởng nhóm sự kiện eSport", x: 5.0, z: 2.2, fur: 0x7a4a30, scarf: 0xd23a32, acc: "headset",
+      role: "Trưởng nhóm sự kiện eSport", x: 4.2, z: 2.0, fur: 0x7a4a30, scarf: 0xd23a32, acc: "headset",
       duties: ["Tra lịch LCK, MSI, CKTG, quy về giờ Việt Nam, ghi nguồn", "Phân hạng trận S, A, B để chọn quy mô", "Lên viewing party: timeline, combo, minigame, recap thắng và thua"],
       output: "Kế hoạch viewing party" },
     { id: "kpop", floor: 1, name: "Gấu K-pop", emoji: "💜", slug: "gau-kpop", team: "event",
@@ -877,13 +877,15 @@ h1 span { color: var(--honey); }
 
     // --- red banquette along the left wall with the two slogan mirrors ---
     const bq = new THREE.Group(), redLeather = mat(RED, { roughness: 0.6 });
-    mesh(box(0.75, 0.42, 5.6), mat(0x46464a, { roughness: 0.9 }), 0, 0.21, 0, bq);
-    for (let k = 0; k < 4; k++) {
-      const zc = -2.8 + 0.7 + k * 1.4;
-      mesh(box(0.7, 0.12, 1.36), redLeather, 0.02, 0.48, zc, bq);
-      mesh(box(0.14, 0.5, 1.36), redLeather, -0.3, 0.86, zc, bq);
+    const BQ0 = FL.z0 + 0.05, BQ1 = RECESS.z - 0.2, BQL = BQ1 - BQ0;
+    mesh(box(0.75, 0.42, BQL), mat(0x46464a, { roughness: 0.9 }), 0, 0.21, 0, bq);
+    const nSeg = Math.round(BQL / 1.4);
+    for (let k = 0; k < nSeg; k++) {
+      const zc = -BQL / 2 + (k + 0.5) * BQL / nSeg;
+      mesh(box(0.7, 0.12, BQL / nSeg - 0.04), redLeather, 0.02, 0.48, zc, bq);
+      mesh(box(0.14, 0.5, BQL / nSeg - 0.04), redLeather, -0.3, 0.86, zc, bq);
     }
-    bq.position.set(FL.x0 + 0.4, 0, 2.9); P.add(bq);
+    bq.position.set(FL.x0 + 0.4, 0, (BQ0 + BQ1) / 2); P.add(bq);
     function mirror(z, lines) {
       const tex = canvasTex(768, 300, (ctx, w, h) => {
         ctx.fillStyle = "#7a1219"; roundRect(ctx, 0, 0, w, h, 56); ctx.fill();
@@ -898,10 +900,11 @@ h1 span { color: var(--honey); }
       });
       const m = plane(2.9, 1.13, tex, { transparent: true }); m.rotation.y = Math.PI / 2; m.position.set(FL.x0 + 0.03, 2.35, z); P.add(m);
     }
-    mirror(1.4, ["HEY!", "LET'S TALK ABOUT", "COFFEE."]);
-    mirror(4.45, ["OOPS!", "YOU JUST MADE THE", "PLACE BRIGHTER!"]);
-    roundTable(P, -9.15, 1.0, 0.42); roundTable(P, -9.15, 5.3, 0.42);
-    chair(P, -8.3, 1.0, -9.15, 1.0, 0xbfbab3); chair(P, -8.3, 5.3, -9.15, 5.3, 0xbfbab3);
+    // mirrors spread along the full banquette
+    mirror(-4.3, ["COFFEE.", "CULTURE.", "CONVERSATION."]);
+    mirror(-0.25, ["HEY!", "LET'S TALK ABOUT", "COFFEE."]);
+    mirror(3.8, ["OOPS!", "YOU JUST MADE THE", "PLACE BRIGHTER!"]);
+    [-5.2, -2.4, 1.0, 5.1].forEach(z => { roundTable(P, -9.15, z, 0.42); chair(P, -8.3, z, -9.15, z, z > 0 ? 0xbfbab3 : 0); });
 
     // --- red discs and convex mirrors on the wall, travertine columns ---
     for (let c = 0; c < 2; c++) for (let r = 0; r < 4; r++) {
@@ -911,12 +914,12 @@ h1 span { color: var(--honey); }
       if (red) d.rotation.x = Math.PI / 2; else d.scale.z = 0.35;
     }
     // two travertine columns carrying a plaster ceiling beam, stainless base and cap rings
-    [[-0.6, -2.2], [3.4, -2.2]].forEach(([x, z]) => {
+    [[6.2, 2.6], [6.2, -1.8]].forEach(([x, z]) => {
       mesh(cyl(0.36, 0.36, 4.55, 24), travertineMat, x, 2.275, z, P);
       mesh(cyl(0.41, 0.41, 0.07, 24), steelMat, x, 0.035, z, P);
       mesh(cyl(0.4, 0.4, 0.05, 24), steelMat, x, 4.53, z, P);
     });
-    mesh(box(fw, 0.45, 0.6), mat(0xd9cfc2, { roughness: 0.9 }), 0, 4.78, -2.2, P);
+    mesh(box(0.6, 0.45, fd), mat(0xd9cfc2, { roughness: 0.9 }), 6.2, 4.78, fcz, P);
     // wood panel with red shelves and coffee bags beside the "dalgom..." nook, as in the render
     const shelfPanel = new THREE.Group();
     mesh(box(1.2, 2.7, 0.06), mat(0xa0703f, { roughness: 0.6 }), 0, 2.45, 0, shelfPanel);
@@ -944,9 +947,9 @@ h1 span { color: var(--honey); }
       mesh(box(0.8, 0.12, 0.7), mat(0xd9cab6), 0, 0.53, 0.06, g);
       g.position.set(x, 0, z); P.add(g);
     }
-    armchair(-8.8, -4.7); armchair(-6.2, -4.7);
-    roundTable(P, -7.5, -4.4, 0.36);
-    mug(P, -7.6, -4.4, 0x6b3e22, 0.86);
+    armchair(-7.3, -4.9); armchair(-5.1, -4.9);
+    roundTable(P, -6.2, -4.6, 0.36);
+    mug(P, -6.3, -4.6, 0x6b3e22, 0.86);
 
     // --- tables in the main room ---
     tableSet(P, -1.2, 0.6, [Math.PI * 0.5, Math.PI * 1.5]);
@@ -955,7 +958,7 @@ h1 span { color: var(--honey); }
     tableSet(P, 1.6, -4.6, [Math.PI * 0.5, Math.PI * 1.5]);
     tableSet(P, 4.6, -4.6, [Math.PI * 0.5, Math.PI * 1.5], [0xbfbab3, 0]);
     tableSet(P, -3.0, -4.2, [Math.PI * 0.5, Math.PI * 1.5], [0xbfbab3, 0]);
-    tableSet(P, 6.4, -2.4, [Math.PI * 0.5, Math.PI * 1.5]);
+    tableSet(P, 3.4, -2.6, [Math.PI * 0.5, Math.PI * 1.5]);
     plant(P, 10.3, -5.9, 0.9);
   })();
 
