@@ -288,7 +288,7 @@ h1 span { color: var(--honey); }
   const AGENTS = [
     // ---- Tầng 1: gặp khách, sự kiện, duyệt và đăng ----
     { id: "esport", floor: 1, name: "Gấu Esport", emoji: "🎮", slug: "gau-esport", team: "event",
-      role: "Trưởng nhóm sự kiện eSport", x: -5.6, z: -0.7, fur: 0x7a4a30, scarf: 0xd23a32, acc: "headset",
+      role: "Trưởng nhóm sự kiện eSport", x: 5.0, z: 2.2, fur: 0x7a4a30, scarf: 0xd23a32, acc: "headset",
       duties: ["Tra lịch LCK, MSI, CKTG, quy về giờ Việt Nam, ghi nguồn", "Phân hạng trận S, A, B để chọn quy mô", "Lên viewing party: timeline, combo, minigame, recap thắng và thua"],
       output: "Kế hoạch viewing party" },
     { id: "kpop", floor: 1, name: "Gấu K-pop", emoji: "💜", slug: "gau-kpop", team: "event",
@@ -296,7 +296,7 @@ h1 span { color: var(--honey); }
       duties: ["Tra sinh nhật idol, comeback, kỷ niệm debut", "Thiết kế gói cupsleeve, birthday cafe cho fanclub", "Đặt tên đồ uống theo idol, luôn credit ban tổ chức"],
       output: "Gói sự kiện fan" },
     { id: "truc", floor: 1, name: "Gấu Trực Page", emoji: "💬", slug: "gau-truc-page", team: "community",
-      role: "Community manager", x: -9.9, z: 3.6, rot: Math.PI / 2, fur: 0x9a6644, scarf: 0x76a7f0, acc: "phone",
+      role: "Community manager", x: 0.6, z: -5.6, fur: 0x9a6644, scarf: 0x76a7f0, acc: "phone",
       duties: ["Trả lời bình luận, inbox theo giọng nhà Gấu", "Xử lý review tiêu cực theo khung C.A.R.E.", "Gắn mức báo động xanh, vàng, đỏ"],
       output: "Câu trả lời, mức báo động" },
     { id: "kiem", floor: 1, name: "Gấu Kiểm Duyệt", emoji: "🛡️", slug: "gau-kiem-duyet", team: "control",
@@ -304,7 +304,7 @@ h1 span { color: var(--honey); }
       duties: ["Chấm checklist 8 mục trước khi đăng", "Chặn thông tin bịa, lỗi bản quyền T1, Riot, idol", "Trả về ĐẠT, CẦN SỬA hoặc KHÔNG ĐĂNG"],
       output: "Kết luận kiểm duyệt" },
     { id: "owner", floor: 1, name: "Chủ quán", emoji: "☕", slug: "người thật, không phải AI", team: "owner",
-      role: "Người duyệt cuối và đăng bài", x: 4.6, z: 5.2, human: true,
+      role: "Người duyệt cuối và đăng bài", x: 9.45, z: 5.6, rot: -Math.PI / 2, human: true,
       duties: ["Cung cấp menu, giá, số liệu thật", "Duyệt cuối mọi nội dung", "Tự tay đăng bài: AI chỉ soạn thảo"],
       output: "Bài đăng lên Facebook, Instagram, Threads" },
     // ---- Tầng 2: điều phối, nội dung, tăng trưởng ----
@@ -415,7 +415,7 @@ h1 span { color: var(--honey); }
   scene.fog = new THREE.Fog(0x2a1d36, 85, 170);
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 300);
-  const VIEW_DIR = new THREE.Vector3(15, 16, 21).normalize();
+  const VIEW_DIR = new THREE.Vector3(-15, 16, 21).normalize();
   let homeDist = 34;
 
   const controls = new THREE.OrbitControls(camera, canvas);
@@ -436,7 +436,7 @@ h1 span { color: var(--honey); }
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.02;
   scene.add(sun); scene.add(sun.target);
-  function aimSun(y) { sun.target.position.set(0, y, 1.5); sun.position.set(9, y + 16, 12.5); }
+  function aimSun(y) { sun.target.position.set(0, y, 1.5); sun.position.set(-9, y + 16, 12.5); }
   aimSun(0);
 
   // two storeys: F1 sits on the ground; F2 moves (stacked / exploded / lifted away)
@@ -506,7 +506,7 @@ h1 span { color: var(--honey); }
   /* ================= ROOM SHELLS ================= */
   const FL = { x0: -11, x1: 11, z0: -6.5, z1: 9.5 };
   const fw = FL.x1 - FL.x0, fd = FL.z1 - FL.z0, fcz = (FL.z0 + FL.z1) / 2;
-  const STAIR = { x0: 8.0, x1: 11, z0: 2.9, z1: 5.9 };
+  const STAIR = { x0: 8.0, x1: 11, z0: -1.1, z1: 1.9 };
   // the left bay is set back from the street line, leaving an outdoor sân in front of its window
   const RECESS = { x1: 1.0, z: 6.0 };
 
@@ -584,13 +584,13 @@ h1 span { color: var(--honey); }
   function walls(parent, h, o) {
     const wallMat = mat(o.color, { roughness: 0.92 });
     mesh(box(fw + 0.3, h, 0.3), wallMat, 0, h / 2, FL.z0 - 0.15, parent);
-    mesh(box(0.3, h, fd), wallMat, FL.x0 - 0.15, h / 2, fcz, parent);
+    mesh(box(0.3, h, fd), wallMat, FL.x1 + 0.15, h / 2, fcz, parent);
     const capMat = mat(0x2b2420, { roughness: 0.6 });
     mesh(box(fw + 0.6, 0.18, 0.55), capMat, 0, h + 0.09, FL.z0 - 0.15, parent);
-    mesh(box(0.55, 0.18, fd + 0.3), capMat, FL.x0 - 0.15, h + 0.09, fcz, parent);
+    mesh(box(0.55, 0.18, fd + 0.3), capMat, FL.x1 + 0.15, h + 0.09, fcz, parent);
     if (o.wainMat) {
       mesh(box(fw + 0.3, o.wainH, 0.34), o.wainMat, 0, o.wainH / 2, FL.z0 - 0.13, parent);
-      mesh(box(0.34, o.wainH, fd), o.wainMat, FL.x0 - 0.13, o.wainH / 2, fcz, parent);
+      mesh(box(0.34, o.wainH, fd), o.wainMat, FL.x1 + 0.13, o.wainH / 2, fcz, parent);
     }
     if (o.lights) {
       stringLights(parent, sag(FL.x0 + 0.2, FL.x1 - 0.2, 32, "x", h - 0.25));
@@ -614,13 +614,13 @@ h1 span { color: var(--honey); }
       }
     }, { static: true });
     const win = plane(3.6, 2.6, winTex);
-    win.rotation.y = Math.PI / 2; win.position.set(FL.x0 + 0.02, y, z); parent.add(win);
+    win.rotation.y = -Math.PI / 2; win.position.set(FL.x1 - 0.02, y, z); parent.add(win);
     const fm = mat(0x6e4430);
-    mesh(box(0.14, 2.9, 0.14), fm, FL.x0 + 0.06, y, z - 1.85, parent);
-    mesh(box(0.14, 2.9, 0.14), fm, FL.x0 + 0.06, y, z + 1.85, parent);
-    mesh(box(0.14, 0.14, 3.85), fm, FL.x0 + 0.06, y + 1.38, z, parent);
-    mesh(box(0.22, 0.14, 3.85), fm, FL.x0 + 0.08, y - 1.35, z, parent);
-    mesh(box(0.08, 2.6, 0.08), fm, FL.x0 + 0.05, y, z, parent);
+    mesh(box(0.14, 2.9, 0.14), fm, FL.x1 - 0.06, y, z - 1.85, parent);
+    mesh(box(0.14, 2.9, 0.14), fm, FL.x1 - 0.06, y, z + 1.85, parent);
+    mesh(box(0.14, 0.14, 3.85), fm, FL.x1 - 0.06, y + 1.38, z, parent);
+    mesh(box(0.22, 0.14, 3.85), fm, FL.x1 - 0.08, y - 1.35, z, parent);
+    mesh(box(0.08, 2.6, 0.08), fm, FL.x1 - 0.05, y, z, parent);
   }
   function plant(parent, x, z, s) {
     const g = new THREE.Group();
@@ -732,15 +732,17 @@ h1 span { color: var(--honey); }
     glow(P, 0xffe2b8, 1.1, 14, 1.5, 3.8, 3);
     glow(P, 0xffd6a0, 0.8, 10, 7.5, 3.4, -4.2);
     glow(P, 0xffe2b8, 0.8, 12, -7, 3.4, 4.5);
-    glow(P, 0x9b5cff, 0.6, 7, 4.6, 3.0, 4.6);
-    glow(P, 0xffe2b8, 0.9, 10, 4.6, 3.6, 6.6);
+    glow(P, 0x9b5cff, 0.6, 7, 10.0, 3.0, 5.3);
+    glow(P, 0xffe2b8, 0.9, 10, 8.4, 3.6, 5.6);
     // downlight pools on the terrazzo and wall washers
     [[-4, -2.4], [0.8, 0.6], [4.5, 3.6], [-5, 4.6], [8.4, 0], [-1.2, 6.8], [6.5, 7.2]].forEach(([x, z]) => glowDecal(P, x, 0.015, z, 2.6, 2.6, 0xffe0b0, 0.13));
     [-9.4, 1.6, 7.6].forEach(x => { const w = plane(2.2, 3.2, glowTex, { transparent: true, blending: THREE.AdditiveBlending, opacity: 0.16, color: 0xffd9a8, depthWrite: false }); w.position.set(x, 3.4, FL.z0 + 0.03); P.add(w); });
 
     // --- bar right inside the entrance, as in the design: back bar on a tiled half wall with the
     //     screen and red shelves in a dark wood frame, white rounded island, three red velvet stools ---
-    const BX = 4.6, BZ = 4.35;
+    // built facing +z in local space, then turned so the counter runs along the right wall
+    const BX = 0, BZ = 0;
+    const barG = new THREE.Group(); barG.rotation.y = -Math.PI / 2; barG.position.set(10.5, 0, 5.3); P.add(barG);
     const bb = new THREE.Group();
     mesh(box(7.0, 0.9, 0.7), mat(0x2a2a2e, { metalness: 0.5, roughness: 0.35 }), 0, 0.45, 0, bb);
     for (let i = -3; i <= 3; i++) mesh(box(0.02, 0.8, 0.01), mat(0x6c6f74, { metalness: 0.7 }), i * 1.0, 0.45, 0.355, bb);
@@ -754,14 +756,14 @@ h1 span { color: var(--honey); }
     mesh(cyl(0.02, 0.02, 0.36, 8), steelMat, 1.6, 1.14, -0.22, bb);
     mesh(box(0.02, 0.02, 0.22), steelMat, 1.6, 1.32, -0.12, bb);
     mesh(box(0.7, 0.02, 0.42), mat(0x55585d, { metalness: 0.8, roughness: 0.2 }), 1.6, 0.965, 0.05, bb);
-    bb.position.set(BX, 0, BZ); P.add(bb);
+    bb.position.set(BX, 0, BZ); barG.add(bb);
     const WZ = BZ - 0.42;
-    mesh(box(7.2, 2.1, 0.14), whiteTileMat(28, 8.4), BX, 1.05, WZ, P);
+    mesh(box(7.2, 1.15, 0.06), whiteTileMat(28, 4.6), BX, 1.53, WZ + 0.02, barG);
     const darkWood = mat(0x2e221c, { roughness: 0.7 });
-    mesh(box(7.4, 0.18, 0.32), darkWood, BX, 4.3, WZ, P);
-    mesh(box(7.4, 0.14, 0.32), darkWood, BX, 2.16, WZ, P);
+    mesh(box(7.4, 0.18, 0.32), darkWood, BX, 4.3, WZ, barG);
+    mesh(box(7.4, 0.14, 0.32), darkWood, BX, 2.16, WZ, barG);
     [-3.62, -2.0, 2.0, 3.62].forEach(dx => mesh(box(0.14, 2.3, 0.32), darkWood, BX + dx, 3.23, WZ, P));
-    mesh(box(3.8, 2.0, 0.1), mat(0x0e0e10, { roughness: 0.3 }), BX, 3.23, WZ - 0.06, P);
+    mesh(box(3.8, 2.0, 0.1), mat(0x0e0e10, { roughness: 0.3 }), BX, 3.23, WZ - 0.06, barG);
     const tvTex = canvasTex(1024, 540, (ctx, w, h) => {
       const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#1a1530"); g.addColorStop(1, "#0d0c18");
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
@@ -778,13 +780,13 @@ h1 span { color: var(--honey); }
       ctx.strokeStyle = "rgba(200,50,90,.7)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(260, 285); ctx.lineTo(w - 260, 285); ctx.stroke();
       ctx.fillStyle = "#b9b4c8"; ctx.font = '600 30px "Be Vietnam Pro", sans-serif'; ctx.fillText("dalgom coffee · 61 Nguyễn Hy Quang", w / 2, h - 56);
     });
-    const tv = plane(3.66, 1.9, tvTex); tv.position.set(BX, 3.23, WZ + 0.02); P.add(tv);
-    halo(P, BX, 3.23, WZ + 0.35, 6.5, 3.8, 0x7a4cff, 0.18);
+    const tv = plane(3.66, 1.9, tvTex); tv.position.set(BX, 3.23, WZ + 0.02); barG.add(tv);
+    halo(barG, BX, 3.23, WZ + 0.35, 6.5, 3.8, 0x7a4cff, 0.18);
     const kraft = [0xb08a5a, 0x1d1b1d, 0xc9a273, 0x2a2624];
     [-2.81, 2.81].forEach(dx => {
       for (let r = 0; r < 4; r++) {
         const y = 2.45 + r * 0.5;
-        mesh(box(1.4, 0.04, 0.32), mat(RED, { roughness: 0.5 }), BX + dx, y, WZ + 0.02, P);
+        mesh(box(1.4, 0.04, 0.32), mat(RED, { roughness: 0.5 }), BX + dx, y, WZ + 0.02, barG);
         if (r < 3) [-0.3, 0.2].forEach((ox, k) => mesh(box(0.24, 0.32, 0.1), mat(kraft[(r + k) % 4]), BX + dx + ox, y + 0.18, WZ + 0.04, P));
       }
     });
@@ -797,11 +799,12 @@ h1 span { color: var(--honey); }
     const pos = mesh(box(0.34, 0.24, 0.03), mat(0x111114), 0.8, 1.24, -0.15, isl); pos.rotation.x = -0.4;
     mesh(box(0.08, 0.14, 0.08), mat(0x111114), 0.8, 1.1, -0.1, isl);
     mesh(box(0.3, 0.12, 0.2), mat(0x2a2a2e), 0.25, 1.1, -0.15, isl);
-    isl.position.set(BX, 0, BZ + 1.85); P.add(isl);
-    [BX - 1.1, BX, BX + 1.1].forEach(x => barStool(P, x, BZ + 2.8));
+    // island runs lengthwise too, stools on the guest side facing the counter
+    isl.rotation.y = Math.PI / 2; isl.position.set(8.45, 0, 5.6); P.add(isl);
+    [4.5, 5.6, 6.7].forEach(z => barStool(P, 7.4, z));
 
     // --- white spiral staircase with cast-iron balusters ---
-    const stairG = new THREE.Group(); stairG.position.set(9.55, 0, 4.4); P.add(stairG);
+    const stairG = new THREE.Group(); stairG.position.set(9.5, 0, 0.4); P.add(stairG);
     const nSteps = 15, rise = 5.2 / nSteps, sweep = Math.PI * 1.55, a0 = -Math.PI / 2 + 0.25;
     const stepMat = mat(0x8f8a84, { roughness: 0.85 }), whiteRail = mat(0xf2eee6, { roughness: 0.45 });
     mesh(cyl(0.14, 0.14, 5.3, 14), whiteRail, 0, 2.65, 0, stairG);
@@ -839,7 +842,7 @@ h1 span { color: var(--honey); }
     mesh(cyl(0.18, 0.22, 0.12), gold, 0, 1.58, 0, cab);
     mesh(cyl(0.05, 0.05, 0.25), gold, 0, 1.76, 0, cab);
     const cup = mesh(sph(0.22, 18, 12), gold, 0, 2.0, 0, cab); cup.scale.set(1, 1.1, 1);
-    cab.position.set(FL.x0 + 0.6, 0, -1.25); P.add(cab);
+    cab.rotation.y = -Math.PI / 2; cab.position.set(9.4, 0, FL.z0 + 0.6); P.add(cab);
 
     // --- red banquette along the left wall with the two slogan mirrors ---
     const bq = new THREE.Group(), redLeather = mat(RED, { roughness: 0.6 });
@@ -849,8 +852,8 @@ h1 span { color: var(--honey); }
       mesh(box(0.7, 0.12, 1.36), redLeather, 0.02, 0.48, zc, bq);
       mesh(box(0.14, 0.5, 1.36), redLeather, -0.3, 0.86, zc, bq);
     }
-    bq.position.set(FL.x0 + 0.4, 0, 2.9); P.add(bq);
-    function mirror(z, lines) {
+    bq.rotation.y = -Math.PI / 2; bq.position.set(2.6, 0, FL.z0 + 0.4); P.add(bq);
+    function mirror(x, lines) {
       const tex = canvasTex(768, 300, (ctx, w, h) => {
         ctx.fillStyle = "#7a1219"; roundRect(ctx, 0, 0, w, h, 56); ctx.fill();
         const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#b9bcc2"); g.addColorStop(0.5, "#7d8188"); g.addColorStop(1, "#5d6067");
@@ -862,16 +865,16 @@ h1 span { color: var(--honey); }
         ctx.textAlign = "center"; ctx.font = '600 38px "Be Vietnam Pro", sans-serif';
         lines.forEach((t, i) => ctx.fillText(t, w / 2, h / 2 - 44 + i * 46));
       });
-      const m = plane(2.9, 1.13, tex, { transparent: true }); m.rotation.y = Math.PI / 2; m.position.set(FL.x0 + 0.03, 2.35, z); P.add(m);
+      const m = plane(2.9, 1.13, tex, { transparent: true }); m.position.set(x, 2.35, FL.z0 + 0.03); P.add(m);
     }
-    mirror(1.4, ["HEY!", "LET'S TALK ABOUT", "COFFEE."]);
-    mirror(4.45, ["OOPS!", "YOU JUST MADE THE", "PLACE BRIGHTER!"]);
-    roundTable(P, -9.15, 1.0, 0.42); roundTable(P, -9.15, 5.3, 0.42);
-    chair(P, -8.3, 1.0, -9.15, 1.0, 0xbfbab3); chair(P, -8.3, 5.3, -9.15, 5.3, 0xbfbab3);
+    mirror(1.1, ["HEY!", "LET'S TALK ABOUT", "COFFEE."]);
+    mirror(4.15, ["OOPS!", "YOU JUST MADE THE", "PLACE BRIGHTER!"]);
+    roundTable(P, 2.6, -4.85, 0.42); roundTable(P, 4.6, -4.85, 0.42);
+    chair(P, 2.6, -4.0, 2.6, -4.85, 0xbfbab3); chair(P, 4.6, -4.0, 4.6, -4.85, 0xbfbab3);
 
     // --- red discs and convex mirrors on the wall, travertine columns ---
     for (let c = 0; c < 2; c++) for (let r = 0; r < 4; r++) {
-      const x = 0.9 + c * 1.3, y = 1.75 + r * 0.62, red = (r + c) % 2 === 0;
+      const x = -3.5 + c * 1.3, y = 1.75 + r * 0.62, red = (r + c) % 2 === 0;
       const d = red ? mesh(cyl(0.24, 0.24, 0.06, 24), mat(RED, { roughness: 0.6 }), x, y, FL.z0 + 0.05, P)
                     : mesh(sph(0.24, 20, 14), mat(0xd5d8dc, { metalness: 0.95, roughness: 0.08 }), x, y, FL.z0 + 0.02, P);
       if (red) d.rotation.x = Math.PI / 2; else d.scale.z = 0.35;
@@ -879,13 +882,13 @@ h1 span { color: var(--honey); }
     [[-0.6, -2.2], [3.4, -2.2]].forEach(([x, z]) => mesh(cyl(0.36, 0.36, 5.0, 24), travertineMat, x, 2.5, z, P));
 
     // --- lounge nook: fluted wall panel, armchairs, brushed-metal "dalgom..." sign ---
-    mesh(box(6.6, 3.6, 0.08), flutedMat, 7.5, 1.8, FL.z0 + 0.05, P);
-    mesh(box(6.8, 0.5, 0.9), mat(0x9a968f, { metalness: 0.55, roughness: 0.35 }), 7.5, 4.0, FL.z0 + 0.45, P);
+    mesh(box(6.6, 3.6, 0.08), flutedMat, -7.5, 1.8, FL.z0 + 0.05, P);
+    mesh(box(6.8, 0.5, 0.9), mat(0x9a968f, { metalness: 0.55, roughness: 0.35 }), -7.5, 4.0, FL.z0 + 0.45, P);
     const plaqueTex = canvasTex(1024, 128, (ctx, w, h) => {
       ctx.fillStyle = "#4a4743"; ctx.font = 'italic 600 78px "Lora", Georgia, serif'; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText("dalgom...", w / 2, h / 2 + 4);
     });
-    const plaque = plane(4.2, 0.52, plaqueTex, { transparent: true }); plaque.position.set(7.5, 4.0, FL.z0 + 0.91); P.add(plaque);
+    const plaque = plane(4.2, 0.52, plaqueTex, { transparent: true }); plaque.position.set(-7.5, 4.0, FL.z0 + 0.91); P.add(plaque);
     function armchair(x, z) {
       const g = new THREE.Group(), fab = mat(0xcdbca6, { roughness: 0.95 });
       const seat = mesh(box(0.95, 0.42, 0.85), fab, 0, 0.26, 0, g);
@@ -894,18 +897,17 @@ h1 span { color: var(--honey); }
       mesh(box(0.8, 0.12, 0.7), mat(0xd9cab6), 0, 0.53, 0.06, g);
       g.position.set(x, 0, z); P.add(g);
     }
-    armchair(6.2, -4.7); armchair(8.8, -4.7);
-    roundTable(P, 7.5, -4.4, 0.36);
-    mug(P, 7.4, -4.4, 0x6b3e22, 0.86);
+    armchair(-8.8, -4.7); armchair(-6.2, -4.7);
+    roundTable(P, -7.5, -4.4, 0.36);
+    mug(P, -7.6, -4.4, 0x6b3e22, 0.86);
 
     // --- tables in the main room ---
     tableSet(P, -1.2, 0.6, [Math.PI * 0.5, Math.PI * 1.5]);
     tableSet(P, 2.2, 0.6, [0.2, Math.PI * 0.9, Math.PI * 1.5], [0, 0xbfbab3, 0]);
     tableSet(P, -5.6, 4.6, [Math.PI * 0.5, Math.PI * 1.5]);
-    tableSet(P, -7.6, -4.4, [Math.PI * 0.5, Math.PI * 1.5]);
-    tableSet(P, -3.8, -4.4, [Math.PI * 0.5, Math.PI * 1.5], [0xbfbab3, 0]);
-    tableSet(P, 7.0, 0.6, [Math.PI * 0.5, Math.PI], [0xbfbab3, 0]);
-    tableSet(P, 9.6, -1.2, [Math.PI, Math.PI * 1.5]);
+    tableSet(P, -8.6, 1.4, [0, Math.PI], [0xbfbab3, 0]);
+    tableSet(P, -3.0, -4.2, [Math.PI * 0.5, Math.PI * 1.5], [0xbfbab3, 0]);
+    tableSet(P, 6.4, -2.4, [Math.PI * 0.5, Math.PI * 1.5]);
     plant(P, 10.3, -5.9, 0.9);
   })();
 
@@ -920,10 +922,10 @@ h1 span { color: var(--honey); }
     const hole = mesh(box(STAIR.x1 - STAIR.x0 + 0.02, 0.31, STAIR.z1 - STAIR.z0 + 0.02), mat(0x120c16), (STAIR.x0 + STAIR.x1) / 2, -0.45, (STAIR.z0 + STAIR.z1) / 2, P);
     hole.userData.noShadow = true;
     walls(P, 4.2, { color: 0xd8ccbd, wainMat: whiteTileMat(18, 1.1), wainH: 1.1 });
-    [[FL.x1, FL.z1], [FL.x1, FL.z0], [FL.x0, FL.z1]].forEach(([x, z]) => mesh(box(0.45, 4.2, 0.45), plasterMat, x, 2.1, z, P));
-    windowOnLeft(P, 5.6, 2.5);
+    [[FL.x0, FL.z1], [FL.x0, FL.z0], [FL.x1, FL.z1]].forEach(([x, z]) => mesh(box(0.45, 4.2, 0.45), plasterMat, x, 2.1, z, P));
+    windowOnLeft(P, -3.2, 2.5);
     railing(P, [[FL.x1 - 0.12, STAIR.z0], [STAIR.x0, STAIR.z0], [STAIR.x0, STAIR.z1], [FL.x1 - 0.12, STAIR.z1]]);
-    railing(P, [[FL.x0 + 0.3, FL.z1 - 0.12], [FL.x1 - 0.12, FL.z1 - 0.12], [FL.x1 - 0.12, FL.z0 + 0.3]]);
+    railing(P, [[FL.x1 - 0.3, FL.z1 - 0.12], [FL.x0 + 0.12, FL.z1 - 0.12], [FL.x0 + 0.12, FL.z0 + 0.3]]);
     glow(P, 0xf4b740, 1.0, 12, 0, 3.2, -1);
     glow(P, 0x53c2ad, 0.5, 8, 6.5, 2.6, -3.6);
     glow(P, 0xa9cf5b, 0.5, 8, 6.5, 2.6, 3.6);
@@ -984,7 +986,7 @@ h1 span { color: var(--honey); }
         z += bw + 0.02;
       }
     }
-    shelf.position.set(FL.x0 + 0.3, 0, 2.2); P.add(shelf);
+    shelf.rotation.y = Math.PI; shelf.position.set(FL.x1 - 0.3, 0, 7.6); P.add(shelf);
     rug(P, "lead", -5.6, 5.6, 6.4, 4.6, "Góc nghỉ", false, "#8e1f26");
 
     rug(P, "lead", -1.2, -0.1, 4.6, 4.6, "", true);
@@ -1145,7 +1147,7 @@ h1 span { color: var(--honey); }
     [0xf29ac8, 0x9fd0ff, 0xf4b740].forEach((c, i) => { const p = mesh(box(0.12, 0.01, 0.17), mat(c), 0.1 + i * 0.05, 0.785 + i * 0.01, -0.25, k); p.rotation.y = i * 0.3; });
     chair(F1, BY_ID.kpop.x + 0.85, BY_ID.kpop.z + 1.0, BY_ID.kpop.x, BY_ID.kpop.z + 1.0, 0xbfbab3);
 
-    const tp = new THREE.Group(); tp.position.set(BY_ID.truc.x + 1.15, 0, BY_ID.truc.z); tp.rotation.y = Math.PI / 2; F1.add(tp);
+    const tp = new THREE.Group(); tp.position.set(BY_ID.truc.x, 0, BY_ID.truc.z + 1.05); F1.add(tp);
     roundTable(tp, 0, 0, 0.45);
     const lp = new THREE.Group(); lp.position.set(0, -0.08, 0.05); tp.add(lp); laptop(lp, 0, 0, 0x2b3a55);
     mesh(box(0.1, 0.18, 0.02), mat(0x1c1c22), 0.28, 0.82, 0.1, tp);
@@ -1304,9 +1306,9 @@ h1 span { color: var(--honey); }
     const marbleMat = mat(0xffffff, { map: marbleTex, roughness: 0.18, metalness: 0.1 });
 
     // shell: corner pillars down to the pavement, top beam, plinth
-    [[FL.x0, FZ], [FL.x1, FZ], [FL.x1, FL.z0]].forEach(([x, z]) => sb(0.55, 5.55, 0.55, stucco, x, 2.225, z));
+    [[FL.x0, FZ], [FL.x1, FZ], [FL.x0, FL.z0]].forEach(([x, z]) => sb(0.55, 5.55, 0.55, stucco, x, 2.225, z));
     sb(fw + 0.55, 0.9, 0.55, stucco, 0, 4.6, FZ);
-    sb(0.55, 0.9, fd + 0.55, stucco, FL.x1, 4.6, fcz);
+    sb(0.55, 0.9, fd + 0.55, stucco, FL.x0, 4.6, fcz);
     sb(FL.x1 - RECESS.x1 + 0.3, 0.56, 0.35, stucco, (RECESS.x1 + FL.x1) / 2 + 0.1, -0.27, FZ + 0.02);
     // the sân: raised grey concrete forecourt in front of the recessed window wall
     const sanTex = canvasTex(256, 256, (ctx, w, h) => {
@@ -1318,7 +1320,7 @@ h1 span { color: var(--honey); }
     sb(RECESS.x1 - FL.x0, -ST + 0.01, 0.32, stucco, (FL.x0 + RECESS.x1) / 2, ST / 2, RZ + 0.02);
     // side wall of the forward door bay, facing the sân
     sb(0.3, 4.7, FZ - RZ + 0.3, stucco, RECESS.x1 + 0.15, 1.8, (RZ + FZ) / 2);
-    sb(0.35, 0.56, fd + 0.55, stucco, FL.x1 + 0.02, -0.27, fcz);
+    sb(0.35, 0.56, RECESS.z - FL.z0 + 0.3, stucco, FL.x0 - 0.02, -0.27, (FL.z0 + RECESS.z) / 2);
     // wall between openings: window x -9.6..-1.4, door x 3.4..7.6
     [[-10.72, -9.6, RZ], [-1.4, RECESS.x1, RZ], [RECESS.x1, 3.4, FZ], [7.6, 10.72, FZ]].forEach(([a, b, z]) => sb(b - a, 4.15, 0.3, stucco, (a + b) / 2, 2.075, z));
     sb(8.2, 0.75, 0.3, stucco, -5.5, 0.375, RZ);
@@ -1490,11 +1492,11 @@ h1 span { color: var(--honey); }
       if (storeys === 1) [0.25, 0.5, 0.75].forEach(t => mesh(sph(0.35, 10, 8), mat(0x4f8a4b), x0 + w * t, H + 0.2, z1 - 1.0, g));
       g.traverse(o => { if (o.isMesh) o.castShadow = false; });
     }
-    tubeHouse(-18.0, -11.55, 9.5, 2, 0x2f6b66, ["PHỞ BÒ", "#b5332e"]);
-    tubeHouse(-24.4, -18.1, 9.5, 3, 0x86a08d, ["SỬA XE", "#2f5f9e"]);
-    tubeHouse(-31.6, -24.5, 9.5, 2, 0xb98577, ["BÁNH MÌ", "#c9821c"]);
-    tubeHouse(14.2, 22.2, 9.5, 1, 0xd9d4ca, ["TẠP HOÁ", "#2f7d4f"]);
-    tubeHouse(22.4, 31.6, 9.5, 1, 0x7f7592, null);
+    tubeHouse(-22.2, -14.0, 9.5, 1, 0x2f6b66, ["TẠP HOÁ", "#2f7d4f"]);
+    tubeHouse(-31.6, -22.4, 9.5, 1, 0x7f7592, null);
+    tubeHouse(11.55, 18.0, 9.5, 2, 0xd9d4ca, ["PHỞ BÒ", "#b5332e"]);
+    tubeHouse(18.1, 24.4, 9.5, 3, 0x86a08d, ["SỬA XE", "#2f5f9e"]);
+    tubeHouse(24.5, 31.6, 9.5, 2, 0xb98577, ["BÁNH MÌ", "#c9821c"]);
     // back row of the block
     [[-31.6, -20, 11, 0x4e4a66], [-20, -8, 14, 0x5a4652], [-8, 4, 10, 0x46525e], [4, 16, 13, 0x5e4e44], [16, 31.6, 11, 0x4c445e]].forEach(([x0, x1, h, c]) => {
       const cx = (x0 + x1) / 2, w = x1 - x0;
@@ -1533,7 +1535,7 @@ h1 span { color: var(--honey); }
 
     // power pole + the famous tangle of wires
     const concrete = mat(0x8d8a86, { roughness: 0.9 });
-    [[-12.4, 13.75], [-12.4, 21.6], [16.5, 13.75]].forEach(([x, z]) => {
+    [[12.4, 13.75], [12.4, 21.6], [-16.5, 13.75]].forEach(([x, z]) => {
       mesh(box(0.3, 8.8, 0.3), concrete, x, 4.25, z, S);
       mesh(box(0.14, 0.14, 1.4), concrete, x, 8.2, z, S);
       const coil = mesh(new THREE.TorusGeometry(0.32, 0.08, 6, 16), mat(0x111111), x + 0.2, 6.6, z, S); coil.rotation.y = Math.PI / 2;
@@ -1545,11 +1547,11 @@ h1 span { color: var(--honey); }
     }
     for (let k = 0; k < 5; k++) {
       const dy = k * 0.14, dz = (k - 2) * 0.12;
-      wire(new THREE.Vector3(-12.4, 8.2 - dy, 13.75 + dz), new THREE.Vector3(-31.5, 7.6 - dy, 13.6 + dz), 1.0 + k * 0.2);
-      wire(new THREE.Vector3(16.5, 8.1 - dy, 13.75 + dz), new THREE.Vector3(31.5, 7.8 - dy, 13.7 + dz), 0.8 + k * 0.15);
+      wire(new THREE.Vector3(12.4, 8.2 - dy, 13.75 + dz), new THREE.Vector3(31.5, 7.6 - dy, 13.6 + dz), 1.0 + k * 0.2);
+      wire(new THREE.Vector3(-16.5, 8.1 - dy, 13.75 + dz), new THREE.Vector3(-31.5, 7.8 - dy, 13.7 + dz), 0.8 + k * 0.15);
     }
-    for (let k = 0; k < 3; k++) wire(new THREE.Vector3(-12.4, 8.0 - k * 0.15, 13.75), new THREE.Vector3(-12.4, 8.0 - k * 0.15, 21.6), 0.9 + k * 0.2);
-    [[-14.8, 7.0], [-21.2, 9.0]].forEach(([x, y]) => wire(new THREE.Vector3(-12.4, 7.7, 13.75), new THREE.Vector3(x, y, 9.7), 0.8));
+    for (let k = 0; k < 3; k++) wire(new THREE.Vector3(12.4, 8.0 - k * 0.15, 13.75), new THREE.Vector3(12.4, 8.0 - k * 0.15, 21.6), 0.9 + k * 0.2);
+    [[14.8, 6.9], [21.2, 10.5]].forEach(([x, y]) => wire(new THREE.Vector3(12.4, 7.7, 13.75), new THREE.Vector3(x, y, 9.7), 0.8));
 
     // blue street-name sign, Hà Nội style
     mesh(cyl(0.05, 0.05, 3.4, 8), mat(0x7a7f86), -10.4, 1.55, 13.45, S);
@@ -1587,7 +1589,7 @@ h1 span { color: var(--honey); }
     [[12.4, 12.3, 0xd23a32], [-12.6, 11.4, 0xe9e4d8], [-13.8, 11.4, 0x2f5f9e], [11.2, 12.6, 0x2b2b30]].forEach(([x, z, c]) => {
       const sc = scooter(c); sc.g.position.set(x, -0.05, z); sc.g.rotation.y = -Math.PI / 2 + 0.45; S.add(sc.g);
     });
-    [[12.7, 2.6, 0x9b6bd6], [12.6, 5.6, 0xd23a32]].forEach(([x, z, c]) => {
+    [[-12.7, 2.6, 0x9b6bd6], [-12.6, 5.6, 0xd23a32]].forEach(([x, z, c]) => {
       const sc = scooter(c); sc.g.position.set(x, -0.1, z); sc.g.rotation.y = Math.PI / 2; S.add(sc.g);
     });
     // moving traffic
@@ -1685,13 +1687,13 @@ h1 span { color: var(--honey); }
     tagsEl.appendChild(b); tagEls[a.id] = b;
   });
   const PROP_TAGS = [
-    [1, "Màn hình xem chung", 4.6, 4.75, 3.95],
-    [1, "Quầy bar", 6.9, 1.55, 6.2],
-    [1, "Cầu thang xoắn lên tầng 2", 9.55, 6.0, 4.4],
-    [1, "Tủ trưng bày", FL.x0 + 0.6, 3.25, -1.25],
-    [1, "Ghế băng đỏ", FL.x0 + 0.4, 3.4, 5.4],
+    [1, "Màn hình xem chung", 10.6, 4.75, 5.3],
+    [1, "Quầy bar", 8.45, 1.6, 7.6],
+    [1, "Cầu thang lên tầng 2", 9.5, 6.0, 0.4],
+    [1, "Tủ trưng bày", 9.4, 3.25, FL.z0 + 0.6],
+    [1, "Ghế băng và gương", 4.8, 3.6, FL.z0 + 0.4],
     [1, "Sân ngồi ngoài trời", -5.0, 1.7, 8.2],
-    [1, "Góc ghế bành", 7.5, 4.75, -4.0],
+    [1, "Góc ghế bành", -7.5, 4.75, -4.0],
     [2, "Bảng kế hoạch tháng", -3.4, 4.3, FL.z0 + 0.2],
     [2, "Góc nghỉ", -5.6, 1.7, 6.6]
   ].map(([floor, text, x, y, z]) => { const d = document.createElement("div"); d.className = "tag prop"; d.textContent = text; tagsEl.appendChild(d); return { el: d, floor, pos: new THREE.Vector3(x, y, z) }; });
