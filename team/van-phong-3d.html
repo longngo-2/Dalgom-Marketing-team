@@ -873,7 +873,7 @@ h1 span { color: var(--honey); }
     mesh(cyl(0.18, 0.22, 0.12), gold, 0, 1.58, 0, cab);
     mesh(cyl(0.05, 0.05, 0.25), gold, 0, 1.76, 0, cab);
     const cup = mesh(sph(0.22, 18, 12), gold, 0, 2.0, 0, cab); cup.scale.set(1, 1.1, 1);
-    cab.rotation.y = -Math.PI / 2; cab.position.set(9.4, 0, FL.z0 + 0.6); P.add(cab);
+    cab.rotation.y = -Math.PI / 2; cab.position.set(3.3, 0, FL.z0 + 0.6); P.add(cab);
 
     // --- red banquette along the left wall with the two slogan mirrors ---
     const bq = new THREE.Group(), redLeather = mat(RED, { roughness: 0.6 });
@@ -968,25 +968,21 @@ h1 span { color: var(--honey); }
     // bar side: corner left of the door
     tableSet(P, 2.4, 5.6, two, [0, 0xbfbab3]);
 
-    // --- restroom behind Gấu Esport: x 1.3..7.3, z back wall..-2.0 ---
-    const WC = { x0: 1.3, x1: 7.3, z0: FL.z0, z1: -2.0, door: [5.3, 6.3] };
+    // --- behind Gấu Esport: a corridor (x 1.3..5.3) running to the back wall;
+    //     the restroom sits in the back-right corner (x 5.3..11), its door opening onto the corridor ---
+    const WC = { x0: 5.3, x1: FL.x1, z0: FL.z0, z1: -2.0, door: [-4.1, -3.1] };
     const wcWall = mat(0xe9e4dc, { roughness: 0.9 });
-    const wcTile = whiteTileMat(12, 9);
-    const wcFloor = new THREE.Mesh(new THREE.PlaneGeometry(WC.x1 - WC.x0, WC.z1 - WC.z0), wcTile);
+    const wcFloor = new THREE.Mesh(new THREE.PlaneGeometry(WC.x1 - WC.x0, WC.z1 - WC.z0), whiteTileMat(12, 9));
     wcFloor.rotation.x = -Math.PI / 2; wcFloor.position.set((WC.x0 + WC.x1) / 2, 0.012, (WC.z0 + WC.z1) / 2); wcFloor.receiveShadow = true; P.add(wcFloor);
-    const wallAt = (x0, x1, z, y0, y1, m) => mesh(box(x1 - x0, y1 - y0, 0.15), m || wcWall, (x0 + x1) / 2, (y0 + y1) / 2, z, P);
-    wallAt(WC.x0, WC.door[0], WC.z1, 0, 5.0);
-    wallAt(WC.door[1], WC.x1, WC.z1, 0, 5.0);
-    wallAt(WC.door[0], WC.door[1], WC.z1, 2.3, 5.0);
-    mesh(box(0.15, 5.0, WC.z1 - WC.z0), wcWall, WC.x1, 2.5, (WC.z0 + WC.z1) / 2, P);
-    // door, opened inwards, and the WC sign outside
-    const wcDoor = new THREE.Group(); wcDoor.position.set(WC.door[1], 0, WC.z1); wcDoor.rotation.y = -1.2; P.add(wcDoor);
+    mesh(box(WC.x1 - WC.x0, 5.0, 0.15), wcWall, (WC.x0 + WC.x1) / 2, 2.5, WC.z1, P);                      // front, towards the stair
+    const sideZ = (a, b, y0, y1) => mesh(box(0.15, y1 - y0, b - a), wcWall, WC.x0, (y0 + y1) / 2, (a + b) / 2, P);
+    sideZ(WC.z0, WC.door[0], 0, 5.0); sideZ(WC.door[1], WC.z1 + 0.07, 0, 5.0); sideZ(WC.door[0], WC.door[1], 2.3, 5.0);
+    const wcDoor = new THREE.Group(); wcDoor.position.set(WC.x0, 0, WC.door[1]); wcDoor.rotation.y = Math.PI / 2 + 1.2; P.add(wcDoor);
     mesh(box(0.98, 2.25, 0.05), mat(0x2e221c, { roughness: 0.6 }), -0.5, 1.13, 0, wcDoor);
     const wcTex = canvasTex(256, 128, (ctx, w, h) => {
       ctx.fillStyle = "#1d1b1d"; roundRect(ctx, 0, 0, w, h, 18); ctx.fill();
       ctx.fillStyle = "#f4f1ea"; ctx.font = '800 64px "Baloo 2", sans-serif'; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText("WC", 92, h / 2 + 4);
-      // man / woman pictograms
       [[176, false], [216, true]].forEach(([x, dress]) => {
         ctx.beginPath(); ctx.arc(x, 38, 9, 0, 7); ctx.fill();
         if (dress) { ctx.beginPath(); ctx.moveTo(x, 52); ctx.lineTo(x - 15, 92); ctx.lineTo(x + 15, 92); ctx.fill(); }
@@ -994,34 +990,36 @@ h1 span { color: var(--honey); }
         ctx.fillRect(x - 7, 92, 5, 18); ctx.fillRect(x + 2, 92, 5, 18);
       });
     });
-    const wcSign = plane(0.7, 0.35, wcTex); wcSign.position.set(WC.door[0] - 0.55, 2.0, WC.z1 + 0.09); P.add(wcSign);
-    // handwash zone by the door: stone vanity with two basins and a mirror against the column wall
+    const wcSign = plane(0.7, 0.35, wcTex); wcSign.rotation.y = -Math.PI / 2; wcSign.position.set(WC.x0 - 0.09, 2.0, WC.door[1] + 0.55); P.add(wcSign);
+    // handwash vanity against the inside of the front wall, mirror above
     const vanity = new THREE.Group();
     mesh(box(0.6, 0.85, 1.9), mat(0x2e221c, { roughness: 0.6 }), 0, 0.42, 0, vanity);
     mesh(box(0.65, 0.06, 1.95), mat(0xd7cbb8, { roughness: 0.35 }), 0, 0.88, 0, vanity);
     [-0.45, 0.45].forEach(z => {
       mesh(cyl(0.2, 0.15, 0.14, 20), mat(0xf6f4ef, { roughness: 0.2 }), 0.02, 0.98, z, vanity);
-      const tap = mesh(box(0.2, 0.03, 0.03), steelMat, -0.15, 1.12, z, vanity);
+      mesh(box(0.2, 0.03, 0.03), steelMat, -0.15, 1.12, z, vanity);
       mesh(cyl(0.015, 0.015, 0.2, 6), steelMat, -0.24, 1.02, z, vanity);
     });
-    const mirrorM = mesh(box(0.04, 1.0, 1.7), mat(0xc9ccd2, { metalness: 0.95, roughness: 0.06 }), -0.28, 1.75, 0, vanity);
-    vanity.position.set(WC.x0 + 0.4, 0, -3.0); P.add(vanity);
-    // two cubicles at the back with partitions and doors
-    const cubFront = -4.0;
-    mesh(box(0.08, 2.2, WC.z0 - cubFront < 0 ? cubFront - WC.z0 : 0.1), wcWall, 4.3, 1.1, (WC.z0 + cubFront) / 2, P);
-    [[WC.x0, 2.3], [3.4, 4.3], [4.3, 5.2], [6.3, WC.x1]].forEach(([a, b]) => mesh(box(b - a, 2.2, 0.08), wcWall, (a + b) / 2, 1.1, cubFront, P));
-    [[2.3, 3.4, 0.6], [5.2, 6.3, -0.6]].forEach(([a, b, r]) => {
+    mesh(box(0.04, 1.0, 1.7), mat(0xc9ccd2, { metalness: 0.95, roughness: 0.06 }), -0.28, 1.75, 0, vanity);
+    vanity.rotation.y = Math.PI / 2; vanity.position.set(7.0, 0, WC.z1 - 0.38); P.add(vanity);
+    // two cubicles along the back wall, red doors
+    const cubFront = -4.3, part = 8.15;
+    mesh(box(0.08, 2.2, cubFront - WC.z0), wcWall, part, 1.1, (WC.z0 + cubFront) / 2, P);
+    [[WC.x0, 6.2], [7.2, 9.1], [10.1, WC.x1]].forEach(([a, b]) => mesh(box(b - a, 2.2, 0.08), wcWall, (a + b) / 2, 1.1, cubFront, P));
+    [[6.2, 7.2, 0.6], [9.1, 10.1, 0.6]].forEach(([a, b, r]) => {
       const d = new THREE.Group(); d.position.set(a, 0, cubFront); d.rotation.y = r; P.add(d);
       mesh(box(b - a - 0.04, 2.0, 0.05), mat(0x7a1219, { roughness: 0.5 }), (b - a) / 2, 1.05, 0, d);
     });
-    [2.85, 5.75].forEach(x => {
+    [6.7, 9.6].forEach(x => {
       const t = new THREE.Group(); t.position.set(x, 0, WC.z0 + 0.2); P.add(t);
       mesh(box(0.42, 0.55, 0.2), mat(0xf6f4ef, { roughness: 0.2 }), 0, 0.75, 0.0, t);
       mesh(cyl(0.18, 0.15, 0.4, 18), mat(0xf6f4ef, { roughness: 0.2 }), 0, 0.2, 0.45, t);
       const seat = mesh(cyl(0.2, 0.2, 0.04, 18), mat(0xf6f4ef, { roughness: 0.2 }), 0, 0.42, 0.45, t); seat.scale.z = 1.25;
       mesh(cyl(0.06, 0.06, 0.12, 12), mat(0xe8e4dc), 0.35, 0.8, 0.15, t);
     });
-    glow(P, 0xfff4e6, 0.6, 7, 4.3, 3.2, -4.0);
+    glow(P, 0xfff4e6, 0.6, 7, 8.2, 3.2, -4.2);
+    // corridor: soft light pool along it
+    glowDecal(P, 3.3, 0.015, -4.0, 3.6, 4.6, 0xffe0b0, 0.12);
     plant(P, 10.3, -5.9, 0.9);
   })();
 
@@ -1807,8 +1805,9 @@ h1 span { color: var(--honey); }
     [1, "Màn hình xem chung", 10.6, 4.75, 5.3],
     [1, "Quầy bar", 8.45, 1.6, 7.6],
     [1, "Cầu thang lên tầng 2", 9.0, 6.0, -0.6],
-    [1, "Tủ trưng bày", 9.4, 3.25, FL.z0 + 0.6],
-    [1, "Phòng vệ sinh", 4.3, 3.0, -4.2],
+    [1, "Tủ trưng bày", 3.3, 3.25, FL.z0 + 0.6],
+    [1, "Hành lang", 3.3, 1.2, -3.0],
+    [1, "Phòng vệ sinh", 8.2, 3.0, -4.2],
     [1, "Ghế băng đỏ và gương", FL.x0 + 0.4, 3.6, 5.3],
     [1, "Sân ngồi ngoài trời", -5.0, 1.7, 8.2],
     [1, "Góc ghế bành", -7.5, 4.75, -4.0],
