@@ -921,7 +921,7 @@ h1 span { color: var(--honey); }
       mesh(cyl(0.41, 0.41, 0.07, 24), steelMat, x, 0.035, z, P);
       mesh(cyl(0.4, 0.4, 0.05, 24), steelMat, x, 4.53, z, P);
     });
-    mesh(box(0.6, 0.45, RECESS.z - FL.z0), mat(0xd9cfc2, { roughness: 0.9 }), CX, 4.78, (FL.z0 + RECESS.z) / 2, P);
+    mesh(box(0.45, 0.5, RECESS.z - FL.z0), mat(0xd9cfc2, { roughness: 0.9 }), CX, 4.75, (FL.z0 + RECESS.z) / 2, P);
     // wood panel with red shelves and coffee bags beside the "dalgom..." nook, as in the render
     const shelfPanel = new THREE.Group();
     mesh(box(1.2, 2.7, 0.06), mat(0xa0703f, { roughness: 0.6 }), 0, 2.45, 0, shelfPanel);
@@ -1372,7 +1372,9 @@ h1 span { color: var(--honey); }
     sb(RECESS.x1 - FL.x0 + 0.3, ST - SW, FZ - RZ + 0.3, mat(0xffffff, { map: sanTex, roughness: 0.9 }), (FL.x0 + RECESS.x1) / 2 - 0.15, (ST + SW) / 2, (RZ + FZ) / 2 + 0.15);
     sb(RECESS.x1 - FL.x0, -ST + 0.01, 0.32, stucco, (FL.x0 + RECESS.x1) / 2, ST / 2, RZ + 0.02);
     // side wall of the forward door bay, facing the sân
-    sb(0.3, 4.7, FZ - RZ + 0.3, stucco, RECESS.x1 + 0.15, 1.8, (RZ + FZ) / 2);
+    sb(0.45, 5.55, FZ - RZ + 0.3, stucco, RECESS.x1 + 0.15, 2.225, (RZ + FZ) / 2);
+    // header over the recessed window wall, so it meets the beam and the side wall at ceiling height
+    sb(RECESS.x1 - FL.x0 + 0.1, 0.85, 0.3, stucco, (FL.x0 + RECESS.x1) / 2 + 0.05, 4.575, RZ);
     sb(0.35, 0.56, RECESS.z - FL.z0 + 0.3, stucco, FL.x0 - 0.02, -0.27, (FL.z0 + RECESS.z) / 2);
     // wall between openings: window x -9.6..-1.4, door x 3.4..7.6
     [[-10.72, -9.6, RZ], [-1.4, RECESS.x1, RZ], [RECESS.x1, 3.4, FZ], [7.6, 10.72, FZ]].forEach(([a, b, z]) => sb(b - a, 4.15, 0.3, stucco, (a + b) / 2, 2.075, z));
