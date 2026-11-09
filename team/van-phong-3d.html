@@ -1367,8 +1367,8 @@ h1 span { color: var(--honey); }
     const marbleMat = mat(0xffffff, { map: marbleTex, roughness: 0.18, metalness: 0.1 });
 
     // shell: corner pillars down to the pavement, top beam, plinth
-    [[FL.x0, FZ], [FL.x1, FZ], [FL.x0, FL.z0]].forEach(([x, z]) => sb(0.55, 5.55, 0.55, stucco, x, 2.225, z));
-    sb(fw + 0.55, 0.9, 0.55, stucco, 0, 4.6, FZ);
+    [[FL.x1, FZ], [FL.x0, FL.z0]].forEach(([x, z]) => sb(0.55, 5.55, 0.55, stucco, x, 2.225, z));
+    sb(FL.x1 - RECESS.x1 + 0.3, 0.9, 0.55, stucco, (RECESS.x1 + FL.x1) / 2 + 0.1, 4.6, FZ);
     sb(0.55, 0.9, fd + 0.55, stucco, FL.x0, 4.6, fcz);
     sb(FL.x1 - RECESS.x1 + 0.3, 0.56, 0.35, stucco, (RECESS.x1 + FL.x1) / 2 + 0.1, -0.27, FZ + 0.02);
     // the sân: raised grey concrete forecourt in front of the recessed window wall
@@ -1411,17 +1411,18 @@ h1 span { color: var(--honey); }
     halo(FA, 6.6, 4.42, FZ + 0.8, 7, 1.6, 0xfff0d8, 0.2);
 
     // burgundy awnings with a white LED edge
-    function awning(x0, x1, y, z0) {
-      const w = x1 - x0, cx = (x0 + x1) / 2, depth = 1.0, tilt = 0.28;
+    function awning(x0, x1, y, z0, depth = 1.0, tilt = 0.28) {
+      const w = x1 - x0, cx = (x0 + x1) / 2;
       const cloth = new THREE.MeshLambertMaterial({ color: 0x4a1017 });
       const a = mesh(box(w, 0.05, depth), cloth, cx, y - Math.sin(tilt) * depth / 2, z0 + Math.cos(tilt) * depth / 2, FA); a.rotation.x = tilt;
       const fz = z0 + Math.cos(tilt) * depth, fy = y - Math.sin(tilt) * depth;
       mesh(box(w, 0.24, 0.04), cloth, cx, fy - 0.12, fz, FA);
       mesh(box(w, 0.03, 0.03), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), cx, fy - 0.25, fz - 0.03, FA);
       mesh(box(w + 0.1, 0.1, 0.12), mat(0xdcdcdc, { metalness: 0.6 }), cx, y + 0.02, z0 + 0.02, FA);
-      glowDecal(FA, cx, (z0 < FZ ? ST : SW) + 0.02, fz + 0.8, w, 2.4, 0xfff4e6, 0.16);
+      if (depth > 1.5) glowDecal(FA, cx, ST + 0.02, (z0 + fz) / 2, w, fz - z0, 0xfff4e6, 0.14);
+      else glowDecal(FA, cx, (z0 < FZ ? ST : SW) + 0.02, fz + 0.8, w, 2.4, 0xfff4e6, 0.16);
     }
-    awning(-10.6, 0.8, 4.12, RZ + 0.3);
+    awning(-10.75, 0.85, 4.75, RZ + 0.2, 3.1, 0.13);
     awning(1.4, 10.9, 3.78, FZ + 0.64);
 
     // left bay: tiered white-tile bench, red backrest against the glass, red pads, pole tables
