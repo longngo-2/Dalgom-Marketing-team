@@ -914,12 +914,14 @@ h1 span { color: var(--honey); }
       if (red) d.rotation.x = Math.PI / 2; else d.scale.z = 0.35;
     }
     // two travertine columns carrying a plaster ceiling beam, stainless base and cap rings
-    [[6.2, 2.6], [6.2, -1.8]].forEach(([x, z]) => {
+    // the column line continues the right-angle corner where the recessed bay meets the door bay
+    const CX = RECESS.x1 + 0.15;
+    [[CX, 3.2], [CX, -1.4]].forEach(([x, z]) => {
       mesh(cyl(0.36, 0.36, 4.55, 24), travertineMat, x, 2.275, z, P);
       mesh(cyl(0.41, 0.41, 0.07, 24), steelMat, x, 0.035, z, P);
       mesh(cyl(0.4, 0.4, 0.05, 24), steelMat, x, 4.53, z, P);
     });
-    mesh(box(0.6, 0.45, fd), mat(0xd9cfc2, { roughness: 0.9 }), 6.2, 4.78, fcz, P);
+    mesh(box(0.6, 0.45, RECESS.z - FL.z0), mat(0xd9cfc2, { roughness: 0.9 }), CX, 4.78, (FL.z0 + RECESS.z) / 2, P);
     // wood panel with red shelves and coffee bags beside the "dalgom..." nook, as in the render
     const shelfPanel = new THREE.Group();
     mesh(box(1.2, 2.7, 0.06), mat(0xa0703f, { roughness: 0.6 }), 0, 2.45, 0, shelfPanel);
