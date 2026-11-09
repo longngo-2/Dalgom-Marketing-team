@@ -29,6 +29,15 @@
 | `gau-so` 📊 | Phân tích dữ liệu | KPI, báo cáo, insight | Báo cáo tuần, tháng |
 | `gau-kiem-duyet` 🛡️ | Brand guardian | Kiểm tra giọng văn, thông tin, bản quyền | ĐẠT / CẦN SỬA |
 
+## Sơ đồ chỗ ngồi (2 tầng)
+
+| Tầng | Khu | Nhân sự |
+|---|---|---|
+| **Tầng 1 · Sảnh quán và Sự kiện** | Gặp khách, sự kiện, duyệt và đăng | `gau-esport`, `gau-kpop`, `gau-truc-page`, `gau-kiem-duyet`, Chủ quán (quầy) |
+| **Tầng 2 · Studio và Chiến lược** | Điều phối, nội dung, số liệu | Gấu Trưởng, `gau-viet`, `gau-hoa`, `gau-ads`, `gau-so` |
+
+Tầng 1 là những bạn làm việc gần khách và sự kiện tại quán; tầng 2 là nơi lên kế hoạch và sản xuất nội dung. Xem mô hình 3D tại `team/van-phong-3d.html`.
+
 ## Quy trình chuẩn
 
 ```
