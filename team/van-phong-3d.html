@@ -38,6 +38,12 @@ body {
   overflow: hidden;
 }
 #app { position: relative; height: 100%; overflow: hidden; }
+#app::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: radial-gradient(ellipse 560px 380px at 0 0, rgba(20, 13, 26, .82), rgba(20, 13, 26, 0) 70%);
+}
+#tags { z-index: 1; }
+.brand, #card, #dock { z-index: 2; }
 #scene { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 #scene.is-hover { cursor: pointer; }
 #scene:active { cursor: grabbing; }
@@ -400,13 +406,13 @@ h1 span { color: var(--honey); }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.12;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x1a1220);
-  scene.fog = new THREE.Fog(0x1a1220, 70, 140);
+  scene.fog = new THREE.Fog(0x2a1d36, 85, 170);
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 300);
   const VIEW_DIR = new THREE.Vector3(15, 16, 21).normalize();
@@ -416,16 +422,17 @@ h1 span { color: var(--honey); }
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.minDistance = 9;
-  controls.maxDistance = 90;
+  controls.maxDistance = 130;
   controls.maxPolarAngle = 1.32;
   controls.screenSpacePanning = true;
 
-  scene.add(new THREE.HemisphereLight(0xffe2bd, 0x2a1830, 0.6));
-  scene.add(new THREE.AmbientLight(0x3a2840, 0.35));
-  const sun = new THREE.DirectionalLight(0xffd7a0, 0.95);
+  scene.add(new THREE.HemisphereLight(0xd8d6ff, 0x3a2630, 0.55));
+  scene.add(new THREE.AmbientLight(0x3d3050, 0.32));
+  // cool moonlight outside; the warm light comes from the lamps inside
+  const sun = new THREE.DirectionalLight(0xc4ccff, 0.7);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 14, bottom: -14, near: 1, far: 60 });
+  Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 22, bottom: -22, near: 1, far: 90 });
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.02;
   scene.add(sun); scene.add(sun.target);
@@ -482,6 +489,19 @@ h1 span { color: var(--honey); }
   let seed = 7;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const plane = (w, h, tex, opts) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial(Object.assign({ map: tex, toneMapped: false }, opts || {})));
+  const glowTex = canvasTex(128, 128, (ctx, w, h) => {
+    const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.25, "rgba(255,255,255,.55)"); g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  }, { static: true });
+  function halo(parent, x, y, z, sx, sy, color, opacity) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, blending: THREE.AdditiveBlending, transparent: true, opacity, depthWrite: false, toneMapped: false }));
+    s.scale.set(sx, sy, 1); s.position.set(x, y, z); parent.add(s); return s;
+  }
+  function glowDecal(parent, x, y, z, w, d, color, opacity) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: glowTex, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); parent.add(m); return m;
+  }
 
   /* ================= ROOM SHELLS ================= */
   const FL = { x0: -11, x1: 11, z0: -6.5, z1: 9.5 };
@@ -505,6 +525,33 @@ h1 span { color: var(--honey); }
   const woodTex2 = woodTex.clone(); woodTex2.needsUpdate = true; woodTex2.repeat.set(3.2, 2.4);
   const floorMat = mat(0xffffff, { map: woodTex, roughness: 0.85 });
   const floorMat2 = mat(0xd9c6b8, { map: woodTex2, roughness: 0.85 });
+  // gạch bông (encaustic cement tiles) for the ground floor
+  const tileTex = canvasTex(256, 256, (ctx) => {
+    const s = 128, C = [[0, 0], [s, 0], [0, s], [s, s]];
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+      ctx.save(); ctx.translate(i * s, j * s);
+      ctx.fillStyle = "#d8c6a6"; ctx.fillRect(0, 0, s, s);
+      ctx.fillStyle = "#3d6e69"; C.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 36, 0, 7); ctx.fill(); });
+      ctx.fillStyle = "#d8c6a6"; C.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 22, 0, 7); ctx.fill(); });
+      ctx.fillStyle = "#a5513d"; C.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.fill(); });
+      ctx.beginPath(); ctx.moveTo(s / 2, s / 2 - 30); ctx.lineTo(s / 2 + 30, s / 2); ctx.lineTo(s / 2, s / 2 + 30); ctx.lineTo(s / 2 - 30, s / 2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#e0ae4a"; ctx.beginPath(); ctx.arc(s / 2, s / 2, 9, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#a5513d"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(s / 2, s / 2, 46, 0, 7); ctx.stroke();
+      ctx.strokeStyle = "rgba(60,40,30,.35)"; ctx.lineWidth = 2; ctx.strokeRect(0, 0, s, s);
+      ctx.restore();
+    }
+  }, { repeat: [14, 10], static: true });
+  const tileMat = mat(0xb5a894, { map: tileTex, roughness: 0.55 });
+  const brickTex = canvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = "#a89482"; ctx.fillRect(0, 0, w, h);
+    const rows = 8, bh = h / rows, bw = w / 4;
+    for (let r = 0; r < rows; r++) for (let c = -1; c < 5; c++) {
+      const x = c * bw + (r % 2) * bw / 2, t = 0.78 + rand() * 0.32;
+      ctx.fillStyle = `rgb(${Math.round(150 * t)},${Math.round(80 * t)},${Math.round(60 * t)})`;
+      ctx.fillRect(x + 2, r * bh + 2, bw - 4, bh - 4);
+    }
+  }, { repeat: [8, 2], static: true });
+  const plasterMat = mat(0xe6d6c2, { roughness: 0.85 });
 
   const bulbs = [];
   function stringLights(parent, points) {
@@ -515,6 +562,7 @@ h1 span { color: var(--honey); }
       const p = curve.getPoint(i / n);
       const b = new THREE.Mesh(sph(0.075, 10, 8), new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0xff9fb8 : 0xffcf6e, toneMapped: false }));
       b.position.copy(p); b.position.y -= 0.08; parent.add(b); bulbs.push(b);
+      halo(parent, b.position.x, b.position.y, b.position.z, 0.6, 0.6, i % 3 === 0 ? 0xff9fb8 : 0xffcf6e, 0.38);
     }
   }
   function sag(a, b, n, axis, top) {
@@ -525,8 +573,11 @@ h1 span { color: var(--honey); }
     }
     return out;
   }
-  function walls(parent, h, wallColor) {
-    const wallMat = mat(wallColor, { roughness: 0.95 });
+  function walls(parent, h, wallColor, map) {
+    const wallMat = map ? mat(0xffffff, { map, roughness: 0.95 }) : mat(wallColor, { roughness: 0.95 });
+    const capMat = mat(0x3a2418, { roughness: 0.6 });
+    mesh(box(fw + 0.6, 0.18, 0.55), capMat, 0, h + 0.09, FL.z0 - 0.15, parent);
+    mesh(box(0.55, 0.18, fd + 0.3), capMat, FL.x0 - 0.15, h + 0.09, fcz, parent);
     const wainMat = mat(0x3a2230, { roughness: 0.9 });
     mesh(box(fw + 0.3, h, 0.3), wallMat, 0, h / 2, FL.z0 - 0.15, parent);
     mesh(box(fw + 0.3, 1.2, 0.36), wainMat, 0, 0.6, FL.z0 - 0.12, parent);
@@ -580,8 +631,8 @@ h1 span { color: var(--honey); }
       if (round) { ctx.beginPath(); ctx.arc(W / 2, H / 2, W / 2 - 26, 0, 7); ctx.stroke(); }
       else { roundRect(ctx, 22, 22, W - 44, H - 44, 28); ctx.stroke(); }
       if (label) {
-        ctx.setLineDash([]); ctx.globalAlpha = 0.8; ctx.fillStyle = "#f7ead6";
-        ctx.font = '800 40px "Baloo 2", sans-serif'; ctx.textBaseline = "alphabetic";
+        ctx.setLineDash([]); ctx.globalAlpha = 0.6; ctx.fillStyle = "#f7ead6";
+        ctx.font = '800 32px "Baloo 2", sans-serif'; ctx.textBaseline = "alphabetic";
         ctx.fillText(label.toUpperCase(), 48, H - 44);
       }
     });
@@ -628,9 +679,9 @@ h1 span { color: var(--honey); }
   /* ================= TẦNG 1 ================= */
   (function buildF1() {
     const P = F1;
-    mesh(box(fw, 0.3, fd), floorMat, 0, -0.15, fcz, P);
+    mesh(box(fw, 0.3, fd), tileMat, 0, -0.15, fcz, P);
     mesh(box(fw + 0.5, 0.6, fd + 0.5), mat(0x2b1b22), 0, -0.62, fcz, P);
-    walls(P, 5, 0x4b2f3d);
+    walls(P, 5, 0x4b2f3d, brickTex);
     windowOnLeft(P, 4.6, 2.9);
     glow(P, 0xf4b740, 1.1, 12, 5.5, 3.6, -5.2);
     glow(P, 0xff5a46, 0.9, 9, -3.6, 2.6, -5.2);
@@ -649,6 +700,7 @@ h1 span { color: var(--honey); }
     });
     const neon = plane(6.0, 1.76, neonTex, { transparent: true });
     neon.position.set(6.2, 3.5, FL.z0 + 0.02); P.add(neon);
+    halo(P, 6.2, 3.5, FL.z0 + 0.35, 9, 3.4, 0xf4a83a, 0.3);
 
     // viewing-party screen (generic, no team logos)
     const screenTex = canvasTex(1024, 576, (ctx, w, h) => {
@@ -668,6 +720,7 @@ h1 span { color: var(--honey); }
     });
     mesh(box(4.9, 2.9, 0.16), mat(0x111018, { roughness: 0.4 }), -3.6, 2.75, FL.z0 + 0.06, P);
     const scr = plane(4.6, 2.6, screenTex); scr.position.set(-3.6, 2.75, FL.z0 + 0.15); P.add(scr);
+    halo(P, -3.6, 2.75, FL.z0 + 0.45, 7.5, 4.8, 0x6a5cff, 0.2);
 
     // display cabinet (generic jerseys, no logos)
     const cab = new THREE.Group();
@@ -725,7 +778,14 @@ h1 span { color: var(--honey); }
     cafeTable(8.1, -3.6, [0x6b3e22]);
     cafeTable(4.8, 0.5, [0xd23a32, 0xf4b740]);
     cafeTable(8.4, 0.9, [0x53c2ad]);
-    rug(P, "lead", 6.4, -1.4, 7.0, 6.4, "Khu khách ngồi", false, "#8a5a3c");
+    // pendant lamps over the guest tables
+    [[4.4, -3.4], [8.1, -3.6], [4.8, 0.5], [8.4, 0.9]].forEach(([x, z]) => {
+      mesh(cyl(0.01, 0.01, 1.5, 4), mat(0x1b1014), x, 4.25, z, P);
+      const shade = mesh(new THREE.ConeGeometry(0.32, 0.32, 20, 1, true), mat(0x2f6a66, { side: THREE.DoubleSide, roughness: 0.5 }), x, 3.42, z, P);
+      mesh(sph(0.09, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfff0c8, toneMapped: false }), x, 3.28, z, P);
+      halo(P, x, 3.2, z, 1.6, 1.6, 0xffc777, 0.55);
+      glowDecal(P, x, 0.02, z, 2.6, 2.6, 0xffb760, 0.22);
+    });
 
     // coffee counter + approval stamp
     const ctr = new THREE.Group();
@@ -777,7 +837,8 @@ h1 span { color: var(--honey); }
     [s1, s2, edge].forEach(m => { m.userData.noShadow = true; });
     const hole = mesh(box(STAIR.x1 - FL.x0 + 0.02, 0.31, STAIR.z1 - STAIR.z0 + 0.02), mat(0x120c16), (FL.x0 + STAIR.x1) / 2, -0.45, (STAIR.z0 + STAIR.z1) / 2, P);
     hole.userData.noShadow = true;
-    walls(P, 4.2, 0x3f3550);
+    walls(P, 4.2, 0xcbb49a);
+    [[FL.x1, FL.z1], [FL.x1, FL.z0], [FL.x0, FL.z1]].forEach(([x, z]) => mesh(box(0.45, 4.2, 0.45), plasterMat, x, 2.1, z, P));
     windowOnLeft(P, 5.6, 2.5);
     railing(P, [[STAIR.x1, STAIR.z0 + 0.1], [STAIR.x1, STAIR.z1], [FL.x0 + 0.1, STAIR.z1]]);
     railing(P, [[FL.x0 + 0.3, FL.z1 - 0.12], [FL.x1 - 0.12, FL.z1 - 0.12], [FL.x1 - 0.12, FL.z0 + 0.3]]);
@@ -793,6 +854,7 @@ h1 span { color: var(--honey); }
       ctx.fillText("달곰 STUDIO", w / 2, h / 2 + 6);
     });
     const neon = plane(5.0, 1.07, neonTex, { transparent: true }); neon.position.set(6.4, 3.05, FL.z0 + 0.02); P.add(neon);
+    halo(P, 6.4, 3.05, FL.z0 + 0.35, 7.5, 2.4, 0x53c2ad, 0.3);
 
     // planning whiteboard (content from /ke-hoach-thang)
     const boardTex = canvasTex(1024, 560, (ctx, w, h) => {
@@ -1064,6 +1126,290 @@ h1 span { color: var(--honey); }
     mug(so, 0.75, 0.25, 0x6f9a3a);
   })();
 
+  /* ================= PHỐ NGUYỄN HY QUANG (outside) ================= */
+  const traffic = [];
+  function updateTraffic(dt) {
+    traffic.forEach(t => {
+      t.g.position.x += t.dir * t.speed * dt;
+      if (t.g.position.x > 30) t.g.position.x = -30;
+      if (t.g.position.x < -30) t.g.position.x = 30;
+      t.wheels.forEach(w => { w.rotation.y += t.speed * dt * 3; });
+    });
+  }
+  (function street() {
+    const S = scene;
+    const ROAD = { z0: 14.1, z1: 20.9 };
+
+    // night sky
+    scene.background = canvasTex(512, 512, (ctx, w, h) => {
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, "#090c20"); g.addColorStop(0.55, "#1b1735"); g.addColorStop(1, "#3b2444");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 90; i++) { ctx.fillStyle = `rgba(255,255,255,${0.15 + rand() * 0.5})`; ctx.fillRect(rand() * w, rand() * h * 0.5, 1.5, 1.5); }
+    }, { static: true });
+
+    // the city block as a diorama island
+    const ground = mesh(box(64, 1.6, 46), mat(0x3d3540, { roughness: 0.95 }), 0, -0.95, 5, S);
+    ground.castShadow = false;
+    mesh(box(64.8, 1.0, 46.8), mat(0x1c1524), 0, -1.75, 5, S).castShadow = false;
+
+    // sidewalks (terracotta tiles) and road
+    const paveTex = (rx, ry) => canvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = "#4e403c"; ctx.fillRect(0, 0, w, h);
+      const n = 4, s = w / n;
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+        const t = 0.82 + rand() * 0.28;
+        ctx.fillStyle = `rgb(${Math.round(140 * t)},${Math.round(88 * t)},${Math.round(72 * t)})`;
+        ctx.fillRect(i * s + 3, j * s + 3, s - 6, s - 6);
+      }
+    }, { static: true, repeat: [rx, ry] });
+    mesh(box(64, 0.1, ROAD.z0 - 9.6), mat(0xffffff, { map: paveTex(32, 2.2), roughness: 0.9 }), 0, -0.1, (9.6 + ROAD.z0) / 2, S);
+    mesh(box(64, 0.1, 28 - ROAD.z1), mat(0xffffff, { map: paveTex(32, 3.5), roughness: 0.9 }), 0, -0.1, (ROAD.z1 + 28) / 2, S);
+    const asphalt = canvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = "#2a2930"; ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 1600; i++) { const v = 34 + rand() * 40; ctx.fillStyle = `rgba(${v},${v},${v + 8},.55)`; ctx.fillRect(rand() * w, rand() * h, 2, 2); }
+    }, { static: true, repeat: [16, 2] });
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(64, ROAD.z1 - ROAD.z0), mat(0xffffff, { map: asphalt, roughness: 0.8 }));
+    road.rotation.x = -Math.PI / 2; road.position.set(0, -0.14, (ROAD.z0 + ROAD.z1) / 2); road.receiveShadow = true; S.add(road);
+    for (let x = -30; x <= 30; x += 3.4) mesh(box(1.7, 0.02, 0.13), mat(0xe9e4d8), x, -0.13, (ROAD.z0 + ROAD.z1) / 2, S).castShadow = false;
+    [ROAD.z0, ROAD.z1].forEach(z => { mesh(box(64, 0.18, 0.24), mat(0xa39b92), 0, -0.06, z, S).castShadow = false; });
+
+    // café façade: pillars, beam, blade sign, house number
+    [[FL.x0, FL.z1], [FL.x1, FL.z1], [FL.x1, FL.z0]].forEach(([x, z]) => mesh(box(0.5, 5.0, 0.5), plasterMat, x, 2.5, z, S));
+    mesh(box(fw + 0.5, 0.42, 0.5), plasterMat, 0, 4.79, FL.z1, S);
+    mesh(box(0.5, 0.42, fd + 0.5), plasterMat, FL.x1, 4.79, fcz, S);
+    mesh(box(fw + 0.4, 0.14, 0.6), mat(0x3a2418), 0, 0.02, FL.z1 + 0.05, S);
+    const bladeTex = canvasTex(160, 512, (ctx, w, h) => {
+      ctx.fillStyle = "#2a1608"; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "#f4b740"; ctx.lineWidth = 6; ctx.strokeRect(8, 8, w - 16, h - 16);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.shadowColor = "#f4b740"; ctx.shadowBlur = 16; ctx.fillStyle = "#ffd98a";
+      ctx.font = '78px "Jua", "Apple SD Gothic Neo", sans-serif';
+      ctx.fillText("달", w / 2, 72); ctx.fillText("곰", w / 2, 156);
+      ctx.shadowBlur = 0; ctx.fillStyle = "#c98a5a";
+      ctx.beginPath(); ctx.arc(w / 2, 250, 34, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(w / 2 - 28, 222, 13, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(w / 2 + 28, 222, 13, 0, 7); ctx.fill();
+      ctx.fillStyle = "#2a1608"; [[-12, 246], [12, 246]].forEach(([dx, y]) => { ctx.beginPath(); ctx.arc(w / 2 + dx, y, 4, 0, 7); ctx.fill(); });
+      ctx.fillStyle = "#f7ead6"; ctx.font = '800 40px "Baloo 2", sans-serif';
+      "COFFEE".split("").forEach((ch, i) => ctx.fillText(ch, w / 2, 316 + i * 32));
+    });
+    const bladeMat = new THREE.MeshBasicMaterial({ map: bladeTex, toneMapped: false });
+    const bladeSide = mat(0x2a1608);
+    const blade = new THREE.Mesh(box(0.16, 3.0, 0.94), [bladeMat, bladeMat, bladeSide, bladeSide, bladeSide, bladeSide]);
+    blade.position.set(FL.x1 + 0.9, 3.0, FL.z1 + 0.1); S.add(blade);
+    mesh(box(0.7, 0.07, 0.07), mat(0x2b2b30), FL.x1 + 0.55, 4.45, FL.z1 + 0.1, S);
+    mesh(box(0.7, 0.07, 0.07), mat(0x2b2b30), FL.x1 + 0.55, 1.6, FL.z1 + 0.1, S);
+    halo(S, FL.x1 + 1.2, 3.0, FL.z1 + 0.1, 2.6, 4.2, 0xf4a83a, 0.35);
+    const numTex = canvasTex(128, 96, (ctx, w, h) => {
+      ctx.fillStyle = "#1f4fa0"; roundRect(ctx, 0, 0, w, h, 10); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 4; roundRect(ctx, 7, 7, w - 14, h - 14, 7); ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.font = '800 54px "Baloo 2", sans-serif'; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("61", w / 2, h / 2 + 3);
+    });
+    const num = plane(0.5, 0.38, numTex); num.position.set(FL.x1 - 0.05, 2.5, FL.z1 + 0.26); S.add(num);
+    glowDecal(S, -1, -0.03, 11.4, 26, 4.6, 0xffb760, 0.22);
+
+    // A-frame chalk menu (no prices: menu still to be confirmed)
+    const chalk = canvasTex(256, 320, (ctx, w, h) => {
+      ctx.fillStyle = "#23302b"; ctx.fillRect(0, 0, w, h);
+      ctx.textAlign = "center"; ctx.fillStyle = "#ffd98a"; ctx.font = '56px "Jua", sans-serif'; ctx.fillText("달곰", w / 2, 70);
+      ctx.fillStyle = "#f7ead6"; ctx.font = '800 34px "Baloo 2", sans-serif'; ctx.fillText("MENU", w / 2, 112);
+      ctx.font = '500 26px "Be Vietnam Pro", sans-serif';
+      ["cà phê", "trà", "bánh ngọt", "7:00 – 23:00"].forEach((t, i) => ctx.fillText(t, w / 2, 168 + i * 38));
+    });
+    const aframe = new THREE.Group();
+    [-1, 1].forEach(sgn => {
+      const b = new THREE.Group();
+      mesh(box(0.72, 1.0, 0.04), woodDark, 0, 0, 0, b);
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.86), new THREE.MeshStandardMaterial({ map: chalk, roughness: 0.9 }));
+      face.position.z = 0.025 * sgn; if (sgn < 0) face.rotation.y = Math.PI; b.add(face);
+      b.position.set(0, 0.5, 0.17 * sgn); b.rotation.x = 0.33 * sgn; aframe.add(b);
+    });
+    aframe.position.set(3.4, -0.05, 10.6); aframe.rotation.y = -0.25; S.add(aframe);
+
+    // neighbouring nhà ống
+    function facadeTex(cols, rows) {
+      return canvasTex(64 * cols, 96 * rows, (ctx) => {
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+          const x = c * 64 + 10, y = r * 96 + 16, ww = 44, hh = 60, roll = rand();
+          ctx.fillStyle = "#2a2230"; ctx.fillRect(x - 3, y - 3, ww + 6, hh + 6);
+          ctx.fillStyle = roll > 0.68 ? "#ffcf7a" : roll > 0.58 ? "#bcd2ff" : "#1a1b2c";
+          ctx.fillRect(x, y, ww, hh);
+          if (roll > 0.58) { ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.fillRect(x + ww / 2 - 1, y, 2, hh); ctx.fillRect(x, y + hh * 0.45, ww, 2); }
+        }
+      }, { static: true });
+    }
+    const metal = mat(0xcfd3d8, { metalness: 0.7, roughness: 0.3 });
+    const iron = mat(0x2b2b30, { roughness: 0.6 });
+    function waterTank(g, x, y, z) {
+      const t = mesh(cyl(0.45, 0.45, 1.3, 16), metal, x, y + 0.75, z, g); t.rotation.z = Math.PI / 2;
+      mesh(box(1.2, 0.3, 0.5), iron, x, y + 0.15, z, g);
+    }
+    function tubeHouse(x0, x1, z1, storeys, wall, sign) {
+      const z0 = -6.5, w = x1 - x0, d = z1 - z0, sh = 3.6, H = storeys * sh, cx = (x0 + x1) / 2;
+      const g = new THREE.Group(); S.add(g);
+      mesh(box(w, H, d), mat(wall, { roughness: 0.92 }), cx, H / 2 - 0.15, (z0 + z1) / 2, g);
+      for (let k = 1; k <= storeys; k++) mesh(box(w + 0.1, 0.16, 0.3), mat(0xefe6da), cx, k * sh - 0.15, z1 + 0.08, g);
+      if (storeys > 1) {
+        const f = plane(w - 0.8, H - sh - 0.5, facadeTex(Math.max(2, Math.round(w / 2)), storeys - 1), { transparent: true });
+        f.position.set(cx, sh + (H - sh) / 2 - 0.2, z1 + 0.02); g.add(f);
+        for (let k = 1; k < storeys; k++) {
+          const y = k * sh - 0.15;
+          mesh(box(w - 0.6, 0.12, 0.8), mat(0xd9cfc2), cx, y + 0.06, z1 + 0.4, g);
+          mesh(box(w - 0.6, 0.06, 0.06), iron, cx, y + 1.0, z1 + 0.78, g);
+          const n = Math.round((w - 0.6) / 0.4);
+          for (let b = 0; b <= n; b++) mesh(box(0.03, 0.9, 0.03), iron, x0 + 0.3 + b * (w - 0.6) / n, y + 0.55, z1 + 0.78, g);
+          if (rand() > 0.3) mesh(sph(0.3, 10, 8), mat(0x4f8a4b), x0 + 0.8 + rand() * (w - 1.6), y + 0.4, z1 + 0.45, g);
+          mesh(box(0.8, 0.5, 0.34), mat(0xdedede), x1 - 0.8, y + 2.7, z1 + 0.2, g);
+        }
+      }
+      const shop = plane(w - 1.0, 2.3, null, { color: 0xffc98a }); shop.position.set(cx, 1.05, z1 + 0.02); g.add(shop);
+      mesh(box(w - 0.9, 0.85, 0.1), mat(0x9aa0a8, { metalness: 0.4, roughness: 0.5 }), cx, 2.45, z1 + 0.07, g);
+      glowDecal(S, cx, -0.03, z1 + 1.6, w + 1, 3.4, 0xffb760, 0.2);
+      if (sign) {
+        const st = canvasTex(512, 96, (ctx, W, Hh) => {
+          ctx.fillStyle = sign[1]; ctx.fillRect(0, 0, W, Hh);
+          ctx.fillStyle = "#fff"; ctx.font = '800 58px "Baloo 2", sans-serif'; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(sign[0], W / 2, Hh / 2 + 4);
+        });
+        mesh(box(w - 0.5, 0.72, 0.14), iron, cx, 3.1, z1 + 0.14, g);
+        const sp = plane(w - 0.62, 0.62, st); sp.position.set(cx, 3.1, z1 + 0.22); g.add(sp);
+        halo(g, cx, 3.1, z1 + 0.5, w + 1.5, 1.8, new THREE.Color(sign[1]).getHex(), 0.25);
+      }
+      mesh(box(w - 0.3, 0.1, d - 0.3), mat(0x2e2834, { roughness: 1 }), cx, H - 0.08, (z0 + z1) / 2, g);
+      mesh(box(w, 0.45, 0.2), mat(wall), cx, H + 0.07, z1 - 0.1, g);
+      waterTank(g, cx - w * 0.2, H - 0.15, z0 + d * 0.55);
+      if (storeys === 1) [0.25, 0.5, 0.75].forEach(t => mesh(sph(0.35, 10, 8), mat(0x4f8a4b), x0 + w * t, H + 0.2, z1 - 1.0, g));
+      g.traverse(o => { if (o.isMesh) o.castShadow = false; });
+    }
+    tubeHouse(-18.0, -11.55, 9.5, 2, 0xc99d52, ["PHỞ BÒ", "#b5332e"]);
+    tubeHouse(-24.4, -18.1, 9.5, 3, 0x86a08d, ["SỬA XE", "#2f5f9e"]);
+    tubeHouse(-31.6, -24.5, 9.5, 2, 0xb98577, ["BÁNH MÌ", "#c9821c"]);
+    tubeHouse(14.2, 22.2, 9.5, 1, 0x9c8a78, ["TẠP HOÁ", "#2f7d4f"]);
+    tubeHouse(22.4, 31.6, 9.5, 1, 0x7f7592, null);
+    // back row of the block
+    [[-31.6, -20, 11, 0x4e4a66], [-20, -8, 14, 0x5a4652], [-8, 4, 10, 0x46525e], [4, 16, 13, 0x5e4e44], [16, 31.6, 11, 0x4c445e]].forEach(([x0, x1, h, c]) => {
+      const cx = (x0 + x1) / 2, w = x1 - x0;
+      mesh(box(w - 0.2, h, 8), mat(c, { roughness: 0.95 }), cx, h / 2 - 0.15, -11.2, S).castShadow = false;
+      const f = plane(w - 1, h - 1.6, facadeTex(Math.round(w / 1.8), Math.round(h / 3.2)), { transparent: true });
+      f.position.set(cx, h / 2 + 0.3, -7.18); S.add(f);
+      waterTank(S, cx + w * 0.2, h - 0.15, -12);
+    });
+
+    // trees
+    function tree(x, z, sc) {
+      const g = new THREE.Group();
+      mesh(cyl(0.16, 0.24, 3.4, 8), mat(0x4a3628), 0, 1.6, 0, g);
+      [[0, 4.2, 0, 1.5], [0.9, 3.8, 0.3, 1.1], [-0.9, 3.9, -0.2, 1.15], [0.2, 4.9, -0.4, 1.1], [-0.3, 3.6, 0.8, 0.95]].forEach(([px, py, pz, r], i) =>
+        mesh(sph(r, 14, 10), mat(i % 2 ? 0x3d6a3e : 0x4d7d47), px, py, pz, g));
+      mesh(box(1.2, 0.05, 1.2), mat(0x2b221f), 0, 0.0, 0, g);
+      g.position.set(x, -0.05, z); g.scale.setScalar(sc || 1); S.add(g);
+    }
+    tree(-15, 12.6, 1); tree(18, 12.6, 0.95); tree(-22, 23.6, 1.1); tree(-6, 23.8, 1); tree(9, 23.6, 1.05); tree(24, 23.5, 1);
+
+    // street lamps
+    function lamp(x, z, dir) {
+      const g = new THREE.Group();
+      const pm = mat(0x2b2f36, { metalness: 0.5, roughness: 0.4 });
+      mesh(cyl(0.07, 0.1, 6.4, 10), pm, 0, 3.15, 0, g);
+      mesh(box(0.08, 0.08, 1.6), pm, 0, 6.3, dir * 0.75, g);
+      mesh(box(0.5, 0.18, 0.32), pm, 0, 6.22, dir * 1.5, g);
+      mesh(box(0.42, 0.04, 0.26), new THREE.MeshBasicMaterial({ color: 0xfff0c8, toneMapped: false }), 0, 6.11, dir * 1.5, g);
+      g.position.set(x, -0.05, z); S.add(g);
+      halo(S, x, 6.0, z + dir * 1.5, 3, 3, 0xffd38a, 0.6);
+      glowDecal(S, x, -0.02, z + dir * 1.8, 8, 8, 0xffc070, 0.3);
+    }
+    lamp(-13, 13.7, 1); lamp(13, 13.7, 1); lamp(0, 21.3, -1); lamp(-24, 21.3, -1); lamp(24, 21.3, -1);
+    glow(S, 0xffc070, 1.0, 14, -13, 5.6, 15.2);
+    glow(S, 0xffc070, 1.0, 14, 13, 5.6, 15.2);
+
+    // power pole + the famous tangle of wires
+    const concrete = mat(0x8d8a86, { roughness: 0.9 });
+    [[-12.4, 13.75], [-12.4, 21.6], [16.5, 13.75]].forEach(([x, z]) => {
+      mesh(box(0.3, 8.8, 0.3), concrete, x, 4.25, z, S);
+      mesh(box(0.14, 0.14, 1.4), concrete, x, 8.2, z, S);
+      const coil = mesh(new THREE.TorusGeometry(0.32, 0.08, 6, 16), mat(0x111111), x + 0.2, 6.6, z, S); coil.rotation.y = Math.PI / 2;
+    });
+    const wireMat = new THREE.LineBasicMaterial({ color: 0x0c090e });
+    function wire(a, b, sagAmt) {
+      const mid = a.clone().add(b).multiplyScalar(0.5); mid.y -= sagAmt;
+      S.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(new THREE.QuadraticBezierCurve3(a, mid, b).getPoints(30)), wireMat));
+    }
+    for (let k = 0; k < 5; k++) {
+      const dy = k * 0.14, dz = (k - 2) * 0.12;
+      wire(new THREE.Vector3(-12.4, 8.2 - dy, 13.75 + dz), new THREE.Vector3(-31.5, 7.6 - dy, 13.6 + dz), 1.0 + k * 0.2);
+      wire(new THREE.Vector3(16.5, 8.1 - dy, 13.75 + dz), new THREE.Vector3(31.5, 7.8 - dy, 13.7 + dz), 0.8 + k * 0.15);
+    }
+    for (let k = 0; k < 3; k++) wire(new THREE.Vector3(-12.4, 8.0 - k * 0.15, 13.75), new THREE.Vector3(-12.4, 8.0 - k * 0.15, 21.6), 0.9 + k * 0.2);
+    [[-14.8, 7.0], [-21.2, 9.0]].forEach(([x, y]) => wire(new THREE.Vector3(-12.4, 7.7, 13.75), new THREE.Vector3(x, y, 9.7), 0.8));
+
+    // blue street-name sign, Hà Nội style
+    mesh(cyl(0.05, 0.05, 3.4, 8), mat(0x7a7f86), -10.4, 1.55, 13.45, S);
+    const stTex = canvasTex(512, 128, (ctx, w, h) => {
+      ctx.fillStyle = "#1f4fa0"; roundRect(ctx, 0, 0, w, h, 12); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 5; roundRect(ctx, 9, 9, w - 18, h - 18, 8); ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.font = '800 50px "Baloo 2", sans-serif'; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("PHỐ NGUYỄN HY QUANG", w / 2, h / 2 + 3);
+    });
+    mesh(box(2.46, 0.64, 0.04), mat(0x1f4fa0), -10.4, 3.1, 13.45, S);
+    const sg = plane(2.4, 0.6, stTex); sg.position.set(-10.4, 3.1, 13.48); S.add(sg);
+
+    // motorbikes
+    function scooter(color, rider) {
+      const g = new THREE.Group();
+      const dark = mat(0x1e1e24), body = mat(color, { roughness: 0.4, metalness: 0.2 });
+      const wheels = [-0.55, 0.55].map(x => { const w = mesh(cyl(0.3, 0.3, 0.14, 14), dark, x, 0.3, 0, g); w.rotation.x = Math.PI / 2; return w; });
+      mesh(box(1.15, 0.28, 0.36), body, -0.05, 0.52, 0, g);
+      const fr = mesh(box(0.22, 0.85, 0.4), body, 0.5, 0.85, 0, g); fr.rotation.z = -0.25;
+      mesh(box(0.62, 0.14, 0.34), dark, -0.2, 0.86, 0, g);
+      mesh(box(0.5, 0.3, 0.36), body, -0.45, 0.68, 0, g);
+      const hb = mesh(cyl(0.03, 0.03, 0.66, 8), dark, 0.62, 1.28, 0, g); hb.rotation.x = Math.PI / 2;
+      mesh(sph(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfff3d0, toneMapped: false }), 0.68, 1.08, 0, g);
+      mesh(box(0.04, 0.08, 0.2), new THREE.MeshBasicMaterial({ color: 0xff3a3a, toneMapped: false }), -0.72, 0.7, 0, g);
+      if (rider) {
+        const torso = mesh(THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.2, 0.42, 4, 10) : cyl(0.2, 0.2, 0.8), mat(rider[0]), -0.15, 1.4, 0, g);
+        torso.rotation.z = -0.15;
+        mesh(sph(0.22, 14, 10), mat(rider[1], { roughness: 0.35 }), -0.08, 1.98, 0, g);
+        mesh(box(0.45, 0.16, 0.44), mat(0x2b2f3d), 0.05, 0.98, 0, g);
+        [-0.18, 0.18].forEach(z => { const arm = mesh(box(0.55, 0.1, 0.1), mat(rider[0]), 0.28, 1.42, z, g); arm.rotation.z = -0.35; });
+      }
+      return { g, wheels };
+    }
+    // parked in front of the café, Hà Nội style
+    [[4.9, 11.7, 0xd23a32], [6.3, 11.8, 0xe9e4d8], [7.7, 11.7, 0x2f5f9e], [9.1, 11.8, 0x2b2b30]].forEach(([x, z, c]) => {
+      const sc = scooter(c); sc.g.position.set(x, -0.05, z); sc.g.rotation.y = -Math.PI / 2 + 0.45; S.add(sc.g);
+    });
+    [[12.7, 2.6, 0x9b6bd6], [12.6, 5.6, 0xd23a32]].forEach(([x, z, c]) => {
+      const sc = scooter(c); sc.g.position.set(x, -0.1, z); sc.g.rotation.y = Math.PI / 2; S.add(sc.g);
+    });
+    // moving traffic
+    [[-22, 15.9, -1, 4.5, 0xd23a32, [0x3d5a73, 0xf4b740]], [4, 15.9, -1, 5.2, 0xe9e4d8, [0x8a3b2c, 0xe9e4d8]], [21, 16.1, -1, 3.8, 0x2f5f9e, [0x2f6a66, 0xd23a32]],
+     [-8, 19.1, 1, 4.8, 0x2b2b30, [0xb5533c, 0x2f5f9e]], [15, 19.0, 1, 4.2, 0x9b6bd6, [0x4a4a55, 0xf7ead6]]].forEach(([x, z, dir, speed, c, rider]) => {
+      const sc = scooter(c, rider);
+      sc.g.position.set(x, -0.12, z); if (dir < 0) sc.g.rotation.y = Math.PI;
+      halo(sc.g, 1.05, 1.08, 0, 1.4, 1.4, 0xfff0c8, 0.65);
+      halo(sc.g, -0.8, 0.7, 0, 0.6, 0.6, 0xff3a3a, 0.6);
+      S.add(sc.g);
+      traffic.push({ g: sc.g, dir, speed, wheels: sc.wheels });
+    });
+
+    // trà đá corner on the pavement
+    const td = new THREE.Group();
+    mesh(box(0.8, 0.05, 0.8), mat(0x8a5a3c), 0, 0.4, 0, td);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => mesh(box(0.05, 0.38, 0.05), mat(0x8a5a3c), a * 0.33, 0.19, b * 0.33, td));
+    [0xe8a54a, 0xe8a54a, 0xe8a54a].forEach((c, i) => mesh(cyl(0.05, 0.045, 0.13, 10), mat(c, { transparent: true, opacity: 0.85, roughness: 0.2 }), -0.2 + i * 0.2, 0.49, 0.1 - i * 0.08, td));
+    mesh(sph(0.13, 12, 10), mat(0xcfd3d8, { metalness: 0.6, roughness: 0.3 }), 0.22, 0.54, -0.2, td);
+    const stools = [[0, -0.85, 0x2f6fd0], [0.85, 0, 0xd23a32], [0, 0.85, 0x2f6fd0], [-0.85, 0, 0xd23a32]];
+    stools.forEach(([x, z, c]) => { mesh(cyl(0.16, 0.2, 0.34, 12), mat(c, { roughness: 0.5 }), x, 0.17, z, td); mesh(cyl(0.2, 0.2, 0.03, 12), mat(c), x, 0.35, z, td); });
+    td.position.set(-6.6, -0.05, 11.9); S.add(td);
+    [[0.85, 0, 0x9c6b4a, 0x76a7f0], [-0.85, 0, 0xb07a52, 0xef6a4c]].forEach(([x, z, fur, scarf]) => {
+      const guest = makeBear({ fur, scarf });
+      guest.group.scale.setScalar(0.6);
+      guest.group.position.set(td.position.x + x, td.position.y + 0.3, td.position.z + z);
+      guest.group.rotation.y = Math.atan2(-x, -z);
+      S.add(guest.group);
+    });
+  })();
+
   /* ================= LINES (world space, follow floor movement) ================= */
   const node = id => { const a = BY_ID[id]; return new THREE.Vector3(a.x, floorY(a.floor) + (a.human ? 2.2 : 1.6), a.z); };
   function arc(a, b) {
@@ -1072,7 +1418,7 @@ h1 span { color: var(--honey); }
     return new THREE.QuadraticBezierCurve3(a, mid, b);
   }
   const PIPE = [["truong", "esport"], ["truong", "kpop"], ["esport", "viet"], ["kpop", "viet"], ["viet", "hoa"], ["hoa", "kiem"], ["kiem", "owner"], ["owner", "truc"], ["truc", "so"]];
-  const pipeMat = new THREE.LineDashedMaterial({ color: 0xf4b740, dashSize: 0.25, gapSize: 0.2, transparent: true, opacity: 0.28 });
+  const pipeMat = new THREE.LineDashedMaterial({ color: 0xf4b740, dashSize: 0.25, gapSize: 0.2, transparent: true, opacity: 0.2 });
   const routeMat = new THREE.LineBasicMaterial({ color: 0xffc94d, transparent: true, opacity: 0.75, toneMapped: false });
   const pipeLines = PIPE.map(([a, b]) => { const l = new THREE.Line(new THREE.BufferGeometry(), pipeMat); l.userData = { a, b, dashed: true }; scene.add(l); return l; });
   let routeLines = [];
@@ -1101,9 +1447,9 @@ h1 span { color: var(--honey); }
   /* ================= VIEWS ================= */
   let view = "all";
   let f2Target = F2_Y.all;
-  const viewHome = v => v === "f1" ? { target: new THREE.Vector3(0, 0.6, 1.4), dist: homeDist }
+  const viewHome = v => v === "f1" ? { target: new THREE.Vector3(0, 0.6, 2.8), dist: homeDist * 1.14 }
     : v === "f2" ? { target: new THREE.Vector3(0, F2_Y.f2 + 0.6, 1.4), dist: homeDist }
-    : { target: new THREE.Vector3(0, 7.6, 1.0), dist: homeDist * 1.62 };
+    : { target: new THREE.Vector3(0, 7.0, 3.6), dist: homeDist * 1.85 };
   const floorShown = f => view === "all" || (view === "f1" ? f === 1 : f === 2);
   function setF2Shadows(on) { F2.traverse(o => { if (o.isMesh && !o.userData.noShadow) o.castShadow = on; }); }
   function setView(v, keepCamera) {
@@ -1402,6 +1748,7 @@ h1 span { color: var(--honey); }
     controls.update();
 
     stepRun(dt);
+    if (!reduceMotion) updateTraffic(dt);
 
     AGENTS.forEach(a => {
       const act = actors[a.id];
