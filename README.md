@@ -21,7 +21,7 @@ Mô hình chạy trên **Claude Code**: mỗi nhân sự là một subagent, m�
 | 📊 | `gau-so` | KPI, báo cáo |
 | 🛡️ | `gau-kiem-duyet` | Giữ thương hiệu, bản quyền |
 
-Chi tiết tại [`team/org-chart.md`](team/org-chart.md).
+Chi tiết tại [`team/org-chart.md`](team/org-chart.md). Mô hình 3D tương tác của văn phòng nằm ở [`team/van-phong-3d.html`](team/van-phong-3d.html): bấm vào từng Gấu để xem việc, chạy thử 6 quy trình để xem công việc đi qua từng người.
 
 ## ⚡ Cách dùng
 
@@ -49,6 +49,7 @@ brand/
 .claude/agents/           # 8 subagent Gấu
 .claude/skills/           # 6 quy trình (slash command)
 team/org-chart.md         # Sơ đồ, quy trình, nhịp làm việc
+team/van-phong-3d.html    # Mô hình 3D tương tác (three.js)
 templates/                # Brief, kế hoạch sự kiện, báo cáo, lịch nội dung
 examples/sample-posts.md  # Bài mẫu chuẩn giọng
 output/                   # Nơi lưu sản phẩm do AI tạo
