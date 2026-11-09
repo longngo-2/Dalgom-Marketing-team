@@ -292,7 +292,7 @@ h1 span { color: var(--honey); }
       duties: ["Tra lịch LCK, MSI, CKTG, quy về giờ Việt Nam, ghi nguồn", "Phân hạng trận S, A, B để chọn quy mô", "Lên viewing party: timeline, combo, minigame, recap thắng và thua"],
       output: "Kế hoạch viewing party" },
     { id: "kpop", floor: 1, name: "Gấu K-pop", emoji: "💜", slug: "gau-kpop", team: "event",
-      role: "Phụ trách sự kiện K-pop", x: 5.4, z: 4.6, fur: 0xa06c48, scarf: 0x9b6bd6, acc: "lightstick",
+      role: "Phụ trách sự kiện K-pop", x: -2.4, z: 3.0, fur: 0xa06c48, scarf: 0x9b6bd6, acc: "lightstick",
       duties: ["Tra sinh nhật idol, comeback, kỷ niệm debut", "Thiết kế gói cupsleeve, birthday cafe cho fanclub", "Đặt tên đồ uống theo idol, luôn credit ban tổ chức"],
       output: "Gói sự kiện fan" },
     { id: "truc", floor: 1, name: "Gấu Trực Page", emoji: "💬", slug: "gau-truc-page", team: "community",
@@ -300,11 +300,11 @@ h1 span { color: var(--honey); }
       duties: ["Trả lời bình luận, inbox theo giọng nhà Gấu", "Xử lý review tiêu cực theo khung C.A.R.E.", "Gắn mức báo động xanh, vàng, đỏ"],
       output: "Câu trả lời, mức báo động" },
     { id: "kiem", floor: 1, name: "Gấu Kiểm Duyệt", emoji: "🛡️", slug: "gau-kiem-duyet", team: "control",
-      role: "Giữ thương hiệu, kiểm tra bản quyền", x: 2.4, z: 7.1, fur: 0x7c4c32, scarf: 0xc39af0, acc: "shield",
+      role: "Giữ thương hiệu, kiểm tra bản quyền", x: 2.1, z: 8.2, fur: 0x7c4c32, scarf: 0xc39af0, acc: "shield",
       duties: ["Chấm checklist 8 mục trước khi đăng", "Chặn thông tin bịa, lỗi bản quyền T1, Riot, idol", "Trả về ĐẠT, CẦN SỬA hoặc KHÔNG ĐĂNG"],
       output: "Kết luận kiểm duyệt" },
     { id: "owner", floor: 1, name: "Chủ quán", emoji: "☕", slug: "người thật, không phải AI", team: "owner",
-      role: "Người duyệt cuối và đăng bài", x: -4.0, z: -5.05, human: true,
+      role: "Người duyệt cuối và đăng bài", x: 4.6, z: 5.2, human: true,
       duties: ["Cung cấp menu, giá, số liệu thật", "Duyệt cuối mọi nội dung", "Tự tay đăng bài: AI chỉ soạn thảo"],
       output: "Bài đăng lên Facebook, Instagram, Threads" },
     // ---- Tầng 2: điều phối, nội dung, tăng trưởng ----
@@ -321,11 +321,11 @@ h1 span { color: var(--honey); }
       duties: ["Brief thiết kế đúng kích thước từng kênh", "Prompt ảnh AI với linh vật gấu, tông kem và đỏ đô của quán", "Shot list chụp ảnh, quay video viewing party"],
       output: "Design brief, prompt ảnh" },
     { id: "ads", floor: 2, name: "Gấu Ads", emoji: "📈", slug: "gau-ads", team: "growth",
-      role: "Quảng cáo và tăng trưởng", x: 5, z: 3.3, fur: 0x7f4f33, scarf: 0xa9cf5b, acc: "megaphone",
+      role: "Quảng cáo và tăng trưởng", x: 3.0, z: 6.6, fur: 0x7f4f33, scarf: 0xa9cf5b, acc: "megaphone",
       duties: ["Quảng cáo Meta trong bán kính 3–5 km quanh quán", "Dồn ngân sách 24–48 giờ trước trận hạng S", "Hợp tác KOC, streamer, fanclub"],
       output: "Kế hoạch quảng cáo" },
     { id: "so", floor: 2, name: "Gấu Số", emoji: "📊", slug: "gau-so", team: "growth",
-      role: "Phân tích dữ liệu", x: 8, z: 3.3, fur: 0x8f5d3f, scarf: 0x6f9a3a, acc: "glasses",
+      role: "Phân tích dữ liệu", x: 6.2, z: 6.6, fur: 0x8f5d3f, scarf: 0x6f9a3a, acc: "glasses",
       duties: ["Đặt KPI: nhận diện, tương tác, chuyển đổi, doanh thu", "Đọc số liệu Meta Insights và POS", "Báo cáo tuần: top bài, bài kém, 3 việc tới"],
       output: "Báo cáo tuần, tháng" }
   ];
@@ -506,7 +506,7 @@ h1 span { color: var(--honey); }
   /* ================= ROOM SHELLS ================= */
   const FL = { x0: -11, x1: 11, z0: -6.5, z1: 9.5 };
   const fw = FL.x1 - FL.x0, fd = FL.z1 - FL.z0, fcz = (FL.z0 + FL.z1) / 2;
-  const STAIR = { x0: -11, x1: -8.0, z0: -6.5, z1: -1.8 };
+  const STAIR = { x0: 8.0, x1: 11, z0: 2.9, z1: 5.9 };
   // the left bay is set back from the street line, leaving an outdoor sân in front of its window
   const RECESS = { x1: 1.0, z: 6.0 };
 
@@ -732,12 +732,15 @@ h1 span { color: var(--honey); }
     glow(P, 0xffe2b8, 1.1, 14, 1.5, 3.8, 3);
     glow(P, 0xffd6a0, 0.8, 10, 7.5, 3.4, -4.2);
     glow(P, 0xffe2b8, 0.8, 12, -7, 3.4, 4.5);
-    glow(P, 0x9b5cff, 0.6, 7, -4, 3.0, -5.4);
+    glow(P, 0x9b5cff, 0.6, 7, 4.6, 3.0, 4.6);
+    glow(P, 0xffe2b8, 0.9, 10, 4.6, 3.6, 6.6);
     // downlight pools on the terrazzo and wall washers
     [[-4, -2.4], [0.8, 0.6], [4.5, 3.6], [-5, 4.6], [8.4, 0], [-1.2, 6.8], [6.5, 7.2]].forEach(([x, z]) => glowDecal(P, x, 0.015, z, 2.6, 2.6, 0xffe0b0, 0.13));
     [-9.4, 1.6, 7.6].forEach(x => { const w = plane(2.2, 3.2, glowTex, { transparent: true, blending: THREE.AdditiveBlending, opacity: 0.16, color: 0xffd9a8, depthWrite: false }); w.position.set(x, 3.4, FL.z0 + 0.03); P.add(w); });
 
-    // --- back bar: dark steel counter, espresso machine, white tile splashback ---
+    // --- bar right inside the entrance, as in the design: back bar on a tiled half wall with the
+    //     screen and red shelves in a dark wood frame, white rounded island, three red velvet stools ---
+    const BX = 4.6, BZ = 4.35;
     const bb = new THREE.Group();
     mesh(box(7.0, 0.9, 0.7), mat(0x2a2a2e, { metalness: 0.5, roughness: 0.35 }), 0, 0.45, 0, bb);
     for (let i = -3; i <= 3; i++) mesh(box(0.02, 0.8, 0.01), mat(0x6c6f74, { metalness: 0.7 }), i * 1.0, 0.45, 0.355, bb);
@@ -751,14 +754,14 @@ h1 span { color: var(--honey); }
     mesh(cyl(0.02, 0.02, 0.36, 8), steelMat, 1.6, 1.14, -0.22, bb);
     mesh(box(0.02, 0.02, 0.22), steelMat, 1.6, 1.32, -0.12, bb);
     mesh(box(0.7, 0.02, 0.42), mat(0x55585d, { metalness: 0.8, roughness: 0.2 }), 1.6, 0.965, 0.05, bb);
-    bb.position.set(-4.0, 0, FL.z0 + 0.4); P.add(bb);
-    mesh(box(7.0, 1.15, 0.04), whiteTileMat(28, 4.6), -4.0, 1.53, FL.z0 + 0.03, P);
-    // dark wood frame with the viewing screen and red shelves
+    bb.position.set(BX, 0, BZ); P.add(bb);
+    const WZ = BZ - 0.42;
+    mesh(box(7.2, 2.1, 0.14), whiteTileMat(28, 8.4), BX, 1.05, WZ, P);
     const darkWood = mat(0x2e221c, { roughness: 0.7 });
-    mesh(box(7.4, 0.18, 0.32), darkWood, -4.0, 4.3, FL.z0 + 0.16, P);
-    mesh(box(7.4, 0.14, 0.32), darkWood, -4.0, 2.16, FL.z0 + 0.16, P);
-    [-7.62, -6.0, -2.0, -0.38].forEach(x => mesh(box(0.14, 2.3, 0.32), darkWood, x, 3.23, FL.z0 + 0.16, P));
-    mesh(box(3.8, 2.0, 0.1), mat(0x0e0e10, { roughness: 0.3 }), -4.0, 3.23, FL.z0 + 0.1, P);
+    mesh(box(7.4, 0.18, 0.32), darkWood, BX, 4.3, WZ, P);
+    mesh(box(7.4, 0.14, 0.32), darkWood, BX, 2.16, WZ, P);
+    [-3.62, -2.0, 2.0, 3.62].forEach(dx => mesh(box(0.14, 2.3, 0.32), darkWood, BX + dx, 3.23, WZ, P));
+    mesh(box(3.8, 2.0, 0.1), mat(0x0e0e10, { roughness: 0.3 }), BX, 3.23, WZ - 0.06, P);
     const tvTex = canvasTex(1024, 540, (ctx, w, h) => {
       const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#1a1530"); g.addColorStop(1, "#0d0c18");
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
@@ -775,18 +778,16 @@ h1 span { color: var(--honey); }
       ctx.strokeStyle = "rgba(200,50,90,.7)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(260, 285); ctx.lineTo(w - 260, 285); ctx.stroke();
       ctx.fillStyle = "#b9b4c8"; ctx.font = '600 30px "Be Vietnam Pro", sans-serif'; ctx.fillText("dalgom coffee · 61 Nguyễn Hy Quang", w / 2, h - 56);
     });
-    const tv = plane(3.66, 1.9, tvTex); tv.position.set(-4.0, 3.23, FL.z0 + 0.16); P.add(tv);
-    halo(P, -4.0, 3.23, FL.z0 + 0.5, 6.5, 3.8, 0x7a4cff, 0.18);
+    const tv = plane(3.66, 1.9, tvTex); tv.position.set(BX, 3.23, WZ + 0.02); P.add(tv);
+    halo(P, BX, 3.23, WZ + 0.35, 6.5, 3.8, 0x7a4cff, 0.18);
     const kraft = [0xb08a5a, 0x1d1b1d, 0xc9a273, 0x2a2624];
-    [-6.81, -1.19].forEach(cx => {
+    [-2.81, 2.81].forEach(dx => {
       for (let r = 0; r < 4; r++) {
         const y = 2.45 + r * 0.5;
-        mesh(box(1.4, 0.04, 0.32), mat(RED, { roughness: 0.5 }), cx, y, FL.z0 + 0.18, P);
-        if (r < 3) [-0.3, 0.2].forEach((dx, k) => mesh(box(0.24, 0.32, 0.1), mat(kraft[(r + k) % 4]), cx + dx, y + 0.18, FL.z0 + 0.2, P));
+        mesh(box(1.4, 0.04, 0.32), mat(RED, { roughness: 0.5 }), BX + dx, y, WZ + 0.02, P);
+        if (r < 3) [-0.3, 0.2].forEach((ox, k) => mesh(box(0.24, 0.32, 0.1), mat(kraft[(r + k) % 4]), BX + dx + ox, y + 0.18, WZ + 0.04, P));
       }
     });
-
-    // --- white rounded island counter with black top, three red velvet stools ---
     const isl = new THREE.Group();
     const plasterW = mat(0xefe9e0, { roughness: 0.95 }), blackTop = mat(0x121214, { roughness: 0.3 });
     mesh(box(2.6, 1.0, 0.9), plasterW, 0, 0.5, 0, isl);
@@ -796,12 +797,12 @@ h1 span { color: var(--honey); }
     const pos = mesh(box(0.34, 0.24, 0.03), mat(0x111114), 0.8, 1.24, -0.15, isl); pos.rotation.x = -0.4;
     mesh(box(0.08, 0.14, 0.08), mat(0x111114), 0.8, 1.1, -0.1, isl);
     mesh(box(0.3, 0.12, 0.2), mat(0x2a2a2e), 0.25, 1.1, -0.15, isl);
-    isl.position.set(-4.0, 0, -3.9); P.add(isl);
-    [-5.1, -4.0, -2.9].forEach(x => barStool(P, x, -2.9));
+    isl.position.set(BX, 0, BZ + 1.85); P.add(isl);
+    [BX - 1.1, BX, BX + 1.1].forEach(x => barStool(P, x, BZ + 2.8));
 
     // --- white spiral staircase with cast-iron balusters ---
-    const stairG = new THREE.Group(); stairG.position.set(-9.6, 0, -4.3); P.add(stairG);
-    const nSteps = 15, rise = 5.2 / nSteps, sweep = Math.PI * 1.55, a0 = -0.15;
+    const stairG = new THREE.Group(); stairG.position.set(9.55, 0, 4.4); P.add(stairG);
+    const nSteps = 15, rise = 5.2 / nSteps, sweep = Math.PI * 1.55, a0 = -Math.PI / 2 + 0.25;
     const stepMat = mat(0x8f8a84, { roughness: 0.85 }), whiteRail = mat(0xf2eee6, { roughness: 0.45 });
     mesh(cyl(0.14, 0.14, 5.3, 14), whiteRail, 0, 2.65, 0, stairG);
     const railPts = [];
@@ -898,11 +899,13 @@ h1 span { color: var(--honey); }
     mug(P, 7.4, -4.4, 0x6b3e22, 0.86);
 
     // --- tables in the main room ---
-    tableSet(P, -1.6, 2.6, [Math.PI * 0.5, Math.PI * 1.5]);
-    tableSet(P, 1.9, 3.4, [0.2, Math.PI * 0.9, Math.PI * 1.5], [0, 0xbfbab3, 0]);
-    tableSet(P, -4.6, 4.7, [Math.PI * 0.5, Math.PI * 1.5]);
-    tableSet(P, 7.6, 1.0, [Math.PI * 0.5, Math.PI], [0xbfbab3, 0]);
-    tableSet(P, 9.2, 4.2, [Math.PI, Math.PI * 1.5]);
+    tableSet(P, -1.2, 0.6, [Math.PI * 0.5, Math.PI * 1.5]);
+    tableSet(P, 2.2, 0.6, [0.2, Math.PI * 0.9, Math.PI * 1.5], [0, 0xbfbab3, 0]);
+    tableSet(P, -5.6, 4.6, [Math.PI * 0.5, Math.PI * 1.5]);
+    tableSet(P, -7.6, -4.4, [Math.PI * 0.5, Math.PI * 1.5]);
+    tableSet(P, -3.8, -4.4, [Math.PI * 0.5, Math.PI * 1.5], [0xbfbab3, 0]);
+    tableSet(P, 7.0, 0.6, [Math.PI * 0.5, Math.PI], [0xbfbab3, 0]);
+    tableSet(P, 9.6, -1.2, [Math.PI, Math.PI * 1.5]);
     plant(P, 10.3, -5.9, 0.9);
   })();
 
@@ -910,17 +913,16 @@ h1 span { color: var(--honey); }
   (function buildF2() {
     const P = F2;
     // slab with a stairwell opening at the back-left
-    const slabW = FL.x1 - STAIR.x1;
-    const s1 = mesh(box(slabW, 0.3, fd), floorMat2, (STAIR.x1 + FL.x1) / 2, -0.15, fcz, P);
-    const s2 = mesh(box(STAIR.x1 - FL.x0, 0.3, FL.z1 - STAIR.z1), floorMat2, (FL.x0 + STAIR.x1) / 2, -0.15, (STAIR.z1 + FL.z1) / 2, P);
+    const slabs = [[FL.x0, FL.x1, FL.z0, STAIR.z0], [FL.x0, FL.x1, STAIR.z1, FL.z1], [FL.x0, STAIR.x0, STAIR.z0, STAIR.z1]]
+      .map(([x0, x1, z0, z1]) => mesh(box(x1 - x0, 0.3, z1 - z0), floorMat2, (x0 + x1) / 2, -0.15, (z0 + z1) / 2, P));
     const edge = mesh(box(fw + 0.5, 0.3, fd + 0.5), mat(0x2b1b22), 0, -0.45, fcz, P);
-    [s1, s2, edge].forEach(m => { m.userData.noShadow = true; });
-    const hole = mesh(box(STAIR.x1 - FL.x0 + 0.02, 0.31, STAIR.z1 - STAIR.z0 + 0.02), mat(0x120c16), (FL.x0 + STAIR.x1) / 2, -0.45, (STAIR.z0 + STAIR.z1) / 2, P);
+    slabs.concat([edge]).forEach(m => { m.userData.noShadow = true; });
+    const hole = mesh(box(STAIR.x1 - STAIR.x0 + 0.02, 0.31, STAIR.z1 - STAIR.z0 + 0.02), mat(0x120c16), (STAIR.x0 + STAIR.x1) / 2, -0.45, (STAIR.z0 + STAIR.z1) / 2, P);
     hole.userData.noShadow = true;
     walls(P, 4.2, { color: 0xd8ccbd, wainMat: whiteTileMat(18, 1.1), wainH: 1.1 });
     [[FL.x1, FL.z1], [FL.x1, FL.z0], [FL.x0, FL.z1]].forEach(([x, z]) => mesh(box(0.45, 4.2, 0.45), plasterMat, x, 2.1, z, P));
     windowOnLeft(P, 5.6, 2.5);
-    railing(P, [[STAIR.x1, STAIR.z0 + 0.1], [STAIR.x1, STAIR.z1], [FL.x0 + 0.1, STAIR.z1]]);
+    railing(P, [[FL.x1 - 0.12, STAIR.z0], [STAIR.x0, STAIR.z0], [STAIR.x0, STAIR.z1], [FL.x1 - 0.12, STAIR.z1]]);
     railing(P, [[FL.x0 + 0.3, FL.z1 - 0.12], [FL.x1 - 0.12, FL.z1 - 0.12], [FL.x1 - 0.12, FL.z0 + 0.3]]);
     glow(P, 0xf4b740, 1.0, 12, 0, 3.2, -1);
     glow(P, 0x53c2ad, 0.5, 8, 6.5, 2.6, -3.6);
@@ -987,7 +989,7 @@ h1 span { color: var(--honey); }
 
     rug(P, "lead", -1.2, -0.1, 4.6, 4.6, "", true);
     rug(P, "content", 6.5, -3.3, 7.4, 4.2, "Nhóm Nội dung");
-    rug(P, "growth", 6.5, 3.9, 7.4, 4, "Nhóm Tăng trưởng");
+    rug(P, "growth", 4.6, 7.4, 6.6, 3.6, "Nhóm Tăng trưởng");
     plant(P, 10.2, -5.8, 1.0); plant(P, -1.6, 8.6, 0.9);
   })();
 
@@ -1165,7 +1167,7 @@ h1 span { color: var(--honey); }
       f.position.z = 0.025 * sg; if (sg < 0) f.rotation.y = Math.PI; b.add(f);
       b.position.set(0, 0.43, 0.15 * sg); b.rotation.x = 0.3 * sg; ks.add(b);
     });
-    ks.position.set(BY_ID.kiem.x + 1.1, 0, BY_ID.kiem.z + 0.2); ks.rotation.y = -0.4; F1.add(ks);
+    ks.position.set(BY_ID.kiem.x + 1.0, 0, BY_ID.kiem.z + 0.55); ks.rotation.y = -0.4; F1.add(ks);
 
     const v = at("viet"); desk(v, 1.9, 0.9);
     const lid = laptop(v, 0, 0, 0x3b3440);
@@ -1683,9 +1685,9 @@ h1 span { color: var(--honey); }
     tagsEl.appendChild(b); tagEls[a.id] = b;
   });
   const PROP_TAGS = [
-    [1, "Màn hình xem chung", -4.0, 4.75, FL.z0 + 0.3],
-    [1, "Quầy bar", -1.9, 1.55, -3.9],
-    [1, "Cầu thang xoắn lên tầng 2", -9.6, 6.0, -4.3],
+    [1, "Màn hình xem chung", 4.6, 4.75, 3.95],
+    [1, "Quầy bar", 6.9, 1.55, 6.2],
+    [1, "Cầu thang xoắn lên tầng 2", 9.55, 6.0, 4.4],
     [1, "Tủ trưng bày", FL.x0 + 0.6, 3.25, -1.25],
     [1, "Ghế băng đỏ", FL.x0 + 0.4, 3.4, 5.4],
     [1, "Sân ngồi ngoài trời", -5.0, 1.7, 8.2],
