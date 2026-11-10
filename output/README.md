@@ -1,0 +1,57 @@
+# Thư mục output
+
+Nơi các Gấu lưu mọi thứ đã soạn. Xem tất cả trong một trang có lọc, tìm kiếm và nút sao chép bằng lệnh `/xem-output`, hoặc mở `output/index.html` trong trình duyệt.
+
+## Thư mục con
+
+| Thư mục | Chứa | Tạo bằng |
+|---|---|---|
+| `posts/` | Bài đăng Facebook, Instagram, Threads, kịch bản TikTok | `/viet-bai` |
+| `plans/` | Kế hoạch tháng, lịch nội dung (`.md`, `.csv`) | `/ke-hoach-thang` |
+| `events/` | Kế hoạch viewing party, cupsleeve | `/len-su-kien` |
+| `maps/` | Kiểm tra hồ sơ Google, bài đăng Google, đối chiếu tên-địa chỉ | `/google-maps` |
+| `community/` | Mẫu trả lời bình luận, inbox | `/tra-loi-binh-luan` |
+| `reports/` | Báo cáo tuần | `/bao-cao-tuan` |
+| `ads/` | Kế hoạch quảng cáo | nhờ Gấu Ads |
+| `design/` | Brief thiết kế, prompt ảnh | nhờ Gấu Họa |
+| `crisis/` | Ghi chép xử lý khủng hoảng | `/xu-ly-khung-hoang` |
+
+## Quy ước đầu file (front matter)
+
+Mỗi file `.md` mở đầu bằng khối này để trang xem biết phải xếp nó ở đâu:
+
+```
+---
+title: Thông báo xem chung trận chung kết
+type: posts
+status: nhap
+date: 2026-11-10
+channel: Facebook
+agent: Gấu Viết
+---
+```
+
+| Trường | Giá trị | Ghi chú |
+|---|---|---|
+| `title` | Tên ngắn gọn | Bỏ trống thì lấy dòng `# ` đầu tiên |
+| `type` | `posts`, `plans`, `events`, `maps`, `community`, `reports`, `ads`, `design`, `crisis` | Bỏ trống thì lấy theo thư mục |
+| `status` | `nhap`, `cho-duyet`, `da-duyet`, `da-dang`, `mau` | Bỏ trống là `nhap`. `mau` là bản ví dụ |
+| `date` | `YYYY-MM-DD` | Bỏ trống thì lấy từ tên file |
+| `channel` | Facebook, Instagram, Google Maps… | Không bắt buộc |
+| `agent` | Gấu phụ trách | Bỏ trống thì lấy theo loại |
+
+**Vòng đời trạng thái:** `nhap` (Gấu mới soạn) → `cho-duyet` (đã qua Gấu Kiểm Duyệt, chờ chủ quán) → `da-duyet` (chủ quán đồng ý) → `da-dang` (chủ quán đã đăng). Chỉ **chủ quán** đổi sang `da-duyet` và `da-dang`.
+
+## Chỗ trống
+
+Chỗ nào còn thiếu dữ liệu, các Gấu ghi trong ngoặc vuông viết hoa như `[GIÁ]`, `[CẦN XÁC NHẬN]`. Trang xem tô vàng các chỗ này và đếm giúp, để chủ quán biết bài nào chưa đăng được.
+
+## File ví dụ
+
+File có `vi-du` trong tên hoặc `status: mau` là bản minh họa, không phải nội dung thật. Xóa khi không cần.
+
+## Liên kết trang xem trực tuyến
+
+https://claude.ai/artifact/DrDQSNwfCuHiqEwRojd4cA
+
+Trang là bản chụp tại thời điểm đăng, không tự cập nhật. Có output mới thì chạy `/xem-output` để đăng lại cùng đường dẫn.

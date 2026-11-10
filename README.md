@@ -33,6 +33,7 @@ Mở repo bằng Claude Code, rồi gõ:
 /ke-hoach-thang 12/2026
 /tra-loi-binh-luan <dán bình luận của khách>
 /google-maps kiem-tra        # chấm hồ sơ Google Maps; còn: thong-tin, bai-dang, review, nap
+/xem-output                  # dựng trang xem mọi output: lọc, tìm, sao chép bài để đăng
 /bao-cao-tuan output/data/insights-tuan-45.csv
 /xu-ly-khung-hoang <mô tả sự việc>
 ```
@@ -48,12 +49,13 @@ brand/
   brand-bible.md          # DNA, giọng văn, hình ảnh, bản quyền
   customer-personas.md    # 4 chân dung khách hàng
 .claude/agents/           # 8 subagent Gấu
-.claude/skills/           # 7 quy trình (slash command)
+.claude/skills/           # 8 quy trình (slash command)
 team/org-chart.md         # Sơ đồ, quy trình, nhịp làm việc
 team/van-phong-3d.html    # Mô hình 3D tương tác (three.js)
 templates/                # Brief, kế hoạch sự kiện, báo cáo, lịch nội dung
 examples/sample-posts.md  # Bài mẫu chuẩn giọng
-output/                   # Nơi lưu sản phẩm do AI tạo
+output/                   # Nơi lưu sản phẩm do AI tạo; output/index.html là trang xem
+scripts/                  # build_output_ui.py dựng trang xem output
 ```
 
 ## ✅ Việc chủ quán cần làm để AI chạy tốt nhất

@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Output nhà Gấu</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@1,600&display=swap">
+<style>
+/* Layout: three panes on desktop (loại output | danh sách | bản đọc), one column on phones with the reader as a full-screen sheet.
+   Palette is the café's own: greige walls, white tile, burgundy awning, warm black. Wordmark in the serif italic used on the sign. */
+:root {
+  --bg: #e9e6e1;
+  --panel: #fbfaf8;
+  --soft: #f1eee9;
+  --ink: #231c1d;
+  --muted: #6a5f5a;
+  --line: #d8d2ca;
+  --tile: #dcd6ce;
+  --accent: #7a1219;
+  --accent-ink: #ffffff;
+  --st-nhap-bg: #e4dfd8;   --st-nhap-fg: #5a504b;
+  --st-cho-bg: #f7e2ae;    --st-cho-fg: #6e4600;
+  --st-duyet-bg: #d2ebdb;  --st-duyet-fg: #1a5a3a;
+  --st-dang-bg: #d6e3f6;   --st-dang-fg: #234c8f;
+  --ph-bg: #fbe3a0;        --ph-fg: #5b3a00;
+  --sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: "Lora", Georgia, "Times New Roman", serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171213; --panel: #221b1d; --soft: #2a2224; --ink: #f1ebe6; --muted: #aa9e98; --line: #3a3032; --tile: #2c2426;
+    --accent: #e0636b; --accent-ink: #1b0c0e;
+    --st-nhap-bg: #38302f; --st-nhap-fg: #c6bbb5;
+    --st-cho-bg: #4a3910; --st-cho-fg: #f4d78a;
+    --st-duyet-bg: #173a29; --st-duyet-fg: #9ad9b6;
+    --st-dang-bg: #1d3358; --st-dang-fg: #a8c6f2;
+    --ph-bg: #5a4310; --ph-fg: #ffe3a1;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #171213; --panel: #221b1d; --soft: #2a2224; --ink: #f1ebe6; --muted: #aa9e98; --line: #3a3032; --tile: #2c2426;
+  --accent: #e0636b; --accent-ink: #1b0c0e;
+  --st-nhap-bg: #38302f; --st-nhap-fg: #c6bbb5;
+  --st-cho-bg: #4a3910; --st-cho-fg: #f4d78a;
+  --st-duyet-bg: #173a29; --st-duyet-fg: #9ad9b6;
+  --st-dang-bg: #1d3358; --st-dang-fg: #a8c6f2;
+  --ph-bg: #5a4310; --ph-fg: #ffe3a1;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.55 var(--sans); -webkit-text-size-adjust: 100%; }
+[hidden] { display: none !important; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.app { max-width: 1480px; margin: 0 auto; padding-block: 20px 28px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* ---------- header ---------- */
+.top { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 32px; align-items: end; padding-bottom: 28px; }
+.top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; border-top: 1px solid var(--tile);
+  background: linear-gradient(90deg, var(--tile) 1px, transparent 1px) 0 0 / 14px 14px, linear-gradient(var(--tile) 1px, transparent 1px) 0 0 / 14px 14px; }
+.mark { font: italic 600 15px var(--serif); color: var(--accent); }
+h1 { margin: 2px 0 6px; font-size: clamp(26px, 3.6vw, 38px); line-height: 1.1; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+.sub { margin: 0; color: var(--muted); max-width: 58ch; }
+.needs { display: flex; flex-wrap: wrap; gap: 8px; }
+.need { display: grid; gap: 1px; text-align: left; min-width: 118px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.need b { font-size: 22px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.need span { font-size: 12px; color: var(--muted); }
+.need[aria-pressed="true"] { border-color: var(--accent); }
+.need.warn b { color: var(--st-cho-fg); }
+.need:hover { border-color: var(--muted); }
+
+/* ---------- controls ---------- */
+.bar { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; margin: 18px 0 14px; }
+.search { flex: 1 1 240px; max-width: 380px; min-width: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.search::placeholder { color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 13px; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.toggle { display: inline-flex; gap: 7px; align-items: center; color: var(--muted); font-size: 13px; user-select: none; }
+.toggle input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+
+/* ---------- layout ---------- */
+.cols { display: grid; grid-template-columns: 196px minmax(300px, 380px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.types { position: sticky; top: 12px; display: grid; gap: 2px; }
+.type { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 9px; align-items: center; padding: 8px 10px; border: 1px solid transparent; border-radius: 9px; background: transparent; text-align: left; }
+.type i { width: 9px; height: 9px; border-radius: 2px; background: var(--c); }
+.type span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+.type:hover { background: var(--panel); }
+.type[aria-pressed="true"] { background: var(--panel); border-color: var(--line); font-weight: 600; }
+.type.zero { color: var(--muted); }
+
+.list { display: grid; gap: 8px; min-width: 0; }
+.card { display: grid; gap: 6px; min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); text-align: left; }
+.card:hover { border-color: var(--muted); }
+.card[aria-current="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.card .row { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; color: var(--muted); font-size: 12px; }
+.card h3 { margin: 0; font-size: 15px; line-height: 1.3; font-weight: 600; text-wrap: balance; }
+.card p { margin: 0; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; }
+.s-nhap { background: var(--st-nhap-bg); color: var(--st-nhap-fg); }
+.s-cho-duyet { background: var(--st-cho-bg); color: var(--st-cho-fg); }
+.s-da-duyet { background: var(--st-duyet-bg); color: var(--st-duyet-fg); }
+.s-da-dang { background: var(--st-dang-bg); color: var(--st-dang-fg); }
+.s-mau { background: transparent; color: var(--muted); border: 1px dashed var(--muted); }
+.ph-pill { background: var(--ph-bg); color: var(--ph-fg); }
+.dot { width: 8px; height: 8px; border-radius: 2px; background: var(--c); display: inline-block; }
+
+.empty { padding: 28px 18px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); text-align: left; }
+.empty b { color: var(--ink); display: block; margin-bottom: 4px; font-size: 15px; }
+.empty code { font-family: var(--mono); background: var(--soft); padding: 1px 6px; border-radius: 4px; color: var(--ink); }
+
+/* ---------- reader ---------- */
+.reader { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 22px 26px 28px; }
+.back { display: none; margin: 0 0 14px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--soft); }
+.reader h2.title { margin: 6px 0 12px; font-size: 24px; line-height: 1.2; font-weight: 700; text-wrap: balance; }
+.meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 18px; margin: 0 0 14px; padding: 12px 0; border-block: 1px solid var(--line); }
+.meta div { min-width: 0; }
+.meta dt { margin: 0 0 1px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; overflow-wrap: anywhere; }
+.meta dd.mono { font: 12px var(--mono); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.btn { padding: 7px 13px; border: 1px solid var(--line); border-radius: 9px; background: var(--soft); font-size: 13px; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.note { margin: 0 0 14px; padding: 10px 12px; border-radius: 9px; font-size: 13px; }
+.note.sample { border: 1px dashed var(--muted); color: var(--muted); }
+.note.todo { background: var(--ph-bg); color: var(--ph-fg); }
+
+.doc { overflow-wrap: anywhere; }
+.doc > * + * { margin-top: 12px; }
+.doc h2, .doc h3, .doc h4, .doc h5 { margin-bottom: 0; line-height: 1.3; text-wrap: balance; }
+.doc h2 { margin-top: 26px; font-size: 18px; }
+.doc h3 { margin-top: 20px; font-size: 16px; }
+.doc h4 { margin-top: 16px; font-size: 13px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.doc h5 { font-size: 13px; }
+.doc p { margin-bottom: 0; max-width: 72ch; }
+.doc ul, .doc ol { margin: 0; padding-left: 22px; display: grid; gap: 4px; max-width: 76ch; }
+.doc li > ul, .doc li > ol { margin-top: 4px; }
+.doc hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
+.doc a { color: var(--accent); text-underline-offset: 2px; }
+.doc code { font: 12.5px var(--mono); background: var(--soft); padding: 1px 5px; border-radius: 4px; }
+.doc pre { margin: 0; padding: 12px 14px; overflow: auto; background: var(--soft); border: 1px solid var(--line); border-radius: 9px; position: relative; }
+.doc pre code { background: none; padding: 0; }
+.doc blockquote { position: relative; margin: 12px 0 0; padding: 14px 16px 14px 16px; background: var(--soft); border: 1px solid var(--line); border-radius: 10px; max-width: 76ch; }
+.doc blockquote > .bq > * + * { margin-top: 8px; }
+.copy { position: absolute; top: 8px; right: 8px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); font-size: 12px; }
+.doc blockquote > .bq { padding-right: 76px; }
+.tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
+.tw table { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 13px; }
+.tw th { text-align: left; background: var(--soft); font-weight: 600; white-space: nowrap; }
+.tw th, .tw td { padding: 7px 11px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tw tr:last-child td { border-bottom: 0; }
+mark.ph { background: var(--ph-bg); color: var(--ph-fg); padding: 0 3px; border-radius: 3px; }
+.cb { font-family: var(--mono); color: var(--muted); }
+
+.foot { margin-top: 22px; color: var(--muted); font-size: 12px; }
+
+/* ---------- phones and narrow windows ---------- */
+@media (max-width: 1099px) {
+  .top { grid-template-columns: 1fr; align-items: start; }
+  .cols { grid-template-columns: 1fr; }
+  .types { position: static; display: flex; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+  .type { flex: none; grid-template-columns: 9px auto auto; border-color: var(--line); background: var(--panel); }
+  .reader { display: none; }
+  .reader.open { display: block; position: fixed; inset: 0; z-index: 20; max-height: none; border: 0; border-radius: 0;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+  .back { display: inline-block; }
+  .reader h2.title { font-size: 21px; }
+}
+@media (max-width: 700px) {
+  .needs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .need { min-width: 0; padding: 7px 9px; }
+  .need b { font-size: 19px; }
+  .need span { font-size: 11px; line-height: 1.25; }
+  .top { padding-bottom: 24px; }
+  .tw { border: 0; overflow: visible; }
+  .tw table { min-width: 0 !important; table-layout: auto; }
+  .tw colgroup, .tw thead { display: none; }
+  .tw table, .tw tbody, .tw tr, .tw td { display: block; width: 100%; }
+  .tw tr { margin-bottom: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--soft); }
+  .tw td { padding: 4px 0; border: 0; }
+  .tw td:empty { display: none; }
+  .tw td::before { content: attr(data-label); display: block; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+</style>
+
+<div class="app">
+  <header class="top">
+    <div>
+      <span class="mark">dalgom coffee</span>
+      <h1>Output nhà Gấu</h1>
+      <p class="sub">Mọi thứ các Gấu đã soạn, gom một chỗ. AI chỉ soạn thảo, chủ quán duyệt và tự tay đăng.</p>
+    </div>
+    <div class="needs" id="needs" role="group" aria-label="Việc cần chủ quán"></div>
+  </header>
+
+  <div class="bar">
+    <input class="search" id="q" type="search" placeholder="Tìm trong output, không cần gõ dấu" aria-label="Tìm trong output" autocomplete="off">
+    <div class="chips" id="status" role="group" aria-label="Lọc theo trạng thái"></div>
+    <label class="toggle"><input type="checkbox" id="ex" checked> Hiện bản ví dụ</label>
+  </div>
+
+  <div class="cols">
+    <nav class="types" id="types" aria-label="Loại output"></nav>
+    <section class="list" id="list" aria-label="Danh sách output"></section>
+    <article class="reader" id="reader" aria-live="polite"></article>
+  </div>
+
+  <p class="foot" id="foot"></p>
+</div>
+
+<script type="application/json" id="data">{"generated": "2026-11-10", "types": [{"key": "posts", "label": "Bài đăng", "command": "/viet-bai", "agent": "Gấu Viết", "color": "#2f8f80"}, {"key": "plans", "label": "Kế hoạch", "command": "/ke-hoach-thang", "agent": "Gấu Trưởng", "color": "#c98a1c"}, {"key": "events", "label": "Sự kiện", "command": "/len-su-kien", "agent": "Gấu Esport, Gấu K-pop", "color": "#d9573c"}, {"key": "maps", "label": "Google Maps", "command": "/google-maps", "agent": "Gấu Trực Page", "color": "#3f78c9"}, {"key": "community", "label": "Cộng đồng", "command": "/tra-loi-binh-luan", "agent": "Gấu Trực Page", "color": "#5b8fd6"}, {"key": "reports", "label": "Báo cáo", "command": "/bao-cao-tuan", "agent": "Gấu Số", "color": "#6f9a3a"}, {"key": "ads", "label": "Quảng cáo", "command": "nhờ Gấu Ads", "agent": "Gấu Ads", "color": "#8db24a"}, {"key": "design", "label": "Thiết kế", "command": "nhờ Gấu Họa", "agent": "Gấu Họa", "color": "#1f7d70"}, {"key": "crisis", "label": "Khủng hoảng", "command": "/xu-ly-khung-hoang", "agent": "Gấu Trưởng", "color": "#9b6bd6"}], "status": [{"key": "nhap", "label": "Nháp"}, {"key": "cho-duyet", "label": "Chờ duyệt"}, {"key": "da-duyet", "label": "Đã duyệt"}, {"key": "da-dang", "label": "Đã đăng"}, {"key": "mau", "label": "Ví dụ"}], "items": [{"id": "plans-2026-12-vi-du-lich-noi-dung", "path": "output/plans/2026-12-vi-du-lich-noi-dung.csv", "title": "Lịch nội dung tháng 12 (ví dụ)", "type": "plans", "status": "mau", "date": "2026-12-01", "channel": "Facebook, Instagram, Threads, TikTok", "agent": "Gấu Trưởng", "summary": "Bảng 4 dòng", "ph": 1, "body": "| ngay | thu | kenh | tru_cot | chu_de | persona | dinh_dang | gio_dang | phu_trach | trang_thai | ghi_chu |\n|---|---|---|---|---|---|---|---|---|---|---|\n| 2026-12-01 | T3 | Facebook | Sweet Daily | Combo sáng chạy deadline mùa thi | Deadline | Ảnh đơn | 07:30 | gau-viet | Nháp | [GIÁ] cần xác nhận |\n| 2026-12-01 | T3 | Threads | Hậu trường | Gấu mở cửa lúc 7h | Tất cả | Text | 07:00 | gau-viet | Nháp |  |\n| 2026-12-02 | T4 | Instagram | K-pop Corner | Nhà Gấu nhận đặt cupsleeve tháng 12 | Stan | Album | 19:00 | gau-kpop | Nháp |  |\n| 2026-12-03 | T5 | TikTok | Sweet Daily | Một ngày ở dalgom từ 7h đến 23h | Deadline | Reels 20s | 20:00 | gau-hoa | Nháp |  |", "raw": "ngay,thu,kenh,tru_cot,chu_de,persona,dinh_dang,gio_dang,phu_trach,trang_thai,ghi_chu\n2026-12-01,T3,Facebook,Sweet Daily,Combo sáng chạy deadline mùa thi,Deadline,Ảnh đơn,07:30,gau-viet,Nháp,[GIÁ] cần xác nhận\n2026-12-01,T3,Threads,Hậu trường,Gấu mở cửa lúc 7h,Tất cả,Text,07:00,gau-viet,Nháp,\n2026-12-02,T4,Instagram,K-pop Corner,Nhà Gấu nhận đặt cupsleeve tháng 12,Stan,Album,19:00,gau-kpop,Nháp,\n2026-12-03,T5,TikTok,Sweet Daily,Một ngày ở dalgom từ 7h đến 23h,Deadline,Reels 20s,20:00,gau-hoa,Nháp,"}, {"id": "maps-2026-11-10-vi-du-tra-loi-review", "path": "output/maps/2026-11-10-vi-du-tra-loi-review.md", "title": "Trả lời review Google (ví dụ)", "type": "maps", "status": "mau", "date": "2026-11-10", "channel": "Google Maps", "agent": "Gấu Trực Page", "summary": "Các review bên dưới là ví dụ tự đặt để minh họa cách trả lời, không phải review thật của quán.", "ph": 0, "body": "Các review bên dưới là **ví dụ tự đặt** để minh họa cách trả lời, không phải review thật của quán.\n\n| # | Review (rút gọn) | ★ | Loại | Trả lời đề xuất | Việc chủ quán cần làm |\n|---|---|---|---|---|---|\n| 1 | \"Quán đẹp, ghế đỏ chụp ảnh xinh. Tối xem chung chờ nước lâu, hơi ồn.\" | 3 | Trung tính: chờ lâu, ồn | Cảm ơn bạn đã góp ý thật lòng nha. Nhà Gấu vui vì bạn thích góc ghế đỏ 🐻 Tối có trận quán đông và náo nhiệt hơn dự kiến nên tụi mình phục vụ chưa kịp, xin lỗi bạn. Dalgom sẽ tăng người vào những khung giờ đó và ghi rõ lịch trận trên fanpage để bạn chọn giờ yên tĩnh hơn khi cần. | Tự bấm trả lời. Không nhờ khách sửa review. |\n| 2 | \"Great coffee, loved the vibe!\" | 5 | Khen, tiếng Anh | Thank you! So glad you enjoyed the coffee and the vibe. Hope to see you again at dalgom 🐻 | Tự bấm trả lời. |\n| 3 | (không có chữ) | 5 | Khen, không lời | Cảm ơn bạn đã dành sao cho dalgom! Hẹn gặp bạn lần sau nha 🐻 | Tự bấm trả lời. |\n\n## Kết quả kiểm duyệt\n\n- Không có quà đổi review ✅\n- Không nhắc chi tiết cá nhân của khách ✅\n- Trả lời cùng ngôn ngữ với khách ✅", "raw": "# Trả lời review Google (ví dụ)\n\nCác review bên dưới là **ví dụ tự đặt** để minh họa cách trả lời, không phải review thật của quán.\n\n| # | Review (rút gọn) | ★ | Loại | Trả lời đề xuất | Việc chủ quán cần làm |\n|---|---|---|---|---|---|\n| 1 | \"Quán đẹp, ghế đỏ chụp ảnh xinh. Tối xem chung chờ nước lâu, hơi ồn.\" | 3 | Trung tính: chờ lâu, ồn | Cảm ơn bạn đã góp ý thật lòng nha. Nhà Gấu vui vì bạn thích góc ghế đỏ 🐻 Tối có trận quán đông và náo nhiệt hơn dự kiến nên tụi mình phục vụ chưa kịp, xin lỗi bạn. Dalgom sẽ tăng người vào những khung giờ đó và ghi rõ lịch trận trên fanpage để bạn chọn giờ yên tĩnh hơn khi cần. | Tự bấm trả lời. Không nhờ khách sửa review. |\n| 2 | \"Great coffee, loved the vibe!\" | 5 | Khen, tiếng Anh | Thank you! So glad you enjoyed the coffee and the vibe. Hope to see you again at dalgom 🐻 | Tự bấm trả lời. |\n| 3 | (không có chữ) | 5 | Khen, không lời | Cảm ơn bạn đã dành sao cho dalgom! Hẹn gặp bạn lần sau nha 🐻 | Tự bấm trả lời. |\n\n## Kết quả kiểm duyệt\n\n- Không có quà đổi review ✅\n- Không nhắc chi tiết cá nhân của khách ✅\n- Trả lời cùng ngôn ngữ với khách ✅\n"}, {"id": "posts-2026-11-10-vi-du-thong-bao-xem-chung", "path": "output/posts/2026-11-10-vi-du-thong-bao-xem-chung.md", "title": "Thông báo xem chung trận lớn (ví dụ)", "type": "posts", "status": "mau", "date": "2026-11-10", "channel": "Facebook", "agent": "Gấu Viết", "summary": "Persona: Faker-fan · Mục tiêu: inbox giữ chỗ · Kênh: Facebook", "ph": 7, "body": "**Persona:** Faker-fan · **Mục tiêu:** inbox giữ chỗ · **Kênh:** Facebook\n\n## Phương án A (an toàn)\n\n> 🔥 TRẬN NÀY KHÔNG XEM MỘT MÌNH!\n>\n> [TÊN TRẬN] đã tới rồi cả nhà ơi ⚔️\n> Nhà Gấu bật màn hình lớn, âm thanh căng, chỗ ngồi sẵn sàng 🐻\n>\n> 📅 [NGÀY] · ⏰ Trận bắt đầu [GIỜ] (giờ VN)\n> 🧋 Combo cổ vũ: [TÊN COMBO] – [GIÁ]\n>\n> 👉 Inbox page để giữ chỗ (ghi tên + số người). Chỗ có hạn nha!\n>\n> 🐻 dalgom coffee | 달콤한 하루\n> 📍 61 Nguyễn Hy Quang, Đống Đa, Hà Nội\n> ⏰ 7:00 – 23:00 mỗi ngày\n>\n> #dalgomcoffee #달곰 #달콤한하루 #viewingparty #xemchungLMHT\n\n## Phương án B (vui nhộn)\n\n> Tối nay Gấu không ngủ 🐻🔥\n> [TÊN TRẬN], [GIỜ] (giờ VN). Ai đi xem chung với Gấu thì tag đồng đội vào đây, Gấu giữ chỗ cho cả hội.\n>\n> 🐻 dalgom coffee | 달콤한 하루\n> 📍 61 Nguyễn Hy Quang, Đống Đa, Hà Nội\n>\n> #dalgomcoffee #달곰 #viewingparty\n\n## Kết quả kiểm duyệt (Gấu Kiểm Duyệt)\n\n| Mục | Kết quả | Ghi chú |\n|---|---|---|\n| Thông tin đúng | ⚠️ | Còn chỗ trống phải điền: ngày, giờ, combo, giá |\n| Lịch thi đấu | ⚠️ | Chưa tra nguồn, cần `gau-esport` xác minh giờ Việt Nam |\n| Giọng văn, chữ ký, hashtag | ✅ | Đúng brand bible |\n| Bản quyền | ✅ | Không logo, không ảnh tuyển thủ |", "raw": "# Thông báo xem chung trận lớn (ví dụ)\n\n**Persona:** Faker-fan · **Mục tiêu:** inbox giữ chỗ · **Kênh:** Facebook\n\n## Phương án A (an toàn)\n\n> 🔥 TRẬN NÀY KHÔNG XEM MỘT MÌNH!\n>\n> [TÊN TRẬN] đã tới rồi cả nhà ơi ⚔️\n> Nhà Gấu bật màn hình lớn, âm thanh căng, chỗ ngồi sẵn sàng 🐻\n>\n> 📅 [NGÀY] · ⏰ Trận bắt đầu [GIỜ] (giờ VN)\n> 🧋 Combo cổ vũ: [TÊN COMBO] – [GIÁ]\n>\n> 👉 Inbox page để giữ chỗ (ghi tên + số người). Chỗ có hạn nha!\n>\n> 🐻 dalgom coffee | 달콤한 하루\n> 📍 61 Nguyễn Hy Quang, Đống Đa, Hà Nội\n> ⏰ 7:00 – 23:00 mỗi ngày\n>\n> #dalgomcoffee #달곰 #달콤한하루 #viewingparty #xemchungLMHT\n\n## Phương án B (vui nhộn)\n\n> Tối nay Gấu không ngủ 🐻🔥\n> [TÊN TRẬN], [GIỜ] (giờ VN). Ai đi xem chung với Gấu thì tag đồng đội vào đây, Gấu giữ chỗ cho cả hội.\n>\n> 🐻 dalgom coffee | 달콤한 하루\n> 📍 61 Nguyễn Hy Quang, Đống Đa, Hà Nội\n>\n> #dalgomcoffee #달곰 #viewingparty\n\n## Kết quả kiểm duyệt (Gấu Kiểm Duyệt)\n\n| Mục | Kết quả | Ghi chú |\n|---|---|---|\n| Thông tin đúng | ⚠️ | Còn chỗ trống phải điền: ngày, giờ, combo, giá |\n| Lịch thi đấu | ⚠️ | Chưa tra nguồn, cần `gau-esport` xác minh giờ Việt Nam |\n| Giọng văn, chữ ký, hashtag | ✅ | Đúng brand bible |\n| Bản quyền | ✅ | Không logo, không ảnh tuyển thủ |\n"}, {"id": "events-2026-11-10-vi-du-ke-hoach-viewing-party", "path": "output/events/2026-11-10-vi-du-ke-hoach-viewing-party.md", "title": "Kế hoạch viewing party hạng S (ví dụ)", "type": "events", "status": "mau", "date": "2026-11-10", "channel": "Facebook, Google Maps", "agent": "Gấu Esport", "summary": "Mất mạng: chuẩn bị 4G dự phòng", "ph": 8, "body": "| Mục | Nội dung |\n|---|---|\n| Loại | Viewing party |\n| Hạng | S (trận lớn) |\n| Ngày giờ (giờ VN) | [NGÀY], [GIỜ] |\n| Nguồn lịch | [NGUỒN VÀ NGÀY TRA CỨU] |\n| Mục tiêu | Khách: [SỐ KHÁCH] · Inbox giữ chỗ: [SỐ INBOX] |\n\n## Mốc truyền thông\n\n| Mốc | Kênh | Nội dung |\n|---|---|---|\n| D-7 | Facebook, Instagram | Teaser |\n| D-3 | Facebook, Instagram, Threads, Google Maps | Thông báo chính, mở giữ chỗ |\n| D-1 | Story, Threads | Nhắc lịch |\n| Ngày D | Story trực tiếp | \"Cửa mở rồi!\" |\n| D+1 | Facebook, Instagram | Recap bản thắng hoặc bản thua |\n\n## Rủi ro\n\n- Mất mạng: chuẩn bị 4G dự phòng\n- Quá đông: ưu tiên khách giữ chỗ, báo hết chỗ trên story\n- Trận đổi giờ: theo dõi nguồn chính thức, đăng cập nhật ngay\n\n## Cần chủ quán xác nhận\n\n- [ ] Sức chứa: [CẦN XÁC NHẬN]\n- [ ] Combo cổ vũ và giá: [CẦN XÁC NHẬN]\n- [ ] Mở quá 23:00 hay không: [CẦN XÁC NHẬN]", "raw": "# Kế hoạch viewing party hạng S (ví dụ)\n\n| Mục | Nội dung |\n|---|---|\n| Loại | Viewing party |\n| Hạng | S (trận lớn) |\n| Ngày giờ (giờ VN) | [NGÀY], [GIỜ] |\n| Nguồn lịch | [NGUỒN VÀ NGÀY TRA CỨU] |\n| Mục tiêu | Khách: [SỐ KHÁCH] · Inbox giữ chỗ: [SỐ INBOX] |\n\n## Mốc truyền thông\n\n| Mốc | Kênh | Nội dung |\n|---|---|---|\n| D-7 | Facebook, Instagram | Teaser |\n| D-3 | Facebook, Instagram, Threads, Google Maps | Thông báo chính, mở giữ chỗ |\n| D-1 | Story, Threads | Nhắc lịch |\n| Ngày D | Story trực tiếp | \"Cửa mở rồi!\" |\n| D+1 | Facebook, Instagram | Recap bản thắng hoặc bản thua |\n\n## Rủi ro\n\n- Mất mạng: chuẩn bị 4G dự phòng\n- Quá đông: ưu tiên khách giữ chỗ, báo hết chỗ trên story\n- Trận đổi giờ: theo dõi nguồn chính thức, đăng cập nhật ngay\n\n## Cần chủ quán xác nhận\n\n- [ ] Sức chứa: [CẦN XÁC NHẬN]\n- [ ] Combo cổ vũ và giá: [CẦN XÁC NHẬN]\n- [ ] Mở quá 23:00 hay không: [CẦN XÁC NHẬN]\n"}, {"id": "maps-2026-11-10-vi-du-kiem-tra-ho-so", "path": "output/maps/2026-11-10-vi-du-kiem-tra-ho-so.md", "title": "Kiểm tra hồ sơ Google Maps (ví dụ)", "type": "maps", "status": "mau", "date": "2026-11-10", "channel": "Google Maps", "agent": "Gấu Trực Page", "summary": "Ví dụ này cho thấy báo cáo trông ra sao khi chưa có dữ liệu hồ sơ. Chạy /google-maps kiem-tra rồi dán thông tin hồ sơ thật để có kết quả thật.", "ph": 4, "body": "Ví dụ này cho thấy báo cáo trông ra sao khi **chưa có dữ liệu hồ sơ**. Chạy `/google-maps kiem-tra` rồi dán thông tin hồ sơ thật để có kết quả thật.\n\n| Nhóm | Kết quả | Việc cần làm |\n|---|---|---|\n| Danh tính (đã xác minh, tên, danh mục) | ❓ Chưa có dữ liệu | Chụp màn hình hồ sơ gửi Gấu |\n| Liên hệ và vị trí | ⚠️ | Số điện thoại: [CẦN XÁC NHẬN]. Địa chỉ chuẩn: 61 Nguyễn Hy Quang |\n| Mô tả | ❓ | Dùng `/google-maps thong-tin` để soạn bản mới |\n| Ảnh thật | ❓ | Chụp mặt tiền ban đêm, quầy bar, ghế băng đỏ |\n| Bài đăng Google | ❌ | Đăng bài đầu tiên (sự kiện hoặc cập nhật) |\n| Review | ❓ | Trả lời mọi review chưa trả lời trong 48 giờ |\n\n## 3 việc làm ngay trong 30 phút\n\n1. Gửi ảnh chụp màn hình hồ sơ hiện tại\n2. Chốt số điện thoại và xác nhận tiện ích ([WI-FI], [Ổ CẮM], [SÂN NGOÀI TRỜI])\n3. Chụp 5 ảnh thật mới", "raw": "# Kiểm tra hồ sơ Google Maps (ví dụ)\n\nVí dụ này cho thấy báo cáo trông ra sao khi **chưa có dữ liệu hồ sơ**. Chạy `/google-maps kiem-tra` rồi dán thông tin hồ sơ thật để có kết quả thật.\n\n| Nhóm | Kết quả | Việc cần làm |\n|---|---|---|\n| Danh tính (đã xác minh, tên, danh mục) | ❓ Chưa có dữ liệu | Chụp màn hình hồ sơ gửi Gấu |\n| Liên hệ và vị trí | ⚠️ | Số điện thoại: [CẦN XÁC NHẬN]. Địa chỉ chuẩn: 61 Nguyễn Hy Quang |\n| Mô tả | ❓ | Dùng `/google-maps thong-tin` để soạn bản mới |\n| Ảnh thật | ❓ | Chụp mặt tiền ban đêm, quầy bar, ghế băng đỏ |\n| Bài đăng Google | ❌ | Đăng bài đầu tiên (sự kiện hoặc cập nhật) |\n| Review | ❓ | Trả lời mọi review chưa trả lời trong 48 giờ |\n\n## 3 việc làm ngay trong 30 phút\n\n1. Gửi ảnh chụp màn hình hồ sơ hiện tại\n2. Chốt số điện thoại và xác nhận tiện ích ([WI-FI], [Ổ CẮM], [SÂN NGOÀI TRỜI])\n3. Chụp 5 ảnh thật mới\n"}, {"id": "reports-2026-w45-vi-du-bao-cao-tuan", "path": "output/reports/2026-w45-vi-du-bao-cao-tuan.md", "title": "Báo cáo tuần 45 (ví dụ)", "type": "reports", "status": "mau", "date": "2026-11-09", "channel": "", "agent": "Gấu Số", "summary": "Chưa có số liệu thật. Gấu Số không bịa số, nên mọi ô đều ghi Chưa có dữ liệu. Cần export từ Meta Business Suite, TikTok, Google Business Profile và POS.", "ph": 0, "body": "Chưa có số liệu thật. Gấu Số không bịa số, nên mọi ô đều ghi **Chưa có dữ liệu**. Cần export từ Meta Business Suite, TikTok, Google Business Profile và POS.\n\n| KPI | Tuần này | Tuần trước | Thay đổi |\n|---|---|---|---|\n| Follower Facebook | Chưa có dữ liệu | Chưa có dữ liệu | |\n| Reach tổng | Chưa có dữ liệu | Chưa có dữ liệu | |\n| Google Maps: lượt xem hồ sơ | Chưa có dữ liệu | Chưa có dữ liệu | |\n| Google Maps: lượt chỉ đường, lượt gọi | Chưa có dữ liệu | Chưa có dữ liệu | |\n| Khách viewing party | Chưa có dữ liệu | Chưa có dữ liệu | |\n\n## Ba việc tuần tới\n\n1. Export số liệu Meta Insights của 7 ngày gần nhất\n2. Chép 3 chỉ số Google Maps từ giao diện hồ sơ\n3. Ghi số khách mỗi ngày có trận", "raw": "# Báo cáo tuần 45 (ví dụ)\n\nChưa có số liệu thật. Gấu Số không bịa số, nên mọi ô đều ghi **Chưa có dữ liệu**. Cần export từ Meta Business Suite, TikTok, Google Business Profile và POS.\n\n| KPI | Tuần này | Tuần trước | Thay đổi |\n|---|---|---|---|\n| Follower Facebook | Chưa có dữ liệu | Chưa có dữ liệu | |\n| Reach tổng | Chưa có dữ liệu | Chưa có dữ liệu | |\n| Google Maps: lượt xem hồ sơ | Chưa có dữ liệu | Chưa có dữ liệu | |\n| Google Maps: lượt chỉ đường, lượt gọi | Chưa có dữ liệu | Chưa có dữ liệu | |\n| Khách viewing party | Chưa có dữ liệu | Chưa có dữ liệu | |\n\n## Ba việc tuần tới\n\n1. Export số liệu Meta Insights của 7 ngày gần nhất\n2. Chép 3 chỉ số Google Maps từ giao diện hồ sơ\n3. Ghi số khách mỗi ngày có trận\n"}]}</script>
+<script>
+(function () {
+  "use strict";
+  var DATA = JSON.parse(document.getElementById("data").textContent);
+  var TYPES = DATA.types, STATUS = DATA.status, ITEMS = DATA.items;
+  var TMAP = {}; TYPES.forEach(function (t) { TMAP[t.key] = t; });
+  var SMAP = {}; STATUS.forEach(function (s) { SMAP[s.key] = s; });
+  var $ = function (s) { return document.querySelector(s); };
+
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function norm(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "d").toLowerCase(); }
+  var UPPER2 = /\p{Lu}{2,}/u;
+
+  /* ============ markdown (small, escape-first) ============ */
+  function inline(t) {
+    var codes = [];
+    t = t.replace(/`([^`]+)`/g, function (m, c) { codes.push(c); return "\u0000" + (codes.length - 1) + "\u0000"; });
+    t = esc(t);
+    t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|#[\w-]+)\)/g, function (m, a, u) {
+      return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + a + "</a>"; });
+    t = t.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    t = t.replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>");
+    t = t.replace(/\[([^\]\n]*)\](?!\()/g, function (m, c) { return UPPER2.test(c) ? '<mark class="ph">' + m + "</mark>" : m; });
+    return t.replace(/\u0000(\d+)\u0000/g, function (m, i) { return "<code>" + esc(codes[+i]) + "</code>"; });
+  }
+  function itemHtml(text) {
+    var m = text.match(/^\[( |x|X)\]\s+(.*)$/);
+    if (m) return '<span class="cb">' + (m[1] === " " ? "☐" : "☑") + "</span> " + inline(m[2]);
+    return inline(text);
+  }
+  function splitRow(l) {
+    l = l.trim().replace(/^\|/, "").replace(/\|$/, "");
+    return l.split(/(?<!\\)\|/).map(function (c) { return c.trim().replace(/\\\|/g, "|"); });
+  }
+  var LIST_RE = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
+  var SEP_RE = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+  function md(src) {
+    var L = src.replace(/\r/g, "").split("\n"), i = 0, out = [];
+    function isBlockStart(l, nx) {
+      return /^```/.test(l) || /^#{1,5}\s/.test(l) || /^\s*>/.test(l) || LIST_RE.test(l) || /^\s*([-*_])\s*\1\s*\1[\s\-*_]*$/.test(l) || (l.indexOf("|") >= 0 && nx !== undefined && SEP_RE.test(nx));
+    }
+    while (i < L.length) {
+      var l = L[i], m;
+      if (/^\s*$/.test(l)) { i++; continue; }
+      if (/^```/.test(l)) {
+        var buf = []; i++;
+        while (i < L.length && !/^```/.test(L[i])) { buf.push(L[i]); i++; }
+        i++;
+        out.push('<pre><button class="copy" type="button" data-copy="pre">Sao chép</button><code>' + esc(buf.join("\n")) + "</code></pre>");
+        continue;
+      }
+      if ((m = l.match(/^(#{1,5})\s+(.*)$/))) { var h = Math.min(m[1].length + 1, 5); out.push("<h" + h + ">" + inline(m[2]) + "</h" + h + ">"); i++; continue; }
+      if (/^\s*([-*_])\s*\1\s*\1[\s\-*_]*$/.test(l)) { out.push("<hr>"); i++; continue; }
+      if (/^\s*>/.test(l)) {
+        var q = [];
+        while (i < L.length && /^\s*>/.test(L[i])) { q.push(L[i].replace(/^\s*>\s?/, "")); i++; }
+        out.push('<blockquote><div class="bq">' + md(q.join("\n")) + '</div><button class="copy" type="button" data-copy="bq">Sao chép</button></blockquote>');
+        continue;
+      }
+      if (l.indexOf("|") >= 0 && i + 1 < L.length && SEP_RE.test(L[i + 1])) {
+        var head = splitRow(l); i += 2;
+        var rows = [];
+        while (i < L.length && L[i].indexOf("|") >= 0 && !/^\s*$/.test(L[i])) { rows.push(splitRow(L[i])); i++; }
+        var th = "<tr>" + head.map(function (c) { return "<th>" + inline(c) + "</th>"; }).join("") + "</tr>";
+        var tb = rows.map(function (r) { return "<tr>" + head.map(function (h, ci) { return '<td data-label="' + esc(h) + '">' + inline(r[ci] || "") + "</td>"; }).join("") + "</tr>"; }).join("");
+        var wts = head.map(function (h, ci) { var mx = h.length; rows.forEach(function (r) { mx = Math.max(mx, (r[ci] || "").length); }); return Math.min(Math.max(mx, 5), 90); });
+        var tot = wts.reduce(function (a, b) { return a + b; }, 0);
+        var cg = "<colgroup>" + wts.map(function (x) { return '<col style="width:' + (x / tot * 100).toFixed(1) + '%">'; }).join("") + "</colgroup>";
+        out.push('<div class="tw"><table style="min-width:' + head.length * 96 + 'px">' + cg + "<thead>" + th + "</thead><tbody>" + tb + "</tbody></table></div>");
+        continue;
+      }
+      if (LIST_RE.test(l)) {
+        var items = [];
+        while (i < L.length) {
+          var lm = L[i].match(LIST_RE);
+          if (lm) { items.push({ ind: lm[1].length, ord: /\d/.test(lm[2]), text: lm[3] }); i++; continue; }
+          if (/^\s*$/.test(L[i])) {
+            var k = i; while (k < L.length && /^\s*$/.test(L[k])) k++;
+            if (k < L.length && LIST_RE.test(L[k])) { i = k; continue; }
+            break;
+          }
+          if (/^\s{2,}\S/.test(L[i]) && items.length) { items[items.length - 1].text += " " + L[i].trim(); i++; continue; }
+          break;
+        }
+        out.push(renderList(items));
+        continue;
+      }
+      var p = [];
+      while (i < L.length && !/^\s*$/.test(L[i]) && (p.length === 0 || !isBlockStart(L[i], L[i + 1]))) { p.push(L[i]); i++; }
+      if (!p.length) { p.push(L[i]); i++; }
+      out.push("<p>" + p.map(inline).join("<br>") + "</p>");
+    }
+    return out.join("");
+  }
+  function renderList(items) {
+    var pos = 0;
+    function build(base) {
+      var ord = items[pos].ord, h = ord ? "<ol>" : "<ul>";
+      while (pos < items.length && items[pos].ind >= base) {
+        var it = items[pos]; pos++;
+        var li = itemHtml(it.text);
+        if (pos < items.length && items[pos].ind > base) li += build(items[pos].ind);
+        h += "<li>" + li + "</li>";
+      }
+      return h + (ord ? "</ol>" : "</ul>");
+    }
+    return build(items[0].ind);
+  }
+
+  /* ============ state and rendering ============ */
+  ITEMS.forEach(function (it) { it._s = norm([it.title, it.summary, it.body, it.channel, it.agent].join(" ")); });
+  var S = { type: "all", status: "all", q: "", ex: true, ph: false, sel: null };
+  var narrow = window.matchMedia("(max-width: 1099px)");
+
+  function pass(it, skipType) {
+    return (S.ex || it.status !== "mau") && (skipType || S.type === "all" || it.type === S.type) &&
+      (S.status === "all" || it.status === S.status) && (!S.ph || (it.ph > 0 && it.status !== "mau")) && (!S.q || it._s.indexOf(norm(S.q)) >= 0);
+  }
+
+  function renderNeeds() {
+    var real = ITEMS.filter(function (i) { return i.status !== "mau"; });
+    var wait = real.filter(function (i) { return i.status === "cho-duyet"; }).length;
+    var phItems = real.filter(function (i) { return i.ph > 0; });
+    var phTotal = phItems.reduce(function (a, i) { return a + i.ph; }, 0);
+    var posted = real.filter(function (i) { return i.status === "da-dang"; }).length;
+    var defs = [
+      { k: "wait", n: wait, l: "chờ chủ quán duyệt", warn: wait > 0, on: S.status === "cho-duyet" },
+      { k: "ph", n: phTotal, l: "chỗ cần điền (" + phItems.length + " bài)", warn: phTotal > 0, on: S.ph },
+      { k: "posted", n: posted, l: "đã đăng", warn: false, on: S.status === "da-dang" }
+    ];
+    $("#needs").innerHTML = defs.map(function (d) {
+      return '<button class="need' + (d.warn ? " warn" : "") + '" type="button" data-need="' + d.k + '" aria-pressed="' + d.on + '"><b>' + d.n + "</b><span>" + esc(d.l) + "</span></button>";
+    }).join("");
+  }
+  function renderStatus() {
+    var all = [{ key: "all", label: "Tất cả" }].concat(STATUS.filter(function (s) { return s.key !== "mau"; }));
+    $("#status").innerHTML = all.map(function (s) {
+      return '<button class="chip" type="button" data-status="' + s.key + '" aria-pressed="' + (S.status === s.key) + '">' + esc(s.label) + "</button>";
+    }).join("");
+  }
+  function renderTypes() {
+    var base = ITEMS.filter(function (i) { return pass(i, true); });
+    var rows = [{ key: "all", label: "Tất cả", color: "var(--muted)", n: base.length }].concat(TYPES.map(function (t) {
+      return { key: t.key, label: t.label, color: t.color, n: base.filter(function (i) { return i.type === t.key; }).length };
+    }));
+    $("#types").innerHTML = rows.map(function (r) {
+      return '<button class="type' + (r.n ? "" : " zero") + '" type="button" data-type="' + r.key + '" aria-pressed="' + (S.type === r.key) + '" style="--c:' + r.color + '"><i></i><span>' + esc(r.label) + "</span><span>" + r.n + "</span></button>";
+    }).join("");
+  }
+  function renderList() {
+    var rows = ITEMS.filter(function (i) { return pass(i); });
+    var el = $("#list");
+    if (!rows.length) {
+      var t = TMAP[S.type];
+      var none = ITEMS.length === 0 || (S.type !== "all" && !ITEMS.some(function (i) { return i.type === S.type; }));
+      el.innerHTML = none
+        ? '<div class="empty"><b>Chưa có output ' + (t ? "loại " + esc(t.label.toLowerCase()) : "nào") + '</b>' + (t ? "Tạo bằng <code>" + esc(t.command) + "</code>. " : "Chạy một lệnh như <code>/viet-bai</code> để bắt đầu. ") + "Mỗi lần các Gấu lưu file vào thư mục output, trang này sẽ có thêm một mục.</div>"
+        : '<div class="empty"><b>Không có mục nào khớp</b>Thử bỏ bớt bộ lọc, xóa từ khóa, hoặc bật "Hiện bản ví dụ".</div>';
+      return;
+    }
+    el.innerHTML = rows.map(function (it) {
+      var t = TMAP[it.type] || { label: it.type, color: "var(--muted)" };
+      return '<button class="card" type="button" data-id="' + it.id + '" aria-current="' + (S.sel === it.id) + '">' +
+        '<div class="row"><span class="badge s-' + it.status + '">' + esc((SMAP[it.status] || {}).label || it.status) + "</span>" +
+        (it.date ? "<span>" + esc(it.date) + "</span>" : "") +
+        (it.ph ? '<span class="badge ph-pill">' + it.ph + " chỗ cần điền</span>" : "") + "</div>" +
+        "<h3>" + esc(it.title) + "</h3>" +
+        (it.summary ? "<p>" + esc(it.summary) + "</p>" : "") +
+        '<div class="row"><span class="dot" style="--c:' + t.color + '"></span><span>' + esc(t.label) + "</span>" +
+        (it.channel && it.channel !== t.label ? "<span>· " + esc(it.channel) + "</span>" : "") + "<span>· " + esc(it.agent) + "</span></div></button>";
+    }).join("");
+  }
+  function renderReader() {
+    var el = $("#reader");
+    var it = ITEMS.filter(function (i) { return i.id === S.sel; })[0];
+    if (!it) {
+      el.classList.remove("open");
+      el.innerHTML = '<div class="empty"><b>Chọn một mục để đọc</b>Nội dung hiện ở đây. Với bài đăng, bấm <em>Sao chép</em> cạnh từng phương án để dán thẳng lên Facebook, Instagram, Google.</div>';
+      return;
+    }
+    var t = TMAP[it.type] || { label: it.type };
+    var s = SMAP[it.status] || { label: it.status };
+    el.innerHTML =
+      '<button class="back" type="button" data-back>← Danh sách</button>' +
+      '<div class="row" style="display:flex;gap:8px;align-items:center"><span class="badge s-' + it.status + '">' + esc(s.label) + "</span></div>" +
+      '<h2 class="title">' + esc(it.title) + "</h2>" +
+      (it.status === "mau" ? '<p class="note sample">Đây là bản ví dụ minh họa cách một output trông ra sao. Không phải nội dung thật của quán. Xóa file khi không cần.</p>' : "") +
+      (it.ph ? '<p class="note todo">Còn ' + it.ph + " chỗ trong ngoặc vuông cần điền hoặc xác nhận trước khi đăng. Các chỗ đó được tô vàng bên dưới.</p>" : "") +
+      '<dl class="meta"><div><dt>Loại</dt><dd>' + esc(t.label) + "</dd></div><div><dt>Gấu phụ trách</dt><dd>" + esc(it.agent) + "</dd></div>" +
+      (it.channel ? "<div><dt>Kênh</dt><dd>" + esc(it.channel) + "</dd></div>" : "") +
+      (it.date ? "<div><dt>Ngày</dt><dd>" + esc(it.date) + "</dd></div>" : "") +
+      '<div><dt>Tệp</dt><dd class="mono">' + esc(it.path) + "</dd></div></dl>" +
+      '<div class="actions"><button class="btn primary" type="button" data-copy="doc">Sao chép toàn bộ</button><button class="btn" type="button" data-copy="path">Sao chép đường dẫn tệp</button></div>' +
+      '<div class="doc">' + md(it.body) + "</div>";
+    el.scrollTop = 0;
+    if (narrow.matches) { el.classList.add("open"); document.body.style.overflow = "hidden"; }
+  }
+  function renderAll() { renderNeeds(); renderStatus(); renderTypes(); renderList(); }
+
+  function select(id, fromHash) {
+    S.sel = id; renderList(); renderReader();
+    if (!fromHash && id) { try { history.replaceState(null, "", "#" + id); } catch (e) { location.hash = id; } }
+  }
+  function closeReader() {
+    $("#reader").classList.remove("open"); document.body.style.overflow = "";
+    S.sel = null; renderList();
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    renderReader();
+  }
+
+  /* ============ events ============ */
+  function copy(text, btn) {
+    var done = function (ok) {
+      var old = btn.textContent; btn.textContent = ok ? "Đã chép" : "Bôi đen rồi chép";
+      setTimeout(function () { btn.textContent = old; }, 1600);
+    };
+    var fallback = function () {
+      var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta); done(ok);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+    else fallback();
+  }
+  document.addEventListener("click", function (e) {
+    var b;
+    if ((b = e.target.closest("[data-copy]"))) {
+      var kind = b.getAttribute("data-copy"), it = ITEMS.filter(function (i) { return i.id === S.sel; })[0], text = "";
+      if (kind === "bq") text = b.parentNode.querySelector(".bq").innerText.trim();
+      else if (kind === "pre") text = b.parentNode.querySelector("code").textContent;
+      else if (kind === "path" && it) text = it.path;
+      else if (it) text = it.raw;
+      copy(text, b); return;
+    }
+    if ((b = e.target.closest("[data-id]"))) { select(b.getAttribute("data-id")); return; }
+    if ((b = e.target.closest("[data-type]"))) { S.type = b.getAttribute("data-type"); renderAll(); return; }
+    if ((b = e.target.closest("[data-status]"))) { S.status = b.getAttribute("data-status"); renderAll(); return; }
+    if (e.target.closest("[data-back]")) { closeReader(); return; }
+    if ((b = e.target.closest("[data-need]"))) {
+      var k = b.getAttribute("data-need");
+      if (k === "wait") { S.status = S.status === "cho-duyet" ? "all" : "cho-duyet"; S.ph = false; }
+      if (k === "posted") { S.status = S.status === "da-dang" ? "all" : "da-dang"; S.ph = false; }
+      if (k === "ph") { S.ph = !S.ph; if (S.ph) S.status = "all"; }
+      renderAll();
+    }
+  });
+  $("#q").addEventListener("input", function (e) { S.q = e.target.value.trim(); renderTypes(); renderList(); });
+  $("#ex").addEventListener("change", function (e) { S.ex = e.target.checked; renderAll(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && $("#reader").classList.contains("open")) closeReader(); });
+  window.addEventListener("hashchange", function () {
+    var id = location.hash.slice(1);
+    if (id && ITEMS.some(function (i) { return i.id === id; })) select(id, true);
+  });
+  narrow.addEventListener && narrow.addEventListener("change", function () {
+    if (!narrow.matches) { $("#reader").classList.remove("open"); document.body.style.overflow = ""; }
+    else if (S.sel) { $("#reader").classList.add("open"); }
+  });
+
+  /* ============ start ============ */
+  $("#foot").textContent = "Dựng từ thư mục output/ ngày " + DATA.generated + " bởi scripts/build_output_ui.py. " + ITEMS.length + " tệp.";
+  renderAll();
+  var h = location.hash.slice(1);
+  if (h && ITEMS.some(function (i) { return i.id === h; })) select(h, true);
+  else if (!narrow.matches) {
+    var first = ITEMS.filter(function (i) { return pass(i); })[0];
+    if (first) { S.sel = first.id; renderList(); }
+    renderReader();
+  } else renderReader();
+})();
+</script>
+
+</body>
+</html>
