@@ -24,7 +24,7 @@
 | `gau-kpop` 💜 | Phụ trách sự kiện K-pop | Cupsleeve, sinh nhật idol, đồ uống chủ đề | Gói sự kiện fan |
 | `gau-viet` ✍️ | Copywriter | Caption FB, IG, Threads, kịch bản TikTok | 2–3 phương án mỗi bài |
 | `gau-hoa` 🎨 | Art director | Brief thiết kế, prompt ảnh AI, shot list | Design brief |
-| `gau-truc-page` 💬 | Community manager | Bình luận, inbox, review, báo động | Câu trả lời, mức báo động |
+| `gau-truc-page` 💬 | Community manager, **chủ của `/google-maps`** | Bình luận, inbox, review, báo động, hồ sơ Google Maps | Câu trả lời, mức báo động, báo cáo hồ sơ Google |
 | `gau-ads` 📈 | Growth và quảng cáo | Meta Ads, KOC, group, hợp tác | Kế hoạch quảng cáo |
 | `gau-so` 📊 | Phân tích dữ liệu | KPI, báo cáo, insight | Báo cáo tuần, tháng |
 | `gau-kiem-duyet` 🛡️ | Brand guardian | Kiểm tra giọng văn, thông tin, bản quyền | ĐẠT / CẦN SỬA |

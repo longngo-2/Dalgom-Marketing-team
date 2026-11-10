@@ -297,8 +297,8 @@ h1 span { color: var(--honey); }
       output: "Gói sự kiện fan" },
     { id: "truc", floor: 1, name: "Gấu Trực Page", emoji: "💬", slug: "gau-truc-page", team: "community",
       role: "Community manager", x: -9.9, z: 3.6, rot: Math.PI / 2, fur: 0x9a6644, scarf: 0x76a7f0, acc: "phone",
-      duties: ["Trả lời bình luận, inbox theo giọng nhà Gấu", "Xử lý review tiêu cực theo khung C.A.R.E.", "Gắn mức báo động xanh, vàng, đỏ"],
-      output: "Câu trả lời, mức báo động" },
+      duties: ["Trả lời bình luận, inbox theo giọng nhà Gấu", "Chủ của /google-maps: kiểm tra hồ sơ, đối chiếu tên-địa chỉ, trả lời review Google", "Xử lý review tiêu cực theo khung C.A.R.E., gắn mức báo động xanh, vàng, đỏ"],
+      output: "Câu trả lời, mức báo động, báo cáo hồ sơ Google" },
     { id: "kiem", floor: 1, name: "Gấu Kiểm Duyệt", emoji: "🛡️", slug: "gau-kiem-duyet", team: "control",
       role: "Giữ thương hiệu, kiểm tra bản quyền", x: 2.1, z: 8.2, fur: 0x7c4c32, scarf: 0xc39af0, acc: "shield",
       duties: ["Chấm checklist 8 mục trước khi đăng", "Chặn thông tin bịa, lỗi bản quyền T1, Riot, idol", "Trả về ĐẠT, CẦN SỬA hoặc KHÔNG ĐĂNG"],
@@ -370,7 +370,15 @@ h1 span { color: var(--honey); }
       ["viet", "soạn phản hồi minh bạch, có bằng chứng, giọng mềm"],
       ["kiem", "duyệt phản hồi"],
       ["owner", "duyệt cuối và đăng"],
-      [["truc", "so"], "theo dõi 48–72 giờ, đo phản ứng"] ] }
+      [["truc", "so"], "theo dõi 48–72 giờ, đo phản ứng"] ] },
+    { key: "google-maps", title: "Hồ sơ Google Maps", steps: [
+      ["owner", "dán thông tin hồ sơ hoặc review Google"],
+      ["truc", "chủ skill: kiểm tra hồ sơ, đối chiếu tên-địa chỉ 61 Nguyễn Hy Quang, phân loại review"],
+      [["esport", "kpop"], "xác minh ngày giờ và nguồn cho bài đăng Sự kiện"],
+      [["viet", "hoa"], "soạn mô tả, bài đăng Google; lập danh sách ảnh thật cần chụp"],
+      ["kiem", "duyệt: không quà đổi review, ảnh thật, số nhà 61, không logo đội"],
+      ["owner", "tự sửa hồ sơ, tự đăng bài, tự bấm trả lời review"],
+      ["so", "theo dõi lượt xem, chỉ đường, gọi và review mới mỗi tuần"] ] }
   ];
 
   /* ================= DOM ================= */

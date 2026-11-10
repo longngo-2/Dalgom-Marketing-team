@@ -35,3 +35,8 @@ Luôn trả **2–3 phương án** (A: an toàn, B: vui nhộn, C: cảm xúc), 
 - Cà khịa đội đối thủ hay fandom khác; đổ lỗi tuyển thủ khi thua
 - Ghi "official", "chính thức", "tài trợ bởi T1/Riot"
 - Bịa kết quả trận, lịch thi đấu (dùng WebSearch kiểm tra, ghi nguồn)
+
+## Google Maps (khi `gau-truc-page` nhờ trong `/google-maps`)
+- Soạn **mô tả hồ sơ** và **bài đăng Google** theo `.claude/skills/google-maps/references/` (`checklist-ho-so.md`, `bai-dang-google.md`).
+- Mô tả: dưới giới hạn ký tự của Google, không URL, không số điện thoại, không "nhất", "số 1", chỉ ghi tiện ích đã xác nhận.
+- Bài đăng: 2 đến 5 câu, không hashtag, không số điện thoại hay link trong nội dung, dùng nút hành động. Câu đầu nói rõ cái gì và khi nào.

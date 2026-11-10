@@ -21,7 +21,7 @@ Mô hình chạy trên **Claude Code**: mỗi nhân sự là một subagent, m�
 | 📊 | `gau-so` | KPI, báo cáo |
 | 🛡️ | `gau-kiem-duyet` | Giữ thương hiệu, bản quyền |
 
-Chi tiết tại [`team/org-chart.md`](team/org-chart.md). Mô hình 3D tương tác của văn phòng (2 tầng) nằm ở [`team/van-phong-3d.html`](team/van-phong-3d.html): bấm vào từng Gấu để xem việc, chạy thử 6 quy trình để xem công việc đi qua từng người, lên xuống giữa hai tầng.
+Chi tiết tại [`team/org-chart.md`](team/org-chart.md). Mô hình 3D tương tác của văn phòng (2 tầng) nằm ở [`team/van-phong-3d.html`](team/van-phong-3d.html): bấm vào từng Gấu để xem việc, chạy thử 7 quy trình để xem công việc đi qua từng người, lên xuống giữa hai tầng.
 
 ## ⚡ Cách dùng
 

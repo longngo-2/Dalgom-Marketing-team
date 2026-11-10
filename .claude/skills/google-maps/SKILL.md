@@ -30,36 +30,51 @@ Từ đầu tiên của yêu cầu ở trên chọn chế độ, không có thì
 2. Đọc `brand/brand-bible.md` (giọng văn, bản quyền).
 3. Gấu **không đăng nhập hộ Google** và không tự đăng. Chủ quán tự dán thông tin hồ sơ (hoặc ảnh chụp màn hình) vào đây, rồi tự sửa, tự đăng, tự bấm trả lời.
 
+## Phân công
+
+**Gấu Trực Page (`gau-truc-page`) là chủ của skill này.** Bạn ấy điều phối, tự làm `kiem-tra`, `nap` và `review`, và nhờ các Gấu khác khi cần. Nội dung công khai (mô tả, bài đăng, trả lời review) luôn qua Gấu Kiểm Duyệt trước khi đến chủ quán.
+
+| Gấu | Việc trong skill |
+|---|---|
+| 💬 Gấu Trực Page | Chủ skill: kiểm tra hồ sơ, đối chiếu NAP, trả lời review, điều phối các Gấu còn lại |
+| ✍️ Gấu Viết | Soạn mô tả hồ sơ và bài đăng Google |
+| 🎨 Gấu Họa | Danh sách ảnh thật cần chụp, gợi ý ảnh kèm bài |
+| 🎮 Gấu Esport / 💜 Gấu K-pop | Xác minh ngày giờ và nguồn cho bài sự kiện |
+| 🛡️ Gấu Kiểm Duyệt | Duyệt mọi nội dung trước khi chủ quán đăng |
+| 📊 Gấu Số | Theo dõi lượt xem, chỉ đường, gọi, review trong báo cáo tuần |
+| 👤 Chủ quán | Cung cấp thông tin hồ sơ, tự sửa, tự đăng, tự bấm trả lời |
+
 ## Quy trình từng chế độ
 
-### `kiem-tra`
+### `kiem-tra` (Gấu Trực Page)
 1. Xin chủ quán: tên, danh mục, địa chỉ, giờ, số điện thoại, website, mô tả, số ảnh, số review và điểm trung bình, số review chưa trả lời (dán hoặc chụp màn hình).
-2. Chấm theo `references/checklist-ho-so.md`: mỗi mục ✅ đạt / ⚠️ cần sửa / ❌ thiếu / ❓ chưa có dữ liệu.
+2. Gấu Trực Page chấm theo `references/checklist-ho-so.md`: mỗi mục ✅ đạt / ⚠️ cần sửa / ❌ thiếu / ❓ chưa có dữ liệu.
 3. Trả về: điểm theo nhóm, **3 việc làm ngay trong 30 phút**, các việc để tuần sau. Lưu `output/maps/YYYY-MM-DD-kiem-tra.md`.
 
-### `thong-tin`
+### `thong-tin` (Gấu Trực Page điều phối)
 1. `gau-viet` soạn 2 bản mô tả theo `references/checklist-ho-so.md` mục "Mô tả". Giữ dưới giới hạn ký tự, không URL, không số điện thoại, không từ "nhất", "số 1".
-2. Đề xuất danh mục chính và danh mục phụ chỉ khi **thật sự có** (ví dụ chỉ thêm "Tiệm bánh" nếu bán bánh hằng ngày, chỉ thêm "Quán internet" nếu có máy tính cho khách). Đối chiếu `facts.md`.
+2. Gấu Trực Page đề xuất danh mục chính và danh mục phụ chỉ khi **thật sự có** (ví dụ chỉ thêm "Tiệm bánh" nếu bán bánh hằng ngày, chỉ thêm "Quán internet" nếu có máy tính cho khách). Đối chiếu `facts.md`.
 3. `gau-hoa` lập danh sách ảnh cần chụp (xem mục Ảnh trong checklist).
 4. `gau-kiem-duyet` duyệt. Lưu `output/maps/YYYY-MM-DD-thong-tin.md`.
 
-### `bai-dang`
+### `bai-dang` (Gấu Trực Page điều phối)
 1. Hỏi loại bài: **Sự kiện** (viewing party, cupsleeve, có ngày giờ), **Ưu đãi** (chỉ khi chủ quán xác nhận ưu đãi thật và thời hạn), **Cập nhật** (món mới, giờ đặc biệt, góc mới).
 2. Với sự kiện eSport hoặc K-pop, gọi `gau-esport` hoặc `gau-kpop` xác minh ngày giờ (giờ Việt Nam, có nguồn).
 3. `gau-viet` soạn theo `references/bai-dang-google.md` (2 phương án, kèm nút gọi hành động gợi ý).
 4. `gau-hoa` gợi ý ảnh kèm (ảnh thật chụp tại quán).
 5. `gau-kiem-duyet` duyệt. Lưu `output/maps/YYYY-MM-DD-bai-dang-<slug>.md`.
 
-### `review`
+### `review` (Gấu Trực Page)
 1. Phân loại từng review: 5-4★ / 3★ / 1-2★ / nghi giả / liên quan bản quyền, tranh cãi fandom.
-2. `gau-truc-page` soạn trả lời theo `references/tra-loi-review.md`. Giữ giọng nhà Gấu nhưng nhẹ hơn trên Maps. Trả lời cùng ngôn ngữ với khách (Việt, Anh, Hàn).
+2. Gấu Trực Page soạn trả lời theo `references/tra-loi-review.md`. Giữ giọng nhà Gấu nhưng nhẹ hơn trên Maps. Trả lời cùng ngôn ngữ với khách (Việt, Anh, Hàn).
 3. Review 1-2★ lan rộng, có yếu tố bản quyền hoặc pháp lý (ví dụ tranh cãi tủ đồ T1) thì dừng và chuyển `/xu-ly-khung-hoang`.
-4. Trả về bảng: `# | Review (rút gọn) | ★ | Loại | Trả lời đề xuất | Việc chủ quán cần làm (báo cáo review giả, nhắn riêng…)`.
-5. Mẫu hay dùng lại thì bổ sung vào `output/community/reply-templates.md`.
+4. `gau-kiem-duyet` duyệt các câu trả lời: không quà đổi review, không nhắc chi tiết cá nhân của khách, không hứa bồi thường công khai, đúng ngôn ngữ.
+5. Trả về bảng: `# | Review (rút gọn) | ★ | Loại | Trả lời đề xuất | Việc chủ quán cần làm (báo cáo review giả, nhắn riêng…)`.
+6. Mẫu hay dùng lại thì bổ sung vào `output/community/reply-templates.md`.
 
-### `nap`
+### `nap` (Gấu Trực Page)
 1. Chủ quán liệt kê các nơi quán đang có trang (Google Maps, Facebook, Instagram, Foody, ShopeeFood, GrabFood, Apple Maps, TikTok…) và thông tin đang hiển thị.
-2. Đối chiếu theo `references/nap-va-schema.md`. Chuẩn: **dalgom coffee**, **61 Nguyễn Hy Quang, Ô Chợ Dừa, Đống Đa, Hà Nội**, giờ 7:00–23:00. **Số nhà là 61, chủ quán đã xác nhận.** Mọi chỗ ghi số khác là sai và cần sửa (một bài báo từng ghi 169). Cũng báo tên viết sai như "Dalcom", "Dalgom Coffee".
+2. Gấu Trực Page đối chiếu theo `references/nap-va-schema.md`. Chuẩn: **dalgom coffee**, **61 Nguyễn Hy Quang, Ô Chợ Dừa, Đống Đa, Hà Nội**, giờ 7:00–23:00. **Số nhà là 61, chủ quán đã xác nhận.** Mọi chỗ ghi số khác là sai và cần sửa (một bài báo từng ghi 169). Cũng báo tên viết sai như "Dalcom", "Dalgom Coffee".
 3. Nếu quán có website, soạn JSON-LD `CafeOrCoffeeShop` theo mẫu trong file trên.
 4. Lưu `output/maps/YYYY-MM-DD-nap.md`.
 
