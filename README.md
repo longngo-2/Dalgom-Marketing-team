@@ -59,7 +59,7 @@ output/                   # Nơi lưu sản phẩm do AI tạo
 ## ✅ Việc chủ quán cần làm để AI chạy tốt nhất
 
 Mở [`brand/facts.md`](brand/facts.md) và điền các mục **[CẦN XÁC NHẬN]**:
-**menu và giá**, số nhà chính xác (61 hay 169), hotline, sức chứa, bảng màu và logo, gói sự kiện K-pop, ngân sách quảng cáo.
+**menu và giá**, hotline, sức chứa, bảng màu và logo, gói sự kiện K-pop, ngân sách quảng cáo.
 
 ## 🔎 Nguồn dữ liệu xây dựng mô hình
 

@@ -12,7 +12,7 @@
 | Tagline | **달콤한 하루** (dịch: "Một ngày ngọt ngào") |
 | Định vị trên page | *eSport, K-pop event coffee* · "coffee & chill" |
 | Loại hình (Facebook) | Quán cà phê · Internet cafe · Tiệm bánh |
-| Địa chỉ | 61 Nguyễn Hy Quang, Ô Chợ Dừa, Đống Đa, Hà Nội (khớp với chữ in trên gương trong quán) |
+| Địa chỉ | 61 Nguyễn Hy Quang, Ô Chợ Dừa, Đống Đa, Hà Nội (**số nhà 61 do chủ quán xác nhận**, khớp chữ in trên gương trong quán) |
 | Giờ mở cửa | 7:00 – 23:00, mỗi ngày |
 | Facebook | facebook.com/profile.php?id=61565981614788 (khoảng 2.690 lượt thích, 3,7K người theo dõi) |
 | Instagram | @dalgom.coffee |

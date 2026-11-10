@@ -59,7 +59,7 @@ Từ đầu tiên của yêu cầu ở trên chọn chế độ, không có thì
 
 ### `nap`
 1. Chủ quán liệt kê các nơi quán đang có trang (Google Maps, Facebook, Instagram, Foody, ShopeeFood, GrabFood, Apple Maps, TikTok…) và thông tin đang hiển thị.
-2. Đối chiếu theo `references/nap-va-schema.md`. Chuẩn: **dalgom coffee**, **61 Nguyễn Hy Quang, Ô Chợ Dừa, Đống Đa, Hà Nội**, giờ 7:00–23:00. Báo mọi chỗ ghi khác (số nhà 169, tên "Dalcom", "Dalgom Coffee"…).
+2. Đối chiếu theo `references/nap-va-schema.md`. Chuẩn: **dalgom coffee**, **61 Nguyễn Hy Quang, Ô Chợ Dừa, Đống Đa, Hà Nội**, giờ 7:00–23:00. **Số nhà là 61, chủ quán đã xác nhận.** Mọi chỗ ghi số khác là sai và cần sửa (một bài báo từng ghi 169). Cũng báo tên viết sai như "Dalcom", "Dalgom Coffee".
 3. Nếu quán có website, soạn JSON-LD `CafeOrCoffeeShop` theo mẫu trong file trên.
 4. Lưu `output/maps/YYYY-MM-DD-nap.md`.
 

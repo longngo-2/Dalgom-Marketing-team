@@ -12,7 +12,7 @@ Khách và Google chỉ tin quán khi thông tin giống nhau ở mọi nơi. M�
 | Giờ | 7:00 đến 23:00 mỗi ngày | `facts.md` |
 
 ## Những chỗ đã từng ghi khác, cần tìm
-- Số nhà **169** Nguyễn Hy Quang (một bài báo ghi vậy)
+- Mọi số nhà khác **61** là sai (một bài báo từng ghi 169 Nguyễn Hy Quang)
 - Tên viết sai: "Dalcom Coffee", "Dalgom Coffee" (viết hoa), "Dal Gom"
 Nếu thấy hồ sơ, bài đăng, trang đặt đồ ăn mang tên hay địa chỉ như vậy thì báo chủ quán để yêu cầu sửa hoặc gộp.
 
