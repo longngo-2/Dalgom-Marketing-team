@@ -108,6 +108,16 @@ h1 span { color: var(--honey); }
 .switch a:hover { background: rgba(247, 234, 214, .08); }
 .switch a[aria-current="page"] { background: var(--honey); color: var(--on-honey); }
 .switch a:focus-visible { outline: 2px solid var(--honey); outline-offset: 2px; }
+.toprow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.hide-btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 12px; background: rgba(26, 18, 32, .7); border: 1px solid var(--line); font: 600 13px/1.1 var(--body); color: var(--milk); }
+.hide-btn:hover { border-color: var(--honey); }
+.hide-btn:focus-visible { outline: 2px solid var(--honey); outline-offset: 2px; }
+.ui-off .hide-btn .slash { display: none; }
+.ui-off .hide-btn { opacity: .6; }
+.ui-off .hide-btn:hover, .ui-off .hide-btn:focus-visible { opacity: 1; }
+/* monitor mode: only the 3D model and the button that brings the text back */
+.ui-off #card, .ui-off #dock, .ui-off #tags, .ui-off .brand > :not(.toprow), .ui-off .toprow .switch { display: none !important; }
+.ui-off #app::before { display: none; }
 .floors {
   justify-self: start;
   display: inline-flex; gap: 2px; padding: 3px;
@@ -245,10 +255,16 @@ h1 span { color: var(--honey); }
   <div id="tags"></div>
 
   <header class="brand">
-    <nav class="switch" aria-label="Chuyển giữa văn phòng và output">
-      <a href="#" aria-current="page">Văn phòng</a>
-      <a id="go-output" href="https://claude.ai/artifact/DrDQSNwfCuHiqEwRojd4cA" target="_blank" rel="noopener noreferrer">Output <small>↗</small></a>
-    </nav>
+    <div class="toprow">
+      <nav class="switch" aria-label="Chuyển giữa văn phòng và output">
+        <a href="#" aria-current="page">Văn phòng</a>
+        <a id="go-output" href="https://claude.ai/artifact/DrDQSNwfCuHiqEwRojd4cA" target="_blank" rel="noopener noreferrer">Output <small>↗</small></a>
+      </nav>
+      <button class="hide-btn" id="hide-ui" type="button" aria-pressed="false" title="Ẩn hoặc hiện toàn bộ chữ (phím H)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/></svg>
+        <span class="lbl">Ẩn chữ</span>
+      </button>
+    </div>
     <p class="eyebrow"><span class="hangul">달곰</span> dalgom coffee · Phòng Marketing AI</p>
     <h1>Văn phòng <span>Gấu</span></h1>
     <p class="sub">9 chú Gấu trên 2 tầng. Tầng 1 lo khách và sự kiện, tầng 2 lo nội dung và số liệu. Bấm vào một bạn Gấu, hoặc chạy một quy trình bên dưới.</p>
@@ -282,6 +298,22 @@ h1 span { color: var(--honey); }
 <script>
 /* Output opens the sibling page: relative file when this page is opened from the repo, the published page otherwise. */
 (function () { var a = document.getElementById("go-output"); if (a && location.protocol === "file:") a.href = "../output/index.html"; })();
+/* Ẩn chữ: hides every overlay and leaves only the model. Remembered per browser; press H to toggle. */
+(function () {
+  var btn = document.getElementById("hide-ui"), KEY = "gau3d-hide-ui";
+  function set(off, keep) {
+    document.body.classList.toggle("ui-off", off);
+    btn.setAttribute("aria-pressed", String(off));
+    btn.querySelector(".lbl").textContent = off ? "Hiện chữ" : "Ẩn chữ";
+    if (!keep) { try { localStorage.setItem(KEY, off ? "1" : "0"); } catch (e) {} }
+  }
+  var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+  set(saved === "1", true);
+  btn.addEventListener("click", function () { set(!document.body.classList.contains("ui-off")); });
+  document.addEventListener("keydown", function (e) {
+    if ((e.key === "h" || e.key === "H") && !e.ctrlKey && !e.metaKey && !e.altKey) set(!document.body.classList.contains("ui-off"));
+  });
+})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
@@ -1937,7 +1969,7 @@ h1 span { color: var(--honey); }
     down = null;
     if (moved > 6) return;
     const id = pick(e);
-    if (id) select(id, true);
+    if (id && !document.body.classList.contains("ui-off")) select(id, true);
   });
   canvas.addEventListener("pointermove", e => {
     if (e.pointerType !== "mouse" || down) return;
@@ -2127,7 +2159,7 @@ h1 span { color: var(--honey); }
     }
 
     renderer.render(scene, camera);
-    placeTags(W, H);
+    if (!document.body.classList.contains("ui-off")) placeTags(W, H);
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
