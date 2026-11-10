@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Văn phòng Gấu 3D</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,6 +28,7 @@
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: dark;
 }
+[hidden] { display: none !important; }
 html, body { height: 100%; }
 body {
   margin: 0;
@@ -100,6 +102,12 @@ body {
 h1 { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(28px, 4.2vw, 44px); line-height: 1; letter-spacing: -.01em; text-wrap: balance; }
 h1 span { color: var(--honey); }
 .sub { margin: 0; color: var(--muted); max-width: 46ch; text-shadow: 0 1px 3px var(--night), 0 0 12px var(--night); }
+.switch { justify-self: start; display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: rgba(26, 18, 32, .7); border: 1px solid var(--line); }
+.switch a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 9px; font: 600 13px/1.1 var(--body); color: var(--milk); text-decoration: none; }
+.switch a small { font-size: 11px; opacity: .7; }
+.switch a:hover { background: rgba(247, 234, 214, .08); }
+.switch a[aria-current="page"] { background: var(--honey); color: var(--on-honey); }
+.switch a:focus-visible { outline: 2px solid var(--honey); outline-offset: 2px; }
 .floors {
   justify-self: start;
   display: inline-flex; gap: 2px; padding: 3px;
@@ -237,6 +245,10 @@ h1 span { color: var(--honey); }
   <div id="tags"></div>
 
   <header class="brand">
+    <nav class="switch" aria-label="Chuyển giữa văn phòng và output">
+      <a href="#" aria-current="page">Văn phòng</a>
+      <a id="go-output" href="https://claude.ai/artifact/DrDQSNwfCuHiqEwRojd4cA" target="_blank" rel="noopener noreferrer">Output <small>↗</small></a>
+    </nav>
     <p class="eyebrow"><span class="hangul">달곰</span> dalgom coffee · Phòng Marketing AI</p>
     <h1>Văn phòng <span>Gấu</span></h1>
     <p class="sub">9 chú Gấu trên 2 tầng. Tầng 1 lo khách và sự kiện, tầng 2 lo nội dung và số liệu. Bấm vào một bạn Gấu, hoặc chạy một quy trình bên dưới.</p>
@@ -267,6 +279,10 @@ h1 span { color: var(--honey); }
   <div id="fallback" hidden>Trình duyệt này chưa hiển thị được 3D (WebGL). Hãy mở bằng Chrome, Edge, Safari hoặc Firefox bản mới.</div>
 </div>
 
+<script>
+/* Output opens the sibling page: relative file when this page is opened from the repo, the published page otherwise. */
+(function () { var a = document.getElementById("go-output"); if (a && location.protocol === "file:") a.href = "../output/index.html"; })();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script>

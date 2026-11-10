@@ -60,6 +60,11 @@ button { cursor: pointer; }
 .top { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 32px; align-items: end; padding-bottom: 28px; }
 .top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; border-top: 1px solid var(--tile);
   background: linear-gradient(90deg, var(--tile) 1px, transparent 1px) 0 0 / 14px 14px, linear-gradient(var(--tile) 1px, transparent 1px) 0 0 / 14px 14px; }
+.switch { display: inline-flex; gap: 2px; padding: 3px; margin-bottom: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.switch a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 9px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 13px; }
+.switch a small { font-size: 11px; color: var(--muted); font-weight: 400; }
+.switch a:hover { background: var(--soft); }
+.switch a[aria-current="page"] { background: var(--ink); color: var(--bg); }
 .mark { font: italic 600 15px var(--serif); color: var(--accent); }
 h1 { margin: 2px 0 6px; font-size: clamp(26px, 3.6vw, 38px); line-height: 1.1; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
 .sub { margin: 0; color: var(--muted); max-width: 58ch; }
@@ -188,6 +193,10 @@ mark.ph { background: var(--ph-bg); color: var(--ph-fg); padding: 0 3px; border-
 </style>
 
 <div class="app">
+  <nav class="switch" aria-label="Chuyển giữa văn phòng và output">
+    <a id="go-office" href="__OFFICE_URL__" target="_blank" rel="noopener noreferrer">Văn phòng <small>↗</small></a>
+    <a href="#" aria-current="page">Output</a>
+  </nav>
   <header class="top">
     <div>
       <span class="mark">dalgom coffee</span>
@@ -473,6 +482,8 @@ mark.ph { background: var(--ph-bg); color: var(--ph-fg); padding: 0 3px; border-
   });
 
   /* ============ start ============ */
+  /* Văn phòng opens the 3D page: relative file when this page is opened from the repo, the published page otherwise. */
+  if (location.protocol === "file:") $("#go-office").href = "../team/van-phong-3d.html";
   $("#foot").textContent = "Dựng từ thư mục output/ ngày " + DATA.generated + " bởi scripts/build_output_ui.py. " + ITEMS.length + " tệp.";
   renderAll();
   var h = location.hash.slice(1);

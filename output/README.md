@@ -55,3 +55,11 @@ File có `vi-du` trong tên hoặc `status: mau` là bản minh họa, không ph
 https://claude.ai/artifact/DrDQSNwfCuHiqEwRojd4cA
 
 Trang là bản chụp tại thời điểm đăng, không tự cập nhật. Có output mới thì chạy `/xem-output` để đăng lại cùng đường dẫn.
+
+## Chuyển giữa văn phòng và output
+
+Đầu mỗi trang có thanh **Văn phòng | Output**. Bấm tab còn lại để mở trang kia trong tab mới (mở file trong repo thì dùng đường dẫn tương đối, mở trang đã đăng thì dùng đường dẫn đã đăng).
+
+Trang văn phòng 3D: https://claude.ai/artifact/V7WBpvo646C9b4PLLssWsY
+
+Nếu một trong hai trang được đăng sang đường dẫn mới, sửa lại liên kết: trong `team/van-phong-3d.html` (phần tử `go-output`) hoặc trong `scripts/build_output_ui.py` (`OFFICE_URL`).

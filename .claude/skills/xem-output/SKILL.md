@@ -21,6 +21,7 @@ $ARGUMENTS
 2. **Đăng trang trực tuyến** bằng công cụ Artifact:
    - Đọc mục "Liên kết trang xem trực tuyến" trong `output/README.md`. Đã có đường dẫn thì đăng đè lên đúng đường dẫn đó (tham số `url`), để link không đổi.
    - Chưa có thì đăng mới từ `<thư mục tạm>/output-ui.html`, rồi ghi đường dẫn vào `output/README.md`.
+   - Đường dẫn đổi thì cũng sửa nút chuyển trang: `OFFICE_URL` trong `scripts/build_output_ui.py` và liên kết `go-output` trong `team/van-phong-3d.html`.
 3. **Báo cáo ngắn** cho chủ quán: số tệp theo loại, bao nhiêu bài **chờ chủ quán duyệt**, bao nhiêu **chỗ còn trống** (và trong bao nhiêu bài), kèm link trang.
 
 Trang trực tuyến là bản chụp tại thời điểm đăng, không tự cập nhật. Có output mới thì chạy lại `/xem-output`.

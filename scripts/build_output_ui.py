@@ -23,6 +23,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "output"
 TEMPLATE = Path(__file__).resolve().parent / "output_ui_template.html"
+# Trang văn phòng 3D đã đăng (nút chuyển trang). Đổi ở đây nếu trang đó được đăng sang đường dẫn mới.
+OFFICE_URL = "https://claude.ai/artifact/V7WBpvo646C9b4PLLssWsY"
 
 # key thư mục, nhãn, lệnh tạo, Gấu phụ trách mặc định, màu chấm
 TYPES = [
@@ -211,7 +213,7 @@ def render(items, fragment_only=False):
         "items": items,
     }
     blob = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
-    fragment = TEMPLATE.read_text(encoding="utf-8").replace("__DATA__", blob)
+    fragment = TEMPLATE.read_text(encoding="utf-8").replace("__OFFICE_URL__", OFFICE_URL).replace("__DATA__", blob)
     if fragment_only:
         return fragment
     return (
