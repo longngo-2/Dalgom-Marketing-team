@@ -13,5 +13,6 @@ description: Soạn câu trả lời cho bình luận, inbox hoặc review của
    - Gắn mức báo động 🟢🟡🔴
    - Soạn câu trả lời (phàn nàn thì theo khung C.A.R.E.)
 2. Nếu có tin 🔴 thì dừng và đề nghị chạy `/xu-ly-khung-hoang`.
+   Nếu là **review Google Maps** thì dùng `/google-maps review` (mẫu trả lời và quy tắc riêng cho Google, gồm cấm tặng quà đổi review).
 3. Trả về bảng: `# | Tin gốc (rút gọn) | Loại | Mức | Câu trả lời đề xuất | Hành động (ẩn, báo chủ quán…)`.
 4. Câu hỏi lặp lại nhiều thì bổ sung vào `output/community/reply-templates.md`.

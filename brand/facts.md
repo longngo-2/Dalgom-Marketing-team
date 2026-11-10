@@ -41,6 +41,8 @@
 - [ ] Mảng "internet cafe": có máy PC chơi game, wifi mạnh, ổ cắm không
 - [ ] File logo và font chính thức (đã có hướng màu và kiểu chữ từ ảnh thiết kế, xem mục Không gian quán)
 - [ ] Chính sách cupsleeve / sự kiện sinh nhật idol (phí thuê, đặt cọc)
+- [ ] Hồ sơ **Google Maps**: đã xác minh chưa, tên và danh mục đang hiển thị, số review và điểm trung bình, có hồ sơ trùng không (dùng `/google-maps kiem-tra`)
+- [ ] Có website riêng không (nếu không, dùng link Facebook hoặc Instagram làm website trên Google)
 - [ ] Ngân sách quảng cáo hằng tháng
 - [ ] Ứng dụng giao hàng (GrabFood / ShopeeFood / BeFood?)
 

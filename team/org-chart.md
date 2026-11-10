@@ -51,6 +51,7 @@ Yêu cầu → Gấu Trưởng lập brief → Nhóm chuyên môn (esport/kpop) 
 | Chu kỳ | Việc | Lệnh |
 |---|---|---|
 | Hằng ngày | Trả lời bình luận, inbox | `/tra-loi-binh-luan` |
+| Hằng tuần | Bài đăng Google, trả lời review Google, kiểm tra hồ sơ | `/google-maps` |
 | Theo nhu cầu | Viết bài | `/viet-bai` |
 | Trước mỗi sự kiện | Lên kế hoạch trọn gói | `/len-su-kien` |
 | Thứ Hai hằng tuần | Báo cáo tuần trước | `/bao-cao-tuan` |

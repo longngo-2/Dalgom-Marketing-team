@@ -8,6 +8,9 @@
 | Reach tổng | | | |
 | Engagement rate | | | |
 | Inbox giữ chỗ / đặt sự kiện | | | |
+| Google Maps: lượt xem hồ sơ | | | |
+| Google Maps: lượt chỉ đường, lượt gọi | | | |
+| Google Maps: review mới, điểm trung bình, chưa trả lời | | | |
 | Khách viewing party | | | |
 | Doanh thu (nếu có) | | | |
 

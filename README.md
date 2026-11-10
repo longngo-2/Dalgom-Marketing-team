@@ -32,6 +32,7 @@ Mở repo bằng Claude Code, rồi gõ:
 /len-su-kien Cupsleeve sinh nhật idol X ngày 20/12
 /ke-hoach-thang 12/2026
 /tra-loi-binh-luan <dán bình luận của khách>
+/google-maps kiem-tra        # chấm hồ sơ Google Maps; còn: thong-tin, bai-dang, review, nap
 /bao-cao-tuan output/data/insights-tuan-45.csv
 /xu-ly-khung-hoang <mô tả sự việc>
 ```
@@ -47,7 +48,7 @@ brand/
   brand-bible.md          # DNA, giọng văn, hình ảnh, bản quyền
   customer-personas.md    # 4 chân dung khách hàng
 .claude/agents/           # 8 subagent Gấu
-.claude/skills/           # 6 quy trình (slash command)
+.claude/skills/           # 7 quy trình (slash command)
 team/org-chart.md         # Sơ đồ, quy trình, nhịp làm việc
 team/van-phong-3d.html    # Mô hình 3D tương tác (three.js)
 templates/                # Brief, kế hoạch sự kiện, báo cáo, lịch nội dung
