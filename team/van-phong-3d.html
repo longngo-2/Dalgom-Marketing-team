@@ -109,14 +109,15 @@ h1 span { color: var(--honey); }
 .switch a[aria-current="page"] { background: var(--honey); color: var(--on-honey); }
 .switch a:focus-visible { outline: 2px solid var(--honey); outline-offset: 2px; }
 .toprow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.hide-btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 12px; background: rgba(26, 18, 32, .7); border: 1px solid var(--line); font: 600 13px/1.1 var(--body); color: var(--milk); }
-.hide-btn:hover { border-color: var(--honey); }
-.hide-btn:focus-visible { outline: 2px solid var(--honey); outline-offset: 2px; }
+.hide-btn, .roam-btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 12px; background: rgba(26, 18, 32, .7); border: 1px solid var(--line); font: 600 13px/1.1 var(--body); color: var(--milk); }
+.hide-btn:hover, .roam-btn:hover { border-color: var(--honey); }
+.hide-btn:focus-visible, .roam-btn:focus-visible { outline: 2px solid var(--honey); outline-offset: 2px; }
+.roam-btn[aria-pressed="false"] { opacity: .75; }
 .ui-off .hide-btn .slash { display: none; }
 .ui-off .hide-btn { opacity: .6; }
 .ui-off .hide-btn:hover, .ui-off .hide-btn:focus-visible { opacity: 1; }
 /* monitor mode: only the 3D model and the button that brings the text back */
-.ui-off #card, .ui-off #dock, .ui-off #tags, .ui-off .brand > :not(.toprow), .ui-off .toprow .switch { display: none !important; }
+.ui-off #card, .ui-off #dock, .ui-off #tags, .ui-off .brand > :not(.toprow), .ui-off .toprow .switch, .ui-off .roam-btn { display: none !important; }
 .ui-off #app::before { display: none; }
 .floors {
   justify-self: start;
@@ -323,6 +324,10 @@ h1 span { color: var(--honey); }
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/></svg>
         <span class="lbl">Ẩn chữ</span>
       </button>
+      <button class="roam-btn" id="roam-btn" type="button" aria-pressed="true" title="Cho các Gấu đi lại, lên xuống cầu thang và dừng lại trò chuyện">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="8" cy="8" rx="3" ry="5"/><ellipse cx="16" cy="16" rx="3" ry="5"/></svg>
+        <span class="lbl">Đi dạo: bật</span>
+      </button>
     </div>
     <p class="eyebrow"><span class="hangul">달곰</span> dalgom coffee · Phòng Marketing AI</p>
     <h1>Văn phòng <span>Gấu</span></h1>
@@ -438,6 +443,8 @@ h1 span { color: var(--honey); }
       duties: ["Đặt KPI: nhận diện, tương tác, chuyển đổi, doanh thu", "Đọc số liệu Meta Insights và POS", "Báo cáo tuần: top bài, bài kém, 3 việc tới"],
       output: "Báo cáo tuần, tháng" }
   ];
+  // x, z, floor là vị trí hiện tại (đổi khi Gấu đi lại); hx, hz, hfloor, hrot là chỗ ngồi của Gấu
+  AGENTS.forEach(a => { a.hx = a.x; a.hz = a.z; a.hfloor = a.floor; a.hrot = a.rot || 0; });
   const BY_ID = Object.fromEntries(AGENTS.map(a => [a.id, a]));
 
   const FLOWS = [
@@ -1239,8 +1246,8 @@ h1 span { color: var(--honey); }
     const fur = mat(a.fur), cream = mat(0xf1d6ad), dark = mat(0x24150f), scarf = mat(a.scarf, { roughness: 0.6 });
     const torso = mesh(sph(0.62), fur, 0, 0.78, 0, body); torso.scale.set(1, 1.04, 0.9);
     const belly = mesh(sph(0.42), cream, 0, 0.74, 0.3, body); belly.scale.set(1, 1, 0.5);
-    mesh(sph(0.2, 14, 10), fur, -0.27, 0.18, 0.2, body);
-    mesh(sph(0.2, 14, 10), fur, 0.27, 0.18, 0.2, body);
+    const footL = mesh(sph(0.2, 14, 10), fur, -0.27, 0.18, 0.2, body);
+    const footR = mesh(sph(0.2, 14, 10), fur, 0.27, 0.18, 0.2, body);
     const head = new THREE.Group(); head.position.y = 1.64; body.add(head);
     mesh(sph(0.5), fur, 0, 0, 0, head);
     [-1, 1].forEach(s => {
@@ -1256,7 +1263,7 @@ h1 span { color: var(--honey); }
     const sc = mesh(new THREE.TorusGeometry(0.4, 0.09, 10, 24), scarf, 0, 1.22, 0, body); sc.rotation.x = Math.PI / 2;
     const tail = mesh(box(0.16, 0.36, 0.06), scarf, 0.18, 1.0, 0.42, body); tail.rotation.z = -0.2;
     accessory(a.acc, head, body);
-    return { group: g, body, head, armL, armR };
+    return { group: g, body, head, armL, armR, footL, footR };
   }
 
   function accessory(kind, head, body) {
@@ -1342,10 +1349,10 @@ h1 span { color: var(--honey); }
     actor.active = 0; actor.jump = 0;
     P.add(actor.group);
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.08, 40), new THREE.MeshBasicMaterial({ color: TEAMS[a.team].color, transparent: true, opacity: 0, toneMapped: false, side: THREE.DoubleSide, depthWrite: false }));
-    ring.rotation.x = -Math.PI / 2; ring.position.set(a.x, 0.03, a.z); P.add(ring);
+    ring.rotation.x = -Math.PI / 2; ring.position.set(0, 0.03, 0); actor.group.add(ring);
     actor.ring = ring;
     const hit = new THREE.Mesh(cyl(0.9, 0.9, 2.6, 12), new THREE.MeshBasicMaterial({ visible: false }));
-    hit.position.set(a.x, 1.3, a.z); hit.userData.agent = a.id; P.add(hit); pickables.push(hit);
+    hit.position.set(0, 1.3, 0); hit.userData.agent = a.id; actor.group.add(hit); pickables.push(hit);
     actors[a.id] = actor;
   });
 
@@ -1468,6 +1475,412 @@ h1 span { color: var(--honey); }
     });
     mug(so, 0.75, 0.25, 0x6f9a3a);
   })();
+
+
+  /* ================= ĐI LẠI: các Gấu đi dạo, lên xuống cầu thang, dừng lại trò chuyện =================
+     Mỗi tầng có một bản đồ lối đi (lưới ô 0,4, vật cản đã nới theo thân Gấu). Gấu tìm đường bằng A*,
+     đi qua cầu thang thật (4 bậc xoay góc), gặp nhau ở một điểm rồi nói chuyện bằng bong bóng chat.
+     Gấu được bấm chọn thì dừng lại; chạy quy trình thì mọi Gấu về chỗ ngồi. */
+  const CELL = 0.4, NAV_R = 0.45, NAV_X0 = -11.2, NAV_Z0 = -6.6, NAV_W = 57, NAV_H = 41;
+  const BOUND = { 1: [-10.55, 10.55, -6.05, 9.05], 2: [-10.55, 10.55, -6.05, 8.9] };
+  const tbl = (x, z) => [x - 1.1, x + 1.1, z - 0.55, z + 0.55];
+  // [x0, x1, z0, z1] là hình chữ nhật, [x, z, r] là hình tròn. Số liệu lấy từ chính các khối dựng ở trên.
+  const OBST = {
+    1: [
+      [-11, -10.2, -6.5, 5.9],                                            // ghế băng đỏ dọc tường trái
+      ...[-4, -1.2, 1.6, 5.2].map(z => [-9.6, -8.0, z - 0.5, z + 0.5]),   // bàn nhỏ và ghế cạnh ghế băng
+      [-9.25, -8.25, 3.15, 4.05],                                         // bàn của Gấu Trực Page
+      [-7.8, -4.6, -5.4, -4.2],                                           // ghế bành và bàn góc "dalgom..."
+      tbl(-5.6, -2.6), tbl(-5.6, -0.2), tbl(-5.6, 3.8), tbl(-2.4, -3.4), tbl(-2.4, -0.2), tbl(2.4, 5.6),
+      [-2.95, -1.3, 3.45, 4.55], [4.65, 6.3, 0.05, 1.15],                 // bàn Gấu K-pop, bàn Gấu Esport
+      [0.75, 1.55, -1.8, -1.0], [0.75, 1.55, 2.8, 3.6], [1.0, 1.3, -6.5, -2.0],   // hai cột, tường sau cột
+      [2.2, 4.4, -6.5, -5.3],                                             // tủ trưng bày cuối hành lang
+      [5.2, 11, -6.5, -1.95],                                             // nhà vệ sinh
+      [7.2, 11, -1.95, 1.75],                                             // thân cầu thang
+      [10.1, 11, 1.75, 9.5], [7.1, 8.95, 3.8, 7.4], [8.95, 10.1, 5.0, 6.2],   // quầy bar, đảo và ghế đẩu, chủ quán
+      [2.6, 3.6, 8.3, 9.2],                                               // biển Kiểm Duyệt
+      [-11, 1.4, 6.0, 9.6]                                                // sân ngoài trời và tường cửa
+    ],
+    2: [
+      [7.3, 11, -1.55, 1.75],                                             // lỗ cầu thang
+      [-1.2, 0.7, 1.15], [-1.6, 8.6, 0.55], [10.2, -5.8, 0.55],           // bàn tròn Gấu Trưởng, cây
+      [-5.6, 4.9, 0.65], [-8.3, 4.4, 0.65], [-3.2, 4.2, 0.65], [1.1, 6.75, 0.2],   // bàn nước, hai bao đậu, bia phi tiêu
+      [4.0, 6.0, -3.25, -2.25], [7.1, 8.9, -3.25, -2.25], [8.9, 10.0, -3.8, -2.7], // bàn Gấu Viết, bàn Gấu Họa, giá vẽ
+      [2.0, 4.0, 7.3, 8.2], [5.2, 7.2, 7.3, 8.2],                         // bàn Gấu Ads, Gấu Số
+      [-7.0, -4.2, 6.0, 7.2], [10.4, 11, 6.6, 8.6]                        // sofa đỏ, tủ sách
+    ]
+  };
+  // cầu thang: đường đi (x, z, độ cao so với sàn tầng 1) dọc bậc thang, khớp với khối dựng ở buildF1
+  const STAIR_NAV1 = { x: 9.2, z: 2.5 }, F2_EXIT = { x: 6.5, z: -0.75 };
+  const STAIR_UP = [
+    [9.9, 2.0, 0], [10.25, 1.6, 0], [10.25, -0.05, 1.95],
+    [10.26, -0.23, 2.275], [10.16, -0.475, 2.6], [9.975, -0.66, 2.925], [9.73, -0.76, 3.25],
+    [9.425, -0.75, 3.575], [9.075, -0.75, 3.9], [8.725, -0.75, 4.225], [8.375, -0.75, 4.55], [8.025, -0.75, 4.875], [7.675, -0.75, 5.2]
+  ].map(([x, z, y]) => ({ x, z, y, st: 1 }));
+  const STAIR_TOP = STAIR_UP[STAIR_UP.length - 1];
+
+  function hitObst(f, x, z, r) {
+    const b = BOUND[f];
+    if (x < b[0] || x > b[1] || z < b[2] || z > b[3]) return true;
+    for (const o of OBST[f]) {
+      if (o.length === 3) { if (Math.hypot(x - o[0], z - o[1]) < o[2] + r) return true; }
+      else if (x > o[0] - r && x < o[1] + r && z > o[2] - r && z < o[3] + r) return true;
+    }
+    return false;
+  }
+  const GRID = {}, COMP = {};
+  const cellIdx = (i, j) => j * NAV_W + i;
+  const cellOf = (x, z) => [Math.floor((x - NAV_X0) / CELL), Math.floor((z - NAV_Z0) / CELL)];
+  const cellXZ = (i, j) => [NAV_X0 + (i + 0.5) * CELL, NAV_Z0 + (j + 0.5) * CELL];
+  const isBlocked = (f, i, j) => i < 0 || j < 0 || i >= NAV_W || j >= NAV_H || GRID[f][cellIdx(i, j)] === 1;
+  [1, 2].forEach(f => {
+    const g = new Uint8Array(NAV_W * NAV_H);
+    for (let j = 0; j < NAV_H; j++) for (let i = 0; i < NAV_W; i++) { const [x, z] = cellXZ(i, j); g[cellIdx(i, j)] = hitObst(f, x, z, NAV_R) ? 1 : 0; }
+    GRID[f] = g;
+  });
+  // các ô thông nhau với lối ra cầu thang (loại điểm đứng bị nhốt giữa bàn ghế)
+  [[1, STAIR_NAV1], [2, F2_EXIT]].forEach(([f, s]) => {
+    const comp = new Uint8Array(NAV_W * NAV_H), [si, sj] = cellOf(s.x, s.z), q = [[si, sj]];
+    comp[cellIdx(si, sj)] = 1;
+    while (q.length) {
+      const [i, j] = q.pop();
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([di, dj]) => {
+        const ni = i + di, nj = j + dj;
+        if (!isBlocked(f, ni, nj) && !comp[cellIdx(ni, nj)]) { comp[cellIdx(ni, nj)] = 1; q.push([ni, nj]); }
+      });
+    }
+    COMP[f] = comp;
+  });
+  const reachable = (f, x, z) => { const [i, j] = cellOf(x, z); return !isBlocked(f, i, j) && COMP[f][cellIdx(i, j)] === 1; };
+  function snapFree(f, x, z) {
+    const [ci, cj] = cellOf(x, z); let best = null, bd = 1e9;
+    for (let r = 0; r <= 8 && !best; r++) {
+      for (let j = cj - r; j <= cj + r; j++) for (let i = ci - r; i <= ci + r; i++) {
+        if (Math.max(Math.abs(i - ci), Math.abs(j - cj)) !== r || isBlocked(f, i, j) || !COMP[f][cellIdx(i, j)]) continue;
+        const [wx, wz] = cellXZ(i, j), d = Math.hypot(wx - x, wz - z);
+        if (d < bd) { bd = d; best = [i, j]; }
+      }
+    }
+    return best;
+  }
+  // ô đi được gần nhất mà đường thẳng tới điểm thật không cắt qua đồ đạc (chỗ ngồi sát bàn, sát ghế băng)
+  function snapClear(f, x, z) {
+    const [ci, cj] = cellOf(x, z); let best = null, bd = 1e9;
+    for (let j = cj - 8; j <= cj + 8; j++) for (let i = ci - 8; i <= ci + 8; i++) {
+      if (isBlocked(f, i, j) || !COMP[f][cellIdx(i, j)]) continue;
+      const [wx, wz] = cellXZ(i, j), d = Math.hypot(wx - x, wz - z);
+      if (d >= bd) continue;
+      let ok = true;
+      for (let k = 1; k < 8 && ok; k++) { const u = k / 8, px = wx + (x - wx) * u, pz = wz + (z - wz) * u; if (Math.hypot(px - x, pz - z) > 0.25 && hitObst(f, px, pz, 0.15)) ok = false; }
+      if (ok) { bd = d; best = [i, j]; }
+    }
+    return best || snapFree(f, x, z);
+  }
+  function astar(f, s, t) {
+    const N = NAV_W * NAV_H, g = new Float32Array(N).fill(1e9), came = new Int32Array(N).fill(-1), done = new Uint8Array(N);
+    const heap = [];
+    const hpush = (k, v) => { heap.push([k, v]); let c = heap.length - 1; while (c > 0) { const p = (c - 1) >> 1; if (heap[p][0] <= heap[c][0]) break; [heap[p], heap[c]] = [heap[c], heap[p]]; c = p; } };
+    const hpop = () => {
+      const top = heap[0], last = heap.pop();
+      if (heap.length) { heap[0] = last; let c = 0; for (;;) { let l = 2 * c + 1, r = l + 1, m = c; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === c) break; [heap[m], heap[c]] = [heap[c], heap[m]]; c = m; } }
+      return top;
+    };
+    const h = (i, j) => { const dx = Math.abs(i - t[0]), dz = Math.abs(j - t[1]); return (dx + dz) + (Math.SQRT2 - 2) * Math.min(dx, dz); };
+    const si = cellIdx(s[0], s[1]), ti = cellIdx(t[0], t[1]);
+    g[si] = 0; hpush(h(s[0], s[1]), si);
+    while (heap.length) {
+      const idx = hpop()[1];
+      if (done[idx]) continue; done[idx] = 1;
+      if (idx === ti) break;
+      const i = idx % NAV_W, j = (idx / NAV_W) | 0;
+      for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+        if (!di && !dj) continue;
+        const ni = i + di, nj = j + dj;
+        if (isBlocked(f, ni, nj)) continue;
+        if (di && dj && (isBlocked(f, i + di, j) || isBlocked(f, i, j + dj))) continue;
+        const nidx = cellIdx(ni, nj), ng = g[idx] + (di && dj ? Math.SQRT2 : 1);
+        if (ng < g[nidx]) { g[nidx] = ng; came[nidx] = idx; hpush(ng + h(ni, nj), nidx); }
+      }
+    }
+    if (came[ti] < 0 && si !== ti) return null;
+    const out = []; for (let c = ti; c !== -1; c = came[c]) out.push([c % NAV_W, (c / NAV_W) | 0]);
+    return out.reverse();
+  }
+  function lineClear(f, a, b) {
+    const d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(d / (CELL / 2)));
+    for (let k = 0; k <= n; k++) { const [i, j] = cellOf(a.x + (b.x - a.x) * k / n, a.z + (b.z - a.z) * k / n); if (isBlocked(f, i, j)) return false; }
+    return true;
+  }
+  function walkPts(f, from, to) {
+    const s = snapClear(f, from.x, from.z), t = snapClear(f, to.x, to.z);
+    if (!s || !t) return null;
+    const cells = astar(f, s, t); if (!cells) return null;
+    const pts = cells.map(([i, j]) => { const [x, z] = cellXZ(i, j); return { x, z }; });
+    const sm = [pts[0]]; let a = 0;
+    while (a < pts.length - 1) { let b = pts.length - 1; while (b > a + 1 && !lineClear(f, pts[a], pts[b])) b--; sm.push(pts[b]); a = b; }
+    const out = sm.slice(1).map(p => ({ x: p.x, z: p.z, y: 0 }));
+    if (!out.length || Math.hypot(out[out.length - 1].x - to.x, out[out.length - 1].z - to.z) > 0.05) out.push({ x: to.x, z: to.z, y: 0 });
+    return out;
+  }
+  // chỗ ngồi kẹp giữa bàn và ghế băng: đi vòng qua các điểm này (từ phía thoáng vào trong)
+  const VIA = { truc: [[-8.6, 2.62], [-9.6, 2.62]] };
+  function planRoute(a, goal0) {
+    let cur = { x: a.x, z: a.z }, goal = goal0;
+    const route = [], tail = [], via = VIA[a.id];
+    const add = (pts) => { if (!pts) return false; pts.forEach(p => route.push(p)); return true; };
+    if (via && a.floor === a.hfloor && Math.hypot(a.x - a.hx, a.z - a.hz) < 0.6) {      // rời chỗ ngồi
+      via.slice().reverse().forEach(v => route.push({ x: v[0], z: v[1], y: 0 }));
+      cur = { x: via[0][0], z: via[0][1] };
+    }
+    if (via && goal0.f === a.hfloor && Math.hypot(goal0.x - a.hx, goal0.z - a.hz) < 0.05) {   // về chỗ ngồi
+      goal = { f: goal0.f, x: via[0][0], z: via[0][1] };
+      via.slice(1).forEach(v => tail.push({ x: v[0], z: v[1], y: 0 })); tail.push({ x: a.hx, z: a.hz, y: 0 });
+    }
+    const out = planRoute2(a, cur, goal, route, add);
+    if (out) tail.forEach(n => out.push(n));
+    return out;
+  }
+  function planRoute2(a, cur, goal, route, add) {
+    if (a.floor === goal.f) return add(walkPts(a.floor, cur, goal)) ? route : null;
+    if (a.floor === 1) {
+      if (!add(walkPts(1, cur, STAIR_NAV1))) return null;
+      STAIR_UP.forEach(n => route.push(Object.assign({}, n)));
+      route.push({ pop: 2, x: F2_EXIT.x, z: F2_EXIT.z, y: 0 });
+      return add(walkPts(2, F2_EXIT, goal)) ? route : null;
+    }
+    if (!add(walkPts(2, cur, F2_EXIT))) return null;
+    route.push({ pop: 1, x: STAIR_TOP.x, z: STAIR_TOP.z, y: STAIR_TOP.y });
+    STAIR_UP.slice(0, -1).reverse().forEach(n => route.push(Object.assign({}, n)));
+    route.push({ x: STAIR_NAV1.x, z: STAIR_NAV1.z, y: 0 });
+    return add(walkPts(1, STAIR_NAV1, goal)) ? route : null;
+  }
+
+  /* điểm hẹn và điểm dạo: giữ lại những điểm đứng được và nối thông với cầu thang */
+  const SPOT_RAW = {
+    1: [[3.2, 3.4], [-0.3, 0.9], [-3.9, 1.8], [-3.9, 5.0], [4.4, 7.3], [6.2, 8.2], [-1.0, -4.9], [3.3, -3.2], [6.3, 3.0], [-7.2, 1.0], [-0.2, 5.0], [-7.0, -3.2], [4.4, 3.4], [2.6, 0.8]],
+    2: [[2.4, -0.6], [3.0, 2.4], [-4.0, 1.2], [-6.0, 2.6], [5.5, 2.5], [0.5, 4.6], [6.0, 4.8], [-8.0, -2.5], [2.0, -4.2], [-1.0, -3.8], [9.0, 3.2], [-8.8, 8.0], [4.8, 4.6], [0.0, -5.0]]
+  };
+  const SPOTS = { 1: [], 2: [] };
+  [1, 2].forEach(f => SPOT_RAW[f].forEach(([x, z]) => {
+    const angs = [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4].filter(t => [-1, 1].every(s => reachable(f, x + s * 0.8 * Math.cos(t), z + s * 0.8 * Math.sin(t))));
+    if (reachable(f, x, z) && angs.length) SPOTS[f].push({ x, z, angs });
+  }));
+
+  /* bong bóng nói chuyện */
+  const mkBubble = (fill, draw) => canvasTex(256, 200, (ctx, w, hh) => {
+    ctx.fillStyle = fill; roundRect(ctx, 10, 10, w - 20, hh - 60, 44); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(60, hh - 52); ctx.lineTo(40, hh - 10); ctx.lineTo(110, hh - 52); ctx.fill();
+    draw(ctx, w, hh);
+  }, { static: true });
+  const mark = ch => ctx => { ctx.fillStyle = "#2a1c28"; ctx.font = '800 96px "Baloo 2", sans-serif'; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(ch, 128, 74); };
+  const SPEECH = [
+    mkBubble("#f7ead6", ctx => { ctx.fillStyle = "#2a1c28"; [88, 128, 168].forEach(x => { ctx.beginPath(); ctx.arc(x, 75, 13, 0, 7); ctx.fill(); }); }),
+    mkBubble("#76a7f0", ctx => { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(128, 112); ctx.bezierCurveTo(70, 70, 92, 30, 128, 58); ctx.bezierCurveTo(164, 30, 186, 70, 128, 112); ctx.fill(); }),
+    mkBubble("#f4b740", mark("!")),
+    mkBubble("#53c2ad", mark("?"))
+  ];
+
+  const BEARS = AGENTS.filter(a => !a.human);
+  const AI = {};
+  let roam = !reduceMotion;
+  try { const sv = localStorage.getItem("gau3d-roam"); if (sv === "1") roam = true; else if (sv === "0") roam = false; } catch (e) {}
+  const dir = { t: 4, wasRun: false };
+  const pickOne = arr => arr[Math.floor(Math.random() * arr.length)];
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  BEARS.forEach(a => {
+    const act = actors[a.id];
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: SPEECH[0], toneMapped: false }));
+    sp.scale.set(0.9, 0.72, 1); sp.position.set(0.75, 2.85, 0); sp.visible = false; act.group.add(sp); act.speech = sp;
+    act.walk = 0; act.gait = Math.random() * 6; act.talk = 0;
+    AI[a.id] = { state: "idle", task: { kind: "rest" }, route: [], ri: 0, timer: rnd(3, 12), partner: null, pop: null, seg: null, speakT: 0, speaking: false };
+  });
+  if (actors.truc) actors.truc.bubbles.forEach(s => { s.userData.ox = s.position.x - BY_ID.truc.x; });
+
+  function setFloor(a, f) {
+    a.floor = f; FLOOR_GROUP[f].add(actors[a.id].group);
+    if (a.id === "truc") actors.truc.bubbles.forEach(s => FLOOR_GROUP[f].add(s));
+  }
+  const angDiff = (x, y) => { let d = (y - x) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
+  const turnTo = (act, yaw, dt, k) => { const r = act.group.rotation; r.y += angDiff(r.y, yaw) * Math.min(1, dt * (k || 8)); };
+  const onStairs = (a, ai) => !!ai.pop || actors[a.id].group.position.y > 0.02 || (ai.state === "walk" && ai.route[ai.ri] && ai.route[ai.ri].st);
+  const atHome = a => a.floor === a.hfloor && Math.hypot(a.x - a.hx, a.z - a.hz) < 0.3;
+
+  function startRoute(a, goal, task) {
+    const ai = AI[a.id], route = planRoute(a, goal);
+    if (!route) return false;
+    ai.route = route; ai.ri = 0; ai.seg = null; ai.state = "walk"; ai.task = task; ai.goal = { f: goal.f, x: goal.x, z: goal.z };
+    ai.speaking = false; actors[a.id].speech.visible = false;
+    return true;
+  }
+  function rest(a) { const ai = AI[a.id]; ai.state = "idle"; ai.task = { kind: "rest" }; ai.timer = rnd(8, 18); ai.route = []; ai.goal = null; ai.partner = null; actors[a.id].speech.visible = false; ai.speaking = false; }
+  function sendHome(a) {
+    const ai = AI[a.id];
+    if (atHome(a) && ai.state !== "walk") { rest(a); return; }
+    if (startRoute(a, { f: a.hfloor, x: a.hx, z: a.hz }, { kind: "home" })) return;
+    // không tìm được đường: đưa về chỗ ngồi ngay
+    const g = actors[a.id].group.position;
+    if (a.floor !== a.hfloor) setFloor(a, a.hfloor);
+    g.set(a.hx, 0, a.hz); a.x = a.hx; a.z = a.hz; actors[a.id].group.scale.setScalar(1); ai.pop = null; rest(a);
+  }
+  function dropMeet(a) {
+    const ai = AI[a.id], pid = ai.partner; ai.partner = null;
+    if (!pid) return;
+    const p = BY_ID[pid], pi = AI[pid];
+    if (pi.partner !== a.id) return;
+    pi.partner = null;
+    if (!onStairs(p, pi) && (pi.state === "chat" || pi.state === "wait" || (pi.state === "walk" && pi.task.kind === "meet"))) sendHome(p);
+  }
+  function arrive(a) {
+    const ai = AI[a.id], k = ai.task.kind;
+    ai.route = []; ai.seg = null;
+    if (k === "home") rest(a);
+    else if (k === "solo") { ai.state = "idle"; ai.task = { kind: "linger", face: ai.task.face }; ai.timer = rnd(4, 9); }
+    else if (k === "meet") { if (!ai.partner) { sendHome(a); return; } ai.state = "wait"; ai.timer = 45; }
+    else rest(a);
+  }
+  function startChat(a, b) {
+    const dur = rnd(7, 12);
+    [[a, b], [b, a]].forEach(([x, y], n) => { const ai = AI[x.id]; ai.state = "chat"; ai.timer = dur; ai.speaking = n === 0; ai.speakT = rnd(1.4, 2.4); actors[x.id].speech.visible = n === 0; if (n === 0) actors[x.id].speech.material.map = pickOne(SPEECH); });
+  }
+  // chọn điểm hẹn chưa có Gấu nào đứng hoặc đang đi tới
+  function pickSpot(fl, except) {
+    const taken = (x, z) => BEARS.some(o => !except.includes(o) && ((o.floor === fl && Math.hypot(o.x - x, o.z - z) < 1.9) || (AI[o.id].goal && AI[o.id].goal.f === fl && Math.hypot(AI[o.id].goal.x - x, AI[o.id].goal.z - z) < 1.9)));
+    const list = SPOTS[fl].filter(sp => !taken(sp.x, sp.z));
+    return list.length ? pickOne(list) : null;
+  }
+  function meetUp(A, B) {
+    const fl = Math.random() < 0.5 ? A.hfloor : B.hfloor, sp = pickSpot(fl, [A, B]);
+    if (!sp) return false;
+    const t = pickOne(sp.angs), dx = 0.8 * Math.cos(t), dz = 0.8 * Math.sin(t);
+    const okA = startRoute(A, { f: fl, x: sp.x + dx, z: sp.z + dz }, { kind: "meet" });
+    const okB = okA && startRoute(B, { f: fl, x: sp.x - dx, z: sp.z - dz }, { kind: "meet" });
+    if (!okB) { if (okA) sendHome(A); return false; }
+    AI[A.id].partner = B.id; AI[B.id].partner = A.id;
+    return true;
+  }
+  function soloStroll(A) {
+    const fl = Math.random() < 0.3 ? 3 - A.hfloor : A.hfloor, sp = pickSpot(fl, [A]);
+    if (!sp) return false;
+    return startRoute(A, { f: fl, x: sp.x, z: sp.z }, { kind: "solo", face: Math.random() * Math.PI * 2 });
+  }
+  function startActivity() {
+    const free = BEARS.filter(a => { const ai = AI[a.id]; return ai.state === "idle" && ai.task.kind === "rest" && ai.timer <= 0 && selected !== a.id; });
+    if (!free.length) return;
+    const A = pickOne(free), others = free.filter(b => b !== A);
+    if (others.length && Math.random() < 0.65) {
+      const nb = others.filter(b => PIPE.some(([x, y]) => (x === A.id && y === b.id) || (y === A.id && x === b.id)));
+      meetUp(A, nb.length && Math.random() < 0.6 ? pickOne(nb) : pickOne(others));
+    } else soloStroll(A);
+  }
+
+  function stepAI(a, dt) {
+    const ai = AI[a.id], act = actors[a.id], g = act.group.position;
+    const stair = onStairs(a, ai), pinned = selected === a.id, calm = !!run || !roam;
+    if (!stair) {
+      if (pinned && ai.state !== "hold") { dropMeet(a); ai.route = []; ai.state = "hold"; ai.task = { kind: "hold" }; }
+      else if (!pinned && ai.state === "hold") sendHome(a);
+      else if (calm && ai.state !== "hold" && !(ai.state === "idle" && ai.task.kind === "rest") && !(ai.state === "walk" && ai.task.kind === "home")) { dropMeet(a); sendHome(a); }
+    }
+    let moving = false;
+    if (ai.state === "idle") {
+      if (!calm && !pinned) ai.timer -= dt;
+      if (ai.task.kind === "rest") turnTo(act, a.hrot || 0, dt, 5);
+      else if (ai.task.kind === "linger") { turnTo(act, ai.task.face, dt, 4); if (ai.timer <= 0) sendHome(a); }
+    } else if (ai.state === "walk") {
+      if (ai.pop) {
+        const p = ai.pop; p.t += dt;
+        if (p.phase === 0) { act.group.scale.setScalar(Math.max(0.01, 1 - p.t / 0.3)); if (p.t >= 0.3) { setFloor(a, p.to); g.set(p.x, p.y, p.z); a.x = p.x; a.z = p.z; p.phase = 1; p.t = 0; } }
+        else { act.group.scale.setScalar(Math.min(1, 0.01 + p.t / 0.3)); if (p.t >= 0.3) { act.group.scale.setScalar(1); ai.pop = null; ai.ri++; ai.seg = null; } }
+      } else {
+        const n = ai.route[ai.ri];
+        if (!n) arrive(a);
+        else if (n.pop) ai.pop = { to: n.pop, x: n.x, y: n.y || 0, z: n.z, t: 0, phase: 0 };
+        else {
+          const dx = n.x - g.x, dz = n.z - g.z, d = Math.hypot(dx, dz);
+          if (!ai.seg) ai.seg = { y0: g.y, len: Math.max(d, 0.01) };
+          const step = (n.st ? 1.2 : 1.75) * dt;
+          if (d > 0.02) turnTo(act, Math.atan2(dx, dz), dt, 10);
+          if (d <= step) { g.x = n.x; g.z = n.z; g.y = n.y || 0; ai.ri++; ai.seg = null; }
+          else { g.x += dx / d * step; g.z += dz / d * step; g.y = ai.seg.y0 + ((n.y || 0) - ai.seg.y0) * (1 - d / ai.seg.len); }
+          a.x = g.x; a.z = g.z; moving = true;
+        }
+      }
+    } else if (ai.state === "wait") {
+      const p = ai.partner && BY_ID[ai.partner], pi = p && AI[p.id];
+      if (!p || !pi || pi.partner !== a.id) { sendHome(a); }
+      else {
+        turnTo(act, Math.atan2(p.x - a.x, p.z - a.z), dt, 6);
+        ai.timer -= dt;
+        if (pi.state === "wait" && a.id < p.id) startChat(a, p);
+        else if (ai.timer <= 0) { dropMeet(a); sendHome(a); }
+      }
+    } else if (ai.state === "chat") {
+      const p = ai.partner && BY_ID[ai.partner];
+      if (!p) { sendHome(a); }
+      else {
+        turnTo(act, Math.atan2(p.x - a.x, p.z - a.z), dt, 6);
+        ai.timer -= dt;
+        if (ai.speaking) {
+          ai.speakT -= dt;
+          if (ai.speakT <= 0) { // đổi người nói
+            const pi = AI[p.id];
+            ai.speaking = false; act.speech.visible = false;
+            pi.speaking = true; pi.speakT = rnd(1.4, 2.6); actors[p.id].speech.visible = true; actors[p.id].speech.material.map = pickOne(SPEECH);
+            if (Math.random() < 0.5) actors[p.id].jump = 1;
+          }
+        }
+        if (ai.timer <= 0) { const pid = ai.partner; ai.partner = null; if (AI[pid] && AI[pid].partner === a.id) AI[pid].partner = null; sendHome(a); }
+      }
+    }
+    act.walk += ((moving ? 1 : 0) - act.walk) * Math.min(1, dt * 8);
+    act.gait += dt * 9 * act.walk;
+    act.talk += ((ai.state === "chat" && ai.speaking ? 1 : 0) - act.talk) * Math.min(1, dt * 6);
+  }
+  function separate(dt) {
+    const MIN = 1.0;
+    for (let i = 0; i < BEARS.length; i++) for (let j = i + 1; j < BEARS.length; j++) {
+      const A = BEARS[i], B = BEARS[j];
+      if (A.floor !== B.floor) continue;
+      const ga = actors[A.id].group.position, gb = actors[B.id].group.position;
+      if (ga.y > 0.05 || gb.y > 0.05) continue;
+      const ia = AI[A.id], ib = AI[B.id];
+      if (ia.partner === B.id || ib.partner === A.id) continue;
+      const dx = gb.x - ga.x, dz = gb.z - ga.z, d = Math.hypot(dx, dz);
+      if (d >= MIN || d < 1e-3) continue;
+      const wa = actors[A.id].walk > 0.3 ? 1 : 0, wb = actors[B.id].walk > 0.3 ? 1 : 0;
+      if (!wa && !wb) continue;
+      if (ia.ghost > 0 || ib.ghost > 0) continue;
+      if (wa) ia.pushT = (ia.pushT || 0) + dt;
+      if (wb) ib.pushT = (ib.pushT || 0) + dt;
+      if (ia.pushT > 1.2) { ia.ghost = 1.6; ia.pushT = 0; }
+      if (ib.pushT > 1.2) { ib.ghost = 1.6; ib.pushT = 0; }
+      const k = (MIN - d) * Math.min(1, dt * 5), nx = dx / d, nz = dz / d;
+      const sa = wa / (wa + wb), sb = wb / (wa + wb);
+      if (!hitObst(A.floor, ga.x - nx * k * sa, ga.z - nz * k * sa, 0.2)) { ga.x -= nx * k * sa; ga.z -= nz * k * sa; A.x = ga.x; A.z = ga.z; }
+      if (!hitObst(B.floor, gb.x + nx * k * sb, gb.z + nz * k * sb, 0.2)) { gb.x += nx * k * sb; gb.z += nz * k * sb; B.x = gb.x; B.z = gb.z; }
+    }
+  }
+  function updateWalkers(dt) {
+    if (run) dir.wasRun = true;
+    else if (dir.wasRun) { dir.wasRun = false; dir.t = Math.max(dir.t, 5); }
+    dir.t -= dt;
+    if (dir.t <= 0) {
+      dir.t = rnd(2.5, 7);
+      if (roam && !run && BEARS.filter(a => { const ai = AI[a.id]; return !(ai.state === "idle" && ai.task.kind === "rest"); }).length < 4) startActivity();
+    }
+    BEARS.forEach(a => { const ai = AI[a.id]; if (ai.ghost > 0) ai.ghost -= dt; if (ai.pushT > 0) ai.pushT = Math.max(0, ai.pushT - dt * 0.5); stepAI(a, dt); });
+    separate(dt);
+    if (actors.truc) actors.truc.bubbles.forEach(s => { s.position.x = BY_ID.truc.x + s.userData.ox; s.position.z = BY_ID.truc.z; });
+  }
+  // nút bật tắt đi dạo
+  (function () {
+    const btn = document.getElementById("roam-btn"); if (!btn) return;
+    const lbl = btn.querySelector(".lbl");
+    const paint = () => { btn.setAttribute("aria-pressed", String(roam)); lbl.textContent = roam ? "Đi dạo: bật" : "Đi dạo: tắt"; };
+    paint();
+    btn.addEventListener("click", () => { roam = !roam; paint(); if (roam) dir.t = Math.min(dir.t, 1); try { localStorage.setItem("gau3d-roam", roam ? "1" : "0"); } catch (e) {} });
+  })();
+  if (location.hash === "#debug") window.__gau = { AGENTS, BEARS, AI, actors, SPOTS, OBST, hitObst, GRID, reachable, planRoute, updateWalkers, setRoam: v => { roam = v; }, get roam() { return roam; }, STAIR_UP, cellOf, isBlocked };
 
   /* ================= PHỐ NGUYỄN HY QUANG (outside) ================= */
   const traffic = [];
@@ -1859,7 +2272,9 @@ h1 span { color: var(--honey); }
   })();
 
   /* ================= LINES (world space, follow floor movement) ================= */
-  const node = id => { const a = BY_ID[id]; return new THREE.Vector3(a.x, floorY(a.floor) + (a.human ? 2.2 : 1.6), a.z); };
+  const node = id => { const a = BY_ID[id]; return new THREE.Vector3(a.x, floorY(a.floor) + actors[id].group.position.y + (a.human ? 2.2 : 1.6), a.z); };
+  // đường nét đứt và đường quy trình nối các chỗ ngồi, không chạy theo Gấu đang đi dạo
+  const homeNode = id => { const a = BY_ID[id]; return new THREE.Vector3(a.hx, floorY(a.hfloor) + (a.human ? 2.2 : 1.6), a.hz); };
   function arc(a, b) {
     const mid = a.clone().add(b).multiplyScalar(0.5);
     mid.y = Math.max(a.y, b.y) + 1.8 + a.distanceTo(b) * 0.12;
@@ -1878,12 +2293,12 @@ h1 span { color: var(--honey); }
   function refreshLines() {
     const lift = F2.visible ? F2.position.y : 0;
     pipeLines.forEach(l => {
-      const fa = BY_ID[l.userData.a].floor, fb = BY_ID[l.userData.b].floor;
+      const fa = BY_ID[l.userData.a].hfloor, fb = BY_ID[l.userData.b].hfloor;
       l.visible = !run && floorShown(fa) && floorShown(fb) && (F2.visible || (fa === 1 && fb === 1));
-      l.geometry.setFromPoints(arc(node(l.userData.a), node(l.userData.b)).getPoints(40));
+      l.geometry.setFromPoints(arc(homeNode(l.userData.a), homeNode(l.userData.b)).getPoints(40));
       l.computeLineDistances();
     });
-    routeLines.forEach(l => l.geometry.setFromPoints(arc(node(l.userData.a), node(l.userData.b)).getPoints(40)));
+    routeLines.forEach(l => l.geometry.setFromPoints(arc(homeNode(l.userData.a), homeNode(l.userData.b)).getPoints(40)));
     ghosts.forEach(l => {
       const top = Math.max(5.05, lift - 0.6);
       l.visible = lift - 0.6 > 6;
@@ -1919,7 +2334,7 @@ h1 span { color: var(--honey); }
     b.type = "button"; b.className = "tag";
     b.style.setProperty("--c", TEAMS[a.team].css);
     b.textContent = a.emoji + " " + a.name;
-    b.setAttribute("aria-label", a.name + ", " + a.role + ", tầng " + a.floor);
+    b.setAttribute("aria-label", a.name + ", " + a.role + ", tầng " + a.hfloor);
     b.addEventListener("click", () => select(a.id, true));
     tagsEl.appendChild(b); tagEls[a.id] = b;
   });
@@ -1960,7 +2375,7 @@ h1 span { color: var(--honey); }
     const shown = f => floorShown(f) && (f === 1 || (F2.visible && f2Settled));
     AGENTS.forEach(a => {
       const act = actors[a.id];
-      wp.set(a.x, floorY(a.floor) + (a.human ? 2.75 : 2.45) + act.body.position.y, a.z);
+      wp.set(a.x, floorY(a.floor) + act.group.position.y + (a.human ? 2.75 : 2.45) + act.body.position.y, a.z);
       placeEl(tagEls[a.id], wp, w, h, shown(a.floor));
     });
     PROP_TAGS.forEach(p => { wp.copy(p.pos); wp.y += floorY(p.floor); placeEl(p.el, wp, w, h, view !== "all" && shown(p.floor)); });
@@ -1970,7 +2385,7 @@ h1 span { color: var(--honey); }
   /* ================= CARD ================= */
   function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
   const flowsFor = id => FLOWS.filter(f => f.steps.some(([ids]) => [].concat(ids).includes(id)));
-  const onFloor = f => AGENTS.filter(a => a.floor === f).map(a => a.name).join(", ");
+  const onFloor = f => AGENTS.filter(a => a.hfloor === f).map(a => a.name).join(", ");
   function renderIntro() {
     card.classList.remove("chat"); card.ondragover = card.ondragleave = card.ondrop = null;
     card.classList.add("is-intro");
@@ -1981,7 +2396,7 @@ h1 span { color: var(--honey); }
         <div><b>Tầng 1 · Sảnh quán và Sự kiện</b><span>${esc(onFloor(1))}</span></div>
         <div><b>Tầng 2 · Studio và Chiến lược</b><span>${esc(onFloor(2))}</span></div>
       </div>
-      <p class="hint">Bấm vào một chú Gấu hoặc tên của bạn ấy để xem việc phụ trách. Đổi tầng bằng nút bên trái hoặc nhãn tầng trong phòng. <kbd>Kéo</kbd> để xoay, <kbd>cuộn</kbd> hoặc chụm hai ngón để phóng to.</p>
+      <p class="hint">Bấm vào một chú Gấu hoặc tên của bạn ấy để xem việc phụ trách. Đổi tầng bằng nút bên trái hoặc nhãn tầng trong phòng. <kbd>Kéo</kbd> để xoay, <kbd>cuộn</kbd> hoặc chụm hai ngón để phóng to. Các Gấu tự đi dạo, lên xuống cầu thang và dừng lại trò chuyện; bấm vào một Gấu thì bạn ấy đứng lại, nút <b>Đi dạo</b> để bật hoặc tắt.</p>
       <div><h3>Luật vàng</h3><p>AI chỉ soạn thảo. Chủ quán duyệt và tự tay đăng.</p></div>`;
   }
   /* ================= GẤU HỌA: cửa sổ chat =================
@@ -2030,7 +2445,7 @@ h1 span { color: var(--honey); }
 
   function infoBody(a) {
     const fl = flowsFor(a.id);
-    return `<div class="meta"><span class="slug">${esc(a.slug)}</span><span class="where">${esc(FLOOR_NAMES[a.floor])}</span></div>
+    return `<div class="meta"><span class="slug">${esc(a.slug)}</span><span class="where">${esc(FLOOR_NAMES[a.hfloor])}</span></div>
       <div><h3>Phụ trách</h3><ul>${a.duties.map(d => `<li>${esc(d)}</li>`).join("")}</ul></div>
       <div><h3>Đầu ra</h3><p>${esc(a.output)}</p></div>
       ${fl.length ? `<div><h3>Có mặt trong quy trình</h3><div class="chips">${fl.map(f => `<button class="chip-flow" type="button" data-flow="${f.key}">/${f.key}</button>`).join("")}</div></div>` : ""}`;
@@ -2380,11 +2795,11 @@ Chỉ trả về một JSON, không thêm chữ nào khác: {"reply": string, "p
     const f = run.flow;
     stepsEl.innerHTML = f.steps.map((s, i) => {
       const cls = i < run.i ? "done" : i === run.i ? "now" : "";
-      const floors = [...new Set(idsOf(s).map(id => BY_ID[id].floor))].map(n => "T" + n).join("+");
+      const floors = [...new Set(idsOf(s).map(id => BY_ID[id].hfloor))].map(n => "T" + n).join("+");
       return (i ? '<span class="arrow" aria-hidden="true">→</span>' : "") + `<li class="${cls}"><b>${i + 1}</b>${esc(names(idsOf(s)))} <i>${floors}</i></li>`;
     }).join("");
     const s = f.steps[run.i];
-    const floors = [...new Set(idsOf(s).map(id => BY_ID[id].floor))].map(n => "tầng " + n).join(" và ");
+    const floors = [...new Set(idsOf(s).map(id => BY_ID[id].hfloor))].map(n => "tầng " + n).join(" và ");
     stepText.innerHTML = `<strong>Bước ${run.i + 1}/${f.steps.length} · ${esc(names(idsOf(s)))}</strong> (${floors}) ${esc(s[1])}`;
   }
   function clearRoute() { routeLines.forEach(l => scene.remove(l)); routeLines = []; }
@@ -2498,24 +2913,33 @@ Chỉ trả về một JSON, không thêm chữ nào khác: {"reply": string, "p
     stepRun(dt);
     if (!reduceMotion) updateTraffic(dt);
 
+    updateWalkers(dt);
     AGENTS.forEach(a => {
       const act = actors[a.id];
+      const wk = act.walk || 0, tk = act.talk || 0;
       const idle = reduceMotion ? 0 : Math.sin(time * 1.6 + act.phase) * 0.03;
       if (act.jump > 0) act.jump = Math.max(0, act.jump - dt * 1.8);
       const hop = reduceMotion || act.jump <= 0 ? 0 : Math.sin((1 - act.jump) * Math.PI) * 0.45;
-      act.body.position.y = idle + hop;
+      act.body.position.y = idle + hop + (wk ? Math.abs(Math.sin(act.gait)) * 0.08 * wk : 0);
       if (!reduceMotion) {
         act.head.rotation.z = Math.sin(time * 0.9 + act.phase) * 0.06;
-        act.head.rotation.y = act.active ? Math.sin(time * 3 + act.phase) * 0.2 : 0;
-        const wave = act.active ? Math.sin(time * 9) * 0.12 : 0;
+        act.head.rotation.y = (act.active ? Math.sin(time * 3 + act.phase) * 0.2 : 0) + tk * Math.sin(time * 7 + act.phase) * 0.15;
+        const wave = (act.active ? Math.sin(time * 9) * 0.12 : 0) + tk * Math.sin(time * 8) * 0.1;
         act.armL.position.y = (a.human ? 1.3 : 0.98) + wave; act.armR.position.y = (a.human ? 1.3 : 0.98) - wave;
+      }
+      if (act.footL) {
+        const sg = Math.sin(act.gait);
+        act.footL.position.z = 0.2 + sg * 0.2 * wk; act.footL.position.y = 0.18 + Math.max(0, sg) * 0.1 * wk;
+        act.footR.position.z = 0.2 - sg * 0.2 * wk; act.footR.position.y = 0.18 + Math.max(0, -sg) * 0.1 * wk;
+        act.armL.position.z = 0.22 - sg * 0.14 * wk; act.armR.position.z = 0.22 + sg * 0.14 * wk;
+        act.body.rotation.x = 0.06 * wk; act.body.rotation.z = sg * 0.04 * wk;
       }
       const targetOp = act.active ? 0.6 + Math.sin(time * 5) * 0.3 : (selected === a.id ? 0.45 : 0);
       act.ring.material.opacity += (targetOp - act.ring.material.opacity) * 0.15;
     });
 
     if (!reduceMotion) {
-      actors.truc.bubbles.forEach((s, i) => { s.position.y = s.userData.y + Math.sin(time * 1.4 + i * 1.7) * 0.12; });
+      actors.truc.bubbles.forEach((s, i) => { s.position.y = s.userData.y + actors.truc.group.position.y + Math.sin(time * 1.4 + i * 1.7) * 0.12; });
       actors.so.bars.forEach((b, i) => { const hgt = b.userData.h * (0.85 + 0.15 * Math.sin(time * 1.2 + i)); b.scale.y = hgt; b.position.y = 0.87 + hgt / 2; });
       bulbs.forEach((b, i) => { b.material.color.setHSL(i % 3 === 0 ? 0.95 : 0.11, 0.9, 0.62 + 0.12 * Math.sin(time * 2 + i * 0.7)); });
     }
