@@ -87,4 +87,4 @@ Phiếu bị lỗi hoặc bị từ chối thì để nguyên trong kho để ch
 ## Giới hạn hiện tại
 - Script mới được thử với một máy chủ ComfyUI **giả** (kiểm tra gửi workflow, điền chỗ trống, tải ảnh về, các chốt chặn). **Chưa chạy thử trên ComfyUI thật.** Workflow cơ bản `workflows/img2img-co-ban.api.json` dựng từ node chuẩn và cần chạy thử một lần với mô hình thật của bạn.
 - Cửa sổ chat và hàng đợi `hang-doi` mới được thử với runtime **giả lập** trên trang. Chưa kiểm tra trên claude.ai thật: cần thử một phiếu từ đầu đến cuối.
-- Chưa có style thật nào, chỉ có mẫu `_mau`. Cần bạn đưa style vào.
+- Style đầu tiên `ca-phe-mang-di` (rút ra từ 5 ảnh mẫu trong `styles/ca-phe-mang-di/anh-mau/`) đã có prompt nhưng **chưa điền `checkpoint` và giấy phép mô hình**, nên script chưa chạy được cho tới khi bạn cho biết mô hình dùng. Cần bạn đưa thêm style nếu muốn.

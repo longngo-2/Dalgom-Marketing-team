@@ -37,6 +37,9 @@ Mỗi thư mục con là một style. Thư mục bắt đầu bằng `_` là m�
    Lệnh liệt kê các node và cảnh báo node ngoài danh sách cơ bản. Chỉ dùng workflow bạn đã xem và tin cậy.
 5. **Chạy thử** một ảnh bằng `/chinh-anh`, xem kết quả rồi chỉnh `strength` và `prompt`.
 
+## Ảnh mẫu của style
+Đặt ảnh tham khảo vào `styles/<ma-style>/anh-mau/` và mô tả trong `style.md` (mục "Ảnh mẫu": tệp nào, học được gì). Ảnh mẫu là để Gấu Họa viết `prompt`, **không** phải ảnh gốc để chỉnh và không đem đăng. Ảnh của người khác thì ghi rõ nguồn nếu biết. Ví dụ: `styles/ca-phe-mang-di/`.
+
 ## Bạn gửi gì để Gấu Họa dựng style giúp
 - Vài ảnh mẫu bạn thích, hoặc mô tả bằng lời.
 - File workflow xuất từ ComfyUI (nếu đã có), hoặc tên mô hình và LoRA bạn muốn dùng.
