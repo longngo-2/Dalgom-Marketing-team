@@ -21,7 +21,7 @@ Mô hình chạy trên **Claude Code**: mỗi nhân sự là một subagent, m�
 | 📊 | `gau-so` | KPI, báo cáo |
 | 🛡️ | `gau-kiem-duyet` | Giữ thương hiệu, bản quyền |
 
-Chi tiết tại [`team/org-chart.md`](team/org-chart.md). Mô hình 3D tương tác của văn phòng (2 tầng) nằm ở [`team/van-phong-3d.html`](team/van-phong-3d.html): bấm vào từng Gấu để xem việc, chạy thử 8 quy trình để xem công việc đi qua từng người, lên xuống giữa hai tầng. Nút **Ẩn chữ** (hoặc phím H) ẩn toàn bộ chữ, chỉ để lại mô hình 3D để theo dõi.
+Chi tiết tại [`team/org-chart.md`](team/org-chart.md). Mô hình 3D tương tác của văn phòng (2 tầng) nằm ở [`team/van-phong-3d.html`](team/van-phong-3d.html): bấm vào từng Gấu để xem việc, chạy thử 8 quy trình để xem công việc đi qua từng người, lên xuống giữa hai tầng. Nút **Ẩn chữ** (hoặc phím H) ẩn toàn bộ chữ, chỉ để lại mô hình 3D để theo dõi. Bấm **Gấu Họa** để mở cửa sổ chat: đính kèm ảnh, nói yêu cầu, Claude đề xuất cách chỉnh rồi giao việc; ảnh được chỉnh khi bạn chạy `/chinh-anh hang-doi` (trang không tự chạy ComfyUI).
 
 ## ⚡ Cách dùng
 
@@ -33,7 +33,7 @@ Mở repo bằng Claude Code, rồi gõ:
 /ke-hoach-thang 12/2026
 /tra-loi-binh-luan <dán bình luận của khách>
 /google-maps kiem-tra        # chấm hồ sơ Google Maps; còn: thong-tin, bai-dang, review, nap
-/chinh-anh kiem-tra           # chỉnh ảnh bằng ComfyUI theo style (Gấu Họa); còn: style, chay
+/chinh-anh kiem-tra           # chỉnh ảnh bằng ComfyUI theo style (Gấu Họa); còn: style, chay, hang-doi
 /xem-output                  # dựng trang xem mọi output: lọc, tìm, sao chép bài để đăng
 /bao-cao-tuan output/data/insights-tuan-45.csv
 /xu-ly-khung-hoang <mô tả sự việc>

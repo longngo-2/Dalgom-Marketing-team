@@ -52,7 +52,7 @@ Yêu cầu → Gấu Trưởng lập brief → Nhóm chuyên môn (esport/kpop) 
 |---|---|---|
 | Hằng ngày | Trả lời bình luận, inbox | `/tra-loi-binh-luan` |
 | Hằng tuần | Bài đăng Google, trả lời review Google, kiểm tra hồ sơ | `/google-maps` |
-| Khi cần chỉnh ảnh theo style | Chỉnh ảnh poster, story bằng ComfyUI (3 biến thể) | `/chinh-anh` |
+| Khi cần chỉnh ảnh theo style | Chỉnh ảnh poster, story bằng ComfyUI (3 biến thể); chat với Gấu Họa trên trang 3D để giao việc | `/chinh-anh` |
 | Khi cần duyệt hoặc tìm lại | Xem mọi output, lọc theo trạng thái, sao chép bài để đăng | `/xem-output` |
 | Theo nhu cầu | Viết bài | `/viet-bai` |
 | Trước mỗi sự kiện | Lên kế hoạch trọn gói | `/len-su-kien` |
