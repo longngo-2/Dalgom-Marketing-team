@@ -366,8 +366,8 @@ h1 span { color: var(--honey); }
       output: "Bài đăng chuẩn giọng nhà Gấu" },
     { id: "hoa", floor: 2, name: "Gấu Họa", emoji: "🎨", slug: "gau-hoa", team: "content",
       role: "Art director", x: 8, z: -3.9, fur: 0x86553a, scarf: 0x2f8f80, acc: "beret",
-      duties: ["Brief thiết kế đúng kích thước từng kênh", "Prompt ảnh AI với linh vật gấu, tông kem và đỏ đô của quán", "Shot list chụp ảnh, quay video viewing party"],
-      output: "Design brief, prompt ảnh" },
+      duties: ["Brief thiết kế đúng kích thước từng kênh", "Chủ của /chinh-anh: chỉnh ảnh theo style bằng ComfyUI, 3 biến thể, luôn giữ ảnh gốc", "Prompt ảnh AI với linh vật gấu, tông kem và đỏ đô của quán; shot list chụp ảnh, quay video"],
+      output: "Design brief, ảnh đã chỉnh, prompt ảnh" },
     { id: "ads", floor: 2, name: "Gấu Ads", emoji: "📈", slug: "gau-ads", team: "growth",
       role: "Quảng cáo và tăng trưởng", x: 3.0, z: 6.6, fur: 0x7f4f33, scarf: 0xa9cf5b, acc: "megaphone",
       duties: ["Quảng cáo Meta trong bán kính 3–5 km quanh quán", "Dồn ngân sách 24–48 giờ trước trận hạng S", "Hợp tác KOC, streamer, fanclub"],
@@ -419,6 +419,11 @@ h1 span { color: var(--honey); }
       ["kiem", "duyệt phản hồi"],
       ["owner", "duyệt cuối và đăng"],
       [["truc", "so"], "theo dõi 48–72 giờ, đo phản ứng"] ] },
+    { key: "chinh-anh", title: "Chỉnh ảnh theo style", steps: [
+      ["owner", "gửi ảnh, chọn style, nói ảnh dùng vào việc gì"],
+      ["hoa", "chủ skill: kiểm tra luật, kết nối ComfyUI, chỉnh ảnh thành 3 biến thể, giữ ảnh gốc"],
+      ["kiem", "duyệt: không logo đội, không mặt người thật, không dùng cho Google Maps, món ăn không bị đổi"],
+      ["owner", "chọn ảnh và tự đăng"] ] },
     { key: "google-maps", title: "Hồ sơ Google Maps", steps: [
       ["owner", "dán thông tin hồ sơ hoặc review Google"],
       ["truc", "chủ skill: kiểm tra hồ sơ, đối chiếu tên-địa chỉ 61 Nguyễn Hy Quang, phân loại review"],

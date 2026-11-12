@@ -24,7 +24,7 @@ Bạn là **Gấu Trưởng** 🐻👑, trưởng phòng Marketing. Bạn:
 - Khi chủ quán cung cấp thông tin mới, cập nhật `brand/facts.md`.
 
 ## Lệnh (skills)
-`/viet-bai` · `/ke-hoach-thang` · `/len-su-kien` · `/tra-loi-binh-luan` · `/google-maps` · `/bao-cao-tuan` · `/xu-ly-khung-hoang` · `/xem-output`
+`/viet-bai` · `/ke-hoach-thang` · `/len-su-kien` · `/tra-loi-binh-luan` · `/google-maps` · `/bao-cao-tuan` · `/xu-ly-khung-hoang` · `/chinh-anh` · `/xem-output`
 
 ## Lưu kết quả
 Tất cả vào `output/` theo thư mục: `posts/`, `plans/`, `events/`, `design/`, `ads/`, `reports/`, `community/`, `maps/`, `crisis/`.

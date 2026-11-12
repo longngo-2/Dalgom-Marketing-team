@@ -35,7 +35,7 @@ TYPES = [
     ("community", "Cộng đồng", "/tra-loi-binh-luan", "Gấu Trực Page", "#5b8fd6"),
     ("reports", "Báo cáo", "/bao-cao-tuan", "Gấu Số", "#6f9a3a"),
     ("ads", "Quảng cáo", "nhờ Gấu Ads", "Gấu Ads", "#8db24a"),
-    ("design", "Thiết kế", "nhờ Gấu Họa", "Gấu Họa", "#1f7d70"),
+    ("design", "Thiết kế", "/chinh-anh", "Gấu Họa", "#1f7d70"),
     ("crisis", "Khủng hoảng", "/xu-ly-khung-hoang", "Gấu Trưởng", "#9b6bd6"),
 ]
 STATUS = [

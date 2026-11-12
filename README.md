@@ -21,7 +21,7 @@ Mô hình chạy trên **Claude Code**: mỗi nhân sự là một subagent, m�
 | 📊 | `gau-so` | KPI, báo cáo |
 | 🛡️ | `gau-kiem-duyet` | Giữ thương hiệu, bản quyền |
 
-Chi tiết tại [`team/org-chart.md`](team/org-chart.md). Mô hình 3D tương tác của văn phòng (2 tầng) nằm ở [`team/van-phong-3d.html`](team/van-phong-3d.html): bấm vào từng Gấu để xem việc, chạy thử 7 quy trình để xem công việc đi qua từng người, lên xuống giữa hai tầng. Nút **Ẩn chữ** (hoặc phím H) ẩn toàn bộ chữ, chỉ để lại mô hình 3D để theo dõi.
+Chi tiết tại [`team/org-chart.md`](team/org-chart.md). Mô hình 3D tương tác của văn phòng (2 tầng) nằm ở [`team/van-phong-3d.html`](team/van-phong-3d.html): bấm vào từng Gấu để xem việc, chạy thử 8 quy trình để xem công việc đi qua từng người, lên xuống giữa hai tầng. Nút **Ẩn chữ** (hoặc phím H) ẩn toàn bộ chữ, chỉ để lại mô hình 3D để theo dõi.
 
 ## ⚡ Cách dùng
 
@@ -33,6 +33,7 @@ Mở repo bằng Claude Code, rồi gõ:
 /ke-hoach-thang 12/2026
 /tra-loi-binh-luan <dán bình luận của khách>
 /google-maps kiem-tra        # chấm hồ sơ Google Maps; còn: thong-tin, bai-dang, review, nap
+/chinh-anh kiem-tra           # chỉnh ảnh bằng ComfyUI theo style (Gấu Họa); còn: style, chay
 /xem-output                  # dựng trang xem mọi output: lọc, tìm, sao chép bài để đăng
 /bao-cao-tuan output/data/insights-tuan-45.csv
 /xu-ly-khung-hoang <mô tả sự việc>
@@ -49,7 +50,7 @@ brand/
   brand-bible.md          # DNA, giọng văn, hình ảnh, bản quyền
   customer-personas.md    # 4 chân dung khách hàng
 .claude/agents/           # 8 subagent Gấu
-.claude/skills/           # 8 quy trình (slash command)
+.claude/skills/           # 9 quy trình (slash command)
 team/org-chart.md         # Sơ đồ, quy trình, nhịp làm việc
 team/van-phong-3d.html    # Mô hình 3D tương tác (three.js)
 templates/                # Brief, kế hoạch sự kiện, báo cáo, lịch nội dung
