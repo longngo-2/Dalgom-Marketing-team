@@ -13,7 +13,7 @@ Nơi các Gấu lưu mọi thứ đã soạn. Xem tất cả trong một trang c
 | `community/` | Mẫu trả lời bình luận, inbox | `/tra-loi-binh-luan` |
 | `reports/` | Báo cáo tuần | `/bao-cao-tuan` |
 | `ads/` | Kế hoạch quảng cáo | nhờ Gấu Ads |
-| `design/` | Brief thiết kế, prompt ảnh, ảnh đã chỉnh bằng ComfyUI và ghi chú | `/chinh-anh` |
+| `design/` | Brief thiết kế, prompt ảnh, ảnh đã chỉnh (kèm ảnh gốc, so sánh, công thức) và ghi chú | `/chinh-anh` |
 | `crisis/` | Ghi chép xử lý khủng hoảng | `/xu-ly-khung-hoang` |
 
 ## Quy ước đầu file (front matter)

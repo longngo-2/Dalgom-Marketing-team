@@ -43,7 +43,7 @@
 - [ ] Chính sách cupsleeve / sự kiện sinh nhật idol (phí thuê, đặt cọc)
 - [ ] Hồ sơ **Google Maps**: đã xác minh chưa, tên và danh mục đang hiển thị, số review và điểm trung bình, có hồ sơ trùng không (dùng `/google-maps kiem-tra`)
 - [ ] Có website riêng không (nếu không, dùng link Facebook hoặc Instagram làm website trên Google)
-- [ ] **ComfyUI** (chỉnh ảnh, `/chinh-anh`): chạy ở đâu (máy của quán có card đồ họa, hay máy chủ thuê), địa chỉ, có cần khóa không; các style mong muốn (ảnh mẫu, mô tả, file workflow)
+- [ ] **Style chỉnh ảnh** (`/chinh-anh`): các style mong muốn (ảnh mẫu, mô tả); bộ màu mặc định của hai style hiện có cần chủ quán thử trên ảnh thật
 - [ ] Ngân sách quảng cáo hằng tháng
 - [ ] Ứng dụng giao hàng (GrabFood / ShopeeFood / BeFood?)
 

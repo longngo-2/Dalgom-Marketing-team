@@ -1,0 +1,157 @@
+{
+  "ngay": "2026-11-13",
+  "anh_goc": "goc-khay-waffle.jpg",
+  "kich_thuoc_goc": [
+    922,
+    1152
+  ],
+  "dung_cho": "poster",
+  "style": null,
+  "cong_thuc": {
+    "grade": {
+      "brightness": 0.02,
+      "contrast": 0.06,
+      "saturation": 0.0,
+      "warmth": 0.06,
+      "vignette": 0.0,
+      "grain": 0.0
+    },
+    "remove": [
+      {
+        "x": 0.4284,
+        "y": 0.283,
+        "w": 0.1247,
+        "h": 0.0573,
+        "mode": "text",
+        "delta": 40,
+        "grow": 5,
+        "radius": 4,
+        "why": "chữ cũ thẻ Coco Americano"
+      },
+      {
+        "x": 0.6974,
+        "y": 0.3758,
+        "w": 0.1226,
+        "h": 0.0556,
+        "mode": "text",
+        "delta": 40,
+        "grow": 5,
+        "radius": 4,
+        "why": "chữ cũ thẻ Trà Thanh Yên"
+      },
+      {
+        "x": 0.1714,
+        "y": 0.401,
+        "w": 0.0933,
+        "h": 0.0851,
+        "mode": "text",
+        "delta": 40,
+        "grow": 5,
+        "radius": 4,
+        "why": "chữ cũ thẻ Mỗi Ly Một Câu Chuyện"
+      },
+      {
+        "x": 0.3449,
+        "y": 0.5208,
+        "w": 0.115,
+        "h": 0.0972,
+        "mode": "text",
+        "delta": 40,
+        "grow": 5,
+        "radius": 4,
+        "why": "chữ cũ thẻ Make Your Day Sweeter!"
+      },
+      {
+        "x": 0.833,
+        "y": 0.8681,
+        "w": 0.0738,
+        "h": 0.0556,
+        "mode": "light",
+        "delta": 40.0,
+        "grow": 11,
+        "radius": 8,
+        "why": "biểu tượng sao ở góc"
+      }
+    ],
+    "text": [
+      {
+        "text": "Coco\nAmericano",
+        "x": 0.4892,
+        "y": 0.3116,
+        "font": "Be Vietnam Pro",
+        "weight": 600,
+        "color": "#302828",
+        "rotate": 7.0,
+        "align": "left",
+        "line_height": 1.12,
+        "opacity": 0.92,
+        "soft": 0.5,
+        "shadow": false,
+        "bg": null,
+        "fit_w": 0.1085
+      },
+      {
+        "text": "Trà\nThanh Yên",
+        "x": 0.757,
+        "y": 0.4036,
+        "font": "Lora",
+        "weight": 600,
+        "color": "#302828",
+        "rotate": 4.0,
+        "align": "left",
+        "line_height": 1.12,
+        "opacity": 0.92,
+        "soft": 0.5,
+        "shadow": false,
+        "bg": null,
+        "fit_w": 0.1085
+      },
+      {
+        "text": "Mỗi Ly\nMột Câu\nChuyện",
+        "x": 0.2169,
+        "y": 0.4436,
+        "font": "Baloo 2",
+        "weight": 700,
+        "color": "#46231e",
+        "rotate": -12.0,
+        "align": "left",
+        "line_height": 1.12,
+        "opacity": 0.92,
+        "soft": 0.5,
+        "shadow": false,
+        "bg": null,
+        "fit_w": 0.0846
+      },
+      {
+        "text": "Make Your\nDay\nSweeter!",
+        "x": 0.4024,
+        "y": 0.5694,
+        "font": "Be Vietnam Pro",
+        "weight": 600,
+        "color": "#302828",
+        "rotate": -20.0,
+        "align": "left",
+        "line_height": 1.12,
+        "opacity": 0.92,
+        "soft": 0.5,
+        "shadow": false,
+        "bg": null,
+        "fit_w": 0.0998
+      }
+    ],
+    "background": {
+      "remove": false,
+      "color": null
+    },
+    "crop": null,
+    "resize": null
+  },
+  "canh_bao": [],
+  "mat": "1.1s",
+  "cong_cu": {
+    "Pillow": "12.3.0",
+    "OpenCV": "5.0.0",
+    "numpy": "2.5.3"
+  },
+  "luu_y": "Ảnh đã chỉnh bằng công cụ thông thường (không phải AI tạo sinh). Chữ do người đặt, kiểm tra lại dấu tiếng Việt."
+}

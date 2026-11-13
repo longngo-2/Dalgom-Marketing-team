@@ -21,7 +21,7 @@ Mô hình chạy trên **Claude Code**: mỗi nhân sự là một subagent, m�
 | 📊 | `gau-so` | KPI, báo cáo |
 | 🛡️ | `gau-kiem-duyet` | Giữ thương hiệu, bản quyền |
 
-Chi tiết tại [`team/org-chart.md`](team/org-chart.md). Mô hình 3D tương tác của văn phòng (2 tầng) nằm ở [`team/van-phong-3d.html`](team/van-phong-3d.html): bấm vào từng Gấu để xem việc, chạy thử 8 quy trình để xem công việc đi qua từng người, lên xuống giữa hai tầng. Các Gấu **tự đi dạo**: đi khắp hai tầng, lên xuống cầu thang, gặp nhau và dừng lại trò chuyện (bấm vào một Gấu thì bạn ấy đứng lại; chạy quy trình thì cả nhóm về chỗ ngồi; nút **Đi dạo** để bật tắt). Nút **Ẩn chữ** (hoặc phím H) ẩn toàn bộ chữ, chỉ để lại mô hình 3D để theo dõi. Bấm **Gấu Họa** để mở cửa sổ chat: đính kèm ảnh, nói yêu cầu, Gấu Họa **chỉnh ngay trong khung chat** (màu và ánh sáng, xóa vùng nhỏ trên nền phẳng, đặt chữ, cắt khung), bạn chỉnh tay tiếp bằng thanh trượt rồi tải về. Đây là chỉnh ảnh thông thường chạy trong trình duyệt, không phải AI vẽ lại ảnh. Việc cần AI vẽ lại thì giao phiếu cho ComfyUI và xử lý bằng `/chinh-anh hang-doi` (trang không tự chạy ComfyUI).
+Chi tiết tại [`team/org-chart.md`](team/org-chart.md). Mô hình 3D tương tác của văn phòng (2 tầng) nằm ở [`team/van-phong-3d.html`](team/van-phong-3d.html): bấm vào từng Gấu để xem việc, chạy thử 8 quy trình để xem công việc đi qua từng người, lên xuống giữa hai tầng. Các Gấu **tự đi dạo**: đi khắp hai tầng, lên xuống cầu thang, gặp nhau và dừng lại trò chuyện (bấm vào một Gấu thì bạn ấy đứng lại; chạy quy trình thì cả nhóm về chỗ ngồi; nút **Đi dạo** để bật tắt). Nút **Ẩn chữ** (hoặc phím H) ẩn toàn bộ chữ, chỉ để lại mô hình 3D để theo dõi. Bấm **Gấu Họa** để mở cửa sổ chat: đính kèm ảnh, nói yêu cầu, Gấu Họa **chỉnh ngay trong khung chat** (màu và ánh sáng, xóa vùng nhỏ trên nền phẳng, đặt chữ, cắt khung), bạn chỉnh tay tiếp bằng thanh trượt rồi tải về. Đây là chỉnh ảnh thông thường chạy trong trình duyệt, không phải AI vẽ lại ảnh. Việc cần chính xác hơn thì bấm giao phiếu, rồi chạy `/chinh-anh hang-doi` để Gấu Họa làm kỹ bằng Pillow, OpenCV, rembg trong phiên Claude Code. Cả hai đều không phải AI tạo sinh.
 
 ## ⚡ Cách dùng
 
@@ -33,7 +33,7 @@ Mở repo bằng Claude Code, rồi gõ:
 /ke-hoach-thang 12/2026
 /tra-loi-binh-luan <dán bình luận của khách>
 /google-maps kiem-tra        # chấm hồ sơ Google Maps; còn: thong-tin, bai-dang, review, nap
-/chinh-anh kiem-tra           # chỉnh ảnh bằng ComfyUI theo style (Gấu Họa); còn: style, chay, hang-doi
+/chinh-anh kiem-tra           # chỉnh ảnh bằng Pillow, OpenCV, rembg (Gấu Họa); còn: style, chay, hang-doi
 /xem-output                  # dựng trang xem mọi output: lọc, tìm, sao chép bài để đăng
 /bao-cao-tuan output/data/insights-tuan-45.csv
 /xu-ly-khung-hoang <mô tả sự việc>

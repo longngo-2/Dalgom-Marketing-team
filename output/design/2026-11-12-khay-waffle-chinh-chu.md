@@ -1,40 +1,41 @@
 ---
-title: Brief chỉnh ảnh khay waffle, làm chữ đẹp hơn và xóa biểu tượng sao
+title: Chỉnh ảnh khay waffle: đặt lại chữ trên thẻ, xóa biểu tượng sao
 type: design
 status: nhap
-date: 2026-11-12
+date: 2026-11-13
 channel: Story / Poster
 agent: Gấu Họa
 ---
-# Brief chỉnh ảnh khay waffle
+# Chỉnh ảnh khay waffle
 
-**Chưa chỉnh ảnh nào.** Phiếu `job-mwdl7umopszf` giao từ chat Gấu Họa nhưng không kết nối được ComfyUI (`http://127.0.0.1:8188`, từ chối kết nối: phiên cloud này không có ComfyUI và không có card đồ họa).
+Việc từ phiếu `job-mwdl7umopszf` (giao từ chat Gấu Họa): "chỉnh lại ảnh này cho chữ đẹp hơn và xóa icon Gemini đi". Dùng cho poster.
 
-Ảnh gốc: `goc-khay-waffle.jpg` (cùng thư mục). Không bị ghi đè.
+**Đã làm xong bằng `/chinh-anh`** (Pillow + OpenCV, chạy trên CPU). Đây là chỉnh ảnh thông thường, **không phải AI tạo sinh**.
 
-## Yêu cầu của chủ quán
-"Chỉnh lại ảnh này cho chữ đẹp hơn và xóa icon Gemini đi." Dùng cho: poster. Style: tự mô tả.
+## Tệp (thư mục `2026-11-12-khay-waffle-chinh-chu/`)
+| Tệp | Là gì |
+|---|---|
+| `goc-khay-waffle.jpg` | Ảnh gốc, không bị sửa |
+| `ket-qua.jpg` | Ảnh đã chỉnh |
+| `so-sanh.png` | Trước và sau cạnh nhau |
+| `vung-sua.png` | Từng vùng đã sửa, trước ở trên, sau ở dưới |
+| `cong-thuc.json` | Công thức đã dùng (chạy lại được) |
+| `ghi-chu.json` | Công thức đã làm sạch, cảnh báo, phiên bản công cụ |
 
-## Gấu Họa đọc yêu cầu thế nào
-Ảnh: khay giấy ép, 2 bánh waffle bọc giấy báo, ly "Coco Americano" và "Trà Thanh Yên" (ly in `dalgom coffee`), 3 thẻ giấy ("Mỗi Ly Một Câu Chuyện", "Make Your Day Sweeter!", tên món), ghế băng đỏ và tường gạch trắng. Biểu tượng sao nhỏ ở góc dưới bên phải.
+## Đã làm
+- **Xóa biểu tượng sao** ở góc dưới bên phải: tô lại từ nền ghế đỏ, không còn dấu vết nhìn bằng mắt thường ở độ phóng to 3 lần.
+- **Thẻ giấy:** xóa chữ cũ trên 4 thẻ rồi đặt chữ mới bằng phông có dấu tiếng Việt: "Coco Americano" (Be Vietnam Pro), "Trà Thanh Yên" (Lora nghiêng), "Mỗi Ly Một Câu Chuyện" (Baloo 2), "Make Your Day Sweeter!" (Be Vietnam Pro). Nội dung chữ giữ nguyên như ảnh gốc.
+- **Màu:** ấm nhẹ (sáng +0,02, tương phản +0,06, ấm +0,06); giữ nguyên màu món.
 
-Hai việc này **không hợp với img2img của ComfyUI** ở độ mạnh thấp (0,3):
-- **Chữ trên thẻ và ly:** img2img làm méo chữ, nhất là tiếng Việt có dấu, và dễ đổi nội dung. Style `ly-noi-bat-chu-story` cũng ghi chữ nên đặt bằng ứng dụng thiết kế. Cách an toàn: giữ ảnh gốc, đặt lại chữ đẹp lên thẻ bằng ứng dụng thiết kế (hoặc làm lại thẻ rời rồi ghép), không nhờ AI vẽ chữ.
-- **Xóa biểu tượng sao ở góc:** cần xóa vùng nhỏ (inpainting) hoặc cắt khung, không phải chỉnh cả ảnh. Vùng này là nền ghế đỏ đồng màu nên xóa bằng công cụ xóa vật thể thông thường là đủ, hoặc cắt bỏ góc.
-
-## Nếu vẫn chạy ComfyUI (khi có máy)
-Chỉ chạy được khi đã điền `checkpoint` và giấy phép mô hình trong `styles/<style>/style.md`.
-
-```bash
-python3 -I .claude/skills/chinh-anh/scripts/comfy_run.py run --style ca-phe-mang-di --use poster \
-  --input output/design/2026-11-12-khay-waffle-chinh-chu/goc-khay-waffle.jpg \
-  --out output/design/2026-11-12-khay-waffle-chinh-chu --strength 0.3 --seed 1 \
-  --prompt "warm soft sunlight, cozy cafe photography, keep the waffles, iced coffee and citrus tea exactly as they are, keep dalgom coffee cups and card wording unchanged" \
-  --negative "changed food, altered cup logo, changed card wording, new text, watermark, extra logos, deformed lettering, human face"
-```
-Độ mạnh 0,3 giữ gần ảnh gốc nhưng **không sửa được chữ hay xóa biểu tượng**; kết quả chủ yếu chỉ đổi ánh sáng và màu.
+## Chưa hoàn hảo (chủ quán nên xem kỹ)
+- Chữ mới **gần giống** chữ gốc, chưa giống hệt: phông khác và thẻ nghiêng nên chỉ xoay xấp xỉ, chưa có phối cảnh. Đủ đọc rõ; chưa phải thiết kế chuyên nghiệp. Nếu cần đẹp hơn nữa thì đặt lại chữ ở ứng dụng thiết kế.
+- **Soát lại từng dấu tiếng Việt** trên 4 thẻ trước khi đăng. Các dòng chữ nhỏ trên thẻ (năm, mã nhỏ) giữ nguyên như ảnh gốc, không đọc được.
+- Chữ nhỏ in trên ly (`dalgom coffee`) và giấy gói bánh không bị động tới.
 
 ## Luật đã kiểm
 - Không có logo đội tuyển, Riot, LCK, không có mặt người thật (chỉ thấy tay và tay áo).
-- Món bán thật (waffle, Coco Americano, Trà Thanh Yên) phải giữ đúng như thật.
-- Ảnh dùng cho poster, không phải ảnh hồ sơ Google Maps.
+- Món bán thật (waffle, Coco Americano, Trà Thanh Yên) giữ đúng như ảnh gốc.
+- Biểu tượng bị xóa là dấu của công cụ tạo ảnh trên ảnh do chính quán tạo, không phải watermark của người khác.
+- Dùng cho poster, không phải ảnh hồ sơ Google Maps.
+
+Ảnh đã chỉnh bằng công cụ thông thường, không phải AI tạo sinh. Chưa qua `gau-kiem-duyet`; chủ quán xem và quyết định đăng.

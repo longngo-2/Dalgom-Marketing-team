@@ -1,17 +1,12 @@
 ---
 ten: Một ly nổi bật, nền mờ, chừa chỗ cho chữ
-workflow: co-ban
-checkpoint: [TÊN CHECKPOINT: CẦN XÁC NHẬN]
-prompt: single hero drink in a glass or clear cup centered in frame, shallow depth of field, softly blurred cafe background with warm bokeh lights, warm wood or deep green tabletop, hard window sunlight with a long soft shadow, moody warm tones with amber highlights, condensation droplets, crisp product focus, cinematic editorial feel, fine film grain, clean empty space above the drink for typography
-negative: text, letters, watermark, logo, brand name, extra drinks, deformed glass, melted ice, blurry subject, oversaturated, harsh flash, plastic look, face
-strength: 0.3
+grade: {"brightness": -0.03, "contrast": 0.14, "saturation": 0.05, "warmth": 0.1, "vignette": 0.25, "grain": 0.05}
 dung_cho: poster, story, social
 khong_dung_cho: google-maps
-giay_phep_mo_hinh: [GIẤY PHÉP CỦA CHECKPOINT VÀ LORA: CẦN XÁC NHẬN, CÓ ĐƯỢC DÙNG THƯƠNG MẠI KHÔNG]
 ---
 # Một ly nổi bật, nền mờ, chừa chỗ cho chữ
 
-Style rút ra từ 5 ảnh mẫu chủ quán đưa (thư mục `anh-mau/`), thiên về **story và ảnh giới thiệu món có chữ**. Khác với style `ca-phe-mang-di` (khay giấy, thẻ tên, nền nhám), style này chỉ có **một món là nhân vật**. Chưa chạy thử trên ComfyUI thật; `checkpoint` và `giay_phep_mo_hinh` còn trống nên script chưa chạy được cho tới khi điền.
+Style rút ra từ 5 ảnh mẫu chủ quán đưa (thư mục `anh-mau/`), thiên về **story và ảnh giới thiệu món có chữ**. Khác với style `ca-phe-mang-di` (khay giấy, thẻ tên, nền nhám), style này chỉ có **một món là nhân vật**. Phần `grade` ở đầu file là bộ chỉnh màu mặc định (tương phản cao, tối viền, ấm), áp bằng `/chinh-anh`; nền mờ và bokeh phải có sẵn trong ảnh chụp, công cụ không tạo ra được.
 
 ## Style này trông như thế nào
 - **Một ly ở giữa, rất nét**, nền phía sau mờ mạnh (quầy bar, bàn ghế, ánh đèn thành đốm sáng bokeh).
@@ -22,7 +17,7 @@ Style rút ra từ 5 ảnh mẫu chủ quán đưa (thư mục `anh-mau/`), thi�
 - **Luôn chừa khoảng trống** phía trên hoặc bên cạnh ly để đặt chữ.
 
 ## Cách đặt chữ trong ảnh mẫu (Gấu Họa dùng làm gợi ý khi brief thiết kế)
-Phần chữ không do ComfyUI làm, đặt sau bằng ứng dụng thiết kế:
+Phần chữ đặt bằng `/chinh-anh` (mục `text`) hoặc ứng dụng thiết kế, không do AI vẽ:
 - **Tiêu đề**: tên món cỡ lớn, đậm. Biến thể: chữ cong vòm (ảnh 02, 04), chữ cực đậm chồng lên miệng ly (ảnh 03), chữ dọc (ảnh 05).
 - **Dòng nhỏ phía trên**: "tại <tên quán>", dòng giới thiệu ngắn.
 - **Nhãn bo tròn** (ví dụ thứ trong tuần), ngày tháng nhỏ ở góc.
@@ -37,13 +32,13 @@ Phần chữ không do ComfyUI làm, đặt sau bằng ứng dụng thiết kế
 
 ## Không dùng khi
 - Ảnh hồ sơ Google Maps (phải là ảnh thật)
-- Ảnh món đang bán cần đúng như thật: giữ `strength` không quá 0,3 và kiểm tra ly, topping, màu đồ uống không bị đổi
+- Ảnh món đang bán cần đúng như thật: chỉ chỉnh màu nhẹ (`saturation` không quá +0,15, `warmth` không quá +0,12) và kiểm tra ly, topping, màu đồ uống không bị đổi
 - Có logo đội tuyển, Riot, LCK hoặc mặt tuyển thủ, idol
 
 ## Ghi chú kỹ thuật
-- Ảnh gốc nên là ảnh quán tự chụp, **đồ uống chiếm phần lớn khung**, nền có sẵn chiều sâu. Nền phẳng, nhiều đồ lộn xộn thì `strength` thấp sẽ khó cứu.
-- Workflow cơ bản chỉ nhận một ảnh gốc và chữ mô tả: ảnh mẫu dùng để viết `prompt`, không đưa vào ComfyUI. Muốn bám sát hơn cần workflow riêng (IP-Adapter hoặc LoRA).
-- `negative` chứa `text` và `letters`: chữ do AI vẽ dễ sai chính tả, nhất là tiếng Việt.
+- Ảnh gốc nên là ảnh quán tự chụp, **đồ uống chiếm phần lớn khung**, nền có sẵn chiều sâu (mờ, bokeh). Công cụ không làm mờ nền hay tạo bokeh; nền phẳng, lộn xộn thì chỉnh màu cũng không cứu được.
+- Chữ đặt bằng `/chinh-anh` (mục `text` trong công thức, xem `references/cong-thuc.md`): tối đa 3 cấp chữ, phông có dấu tiếng Việt, kiểm tra lại từng dấu.
+- Muốn tách món ra nền màu thương hiệu: `--tach-nen --mau-nen "#f3e9dc"` (rembg, xem kỹ viền).
 
 ## Ảnh mẫu (chỉ để tham khảo nội bộ)
 | Tệp | Có gì | Học được |

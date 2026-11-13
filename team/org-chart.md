@@ -23,7 +23,7 @@
 | `gau-esport` 🎮 | Trưởng nhóm sự kiện eSport | Lịch LCK, MSI, CKTG, viewing party, minigame | Kế hoạch viewing party |
 | `gau-kpop` 💜 | Phụ trách sự kiện K-pop | Cupsleeve, sinh nhật idol, đồ uống chủ đề | Gói sự kiện fan |
 | `gau-viet` ✍️ | Copywriter | Caption FB, IG, Threads, kịch bản TikTok | 2–3 phương án mỗi bài |
-| `gau-hoa` 🎨 | Art director, **chủ của `/chinh-anh`** | Brief thiết kế, prompt ảnh AI, shot list, chỉnh ảnh bằng ComfyUI | Design brief, ảnh đã chỉnh |
+| `gau-hoa` 🎨 | Art director, **chủ của `/chinh-anh`** | Brief thiết kế, prompt ảnh AI, shot list, chỉnh ảnh (màu, xóa vùng nhỏ, đặt chữ, tách nền) | Design brief, ảnh đã chỉnh |
 | `gau-truc-page` 💬 | Community manager, **chủ của `/google-maps`** | Bình luận, inbox, review, báo động, hồ sơ Google Maps | Câu trả lời, mức báo động, báo cáo hồ sơ Google |
 | `gau-ads` 📈 | Growth và quảng cáo | Meta Ads, KOC, group, hợp tác | Kế hoạch quảng cáo |
 | `gau-so` 📊 | Phân tích dữ liệu | KPI, báo cáo, insight | Báo cáo tuần, tháng |
@@ -52,7 +52,7 @@ Yêu cầu → Gấu Trưởng lập brief → Nhóm chuyên môn (esport/kpop) 
 |---|---|---|
 | Hằng ngày | Trả lời bình luận, inbox | `/tra-loi-binh-luan` |
 | Hằng tuần | Bài đăng Google, trả lời review Google, kiểm tra hồ sơ | `/google-maps` |
-| Khi cần chỉnh ảnh theo style | Chỉnh ảnh poster, story bằng ComfyUI (3 biến thể); chat với Gấu Họa trên trang 3D để giao việc | `/chinh-anh` |
+| Khi cần chỉnh ảnh theo style | Chỉnh ảnh poster, story: màu, xóa icon, đặt chữ, tách nền; chat với Gấu Họa trên trang 3D | `/chinh-anh` |
 | Khi cần duyệt hoặc tìm lại | Xem mọi output, lọc theo trạng thái, sao chép bài để đăng | `/xem-output` |
 | Theo nhu cầu | Viết bài | `/viet-bai` |
 | Trước mỗi sự kiện | Lên kế hoạch trọn gói | `/len-su-kien` |

@@ -1,17 +1,12 @@
 ---
 ten: Cà phê mang đi, ánh sáng tự nhiên
-workflow: co-ban
-checkpoint: [TÊN CHECKPOINT: CẦN XÁC NHẬN]
-prompt: lifestyle coffee photography, takeaway iced and hot drinks in a molded pulp cup carrier, small paper name cards clipped to the cups, natural daylight with soft shadows, muted concrete or stucco wall and dark steel table backdrop, warm honey and amber accents, shallow depth of field, editorial candid feel, fine film grain, clean composition with empty space for text
-negative: text, watermark, logo, brand name, extra cups, deformed cup, melted food, blurry, oversaturated, harsh flash, plastic look, face
-strength: 0.35
+grade: {"brightness": 0.02, "contrast": 0.08, "saturation": -0.04, "warmth": 0.08, "vignette": 0.12, "grain": 0.04}
 dung_cho: poster, story, social
 khong_dung_cho: google-maps
-giay_phep_mo_hinh: [GIẤY PHÉP CỦA CHECKPOINT VÀ LORA: CẦN XÁC NHẬN, CÓ ĐƯỢC DÙNG THƯƠNG MẠI KHÔNG]
 ---
 # Cà phê mang đi, ánh sáng tự nhiên
 
-Style rút ra từ 5 ảnh mẫu chủ quán đưa (thư mục `anh-mau/`). Chưa chạy thử trên ComfyUI thật; `checkpoint` và `giay_phep_mo_hinh` còn trống nên script chưa chạy được cho tới khi điền.
+Style rút ra từ 5 ảnh mẫu chủ quán đưa (thư mục `anh-mau/`). Phần `grade` ở đầu file là bộ chỉnh màu mặc định (ấm nhẹ, giảm đậm màu một chút, tối viền và hạt phim nhẹ), áp bằng `/chinh-anh`. Màu chỉ là một phần của style: bố cục khay giấy, thẻ tên và nền nhám phải có sẵn trong ảnh chụp.
 
 ## Style này trông như thế nào
 Điểm chung của 5 ảnh mẫu:
@@ -28,13 +23,13 @@ Style rút ra từ 5 ảnh mẫu chủ quán đưa (thư mục `anh-mau/`). Chư
 
 ## Không dùng khi
 - Ảnh hồ sơ Google Maps (phải là ảnh thật)
-- Ảnh món đang bán cần đúng như thật: nếu dùng, giữ `strength` không quá 0,35 và kiểm tra món, ly, số lượng không bị đổi
+- Ảnh món đang bán cần đúng như thật: nếu dùng, chỉ chỉnh màu nhẹ (`saturation` không quá +0,15, `warmth` không quá +0,12) và kiểm tra màu món, ly, số lượng không bị đổi
 - Ảnh có logo đội tuyển, Riot, LCK hoặc mặt tuyển thủ, idol
 
 ## Ghi chú kỹ thuật
-- **Ảnh mẫu không đưa vào ComfyUI được** bằng workflow cơ bản: workflow này chỉ nhận một ảnh gốc và mô tả bằng chữ. Gấu Họa dùng ảnh mẫu để viết `prompt` ở trên. Muốn bám sát ảnh mẫu hơn cần workflow riêng có IP-Adapter hoặc LoRA do bạn huấn luyện (bạn gửi file workflow, xem `../README.md`).
-- **Chữ trên ảnh không nên nhờ AI vẽ** (dễ sai chính tả, nhất là tiếng Việt). Chỉnh ảnh bằng ComfyUI trước, rồi đặt chữ bằng ứng dụng thiết kế.
-- `negative` chứa `face`: style này không tạo mặt người. Ảnh gốc có người thì chỉ nhận ảnh chụp tay hoặc đồ vật.
+- Công cụ chỉ **chỉnh màu, xóa vùng nhỏ, đặt chữ, cắt khung, tách nền**: không tạo ra khay giấy, thẻ tên hay nền nhám. Muốn ra nét style này thì phải **chụp** như ảnh mẫu (khay giấy ép, thẻ tên, nền tường nhám, nắng tự nhiên) rồi mới chỉnh.
+- **Chữ** đặt bằng chính công cụ (phông có dấu tiếng Việt) hoặc ứng dụng thiết kế; tên món, giá, ngày chỉ dùng thông tin đã xác nhận.
+- Ảnh gốc có người thì chỉ nhận ảnh chụp tay hoặc đồ vật, không mặt người thật.
 
 ## Ảnh mẫu (chỉ để tham khảo nội bộ)
 | Tệp | Có gì | Học được |
