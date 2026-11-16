@@ -11,9 +11,11 @@ Chỉnh ảnh bằng công cụ thông thường chạy ngay trong phiên này (
 
 $ARGUMENTS
 
+(Nếu dòng trên còn nguyên chữ `$ARGUMENTS` hoặc để trống thì chưa có yêu cầu kèm theo: hỏi ở bước 1 của quy trình `chay`.)
+
 ## Phân công
 
-**Gấu Họa (`gau-hoa`) là chủ của skill này.** Gấu Họa chạy toàn bộ quy trình và tự xem kết quả; Gấu Kiểm Duyệt duyệt; chủ quán chọn ảnh và tự đăng.
+**Gấu Họa (`gau-hoa`) là chủ của skill này** và được nạp sẵn nội dung skill (`skills: chinh-anh` trong `.claude/agents/gau-hoa.md`). Gấu Họa chạy quy trình `chay` và tự xem kết quả; Gấu Kiểm Duyệt duyệt; chủ quán chọn ảnh và tự đăng. Chế độ `hang-doi` cần công cụ đọc kho dữ liệu của trang (`ArtifactData`, `Artifact`) mà Gấu Họa không có, nên **phiên chính (Gấu Trưởng) nhận phiếu** rồi giao phần chỉnh ảnh cho Gấu Họa.
 
 ## Chế độ
 
