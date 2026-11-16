@@ -244,6 +244,12 @@ h1 span { color: var(--honey); }
   .ch-head .card-name { font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .typing i { animation: none; } }
+.zoom-btn { display: block; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.zoom-btn:focus-visible { outline: 2px solid var(--honey); outline-offset: 2px; border-radius: 8px; }
+#zoom { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; align-content: center; gap: 10px; padding: 16px; background: rgba(10, 6, 14, .93); }
+#zoom img { max-width: min(96vw, 1400px); max-height: 80vh; object-fit: contain; border-radius: 10px; }
+.zoom-bar { display: flex; gap: 8px; }
+.zoom-msg { margin: 0; min-height: 1.2em; font-size: 13px; color: var(--muted); }
 .ed-view { position: relative; border-radius: 10px; overflow: hidden; background: #0e0a12; }
 .ed-cv { display: block; width: 100%; height: auto; max-height: 360px; object-fit: contain; margin: 0 auto; }
 .ed-ov { position: absolute; inset: 0; pointer-events: none; }
@@ -2558,9 +2564,9 @@ h1 span { color: var(--honey); }
   /* ---------- tin nhắn ---------- */
   function jobHtml(j) {
     const imgs = [];
-    if (ASSET_ID.test(j.imageAsset || "")) imgs.push(`<figure><a href="/_blob/${j.imageAsset}" target="_blank" rel="noopener noreferrer"><img src="/_blob/${j.imageAsset}" alt="Ảnh gốc"></a><figcaption>Ảnh gốc</figcaption></figure>`);
+    if (ASSET_ID.test(j.imageAsset || "")) imgs.push(`<figure><button type="button" class="zoom-btn" data-zoom="${j.imageAsset}" aria-label="Xem ảnh gốc lớn"><img src="/_blob/${j.imageAsset}" alt="Ảnh gốc"></button><figcaption>Ảnh gốc</figcaption></figure>`);
     (Array.isArray(j.results) ? j.results : []).slice(0, 6).forEach((r, i) => {
-      if (r && ASSET_ID.test(r.asset || "")) imgs.push(`<figure><a href="/_blob/${r.asset}" target="_blank" rel="noopener noreferrer"><img src="/_blob/${r.asset}" alt="Kết quả ${i + 1}"></a><figcaption>${esc(clip(r.label || "Biến thể " + (i + 1), 40))}</figcaption></figure>`);
+      if (r && ASSET_ID.test(r.asset || "")) imgs.push(`<figure><button type="button" class="zoom-btn" data-zoom="${r.asset}" aria-label="Xem ảnh kết quả ${i + 1} lớn"><img src="/_blob/${r.asset}" alt="Kết quả ${i + 1}"></button><figcaption>${esc(clip(r.label || "Biến thể " + (i + 1), 40))}</figcaption></figure>`);
     });
     const st = JOB_LABEL[j.status] ? j.status : "cho";
     return `<div class="blk"><div class="row"><span class="pill ${st}">${esc(JOB_LABEL[st])}</span><span class="pill">${esc((USES.find(u => u[0] === j.use) || [0, clip(j.use, 20)])[1])}</span></div>
@@ -2587,6 +2593,31 @@ h1 span { color: var(--honey); }
       <p class="note">${go ? "Việc được lưu trong trang. Gấu Họa chỉnh khi chủ quán mở Claude Code và chạy /chinh-anh hang-doi." : "Trang này chưa lưu được việc (cần mở trong claude.ai với quyền chỉnh sửa trang). Sao chép phiếu rồi dán vào Claude Code cùng ảnh."}</p>
       ${p.err ? `<p class="err">${esc(p.err)}</p>` : ""}</div>`;
   }
+  /* xem ảnh lớn ngay trong trang: đường dẫn /_blob/... chỉ mở được bên trong trang, mở ở tab riêng sẽ báo not found */
+  function closeZoom() { const z = document.getElementById("zoom"); if (z) { z.remove(); if (zoomBack) { try { zoomBack.focus(); } catch (e) {} zoomBack = null; } } }
+  let zoomBack = null;
+  function openZoom(id, from) {
+    if (!ASSET_ID.test(id || "")) return;
+    closeZoom(); zoomBack = from || null;
+    const z = document.createElement("div"); z.id = "zoom"; z.setAttribute("role", "dialog"); z.setAttribute("aria-modal", "true"); z.setAttribute("aria-label", "Xem ảnh lớn");
+    z.innerHTML = `<div class="zoom-bar"><button type="button" class="b-btn" data-z="dl">Tải ảnh về</button><button type="button" class="b-btn primary" data-z="x">Đóng</button></div><p class="zoom-msg" data-z="msg" aria-live="polite"></p><img alt="Ảnh lớn" src="/_blob/${id}">`;
+    z.addEventListener("click", async e => {
+      const b = e.target.closest("[data-z]"), msg = z.querySelector('[data-z="msg"]');
+      if (e.target === z || (b && b.dataset.z === "x")) { closeZoom(); return; }
+      if (b && b.dataset.z === "dl") {
+        try {
+          const r = await fetch("/_blob/" + id); if (!r.ok) throw new Error("http " + r.status);
+          const blob = await r.blob(), ext = (blob.type.split("/")[1] || "jpg").replace("jpeg", "jpg"), name = "gau-hoa-" + id.slice(0, 8) + "." + ext;
+          if (CAP.downloads) { await CAP.downloads.save({ filename: name, data: blob }); msg.textContent = "Đã tải ảnh về."; }
+          else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); msg.textContent = "Đã bấm tải ảnh. Nếu trình duyệt không tải, hãy mở trang trong claude.ai."; }
+        } catch (err) { msg.textContent = err && err.code === "declined" ? "Bạn đã bỏ qua." : "Chưa tải được ảnh. Thử lại sau nha."; }
+      }
+    });
+    const im = z.querySelector("img"); im.addEventListener("error", () => { z.querySelector('[data-z="msg"]').textContent = "Không mở được ảnh này (có thể đã bị xóa khỏi kho của trang)."; });
+    document.body.appendChild(z); z.querySelector('[data-z="x"]').focus();
+  }
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-zoom]"); if (b) { e.preventDefault(); openZoom(b.dataset.zoom, b); } });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && document.getElementById("zoom")) { e.stopPropagation(); closeZoom(); } }, true);
   function renderMsgs() {
     const el = qc("#ch-chat"); if (!el) return;
     const keep = el.scrollTop, grew = chat.msgs.length !== chat.shown; chat.shown = chat.msgs.length;
