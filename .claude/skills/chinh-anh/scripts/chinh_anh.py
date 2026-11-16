@@ -475,7 +475,7 @@ def cmd_chay(args):
     if src.resolve().parent == out_dir.resolve() and src.name.startswith("goc-"):
         goc = src                                                # ảnh nguồn đã là bản gốc nằm sẵn trong thư mục kết quả
     else:
-        goc = out_dir / ("goc-" + src.name)
+        goc = out_dir / (src.name if src.name.startswith("goc-") else "goc-" + src.name)   # không lặp tiền tố goc-
         if not goc.exists():
             shutil.copy2(src, goc)                               # luôn giữ ảnh gốc, không ghi đè
     n = 1
