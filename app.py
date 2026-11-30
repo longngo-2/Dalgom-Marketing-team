@@ -1,4 +1,4 @@
-import os, secrets, hmac, io, base64
+import os, secrets, hmac, io, base64, threading, logging
 from flask import Flask, request, session, redirect, send_from_directory, jsonify, render_template_string, abort, url_for, send_file
 from PIL import Image, ImageOps, ImageDraw
 import requests
@@ -17,7 +17,9 @@ def guard():
 def headers(r):
     r.headers['X-Content-Type-Options']='nosniff'; r.headers['Referrer-Policy']='same-origin';r.headers['Cache-Control']='no-store'; return r
 @app.route('/health')
-def health(): return 'ok'
+def health():
+    start_diagnostic()
+    return 'ok'
 @app.route('/login',methods=['GET','POST'])
 def login():
     error=''
@@ -50,9 +52,45 @@ def assets(asset):
 def image_model():
     return os.environ.get('IMAGE_MODEL') or 'gpt-image-2.6-sunburst'
 
+def api_key():
+    return os.environ.get('OPENAI_API_KEY','').strip()
+
+def check_api():
+    key=api_key()
+    if not key:return {'state':'missing','message':'Render chưa nhận OPENAI_API_KEY. Hãy lưu đúng tên biến trong Environment của dịch vụ Dalgom.'}
+    try:
+        # Read-only metadata request: no image generated and no image-generation fee.
+        model=image_model()
+        r=requests.get('https://api.openai.com/v1/models/'+requests.utils.quote(model,safe=''),headers={'Authorization':'Bearer '+key},timeout=(4,8))
+        if r.ok:return {'state':'ok','message':'API key hợp lệ, đọc được model. Chưa thử tạo ảnh hoặc xác nhận hạn mức thanh toán.'}
+        msg={401:'API key không hợp lệ hoặc đã bị thu hồi.',403:'API key không có quyền đọc model hoặc tổ chức chưa được xác minh.',404:'Không tìm thấy model hoặc dự án chưa có quyền truy cập.',429:'API đang giới hạn yêu cầu hoặc hạn mức.'}.get(r.status_code,'OpenAI chưa trả kết quả kiểm tra thành công.')
+        return {'state':'error','message':msg+' (HTTP '+str(r.status_code)+')'}
+    except requests.RequestException:return {'state':'error','message':'Render chưa kết nối được đến OpenAI.'}
+
+_diagnostic_started=False
+_diagnostic_lock=threading.Lock()
+def start_diagnostic():
+    global _diagnostic_started
+    with _diagnostic_lock:
+        if _diagnostic_started:return
+        _diagnostic_started=True
+    def run():
+        d=check_api()
+        logging.getLogger('gunicorn.error').warning('DALGOM_API_DIAGNOSTIC state=%s message=%s',d['state'],d['message'])
+    threading.Thread(target=run,daemon=True).start()
+
 @app.route('/api/status')
 def status():
-    return jsonify(ready=bool(os.environ.get('OPENAI_API_KEY')),csrf=session.get('csrf'),model=image_model())
+    configured=bool(api_key())
+    logging.getLogger('gunicorn.error').warning('DALGOM_API_STATUS key_configured=%s',configured)
+    return jsonify(ready=configured,csrf=session.get('csrf'),model=image_model())
+
+@app.route('/api/check')
+def api_check():
+    d=check_api()
+    logging.getLogger('gunicorn.error').warning('DALGOM_API_DIAGNOSTIC state=%s message=%s',d['state'],d['message'])
+    return jsonify(**d)
+
 
 def read_image(f):
     if not f: raise ValueError('Thiếu ảnh.')
@@ -67,7 +105,7 @@ def read_image(f):
 def edit():
     if not session.get('csrf') or not hmac.compare_digest(request.headers.get('X-CSRF-Token',''),session['csrf']):
         return jsonify(error='Phiên đăng nhập hết hạn. Hãy đăng nhập lại.'),403
-    key=os.environ.get('OPENAI_API_KEY')
+    key=api_key()
     if not key: return jsonify(error='Chưa có OPENAI_API_KEY trên Render. Chế độ tạo poster AI cần API riêng.'),503
     mode=request.form.get('mode','style')
     if mode not in ('style','color','poster','revise'):return jsonify(error='Kiểu chỉnh không hợp lệ.'),400
