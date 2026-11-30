@@ -8,6 +8,7 @@ app.config.update(MAX_CONTENT_LENGTH=25*1024*1024, SESSION_COOKIE_HTTPONLY=True,
 WEB=os.path.join(os.path.dirname(__file__),'web')
 @app.before_request
 def guard():
+    start_diagnostic()
     if request.path in ('/login','/health','/manifest.webmanifest','/sw.js','/icon-192.png','/icon-512.png'): return
     if not os.environ.get('APP_PASSWORD'): return ('Cần cấu hình APP_PASSWORD trên server.',503)
     if not session.get('ok'):
