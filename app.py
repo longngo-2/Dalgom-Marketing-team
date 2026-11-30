@@ -89,4 +89,47 @@ def insight_ask():
     if region not in ('all','hn','kr','cn','tw','sea','world'): region='all'
     return jsonify(insight_answer(q.strip(),region))
 
+
+# Daily research is published separately from app code, so updates do not redeploy the app.
+import json, time
+from datetime import datetime, timezone, timedelta
+_daily_lock=threading.Lock()
+_daily_cache={"report":None,"checked":0,"error":None,"busy":False}
+try:
+    with open(os.path.join(os.path.dirname(__file__),"insight_daily.json"),encoding="utf-8") as f:
+        _daily_cache["report"]=json.load(f)
+except Exception: app.logger.warning("Insight daily fallback unavailable")
+
+def _pull_daily():
+    try:
+        url="https://raw.githubusercontent.com/longngo-2/Dalgom-Marketing-team/insight-daily-data/insight_daily.json"
+        with requests.get(url,timeout=(4,8),stream=True,headers={"Cache-Control":"no-cache"}) as res:
+            res.raise_for_status()
+            data=bytearray()
+            for chunk in res.iter_content(16384):
+                data.extend(chunk)
+                if len(data)>250000: raise ValueError("report too large")
+        report=json.loads(data)
+        if report.get("version")!=1 or not isinstance(report.get("items"),list) or len(report["items"])>20 or not isinstance(report.get("date"),str): raise ValueError("invalid report")
+        datetime.strptime(report["date"],"%Y-%m-%d")
+        with _daily_lock:
+            old=_daily_cache["report"]
+            if not old or report["date"]>=old["date"]: _daily_cache["report"]=report
+            _daily_cache["error"]=None
+    except Exception:
+        with _daily_lock: _daily_cache["error"]="Chưa kết nối được nguồn bản tin. Đang giữ bản tin gần nhất."
+    finally:
+        with _daily_lock: _daily_cache["checked"]=time.monotonic();_daily_cache["busy"]=False
+
+@app.route("/api/insight/daily")
+def insight_daily():
+    with _daily_lock:
+        if not _daily_cache["busy"] and (not _daily_cache["checked"] or time.monotonic()-_daily_cache["checked"]>120):
+            _daily_cache["busy"]=True
+            threading.Thread(target=_pull_daily,daemon=True).start()
+        now=datetime.now(timezone(timedelta(hours=7)))
+        expected=(now if now.hour>=9 else now-timedelta(days=1)).date().isoformat()
+        report=_daily_cache["report"]
+        return jsonify(report=report,expected=expected,stale=not report or report["date"]<expected,checking=_daily_cache["busy"],error=_daily_cache["error"])
+
 if __name__=='__main__':app.run(host='0.0.0.0',port=int(os.environ.get('PORT',8000)))
