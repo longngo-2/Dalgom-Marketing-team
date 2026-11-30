@@ -1,6 +1,6 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
-<title>Dalgom · Floating Island V8 · Architecture Studio</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dalgom · Floating Island V10 · Living Island</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
@@ -344,7 +344,10 @@ h1 span { color: var(--honey); }
 
 <link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="theme-color" content="#962e40"><style>#v9studio{position:fixed;z-index:8;left:16px;bottom:max(170px,env(safe-area-inset-bottom));background:#962e40;color:white;text-decoration:none;padding:11px 15px;border-radius:13px;font:700 13px system-ui;box-shadow:0 3px 12px #5334}body.builder-on #v9studio,body.ui-off #v9studio{display:none}@media(max-width:760px){#v9studio{left:8px;bottom: max(115px,env(safe-area-inset-bottom));padding:9px 12px}}</style><style>
 #v9studio{cursor:pointer;border:0}#v9studioDialog{position:fixed;inset:0;margin:auto;padding:0;border:1px solid #dbc5ae;border-radius:20px;width:min(850px,calc(100vw - 36px));height:min(850px,calc(100dvh - 44px));max-width:none;max-height:none;background:#f5eee4;color:#543b32;box-shadow:0 18px 80px #160b17aa;overflow:hidden;z-index:99999}#v9studioDialog:not([open]){display:none}#v9studioDialog[open]{display:flex;flex-direction:column}#v9studioDialog::backdrop{background:rgba(20,12,24,.48);backdrop-filter:blur(2px)}#v9studioDialog .v9modalhead{display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;gap:12px;padding:12px 16px;background:#962e40;color:#fffaf3;font:700 15px system-ui}#v9studioDialog .v9modalclose{border:1px solid #ffffff60;border-radius:10px;background:#ffffff14;color:white;font:600 14px system-ui;padding:8px 12px;cursor:pointer;min-height:36px}#v9studioFrame{display:block;flex:1 1 auto;min-height:0;width:100%;border:0;background:#f5eee4}#v9studioDialog .v9modalclose:focus-visible{outline:2px solid white;outline-offset:2px}@media(max-width:600px){#v9studioDialog{width:calc(100vw - 12px);height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));border-radius:15px}#v9studioDialog .v9modalhead{padding:9px 12px}}
-</style></head><body><div id="app"><button type="button" id="v9studio" aria-haspopup="dialog" aria-controls="v9studioDialog">🎨 Gấu Họa · Chỉnh ảnh Feed</button>
+</style><style id="v10-live-ui">
+#tags .agent-tag{display:none!important}#v9studio{position:static!important;box-shadow:none!important;bottom:auto!important;left:auto!important}#agentTabs{position:absolute;z-index:5;left:16px;top:225px;max-height:calc(100% - 365px);width:164px;display:flex;flex-direction:column;gap:5px;overflow:auto;padding:3px;scrollbar-width:thin}#agentTabs button{border:1px solid #ccb49b;background:#fffaf3ee;color:#543b32;font:700 12px system-ui;padding:9px 10px;border-radius:10px;text-align:left;cursor:pointer;flex:none}#agentTabs button[data-active="true"]{background:#962e40;color:white;border-color:#962e40}#agentTabs button[data-state="work"]{box-shadow:inset 3px 0 #e9b76d}#agentTabs button small{display:block;font-size:10px;font-weight:400;margin-top:3px;opacity:.8}#agentTabs .tab-heading{font:700 11px system-ui;color:#795f52;padding:3px 7px}body.builder-on #agentTabs,body.ui-off #agentTabs{display:none!important}.roam-btn{display:inline-flex!important}.ui-off .roam-btn{display:none!important}#v9studioDialog{inset:8px 8px 8px auto!important;margin:0!important;width:min(640px,48vw)!important;height:calc(100dvh - 16px)!important}#v9studioDialog .v9modalhead{cursor:default}#v9studioDialog .v9modalclose{flex:none}#v9studioDialog::backdrop{background:transparent!important;backdrop-filter:none!important}
+@media(max-width:760px){#agentTabs{left:8px;right:8px;top:auto;bottom:max(145px,env(safe-area-inset-bottom));width:auto;max-height:unset;flex-direction:row;gap:6px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity}#agentTabs .tab-heading{display:none}#agentTabs button{min-width:110px;scroll-snap-align:start;padding:7px 9px}#v9studioDialog{inset:auto 6px 6px!important;width:calc(100vw - 12px)!important;height:min(67dvh,700px)!important;margin:0!important}}
+</style></head><body><div id="app"><nav id="agentTabs" aria-label="Gọi đội Gấu làm việc"><span class="tab-heading">ĐỘI MARKETING</span><button type="button" id="v9studio" aria-haspopup="dialog" aria-controls="v9studioDialog">🎨 Gấu Họa<small>Chỉnh ảnh Feed</small></button></nav>
   <canvas id="scene" aria-label="Mô hình đảo bay một tầng Dalgom Coffee"></canvas>
   <div id="tags"></div>
 
@@ -364,7 +367,7 @@ h1 span { color: var(--honey); }
       </button>
     </div>
     <p class="eyebrow"><span class="hangul">달곰</span> dalgom coffee · Phòng Marketing AI</p>
-    <h1>Dalgom <span>Island</span></h1><span class="island-demo">● V9 · AI STUDIO</span>
+    <h1>Dalgom <span>Island</span></h1><span class="island-demo">● V10 · LIVING ISLAND</span>
     <p class="sub">9 Gấu AI · Một quán cà phê trên đảo bay. Chọn Chỉnh thiết kế để kéo thả nội thất.</p>
     <div class="floors" role="group" aria-label="Chọn tầng">
       <button class="floor-btn" type="button" data-view="all" aria-pressed="true">Cả tòa<small>2 tầng</small></button>
@@ -1475,7 +1478,7 @@ h1 span { color: var(--honey); }
     return out;
   }
   // chỗ ngồi kẹp giữa bàn và ghế băng: đi vòng qua các điểm này (từ phía thoáng vào trong)
-  const VIA = { truc: [[-8.6, 2.62], [-9.6, 2.62]] };
+  const VIA = {}; // saved layout is single-floor
   function planRoute(a, goal0) {
     let cur = { x: a.x, z: a.z }, goal = goal0;
     const route = [], tail = [], via = VIA[a.id];
@@ -1534,9 +1537,9 @@ h1 span { color: var(--honey); }
 
   const BEARS = AGENTS.filter(a => !a.human);
   const AI = {};
-  let roam = false;
-  try { const sv = localStorage.getItem("gau3d-roam"); if (sv === "1") roam = true; else if (sv === "0") roam = false; } catch (e) {}
-  const dir = { t: 4, wasRun: false };
+  let roam = true;
+  try { const sv = localStorage.getItem("gau3d-roam-v10"); if (sv === "1") roam = true; else if (sv === "0") roam = false; } catch (e) {}
+  const dir = { t: 0.7, wasRun: false };
   const pickOne = arr => arr[Math.floor(Math.random() * arr.length)];
   const rnd = (a, b) => a + Math.random() * (b - a);
   BEARS.forEach(a => {
@@ -1544,7 +1547,7 @@ h1 span { color: var(--honey); }
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: SPEECH[0], toneMapped: false }));
     sp.scale.set(0.9, 0.72, 1); sp.position.set(0.75, 2.85, 0); sp.visible = false; act.group.add(sp); act.speech = sp;
     act.walk = 0; act.gait = Math.random() * 6; act.talk = 0;
-    AI[a.id] = { state: "idle", task: { kind: "rest" }, route: [], ri: 0, timer: rnd(3, 12), partner: null, pop: null, seg: null, speakT: 0, speaking: false };
+    AI[a.id] = { state: "idle", task: { kind: "rest" }, route: [], ri: 0, timer: rnd(0.5, 4), partner: null, pop: null, seg: null, speakT: 0, speaking: false };
   });
   if (actors.truc) actors.truc.bubbles.forEach(s => { s.userData.ox = s.position.x - BY_ID.truc.x; });
 
@@ -1554,12 +1557,51 @@ h1 span { color: var(--honey); }
   }
   const angDiff = (x, y) => { let d = (y - x) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
   const turnTo = (act, yaw, dt, k) => { const r = act.group.rotation; r.y += angDiff(r.y, yaw) * Math.min(1, dt * (k || 8)); };
-  const onStairs = (a, ai) => !!ai.pop || actors[a.id].group.position.y > 0.02 || (ai.state === "walk" && ai.route[ai.ri] && ai.route[ai.ri].st);
+  const onStairs = (a, ai) => !!ai.pop || (ai.state === "walk" && ai.route[ai.ri] && ai.route[ai.ri].st);
   const atHome = a => a.floor === a.hfloor && Math.hypot(a.x - a.hx, a.z - a.hz) < 0.3;
 
+  let workingId=null, photoBusy=false, navDirty=true, navTick=0, builderWas=false;
+  // Rebuild the single-floor navigation grid from the saved / edited object footprints.
+  function refreshWalkGrid(){
+    scene.updateMatrixWorld(true);
+    OBST[1].length=0;
+    const useful=new Set(["round","chair","stool","bench","sofa","desk","wall","glass","door","tree","plant","structure"]);
+    const furnitureBox=new THREE.Box3();
+    for(const e of editItems){
+      if(!e.obj.visible||e.agentId||!useful.has(e.kind)||e.category==="landscape")continue;
+      if(e.kind==="structure"&&!/quầy|tủ trưng|kệ cà phê|lavabo|cửa wc|chi tiết nội thất 5[23]/i.test(e.label||""))continue;
+      furnitureBox.setFromObject(e.obj);
+      if(furnitureBox.isEmpty()||furnitureBox.min.y>1.25||furnitureBox.max.y<.13)continue;
+      if(furnitureBox.max.x<FL.x0||furnitureBox.min.x>FL.x1||furnitureBox.min.z>FL.z1||furnitureBox.max.z<FL.z0)continue;
+      OBST[1].push([furnitureBox.min.x,furnitureBox.max.x,furnitureBox.min.z,furnitureBox.max.z]);
+    }
+    // No floor beyond the recessed indoor facade.
+    OBST[1].push([-11,1.05,6.02,9.6]);
+    const g=GRID[1],comp=COMP[1];comp.fill(0);
+    for(let j=0;j<NAV_H;j++)for(let i=0;i<NAV_W;i++){const [x,z]=cellXZ(i,j);g[cellIdx(i,j)]=hitObst(1,x,z,.20)?1:0;}
+    // Flood the largest connected walkable area; never seed from the removed stair.
+    const seen=new Uint8Array(g.length);let largest=[];
+    for(let j=0;j<NAV_H;j++)for(let i=0;i<NAV_W;i++){const n=cellIdx(i,j);if(g[n]||seen[n])continue;const q=[[i,j]],c=[];seen[n]=1;while(q.length){const [u,v]=q.pop();c.push(cellIdx(u,v));for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=u+dx,z=v+dz,k=cellIdx(x,z);if(!isBlocked(1,x,z)&&!seen[k]){seen[k]=1;q.push([x,z]);}}}if(c.length>largest.length)largest=c;}
+    largest.forEach(n=>comp[n]=1);
+    SPOTS[1]=[];for(let j=1;j<NAV_H;j+=4)for(let i=1;i<NAV_W;i+=4){const [x,z]=cellXZ(i,j);if(!reachable(1,x,z))continue;const angs=[0,Math.PI/2,Math.PI/4].filter(t=>[-1,1].every(k=>reachable(1,x+k*.8*Math.cos(t),z+k*.8*Math.sin(t))));if(angs.length)SPOTS[1].push({x,z,angs});}
+    navDirty=false;
+  }
+  function nearWalk(x,z){const p=snapFree(1,x,z);if(!p)return null;const [a,b]=cellXZ(...p);return {f:1,x:a,z:b};}
+  function callBear(id){
+    const a=BY_ID[id];if(!AI[id]||!a)return;
+    if(navDirty)refreshWalkGrid();
+    if(workingId&&workingId!==id){const prev=BY_ID[workingId];if(prev){dropMeet(prev);sendHome(prev);}}
+    workingId=id;dropMeet(a);
+    const door=nearWalk(5.5,8.65);
+    if(!door||!startRoute(a,door,{kind:"work",face:0})){rest(a);AI[id].task={kind:"work",face:0};}
+    for(const [key,b] of Object.entries(tabEls))b.dataset.active=String(key===id);
+  }
+  function releaseBear(id){if(workingId!==id)return;workingId=null;const a=BY_ID[id];if(a){dropMeet(a);sendHome(a);}if(tabEls[id])tabEls[id].dataset.active="false";}
+  window.dalgomCallBear=callBear;window.dalgomReleaseBear=releaseBear;window.dalgomPhotoBusy=v=>{photoBusy=!!v;};
   function startRoute(a, goal, task) {
     const ai = AI[a.id], route = planRoute(a, goal);
     if (!route) return false;
+    if(task.kind==="home"&&route.length)route[route.length-1].y=a.homeY||0;
     ai.route = route; ai.ri = 0; ai.seg = null; ai.state = "walk"; ai.task = task; ai.goal = { f: goal.f, x: goal.x, z: goal.z };
     ai.speaking = false; actors[a.id].speech.visible = false;
     return true;
@@ -1572,7 +1614,7 @@ h1 span { color: var(--honey); }
     // không tìm được đường: đưa về chỗ ngồi ngay
     const g = actors[a.id].group.position;
     if (a.floor !== a.hfloor) setFloor(a, a.hfloor);
-    g.set(a.hx, 0, a.hz); a.x = a.hx; a.z = a.hz; actors[a.id].group.scale.setScalar(1); ai.pop = null; rest(a);
+    g.set(a.hx, a.homeY||0, a.hz); a.x = a.hx; a.z = a.hz; ai.pop = null; rest(a);
   }
   function dropMeet(a) {
     const ai = AI[a.id], pid = ai.partner; ai.partner = null;
@@ -1587,6 +1629,8 @@ h1 span { color: var(--honey); }
     ai.route = []; ai.seg = null;
     if (k === "home") rest(a);
     else if (k === "solo") { ai.state = "idle"; ai.task = { kind: "linger", face: ai.task.face }; ai.timer = rnd(4, 9); }
+    else if(k==="work"){ai.state="idle";ai.task={kind:"work",face:0};ai.timer=1e9;}
+    else if(k==="drink"){ai.state="idle";ai.task={kind:"drink",face:ai.task.face};ai.timer=rnd(5,9);}
     else if (k === "meet") { if (!ai.partner) { sendHome(a); return; } ai.state = "wait"; ai.timer = 45; }
     else rest(a);
   }
@@ -1601,7 +1645,7 @@ h1 span { color: var(--honey); }
     return list.length ? pickOne(list) : null;
   }
   function meetUp(A, B) {
-    const fl = Math.random() < 0.5 ? A.hfloor : B.hfloor, sp = pickSpot(fl, [A, B]);
+    const fl = 1, sp = pickSpot(fl, [A, B]);
     if (!sp) return false;
     const t = pickOne(sp.angs), dx = 0.8 * Math.cos(t), dz = 0.8 * Math.sin(t);
     const okA = startRoute(A, { f: fl, x: sp.x + dx, z: sp.z + dz }, { kind: "meet" });
@@ -1611,7 +1655,7 @@ h1 span { color: var(--honey); }
     return true;
   }
   function soloStroll(A) {
-    const fl = Math.random() < 0.3 ? 3 - A.hfloor : A.hfloor, sp = pickSpot(fl, [A]);
+    const fl = 1, sp = pickSpot(fl, [A]);
     if (!sp) return false;
     return startRoute(A, { f: fl, x: sp.x, z: sp.z }, { kind: "solo", face: Math.random() * Math.PI * 2 });
   }
@@ -1622,12 +1666,12 @@ h1 span { color: var(--honey); }
     if (others.length && Math.random() < 0.65) {
       const nb = others.filter(b => PIPE.some(([x, y]) => (x === A.id && y === b.id) || (y === A.id && x === b.id)));
       meetUp(A, nb.length && Math.random() < 0.6 ? pickOne(nb) : pickOne(others));
-    } else soloStroll(A);
+    } else if(Math.random()<.6){const p=nearWalk(6.3,6.6);if(!p||!startRoute(A,p,{kind:"drink",face:Math.PI/2}))soloStroll(A);}else soloStroll(A);
   }
 
   function stepAI(a, dt) {
     const ai = AI[a.id], act = actors[a.id], g = act.group.position;
-    const stair = onStairs(a, ai), pinned = selected === a.id, calm = !!run || !roam;
+    const stair = onStairs(a, ai), assigned=workingId===a.id, pinned = selected === a.id && !assigned, calm = (!roam || !!run) && !assigned;
     if (!stair) {
       if (pinned && ai.state !== "hold") { dropMeet(a); ai.route = []; ai.state = "hold"; ai.task = { kind: "hold" }; }
       else if (!pinned && ai.state === "hold") sendHome(a);
@@ -1637,7 +1681,8 @@ h1 span { color: var(--honey); }
     if (ai.state === "idle") {
       if (!calm && !pinned) ai.timer -= dt;
       if (ai.task.kind === "rest") turnTo(act, a.hrot || 0, dt, 5);
-      else if (ai.task.kind === "linger") { turnTo(act, ai.task.face, dt, 4); if (ai.timer <= 0) sendHome(a); }
+      else if (ai.task.kind === "linger"||ai.task.kind==="drink") { turnTo(act, ai.task.face, dt, 4); if (ai.timer <= 0) sendHome(a); }
+      else if(ai.task.kind==="work")turnTo(act,0,dt,4);
     } else if (ai.state === "walk") {
       if (ai.pop) {
         const p = ai.pop; p.t += dt;
@@ -1650,7 +1695,7 @@ h1 span { color: var(--honey); }
         else {
           const dx = n.x - g.x, dz = n.z - g.z, d = Math.hypot(dx, dz);
           if (!ai.seg) ai.seg = { y0: g.y, len: Math.max(d, 0.01) };
-          const step = (n.st ? 1.2 : 1.75) * dt;
+          const step = (ai.task.kind==="work"?2.8:1.55) * dt;
           if (d > 0.02) turnTo(act, Math.atan2(dx, dz), dt, 10);
           if (d <= step) { g.x = n.x; g.z = n.z; g.y = n.y || 0; ai.ri++; ai.seg = null; }
           else { g.x += dx / d * step; g.z += dz / d * step; g.y = ai.seg.y0 + ((n.y || 0) - ai.seg.y0) * (1 - d / ai.seg.len); }
@@ -1717,8 +1762,8 @@ h1 span { color: var(--honey); }
     else if (dir.wasRun) { dir.wasRun = false; dir.t = Math.max(dir.t, 5); }
     dir.t -= dt;
     if (dir.t <= 0) {
-      dir.t = rnd(2.5, 7);
-      if (roam && !run && BEARS.filter(a => { const ai = AI[a.id]; return !(ai.state === "idle" && ai.task.kind === "rest"); }).length < 4) startActivity();
+      dir.t = rnd(1.8, 4);
+      if (roam && !run && BEARS.filter(a => { const ai = AI[a.id]; return !(ai.state === "idle" && ai.task.kind === "rest"); }).length < 6) startActivity();
     }
     BEARS.forEach(a => { const ai = AI[a.id]; if (ai.ghost > 0) ai.ghost -= dt; if (ai.pushT > 0) ai.pushT = Math.max(0, ai.pushT - dt * 0.5); stepAI(a, dt); });
     separate(dt);
@@ -1730,10 +1775,17 @@ h1 span { color: var(--honey); }
     const lbl = btn.querySelector(".lbl");
     const paint = () => { btn.setAttribute("aria-pressed", String(roam)); lbl.textContent = roam ? "Đi dạo: bật" : "Đi dạo: tắt"; };
     paint();
-    btn.addEventListener("click", () => { roam = !roam; paint(); if (roam) dir.t = Math.min(dir.t, 1); try { localStorage.setItem("gau3d-roam", roam ? "1" : "0"); } catch (e) {} });
+    btn.addEventListener("click", () => { roam = !roam; paint(); if (roam) dir.t = Math.min(dir.t, 1); try { localStorage.setItem("gau3d-roam-v10", roam ? "1" : "0"); } catch (e) {} });
   })();
   if (location.hash === "#debug") window.__gau = { AGENTS, BEARS, AI, actors, SPOTS, OBST, hitObst, GRID, reachable, planRoute, updateWalkers, setRoam: v => { roam = v; }, get roam() { return roam; }, STAIR_UP, cellOf, isBlocked };
 
+  // Small stylized birds with independently flapping wings.
+  const birds=[];const birdMat=new THREE.MeshStandardMaterial({color:0x685c56,roughness:.9,side:THREE.DoubleSide});
+  const feather=new THREE.BufferGeometry();feather.setAttribute("position",new THREE.Float32BufferAttribute([0,0,0,.68,.03,-.13,.45,0,.31,0,0,0,.45,0,.31,.10,0,.24],3));feather.computeVertexNormals();
+  for(let i=0;i<7;i++){const g=new THREE.Group(),body=new THREE.Mesh(sph(.12,12,8),birdMat);body.scale.set(.7,.75,2);g.add(body);const l=new THREE.Mesh(feather,birdMat),rr=new THREE.Mesh(feather,birdMat);rr.scale.x=-1;l.position.x=.06;rr.position.x=-.06;g.add(l,rr);scene.add(g);birds.push({g,l,r:rr,phase:i*.78});}
+  const cupMat=new THREE.MeshStandardMaterial({color:0xf3dfbe,roughness:.7});const coffeeMat=new THREE.MeshStandardMaterial({color:0x6e3e2a});
+  BEARS.forEach(a=>{const act=actors[a.id],cup=new THREE.Group();mesh(cyl(.13,.10,.26,16),cupMat,0,0,0,cup);mesh(cyl(.115,.115,.015,16),coffeeMat,0,.135,0,cup);cup.visible=false;act.body.add(cup);act.cup=cup;
+    const pad=new THREE.Group();mesh(box(.52,.045,.34),mat(0xdec8ae),0,0,0,pad);mesh(box(.45,.018,.29),mat(0xf5eee4),0,.031,0,pad);pad.visible=false;act.body.add(pad);act.pad=pad;});
   /* ================= PHỐ NGUYỄN HY QUANG (outside) ================= */
   const traffic = [];
   function updateTraffic(dt) {
@@ -1985,13 +2037,16 @@ h1 span { color: var(--honey); }
   const tagEls = {};
   AGENTS.forEach(a => {
     const b = document.createElement("button");
-    b.type = "button"; b.className = "tag";
+    b.type = "button"; b.className = "tag agent-tag";
     b.style.setProperty("--c", TEAMS[a.team].css);
     b.textContent = a.emoji + " " + a.name;
     b.setAttribute("aria-label", a.name + ", " + a.role + ", tầng " + a.hfloor);
     b.addEventListener("click", () => select(a.id, true));
     tagsEl.appendChild(b); tagEls[a.id] = b;
   });
+  const tabEls = {hoa:document.getElementById("v9studio")};
+  const tabNav = document.getElementById("agentTabs");
+  BEARS.filter(a=>a.id!=="hoa").forEach(a=>{const b=document.createElement("button");b.type="button";b.textContent=a.emoji+" "+a.name;const st=document.createElement("small");st.textContent="Sẵn sàng";b.append(st);b.addEventListener("click",()=>{const d=document.getElementById("v9studioDialog");if(d?.open)d.close();select(a.id,false);callBear(a.id);});tabNav.append(b);tabEls[a.id]=b;});
   const PROP_TAGS = [
     [1, "Màn hình xem chung", 10.6, 4.75, 5.3],
     [1, "Quầy bar", 8.45, 1.6, 7.6],
@@ -2667,13 +2722,13 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
   function select(id, focus) {
     if (selected && tagEls[selected]) tagEls[selected].classList.remove("is-selected");
     selected = id;
-    if (!id) { renderIntro(); return; }
+    if (!id) { if(workingId&&!photoBusy)releaseBear(workingId); renderIntro(); return; }
     tagEls[id].classList.add("is-selected");
     const a = BY_ID[id], team = TEAMS[a.team];
     card.classList.remove("is-intro");
     card.style.setProperty("--c", team.css);
     card.classList.toggle("chat", id === "hoa");
-    if (id === "hoa") renderChatCard(a, team);
+    if (id === "hoa") {renderChatCard(a, team);}
     else {
       card.ondragover = card.ondragleave = card.ondrop = null;
       card.innerHTML = `
@@ -2882,9 +2937,16 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     stepRun(dt);
     if (!reduceMotion) updateTraffic(dt);
 
-    // single-floor preview: bears remain at their own desks
+    const inBuilder=!!window.dalgomBuilder?.editing();
+    if(inBuilder&&!builderWas){workingId=null;BEARS.forEach(a=>{const act=actors[a.id];act.group.position.set(a.hx,a.homeY||0,a.hz);a.x=a.hx;a.z=a.hz;act.group.rotation.y=a.hrot;rest(a);act.walk=0;act.talk=0;});}
+    if(!inBuilder&&builderWas)navDirty=true;builderWas=inBuilder;
+    if(!inBuilder){if(navDirty)refreshWalkGrid();if(!reduceMotion)updateWalkers(dt);}
+    if(!reduceMotion)birds.forEach((b,i)=>{const p=time*.14+b.phase;b.g.position.set(Math.cos(p)*(19+i*.7),7.5+i*.65+Math.sin(p*2)*.65,Math.sin(p)*(14+i*.45));b.g.rotation.y=Math.atan2(-Math.sin(p)*(19+i*.7),Math.cos(p)*(14+i*.45));const flap=Math.sin(time*8+b.phase)*.8;b.l.rotation.z=flap;b.r.rotation.z=-flap;});
+    navTick+=dt;if(navTick>.5){navTick=0;for(const a of BEARS){const ai=AI[a.id],b=tabEls[a.id];if(!b)continue;const k=ai.task.kind, label=workingId===a.id?(ai.state==="walk"?"Đang ra cửa":a.id==="hoa"&&photoBusy?"Đang chỉnh ảnh":"Đang làm việc"):ai.state==="chat"?"Trò chuyện":k==="drink"?"Uống nước":ai.state==="walk"?"Đi dạo":"Sẵn sàng";b.dataset.state=workingId===a.id?"work":"";const sm=b.querySelector("small");if(sm)sm.textContent=label;}}
+    // Walk, chat, sip and work animations
     AGENTS.forEach(a => {
       const act = actors[a.id];
+      const ai=AI[a.id], working=!!ai&&ai.task.kind==="work"&&ai.state==="idle", drinking=!!ai&&ai.task.kind==="drink"&&ai.state==="idle";
       const wk = act.walk || 0, tk = act.talk || 0;
       const idle = reduceMotion ? 0 : Math.sin(time * 1.6 + act.phase) * 0.03;
       if (act.jump > 0) act.jump = Math.max(0, act.jump - dt * 1.8);
@@ -2898,12 +2960,14 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
       }
       if (act.footL) {
         const sg = Math.sin(act.gait);
-        act.footL.position.z = .47; act.footL.position.y = .08;
-        act.footR.position.z = .47; act.footR.position.y = .08;
+        act.footL.position.z = .47+sg*.22*wk; act.footL.position.y = .08+Math.max(0,sg)*.12*wk;
+        act.footR.position.z = .47-sg*.22*wk; act.footR.position.y = .08+Math.max(0,-sg)*.12*wk;
         act.armL.position.z = .38; act.armR.position.z = .38;
         act.body.rotation.x = 0.06 * wk; act.body.rotation.z = sg * 0.04 * wk;
       }
-      const targetOp = act.active ? 0.6 + Math.sin(time * 5) * 0.3 : (selected === a.id ? 0.45 : 0);
+      if(act.cup){act.cup.visible=drinking;const sip=(1+Math.sin(time*2.8+act.phase))*.5;act.cup.position.set(.40-.15*sip,1.02+.45*sip,.55);if(drinking){act.armR.position.y=1.02+.35*sip;act.armR.position.z=.50;act.head.rotation.x=-.10*sip;}else act.head.rotation.x=working?.12:0;}
+      if(act.pad){act.pad.visible=working;act.pad.position.set(0,1.04,.62);act.pad.rotation.x=.30;if(working){act.armL.position.set(-.32,1.05,.62);act.armR.position.set(.32,1.08+.09*Math.sin(time*(photoBusy?12:5)),.62+.10*Math.cos(time*7));act.head.rotation.y=.12*Math.sin(time*2);}else{act.armL.position.x=-.56;act.armR.position.x=.56;}}
+      const targetOp = (act.active||working) ? 0.6 + Math.sin(time * 5) * 0.3 : (selected === a.id ? 0.45 : 0);
       act.ring.material.opacity += (targetOp - act.ring.material.opacity) * 0.15;
     });
 
@@ -2930,7 +2994,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     const posLimit=(v)=>v.map((n,i)=>clamp7(n,i===1?-12:-70,i===1?35:70));
     const scaleLimit=n=>clamp7(n,.025,15);
     function snapshot(){return {version:7,objects:editItems.map(e=>({id:e.id,kind:e.kind,added:e.added,visible:e.obj.visible,pos:e.obj.position.toArray(),rot:e.obj.rotation.y,scale:e.obj.scale.toArray(),color:e.color||null,finish:e.finish||null,opacity:e.opacity??null,cloneOf:e.cloneOf||null,category:cat(e),label:e.label}))};}
-    function syncAgent(e){if(!e.agentId)return;const a=BY_ID[e.agentId];a.x=a.hx=e.obj.position.x;a.z=a.hz=e.obj.position.z;a.rot=a.hrot=e.obj.rotation.y;refreshLines();}
+    function syncAgent(e){if(!e.agentId)return;const a=BY_ID[e.agentId];a.x=a.hx=e.obj.position.x;a.z=a.hz=e.obj.position.z;a.homeY=e.obj.position.y;a.rot=a.hrot=e.obj.rotation.y;navDirty=true;refreshLines();}
     function refreshMaterial(e){if(e.agentId)return;e.obj.traverse(o=>{if(!o.isMesh||!o.material)return;if(!o.userData.v7OriginalMat)o.userData.v7OriginalMat=o.material;const original=o.userData.v7OriginalMat;
       function convert(m){let n=m.clone();if(e.finish&&e.finish!=='original'){const color=m.color?m.color.clone():new THREE.Color(0xe6d8c4);if(e.finish==='glass')n=new THREE.MeshStandardMaterial({color:0xb4d7df,transparent:true,opacity:.25,roughness:.08,metalness:.06,side:THREE.DoubleSide,depthWrite:false});else if(e.finish==='mirror')n=new THREE.MeshStandardMaterial({color:0xc4cdd3,metalness:.88,roughness:.12,side:THREE.DoubleSide});else if(e.finish==='metal')n=new THREE.MeshStandardMaterial({color:0x9a9fa7,metalness:.75,roughness:.28,side:THREE.DoubleSide});else if(e.finish==='wood')n=new THREE.MeshStandardMaterial({color:0xb18054,map:woodTex,roughness:.73,side:THREE.DoubleSide});else n=new THREE.MeshStandardMaterial({color,roughness:.95,side:THREE.DoubleSide});}
       if(e.color&&n.color)n.color.set(e.color);if(e.opacity!=null&&(e.kind!=='glass'||m.transparent||o.userData.glassPane||e.finish==='glass')){n.opacity=e.opacity;n.transparent=e.opacity<1;n.depthWrite=e.opacity>=1;n.side=THREE.DoubleSide;}n.needsUpdate=true;return n;}
@@ -3038,4 +3102,4 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     ]).then(() => texDrawers.forEach(fn => fn())).catch(() => {});
   }
 })();
-</script><dialog id="v9studioDialog" aria-labelledby="v9studioTitle"><div class="v9modalhead"><span id="v9studioTitle">🎨 Gấu Họa · Chỉnh ảnh Feed</span><button type="button" class="v9modalclose" id="v9studioClose" aria-label="Đóng studio và quay lại đảo" autofocus>✕ Đóng</button></div><iframe id="v9studioFrame" title="Gấu Họa Photo Studio" loading="eager"></iframe></dialog><script id="v9-popup-script">(()=>{const trigger=document.getElementById('v9studio'),dialog=document.getElementById('v9studioDialog'),frame=document.getElementById('v9studioFrame'),close=document.getElementById('v9studioClose');let loaded=false;function open(e){if(e)e.preventDefault();if(!dialog.open){dialog.showModal();if(!loaded){frame.src='/studio?embed=1';loaded=true}close.focus()}}trigger.addEventListener('click',open);close.addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{trigger.focus({preventScroll:true})});frame.addEventListener('load',()=>{try{const d=frame.contentDocument;if(!d||!d.querySelector('#form'))return;const st=d.createElement('style');st.textContent='nav.nav{display:none!important}main{padding-bottom:24px!important}header>a[href="/"]{display:none!important}';d.head.appendChild(st);d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();dialog.close()}})}catch(e){}});window.dalgomOpenPhotoStudio=open})();</script></body></html>
+</script><dialog id="v9studioDialog" aria-labelledby="v9studioTitle"><div class="v9modalhead"><span id="v9studioTitle">🎨 Gấu Họa · Chỉnh ảnh Feed</span><button type="button" class="v9modalclose" id="v9studioClose" aria-label="Đóng studio và quay lại đảo" autofocus>✕ Đóng</button></div><iframe id="v9studioFrame" title="Gấu Họa Photo Studio" loading="eager"></iframe></dialog><script id="v9-popup-script">(()=>{const trigger=document.getElementById('v9studio'),dialog=document.getElementById('v9studioDialog'),frame=document.getElementById('v9studioFrame'),close=document.getElementById('v9studioClose');let loaded=false;function open(e){if(e)e.preventDefault();if(!dialog.open){window.dalgomCallBear?.("hoa");dialog.show();if(!loaded){frame.src='/studio?embed=1';loaded=true}close.focus()}}trigger.addEventListener('click',open);close.addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{window.dalgomPhotoBusy?.(false);window.dalgomReleaseBear?.('hoa');trigger.focus({preventScroll:true})});frame.addEventListener('load',()=>{try{const d=frame.contentDocument;if(!d||!d.querySelector('#form'))return;const st=d.createElement('style');st.textContent='nav.nav{display:none!important}main{padding-bottom:24px!important}header>a[href="/"]{display:none!important}';d.head.appendChild(st);const status=d.getElementById('message');if(status){const sync=()=>window.dalgomPhotoBusy?.(status.textContent.includes('đang xử lý'));new MutationObserver(sync).observe(status,{childList:true,subtree:true,characterData:true});}d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();dialog.close()}})}catch(e){}});window.dalgomOpenPhotoStudio=open})();</script></body></html>
