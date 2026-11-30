@@ -1473,7 +1473,7 @@ h1 span { color: var(--honey); }
     const pts = cells.map(([i, j]) => { const [x, z] = cellXZ(i, j); return { x, z }; });
     const sm = [pts[0]]; let a = 0;
     while (a < pts.length - 1) { let b = pts.length - 1; while (b > a + 1 && !lineClear(f, pts[a], pts[b])) b--; sm.push(pts[b]); a = b; }
-    const out = sm.slice(1).map(p => ({ x: p.x, z: p.z, y: 0 }));
+    const out = sm.slice(Math.hypot(sm[0].x-from.x,sm[0].z-from.z)>.12?0:1).map(p => ({ x: p.x, z: p.z, y: 0 }));
     if (!out.length || Math.hypot(out[out.length - 1].x - to.x, out[out.length - 1].z - to.z) > 0.05) out.push({ x: to.x, z: to.z, y: 0 });
     return out;
   }
@@ -1597,7 +1597,7 @@ h1 span { color: var(--honey); }
     for(const [key,b] of Object.entries(tabEls))b.dataset.active=String(key===id);
   }
   function releaseBear(id){if(workingId!==id)return;workingId=null;const a=BY_ID[id];if(a){dropMeet(a);sendHome(a);}if(tabEls[id])tabEls[id].dataset.active="false";}
-  window.dalgomCallBear=callBear;window.dalgomReleaseBear=releaseBear;window.dalgomPhotoBusy=v=>{photoBusy=!!v;};
+  window.dalgomCallBear=id=>{if(selected)select(null);callBear(id);};window.dalgomReleaseBear=releaseBear;window.dalgomPhotoBusy=v=>{photoBusy=!!v;if(!photoBusy&&!document.getElementById("v9studioDialog")?.open&&workingId==="hoa")releaseBear("hoa");};
   function startRoute(a, goal, task) {
     const ai = AI[a.id], route = planRoute(a, goal);
     if (!route) return false;
@@ -2940,7 +2940,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     const inBuilder=!!window.dalgomBuilder?.editing();
     if(inBuilder&&!builderWas){workingId=null;BEARS.forEach(a=>{const act=actors[a.id];act.group.position.set(a.hx,a.homeY||0,a.hz);a.x=a.hx;a.z=a.hz;act.group.rotation.y=a.hrot;rest(a);act.walk=0;act.talk=0;});}
     if(!inBuilder&&builderWas)navDirty=true;builderWas=inBuilder;
-    if(!inBuilder){if(navDirty)refreshWalkGrid();if(!reduceMotion)updateWalkers(dt);}
+    if(!inBuilder){if(navDirty)refreshWalkGrid();if(!reduceMotion||workingId)updateWalkers(dt);}
     if(!reduceMotion)birds.forEach((b,i)=>{const p=time*.14+b.phase;b.g.position.set(Math.cos(p)*(19+i*.7),7.5+i*.65+Math.sin(p*2)*.65,Math.sin(p)*(14+i*.45));b.g.rotation.y=Math.atan2(-Math.sin(p)*(19+i*.7),Math.cos(p)*(14+i*.45));const flap=Math.sin(time*8+b.phase)*.8;b.l.rotation.z=flap;b.r.rotation.z=-flap;});
     navTick+=dt;if(navTick>.5){navTick=0;for(const a of BEARS){const ai=AI[a.id],b=tabEls[a.id];if(!b)continue;const k=ai.task.kind, label=workingId===a.id?(ai.state==="walk"?"Đang ra cửa":a.id==="hoa"&&photoBusy?"Đang chỉnh ảnh":"Đang làm việc"):ai.state==="chat"?"Trò chuyện":k==="drink"?"Uống nước":ai.state==="walk"?"Đi dạo":"Sẵn sàng";b.dataset.state=workingId===a.id?"work":"";const sm=b.querySelector("small");if(sm)sm.textContent=label;}}
     // Walk, chat, sip and work animations
@@ -3102,4 +3102,4 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     ]).then(() => texDrawers.forEach(fn => fn())).catch(() => {});
   }
 })();
-</script><dialog id="v9studioDialog" aria-labelledby="v9studioTitle"><div class="v9modalhead"><span id="v9studioTitle">🎨 Gấu Họa · Chỉnh ảnh Feed</span><button type="button" class="v9modalclose" id="v9studioClose" aria-label="Đóng studio và quay lại đảo" autofocus>✕ Đóng</button></div><iframe id="v9studioFrame" title="Gấu Họa Photo Studio" loading="eager"></iframe></dialog><script id="v9-popup-script">(()=>{const trigger=document.getElementById('v9studio'),dialog=document.getElementById('v9studioDialog'),frame=document.getElementById('v9studioFrame'),close=document.getElementById('v9studioClose');let loaded=false;function open(e){if(e)e.preventDefault();if(!dialog.open){window.dalgomCallBear?.("hoa");dialog.show();if(!loaded){frame.src='/studio?embed=1';loaded=true}close.focus()}}trigger.addEventListener('click',open);close.addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{window.dalgomPhotoBusy?.(false);window.dalgomReleaseBear?.('hoa');trigger.focus({preventScroll:true})});frame.addEventListener('load',()=>{try{const d=frame.contentDocument;if(!d||!d.querySelector('#form'))return;const st=d.createElement('style');st.textContent='nav.nav{display:none!important}main{padding-bottom:24px!important}header>a[href="/"]{display:none!important}';d.head.appendChild(st);const status=d.getElementById('message');if(status){const sync=()=>window.dalgomPhotoBusy?.(status.textContent.includes('đang xử lý'));new MutationObserver(sync).observe(status,{childList:true,subtree:true,characterData:true});}d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();dialog.close()}})}catch(e){}});window.dalgomOpenPhotoStudio=open})();</script></body></html>
+</script><dialog id="v9studioDialog" aria-labelledby="v9studioTitle"><div class="v9modalhead"><span id="v9studioTitle">🎨 Gấu Họa · Chỉnh ảnh Feed</span><button type="button" class="v9modalclose" id="v9studioClose" aria-label="Đóng studio và quay lại đảo" autofocus>✕ Đóng</button></div><iframe id="v9studioFrame" title="Gấu Họa Photo Studio" loading="eager"></iframe></dialog><script id="v9-popup-script">(()=>{const trigger=document.getElementById('v9studio'),dialog=document.getElementById('v9studioDialog'),frame=document.getElementById('v9studioFrame'),close=document.getElementById('v9studioClose');let loaded=false;function open(e){if(e)e.preventDefault();if(!dialog.open){window.dalgomCallBear?.("hoa");dialog.show();if(!loaded){frame.src='/studio?embed=1';loaded=true}close.focus()}}trigger.addEventListener('click',open);close.addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{const busy=frame.contentDocument?.getElementById('message')?.textContent.includes('đang xử lý');if(!busy)window.dalgomReleaseBear?.('hoa');trigger.focus({preventScroll:true})});frame.addEventListener('load',()=>{try{const d=frame.contentDocument;if(!d||!d.querySelector('#form'))return;const st=d.createElement('style');st.textContent='nav.nav{display:none!important}main{padding-bottom:24px!important}header>a[href="/"]{display:none!important}';d.head.appendChild(st);const status=d.getElementById('message');if(status){const sync=()=>window.dalgomPhotoBusy?.(status.textContent.includes('đang xử lý'));new MutationObserver(sync).observe(status,{childList:true,subtree:true,characterData:true});}d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();dialog.close()}})}catch(e){}});window.dalgomOpenPhotoStudio=open})();</script></body></html>
