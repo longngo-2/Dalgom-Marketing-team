@@ -349,6 +349,8 @@ h1 span { color: var(--honey); }
 @media(max-width:760px){#agentTabs{left:8px;right:8px;top:auto;bottom:max(145px,env(safe-area-inset-bottom));width:auto;max-height:unset;flex-direction:row;gap:6px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity}#agentTabs .tab-heading{display:none}#agentTabs button{min-width:110px;scroll-snap-align:start;padding:7px 9px}#v9studioDialog{inset:auto 6px 6px!important;width:calc(100vw - 12px)!important;height:min(67dvh,700px)!important;margin:0!important}}
 
 #insight-pane{gap:10px}#insight-pane textarea,#insight-pane select{background:#fff;color:#543b32;border:1px solid #cdb59d;border-radius:8px;padding:8px;width:100%;font:inherit;box-sizing:border-box}#insight-pane textarea{resize:vertical}#insight-pane .blk{background:#fffaf3;border-color:#dcc6af}#insight-pane .blk-t{color:#962e40}#insight-pane .blk label,#insight-pane .fine{color:#795f52}#insight-pane .chip-flow{background:#962e40;color:#fff;border:0;padding:9px;white-space:normal}#insight-pane a{color:#962e40}#insight-pane p{margin:3px 0}
+
+#insight-alert{position:absolute;top:0;left:0;z-index:20;pointer-events:auto;width:29px;height:29px;border:2px solid white;border-radius:50%;background:#b32236;color:white;font:900 21px/1 system-ui;box-shadow:0 2px 7px #55322675;cursor:pointer}#insight-alert[data-busy="true"]{background:#ba7117}#agentTabs button[data-notice="true"]::before{content:"!";float:right;border-radius:50%;width:17px;height:17px;line-height:17px;text-align:center;background:#b32236;color:#fff}#in-live-chat{max-height:42vh;overflow:auto;display:grid;gap:8px}#insight-pane .insight-msg{padding:9px;border-radius:9px;background:#f2e7d9;color:#543b32;white-space:pre-wrap;overflow-wrap:anywhere}#insight-pane .mine{background:#e9d0b7;margin-left:12%}#insight-pane .insight-source{display:block;font-size:12px;margin:5px 0;overflow-wrap:anywhere;white-space:normal}#insight-pane .insight-entry{border-top:1px solid #dcc6af;padding:9px 0}#insight-pane .insight-entry small{display:block;color:#962e40;font-weight:600}#insight-pane .insight-quick{display:flex;flex-wrap:wrap;gap:5px}#insight-pane .insight-quick button{border:1px solid #cfb299;border-radius:8px;background:#fff;color:#543b32;padding:6px;cursor:pointer}#insight-pane #in-send{width:100%}#insight-pane #in-send:disabled{opacity:.5}
 </style></head><body><div id="app"><nav id="agentTabs" aria-label="Gọi đội Gấu làm việc"><span class="tab-heading">ĐỘI MARKETING</span><button type="button" id="v9studio" aria-haspopup="dialog" aria-controls="v9studioDialog">🎨 Gấu Họa<small>Chỉnh ảnh Feed</small></button></nav>
   <canvas id="scene" aria-label="Mô hình đảo bay một tầng Dalgom Coffee"></canvas>
   <div id="tags"></div>
@@ -2140,6 +2142,7 @@ h1 span { color: var(--honey); }
       wp.set(a.x, floorY(a.floor) + act.group.position.y + (a.human ? 2.75 : 1.65) + act.body.position.y, a.z);
       placeEl(tagEls[a.id], wp, w, h, shown(a.floor));
     });
+    if(!insightAlert.hidden){const act=actors.insight;act.group.updateWorldMatrix(true,false);wp.set(0,2.7+act.body.position.y,0);act.group.localToWorld(wp);placeEl(insightAlert,wp,w,h,shown(BY_ID.insight.floor)&&!document.body.classList.contains("builder-on"));}
     PROP_TAGS.forEach(p => { wp.copy(p.pos); wp.y += floorY(p.floor); placeEl(p.el, wp, w, h, view !== "all" && shown(p.floor)); });
     FLOOR_TAGS.forEach(p => { wp.copy(p.pos); wp.y += floorY(p.floor); placeEl(p.el, wp, w, h, shown(p.floor)); });
   }
@@ -2248,52 +2251,89 @@ h1 span { color: var(--honey); }
       "7. Kết luận: nên làm ngay / cần thử / chưa nên làm. Danh sách nguồn, ngày kiểm tra, dữ liệu còn thiếu và câu hỏi cần chủ quán xác nhận."
     ].join("\n\n");
   }
-  function renderInsightCard(a,team){
-    card.ondragover=card.ondragleave=card.ondrop=null;
-    let d=insightRead();
-    card.innerHTML=`
-      <div class="ch-head"><div><p class="card-kicker">DALGOM · MARKET LAB</p><h2 class="card-name">🔎 Gấu Insight</h2><p class="card-role">Thị trường cà phê & đồ uống Hà Nội</p></div><div class="ch-hbtns"><button class="card-close ch-wide" type="button" title="Mở rộng">⤢</button><button class="card-close" type="button" aria-label="Đóng">×</button></div></div>
-      <div class="ch-pane" id="insight-pane">
-        <div class="blk"><div class="blk-t">Nghiên cứu thị trường</div><p class="fine">Tìm kiếm thực tế bằng ChatGPT Plus; Dalgom lưu brief và báo cáo. Không gọi API trả phí.</p>
-          <label>Chủ đề<select id="in-topic"></select></label>
-          <label>Địa bàn<textarea id="in-scope" rows="2" maxlength="500"></textarea></label>
-          <label>Khoảng thời gian<select id="in-period"><option value="7">7 ngày</option><option value="30">30 ngày</option><option value="90">90 ngày</option></select></label>
-          <label>Đối thủ quan tâm<textarea id="in-competitors" rows="3" maxlength="1500"></textarea></label>
-          <label>Menu / giá / dữ liệu của Dalgom (nếu có)<textarea id="in-menu" rows="3" maxlength="8000" placeholder="Món hiện có, giá, cost, số bán..."></textarea></label>
-          <label>Câu hỏi hoặc mục tiêu bổ sung<textarea id="in-goal" rows="3" maxlength="3000" placeholder="Ví dụ: mùa đông nên promote món nào?"></textarea></label>
-          <button type="button" class="chip-flow" id="in-prepare">Tạo yêu cầu nghiên cứu</button>
-          <textarea id="in-prompt" rows="8" readonly aria-label="Prompt nghiên cứu"></textarea>
-          <button type="button" class="chip-flow" id="in-open">Sao chép & mở ChatGPT</button>
-          <button type="button" class="chip-flow" id="in-copy">Chỉ sao chép yêu cầu</button>
-          <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Mở ChatGPT thủ công</a>
-        </div>
-        <div class="blk"><div class="blk-t">Báo cáo đã nghiên cứu</div><p class="fine">Dán kết quả có nguồn từ ChatGPT vào đây. Báo cáo lưu trên thiết bị, không tự đồng bộ.</p>
-          <textarea id="in-report" rows="10" maxlength="150000" placeholder="Chưa có báo cáo. Dán kết quả nghiên cứu thực tế..."></textarea>
-          <button type="button" class="chip-flow" id="in-save">Lưu báo cáo</button>
-          <button type="button" class="chip-flow" id="in-download">Tải báo cáo Markdown</button>
-          <button type="button" class="chip-flow" id="in-brief">Sao chép yêu cầu chuyển báo cáo thành brief poster</button>
-          <p id="in-state" role="status" class="fine"></p>
-        </div>
-      </div>`;
-    const el=id=>document.getElementById(id),status=t=>{el("in-state").textContent=t};
-    const fields=["topic","scope","period","competitors","menu","goal","report"];
-    for(const [id,label] of INSIGHT_TOPICS)el("in-topic").add(new Option(label,id));
-    fields.forEach(k=>el("in-"+k).value=d[k]||"");
-    const read=()=>Object.fromEntries(fields.map(k=>[k,el("in-"+k).value]));
-    function save(){d={...read(),updated:new Date().toISOString()};try{localStorage.setItem(INSIGHT_KEY,JSON.stringify(d));status("Đã lưu trên thiết bị · "+new Date().toLocaleTimeString("vi-VN"));return true}catch(e){status("Không thể lưu trên thiết bị. Tải báo cáo để giữ dữ liệu.");return false}}
-    function prepare(){save();const p=insightPrompt(read());el("in-prompt").value=p;return p}
-    async function copy(p){try{await navigator.clipboard.writeText(p);status("Đã sao chép. Dán vào ChatGPT để thực hiện nghiên cứu.");return true}catch(e){el("in-prompt").value=p;el("in-prompt").focus();el("in-prompt").select();status("Trình duyệt chặn clipboard. Hãy sao chép phần văn bản được chọn.");return false}}
-    fields.forEach(k=>el("in-"+k).addEventListener("change",()=>{save();el("in-prompt").value=insightPrompt(read())}));
-    el("in-prompt").value=insightPrompt(d);
-    el("in-prepare").onclick=()=>{prepare();status("Yêu cầu đã sẵn sàng. Chưa chạy nghiên cứu web.")};
-    el("in-copy").onclick=()=>copy(prepare());
-    el("in-open").onclick=()=>{const p=prepare();copy(p);window.open("https://chatgpt.com/","_blank","noopener,noreferrer")};
-    el("in-save").onclick=save;
-    el("in-download").onclick=()=>{const data=read();if(!data.report.trim()){status("Chưa có báo cáo để tải.");return}save();const u=URL.createObjectURL(new Blob([data.report],{type:"text/markdown;charset=utf-8"}));const link=document.createElement("a");link.href=u;link.download="Dalgom-Insight-"+new Date().toISOString().slice(0,10)+".md";link.click();setTimeout(()=>URL.revokeObjectURL(u),1500)};
-    el("in-brief").onclick=()=>{const data=read();if(!data.report.trim()){status("Cần có báo cáo nghiên cứu trước.");return}save();copy("Bạn là Gấu Họa. Dựa trên báo cáo Gấu Insight bên dưới, đề xuất 3 brief poster độc lập, ưu tiên món theo mùa. Giữ đúng thương hiệu Dalgom, không tự bịa giá, không sao chép đối thủ. Giữ nguồn dẫn và đánh dấu dữ liệu chưa xác minh.\n\n"+data.report)};
-    card.querySelector(".ch-wide").onclick=()=>card.classList.toggle("wide");
-    bindCardCommon();
+  // Insight notification is attached to the bear's world position, not a fixed toolbar.
+  const insightAlert=document.createElement("button");
+  insightAlert.id="insight-alert";insightAlert.type="button";insightAlert.textContent="!";insightAlert.setAttribute("aria-label","Gấu Insight có thông báo");insightAlert.hidden=true;
+  tagsEl.appendChild(insightAlert);
+  insightAlert.onclick=()=>{select("insight",false);callBear("insight")};
+  let insightFeed={items:[],updated:null,errors:[],running:false},insightBusy=false,insightCalled=false,insightFetchBusy=false,insightCsrf=null,insightTimer=0,insightError="";
+  let insightSeen=new Set();let insightMessages=[];
+  try{insightSeen=new Set(JSON.parse(localStorage.getItem("dalgom-insight-seen-v2")||"[]"));insightMessages=JSON.parse(localStorage.getItem("dalgom-insight-chat-v2")||"[]");if(!Array.isArray(insightMessages))insightMessages=[]}catch{}
+  const insightUnread=()=>insightFeed.items.filter(x=>!insightSeen.has(x.id));
+  function insightNotify(){
+    const n=insightUnread().length;insightAlert.hidden=!(n||insightBusy||insightCalled);
+    insightAlert.title=insightBusy?"Đang tra cứu":n?n+" tín hiệu mới":"Gấu Insight đang được gọi";
+    insightAlert.dataset.busy=String(insightBusy);
+    if(tabEls.insight){tabEls.insight.dataset.notice=String(!!n);tabEls.insight.title=n?n+" tín hiệu chưa đọc":"Gấu Insight"}
   }
+  function insightReadAll(){insightFeed.items.forEach(x=>insightSeen.add(x.id));try{localStorage.setItem("dalgom-insight-seen-v2",JSON.stringify([...insightSeen].slice(-800)))}catch{}insightNotify();insightPaint()}
+  function insightSaveMessages(){try{localStorage.setItem("dalgom-insight-chat-v2",JSON.stringify(insightMessages.slice(-30)))}catch{}}
+  async function insightRefresh(){
+    if(insightFetchBusy)return;insightFetchBusy=true;
+    try{const res=await fetch("/api/insight/feed",{cache:"no-store"});if(!res.ok)throw Error("Không tải được nguồn. Kiểm tra đăng nhập và kết nối.");const d=await res.json();if(!Array.isArray(d.items))throw Error("Dữ liệu không hợp lệ.");insightFeed=d;insightError="";insightNotify();insightPaint()}
+    catch(e){insightError=e.message;insightPaint()}
+    finally{insightFetchBusy=false;clearTimeout(insightTimer);insightTimer=setTimeout(insightRefresh,insightFeed.running?5000:60000)}
+  }
+  function insightRefs(parent,refs){
+    for(const x of refs||[]){const a=document.createElement("a");try{const u=new URL(x.url);if(u.protocol!=="https:")continue;a.href=u.href}catch{continue}a.target="_blank";a.rel="noopener noreferrer";a.textContent=x.title+" — "+x.source+" · "+new Date(x.published).toLocaleDateString("vi-VN");a.className="insight-source";parent.append(a)}
+  }
+  function insightPaint(){
+    const feed=document.getElementById("in-live-feed"),state=document.getElementById("in-live-state"),chat=document.getElementById("in-live-chat"),region=document.getElementById("in-region");
+    if(!feed||!state||!chat||!region)return;
+    const unread=insightUnread().length;
+    state.textContent=insightError||((insightFeed.running?"Đang quét nguồn… ":"")+(insightFeed.updated?"Cập nhật: "+new Date(insightFeed.updated).toLocaleString("vi-VN"):"Chưa có lần quét thành công")+(insightFeed.errors?.length?" · Một số vùng chưa lấy được nguồn.":"")+" · "+unread+" tin chưa đọc");
+    feed.replaceChildren();
+    const rows=insightFeed.items.filter(x=>region.value==="all"||x.region===region.value);
+    if(!rows.length){const p=document.createElement("p");p.textContent=insightFeed.running?"Đợi nguồn tin tải…":"Chưa có tiêu đề phù hợp trong vùng này.";feed.append(p)}
+    for(const x of rows.slice(0,40)){
+      const e=document.createElement("article");e.className="insight-entry";
+      const meta=document.createElement("small");meta.textContent=x.region_label+" · "+(insightSeen.has(x.id)?"Đã đọc":"MỚI · Chưa kiểm chứng");e.append(meta);
+      insightRefs(e,[x]);
+      const b=document.createElement("button");b.type="button";b.textContent="Đọc & hỏi về món/tin này";b.className="chip-flow";b.onclick=()=>{insightSeen.add(x.id);try{localStorage.setItem("dalgom-insight-seen-v2",JSON.stringify([...insightSeen].slice(-800)))}catch{}insightNotify();insightAsk(x.title,x.region)};
+      e.append(b);feed.append(e)
+    }
+    chat.replaceChildren();
+    if(!insightMessages.length){const p=document.createElement("p");p.textContent="Chào bạn! Hỏi tôi về cà phê sữa ngô, matcha, bánh ngọt, xu hướng theo vùng hoặc món nên thử. Tôi tra tiêu đề nguồn mới và đưa gợi ý R&D theo quy tắc.";chat.append(p)}
+    for(const m of insightMessages.slice(-20)){const e=document.createElement("div");e.className="insight-msg "+(m.role==="user"?"mine":"");const p=document.createElement("p");p.textContent=m.text;e.append(p);insightRefs(e,m.refs);chat.append(e)}
+    const btn=document.getElementById("in-send");if(btn)btn.disabled=insightBusy;
+  }
+  async function insightAsk(q,region="all"){
+    if(insightBusy||!q.trim())return;insightBusy=true;insightCalled=true;insightNotify();
+    insightMessages.push({role:"user",text:q});insightPaint();callBear("insight");
+    try{
+      if(!insightCsrf){const res=await fetch("/api/status");if(!res.ok)throw Error("Phiên đăng nhập hết hạn.");insightCsrf=(await res.json()).csrf}
+      const res=await fetch("/api/insight/ask",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":insightCsrf||""},body:JSON.stringify({question:q.slice(0,1000),region})});const d=await res.json();if(!res.ok)throw Error(d.error||"Không tra cứu được.");
+      insightMessages.push({role:"bear",text:d.answer+(d.running?"\n\nNguồn đang cập nhật, có thể hỏi lại sau.":""),refs:d.refs||[]});
+    }catch(e){insightMessages.push({role:"bear",text:"Chưa thực hiện được: "+e.message})}
+    finally{insightBusy=false;insightSaveMessages();insightNotify();insightPaint();const chat=document.getElementById("in-live-chat");if(chat)chat.scrollTop=chat.scrollHeight}
+  }
+  function renderInsightCard(a,team){
+    card.ondragover=card.ondragleave=card.ondrop=null;insightCalled=true;insightNotify();
+    card.innerHTML=`
+      <div class="ch-head"><div><p class="card-kicker">DALGOM · MARKET RADAR</p><h2 class="card-name">🔎 Gấu Insight</h2><p class="card-role">Hà Nội trước · Châu Á & thế giới</p></div><div class="ch-hbtns"><button class="card-close ch-wide" type="button" title="Mở rộng">⤢</button><button class="card-close" type="button" aria-label="Đóng">×</button></div></div>
+      <div class="ch-pane" id="insight-pane">
+        <div class="blk"><div class="blk-t">Hỏi Gấu ngay tại Dalgom</div><p class="fine">Tra cứu RSS công khai và phân tích theo quy tắc, không gọi ChatGPT/API. Công thức là đề xuất thử nghiệm, không phải công thức gốc đã xác minh.</p>
+          <label>Khu vực<select id="in-region"><option value="all">Tất cả · ưu tiên Hà Nội</option><option value="hn">Hà Nội</option><option value="kr">Hàn Quốc</option><option value="cn">Trung Quốc</option><option value="tw">Đài Loan</option><option value="sea">Đông Nam Á</option><option value="world">Thế giới</option></select></label>
+          <div id="in-live-chat" role="log" aria-live="polite"></div>
+          <form id="in-live-form"><textarea id="in-question" rows="2" maxlength="1000" placeholder="Ví dụ: Cà phê sữa ngô có hợp Hà Nội không?" required></textarea><button class="chip-flow" type="submit" id="in-send">Gửi Gấu Insight</button></form>
+          <div class="insight-quick"><button type="button" data-q="Cà phê sữa ngô: ưu nhược điểm và công thức thử">Cà phê sữa ngô</button><button type="button" data-q="Matcha nào đáng thử?">Matcha</button><button type="button" data-q="Bánh ngọt theo mùa">Bánh ngọt</button><button type="button" data-q="Xu hướng mới tại Hà Nội">Hà Nội</button></div>
+        </div>
+        <div class="blk"><div class="blk-t">Radar phát hiện mới</div><p class="fine">Tiêu đề nguồn gần 30 ngày, giữ nguyên ngôn ngữ gốc. Vùng là bộ lọc tìm kiếm, không xác nhận xuất xứ. Quét lại mỗi 30 phút khi web hoạt động.</p><p id="in-live-state" role="status"></p><div class="insight-quick"><button id="in-refresh" type="button">Kiểm tra tin</button><button id="in-mark" type="button">Đánh dấu đã đọc tất cả</button></div><div id="in-live-feed"></div></div>
+        <details class="blk"><summary>Lưu báo cáo & brief poster</summary><textarea id="in-report" rows="8" maxlength="150000" placeholder="Ghi chú nghiên cứu, link poster, công thức và dữ liệu thử món..."></textarea><button id="in-save" class="chip-flow" type="button">Lưu ghi chú</button><button id="in-download" class="chip-flow" type="button">Tải báo cáo</button><p id="in-state" role="status"></p></details>
+      </div>`;
+    const el=id=>document.getElementById(id);
+    el("in-region").onchange=insightPaint;
+    el("in-live-form").onsubmit=e=>{e.preventDefault();const q=el("in-question").value;el("in-question").value="";insightAsk(q,el("in-region").value)};
+    card.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>insightAsk(b.dataset.q,el("in-region").value));
+    el("in-refresh").onclick=insightRefresh;el("in-mark").onclick=()=>{insightCalled=false;insightReadAll()};
+    el("in-report").value=insightRead().report||"";
+    el("in-save").onclick=()=>{try{localStorage.setItem(INSIGHT_KEY,JSON.stringify({...insightRead(),report:el("in-report").value}));el("in-state").textContent="Đã lưu trên thiết bị."}catch{el("in-state").textContent="Không lưu được."}};
+    el("in-download").onclick=()=>{const report=el("in-report").value+"\n\n"+insightMessages.map(m=>m.text+"\n"+(m.refs||[]).map(x=>x.title+" — "+x.url).join("\n")).join("\n\n");const u=URL.createObjectURL(new Blob([report],{type:"text/markdown;charset=utf-8"}));const a=document.createElement("a");a.href=u;a.download="Dalgom-Insight.md";a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)};
+    card.querySelector(".ch-wide").onclick=()=>card.classList.toggle("wide");
+    bindCardCommon();insightPaint();insightRefresh();
+  }
+  setTimeout(insightRefresh,1200);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)insightRefresh()});
 
   function renderChatCard(a, team) {
     if (!chat.msgs.length) { chat.msgs.push({ k: "bear", text: "Chào bạn, Gấu Họa đây 🐻 Bạn cứ nhắn thẳng: hỏi ý tưởng poster, nhờ viết brief hay shot list. Có ảnh cần chỉnh thì đính kèm (nút kẹp giấy, kéo thả hoặc dán) rồi nói bạn muốn gì nha. Mình xem ảnh, nhắc luật (logo đội, mặt người thật, ảnh Google Maps) và chỉnh ngay trong khung chat: màu và ánh sáng, xóa vùng nhỏ, đặt chữ, cắt khung. Muốn đổi gì thêm cứ nhắn tiếp, hoặc tự kéo thanh chỉnh bên dưới ảnh." }); chat.msgs.push({ k: "chips" }); }
@@ -2851,6 +2891,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
 
   let selected = null;
   function select(id, focus) {
+    if(selected==="insight"&&id!=="insight"){insightCalled=false;insightNotify();}
     if (selected && tagEls[selected]) tagEls[selected].classList.remove("is-selected");
     selected = id;
     if (!id) { if(workingId&&!photoBusy)releaseBear(workingId); renderIntro(); return; }
@@ -2902,7 +2943,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     down = null;
     if (moved > 6) return;
     const id = pick(e);
-    if (id && !document.body.classList.contains("ui-off") && !document.body.classList.contains("builder-on")) select(id, true);
+    if (id && !document.body.classList.contains("ui-off") && !document.body.classList.contains("builder-on")) {select(id,id!=="insight");if(id==="insight")callBear(id);}
   });
   canvas.addEventListener("pointermove", e => {
     if (e.pointerType !== "mouse" || down) return;
