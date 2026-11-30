@@ -351,6 +351,8 @@ h1 span { color: var(--honey); }
 #insight-pane{gap:10px}#insight-pane textarea,#insight-pane select{background:#fff;color:#543b32;border:1px solid #cdb59d;border-radius:8px;padding:8px;width:100%;font:inherit;box-sizing:border-box}#insight-pane textarea{resize:vertical}#insight-pane .blk{background:#fffaf3;border-color:#dcc6af}#insight-pane .blk-t{color:#962e40}#insight-pane .blk label,#insight-pane .fine{color:#795f52}#insight-pane .chip-flow{background:#962e40;color:#fff;border:0;padding:9px;white-space:normal}#insight-pane a{color:#962e40}#insight-pane p{margin:3px 0}
 
 #insight-alert{position:absolute;top:0;left:0;z-index:20;pointer-events:auto;width:29px;height:29px;border:2px solid white;border-radius:50%;background:#b32236;color:white;font:900 21px/1 system-ui;box-shadow:0 2px 7px #55322675;cursor:pointer}#insight-alert[data-busy="true"]{background:#ba7117}#agentTabs button[data-notice="true"]::before{content:"!";float:right;border-radius:50%;width:17px;height:17px;line-height:17px;text-align:center;background:#b32236;color:#fff}#in-live-chat{max-height:42vh;overflow:auto;display:grid;gap:8px}#insight-pane .insight-msg{padding:9px;border-radius:9px;background:#f2e7d9;color:#543b32;white-space:pre-wrap;overflow-wrap:anywhere}#insight-pane .mine{background:#e9d0b7;margin-left:12%}#insight-pane .insight-source{display:block;font-size:12px;margin:5px 0;overflow-wrap:anywhere;white-space:normal}#insight-pane .insight-entry{border-top:1px solid #dcc6af;padding:9px 0}#insight-pane .insight-entry small{display:block;color:#962e40;font-weight:600}#insight-pane .insight-quick{display:flex;flex-wrap:wrap;gap:5px}#insight-pane .insight-quick button{border:1px solid #cfb299;border-radius:8px;background:#fff;color:#543b32;padding:6px;cursor:pointer}#insight-pane #in-send{width:100%}#insight-pane #in-send:disabled{opacity:.5}
+
+#bear-call-alert{position:absolute;top:0;left:0;z-index:21;pointer-events:auto;border:2px solid #fff;border-radius:12px;background:#e6aa36;color:#4b281d;font:900 20px/1 system-ui;padding:5px 8px;box-shadow:0 3px 8px #55322675;cursor:pointer}#bear-call-alert[hidden],#insight-alert[hidden]{display:none!important}.daily-wrap{display:grid;gap:11px;color:#543b32}.daily-hero{padding:17px;border-radius:15px;background:#962e40;color:#fffaf3}.daily-hero h2{font-size:24px;margin:7px 0}.daily-hero p{font-size:14px;line-height:1.5}.daily-hero small{color:#f1d7bf;font-size:11px}.daily-nav{display:flex;flex-wrap:wrap;gap:5px}.daily-nav button{border:1px solid #d8bba0;border-radius:20px;background:#fff9ed;color:#74364a;padding:6px 10px;cursor:pointer}.daily-item{background:#fffaf3;border:1px solid #d9c1a9;border-radius:14px;padding:13px;display:grid;gap:9px;scroll-margin-top:8px}.daily-kicker{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#962e40;font-weight:700}.daily-item h3{font-size:19px;color:#543b32;margin:0;line-height:1.2}.daily-section strong,.daily-procon strong,.daily-action strong,.daily-links strong{font-size:12px;color:#79513e}.daily-item p,.daily-action p{font-size:13px;line-height:1.5;margin:3px 0!important}.daily-procon{display:grid;grid-template-columns:1fr 1fr;gap:7px}.daily-pro,.daily-con,.daily-action{padding:10px;border-radius:9px;background:#eaeedc}.daily-con{background:#f5e3d9}.daily-action{background:#f2e1cc}.daily-links a{display:block;font-size:12px;overflow-wrap:anywhere;margin:5px 0}.daily-wrap .fine{font-size:11px;color:#795f52;line-height:1.5}@media(max-width:420px){.daily-procon{grid-template-columns:1fr}.daily-hero h2{font-size:21px}}
 </style></head><body><div id="app"><nav id="agentTabs" aria-label="Gọi đội Gấu làm việc"><span class="tab-heading">ĐỘI MARKETING</span><button type="button" id="v9studio" aria-haspopup="dialog" aria-controls="v9studioDialog">🎨 Gấu Họa<small>Chỉnh ảnh Feed</small></button></nav>
   <canvas id="scene" aria-label="Mô hình đảo bay một tầng Dalgom Coffee"></canvas>
   <div id="tags"></div>
@@ -1643,15 +1645,21 @@ h1 span { color: var(--honey); }
   }
   function nearWalk(x,z){const p=snapFree(1,x,z);if(!p)return null;const [a,b]=cellXZ(...p);return {f:1,x:a,z:b};}
   function callBear(id){
-    const a=BY_ID[id];if(!AI[id]||!a)return;
-    if(navDirty)refreshWalkGrid();
-    if(workingId&&workingId!==id){const prev=BY_ID[workingId];if(prev){dropMeet(prev);sendHome(prev);}}
-    workingId=id;dropMeet(a);
-    const door=nearWalk(5.5,8.65);
-    if(!door||!startRoute(a,door,{kind:"work",face:0})){rest(a);AI[id].task={kind:"work",face:0};}
+    const a=BY_ID[id],ai=AI[id],act=actors[id];if(!a||!ai||!act)return;
+    if(workingId===id)return;
+    if(workingId)releaseBear(workingId);
+    dropMeet(a);workingId=id;
+    if(ai.pop&&ai.pop.scale)act.group.scale.copy(ai.pop.scale);
+    ai.pop=null;ai.seg=null;ai.route=[];ai.ri=0;ai.partner=null;ai.state="hold";ai.task={kind:"hold"};ai.timer=0;act.walk=0;act.talk=0;act.speech.visible=false;act.jump=0;act.surprise=.65;
     for(const [key,b] of Object.entries(tabEls))b.dataset.active=String(key===id);
+    bearCallAlert.hidden=false;
+    if(id==="insight")insightNotify();
   }
-  function releaseBear(id){if(workingId!==id)return;workingId=null;const a=BY_ID[id];if(a){dropMeet(a);sendHome(a);}if(tabEls[id])tabEls[id].dataset.active="false";}
+  function releaseBear(id){
+    if(workingId!==id)return;workingId=null;const a=BY_ID[id],act=actors[id];if(a){dropMeet(a);rest(a);AI[id].timer=2;act.surprise=0;act.body.rotation.set(0,0,0);}
+    if(tabEls[id])tabEls[id].dataset.active="false";
+    bearCallAlert.hidden=true;if(id==="insight"){insightCalled=false;insightNotify()}
+  }
   window.dalgomCallBear=id=>{if(selected)select(null);callBear(id);};window.dalgomReleaseBear=releaseBear;window.dalgomPhotoBusy=v=>{photoBusy=!!v;if(!photoBusy&&!document.getElementById("v9studioDialog")?.open&&workingId==="hoa")releaseBear("hoa");};
   function startRoute(a, goal, task) {
     const ai = AI[a.id], route = planRoute(a, goal);
@@ -1726,6 +1734,7 @@ h1 span { color: var(--honey); }
 
   function stepAI(a, dt) {
     const ai = AI[a.id], act = actors[a.id], g = act.group.position;
+    if(workingId===a.id){act.walk=0;act.talk=0;ai.state="hold";ai.task={kind:"hold"};turnTo(act,Math.atan2(camera.position.x-g.x,camera.position.z-g.z),dt,7);return;}
     const stair = onStairs(a, ai), assigned=workingId===a.id, pinned = selected === a.id && !assigned, calm = (!roam || !!run) && !assigned;
     if (!stair) {
       if (pinned && ai.state !== "hold") { dropMeet(a); ai.route = []; ai.state = "hold"; ai.task = { kind: "hold" }; }
@@ -2142,6 +2151,7 @@ h1 span { color: var(--honey); }
       wp.set(a.x, floorY(a.floor) + act.group.position.y + (a.human ? 2.75 : 1.65) + act.body.position.y, a.z);
       placeEl(tagEls[a.id], wp, w, h, shown(a.floor));
     });
+    if(!bearCallAlert.hidden&&workingId&&actors[workingId]){const act=actors[workingId];act.group.updateWorldMatrix(true,false);wp.set(0,2.85+act.body.position.y,0);act.group.localToWorld(wp);placeEl(bearCallAlert,wp,w,h,shown(BY_ID[workingId].floor)&&!document.body.classList.contains("builder-on"));}
     if(!insightAlert.hidden){const act=actors.insight;act.group.updateWorldMatrix(true,false);wp.set(0,2.7+act.body.position.y,0);act.group.localToWorld(wp);placeEl(insightAlert,wp,w,h,shown(BY_ID.insight.floor)&&!document.body.classList.contains("builder-on"));}
     PROP_TAGS.forEach(p => { wp.copy(p.pos); wp.y += floorY(p.floor); placeEl(p.el, wp, w, h, view !== "all" && shown(p.floor)); });
     FLOOR_TAGS.forEach(p => { wp.copy(p.pos); wp.y += floorY(p.floor); placeEl(p.el, wp, w, h, shown(p.floor)); });
@@ -2252,24 +2262,29 @@ h1 span { color: var(--honey); }
     ].join("\n\n");
   }
   // Insight notification is attached to the bear's world position, not a fixed toolbar.
+  const bearCallAlert=document.createElement("button");bearCallAlert.id="bear-call-alert";bearCallAlert.type="button";bearCallAlert.textContent="?!";bearCallAlert.hidden=true;bearCallAlert.title="Gấu đang nghe bạn";tagsEl.appendChild(bearCallAlert);
+  bearCallAlert.onclick=()=>{if(workingId==="hoa"){document.getElementById("v9studio").click()}else if(workingId)select(workingId,false)};
   const insightAlert=document.createElement("button");
   insightAlert.id="insight-alert";insightAlert.type="button";insightAlert.textContent="!";insightAlert.setAttribute("aria-label","Gấu Insight có thông báo");insightAlert.hidden=true;
   tagsEl.appendChild(insightAlert);
   insightAlert.onclick=()=>{select("insight",false);callBear("insight")};
   let insightFeed={items:[],updated:null,errors:[],running:false},insightBusy=false,insightCalled=false,insightFetchBusy=false,insightCsrf=null,insightTimer=0,insightError="";
+  let dailyState={report:null,stale:false,checking:true},dailySeen="";try{dailySeen=localStorage.getItem("dalgom-daily-seen")||""}catch{}
+  const dailyUnread=()=>!!dailyState.report&&dailyState.report.date!==dailySeen;
   let insightSeen=new Set();let insightMessages=[];
   try{insightSeen=new Set(JSON.parse(localStorage.getItem("dalgom-insight-seen-v2")||"[]"));insightMessages=JSON.parse(localStorage.getItem("dalgom-insight-chat-v2")||"[]");if(!Array.isArray(insightMessages))insightMessages=[]}catch{}
   const insightUnread=()=>insightFeed.items.filter(x=>!insightSeen.has(x.id));
   function insightNotify(){
-    const n=insightUnread().length;insightAlert.hidden=!(n||insightBusy||insightCalled);
+    const n=insightUnread().length+(dailyUnread()?1:0);insightAlert.hidden=workingId==="insight"||!n;
     insightAlert.title=insightBusy?"Đang tra cứu":n?n+" tín hiệu mới":"Gấu Insight đang được gọi";
     insightAlert.dataset.busy=String(insightBusy);
     if(tabEls.insight){tabEls.insight.dataset.notice=String(!!n);tabEls.insight.title=n?n+" tín hiệu chưa đọc":"Gấu Insight"}
   }
-  function insightReadAll(){insightFeed.items.forEach(x=>insightSeen.add(x.id));try{localStorage.setItem("dalgom-insight-seen-v2",JSON.stringify([...insightSeen].slice(-800)))}catch{}insightNotify();insightPaint()}
+  function insightReadAll(){insightFeed.items.forEach(x=>insightSeen.add(x.id));if(dailyState.report)dailySeen=dailyState.report.date;try{localStorage.setItem("dalgom-daily-seen",dailySeen);localStorage.setItem("dalgom-insight-seen-v2",JSON.stringify([...insightSeen].slice(-800)))}catch{}insightNotify();insightPaint()}
   function insightSaveMessages(){try{localStorage.setItem("dalgom-insight-chat-v2",JSON.stringify(insightMessages.slice(-30)))}catch{}}
   async function insightRefresh(){
     if(insightFetchBusy)return;insightFetchBusy=true;
+    fetch("/api/insight/daily",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("daily unavailable");return r.json()}).then(d=>{dailyState=d;insightNotify();dailyPaint()}).catch(()=>{dailyState={...dailyState,checking:false,error:"Không tải được bản tin mới."};dailyPaint()});
     try{const res=await fetch("/api/insight/feed",{cache:"no-store"});if(!res.ok)throw Error("Không tải được nguồn. Kiểm tra đăng nhập và kết nối.");const d=await res.json();if(!Array.isArray(d.items))throw Error("Dữ liệu không hợp lệ.");insightFeed=d;insightError="";insightNotify();insightPaint()}
     catch(e){insightError=e.message;insightPaint()}
     finally{insightFetchBusy=false;clearTimeout(insightTimer);insightTimer=setTimeout(insightRefresh,insightFeed.running?5000:60000)}
@@ -2277,9 +2292,32 @@ h1 span { color: var(--honey); }
   function insightRefs(parent,refs){
     for(const x of refs||[]){const a=document.createElement("a");try{const u=new URL(x.url);if(u.protocol!=="https:")continue;a.href=u.href}catch{continue}a.target="_blank";a.rel="noopener noreferrer";a.textContent=x.title+" — "+x.source+" · "+new Date(x.published).toLocaleDateString("vi-VN");a.className="insight-source";parent.append(a)}
   }
+  function dailyPaint(){
+    const root=document.getElementById("in-daily");if(!root)return;
+    const report=dailyState.report;root.replaceChildren();
+    const create=(tag,t,cls)=>{const e=document.createElement(tag);e.textContent=t||"";if(cls)e.className=cls;return e};
+    if(!report){root.append(create("p",dailyState.error||"Đang tải bản tin 9 giờ sáng…","fine"));return}
+    const head=create("div","","daily-hero");head.append(create("small","GẤU INSIGHT · MORNING BRIEF"),create("h2",report.title),create("p",report.summary),create("small","Ngày "+report.date+" · 09:00 giờ Hà Nội"+(dailyState.stale?" · BẢN TIN GẦN NHẤT, ĐANG CHỜ BẢN MỚI":"")));root.append(head);
+    if(dailyState.error)root.append(create("p",dailyState.error,"fine"));
+    root.append(create("p",report.coverage,"fine"));
+    const nav=create("div","","daily-nav");for(const x of report.items||[]){const b=create("button",x.region);b.type="button";b.onclick=()=>document.getElementById("daily-"+x.id)?.scrollIntoView({behavior:"smooth",block:"start"});nav.append(b)}root.append(nav);
+    for(const x of report.items||[]){
+      const article=create("article","","daily-item");article.id="daily-"+x.id;
+      const top=create("div","","daily-kicker");top.append(create("span",x.region),create("span",x.priority));article.append(top,create("h3",x.title));
+      const section=(label,t,cls)=>{const e=create("div","",cls||"daily-section");e.append(create("strong",label),create("p",t));article.append(e)};
+      section("Tín hiệu từ thị trường",x.signal);section("Vì sao đáng chú ý?",x.why);
+      const grid=create("div","","daily-procon");for(const [label,t,cls] of [["Ưu điểm",x.pros,"daily-pro"],["Nhược điểm",x.cons,"daily-con"]]){const e=create("div","",cls);e.append(create("strong",label),create("p",t));grid.append(e)}article.append(grid);
+      section("Công thức thử nghiệm",x.recipe);section("Dalgom nên làm gì?",x.action,"daily-action");section("Brief poster đề xuất",x.poster);
+      const source=create("div","","daily-links");source.append(create("strong","Nguồn tham khảo"));for(const v of x.sources||[]){try{const u=new URL(v.url);if(u.protocol!=="https:")continue;const a=create("a",v.name);a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";source.append(a)}catch{}}article.append(source);
+      const b=create("button","Hỏi sâu hơn về phát hiện này");b.type="button";b.className="chip-flow";b.onclick=()=>{insightMessages.push({role:"user",text:x.title},{role:"bear",text:x.why+"\n\nƯu điểm: "+x.pros+"\nNhược điểm: "+x.cons+"\n\n"+x.recipe+"\n\nHành động: "+x.action,refs:(x.sources||[]).map(v=>({title:v.name,source:x.region,url:v.url,published:report.date}))});insightSaveMessages();insightPaint();document.getElementById("in-live-chat")?.scrollIntoView({behavior:"smooth"})};article.append(b);root.append(article);
+    }
+    const plan=create("div","","daily-action");plan.append(create("strong","Kế hoạch 7 ngày"));for(const p of report.plan||[])plan.append(create("p",p));root.append(plan,create("p",report.note,"fine"));
+    const read=create("button","Đã đọc bản tin");read.className="chip-flow";read.type="button";read.onclick=()=>{dailySeen=report.date;try{localStorage.setItem("dalgom-daily-seen",dailySeen)}catch{}insightNotify();read.textContent="Đã đọc";read.disabled=true};root.append(read);if(dailySeen===report.date){read.disabled=true;read.textContent="Đã đọc"}
+  }
   function insightPaint(){
     const feed=document.getElementById("in-live-feed"),state=document.getElementById("in-live-state"),chat=document.getElementById("in-live-chat"),region=document.getElementById("in-region");
     if(!feed||!state||!chat||!region)return;
+    dailyPaint();
     const unread=insightUnread().length;
     state.textContent=insightError||((insightFeed.running?"Đang quét nguồn… ":"")+(insightFeed.updated?"Cập nhật: "+new Date(insightFeed.updated).toLocaleString("vi-VN"):"Chưa có lần quét thành công")+(insightFeed.errors?.length?" · Một số vùng chưa lấy được nguồn.":"")+" · "+unread+" tin chưa đọc");
     feed.replaceChildren();
@@ -2301,6 +2339,8 @@ h1 span { color: var(--honey); }
     if(insightBusy||!q.trim())return;insightBusy=true;insightCalled=true;insightNotify();
     insightMessages.push({role:"user",text:q});insightPaint();callBear("insight");
     try{
+      const qn=q.toLowerCase();const match=dailyState.report?.items?.find(x=>x.title.toLowerCase()===qn||((qn.includes("khoai lang")&&x.title.toLowerCase().includes("khoai lang"))||(qn.includes("matcha")&&x.title.toLowerCase().includes("matcha"))||(qn.includes("dưa lưới")&&x.title.toLowerCase().includes("dưa lưới"))));
+      if(match){insightMessages.push({role:"bear",text:match.signal+"\n\n"+match.why+"\nƯu điểm: "+match.pros+"\nNhược điểm: "+match.cons+"\nCông thức: "+match.recipe+"\nHành động: "+match.action,refs:(match.sources||[]).map(v=>({title:v.name,source:match.region,url:v.url,published:dailyState.report.date}))});return;}
       if(!insightCsrf){const res=await fetch("/api/status");if(!res.ok)throw Error("Phiên đăng nhập hết hạn.");insightCsrf=(await res.json()).csrf}
       const res=await fetch("/api/insight/ask",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":insightCsrf||""},body:JSON.stringify({question:q.slice(0,1000),region})});const d=await res.json();if(!res.ok)throw Error(d.error||"Không tra cứu được.");
       insightMessages.push({role:"bear",text:d.answer+(d.running?"\n\nNguồn đang cập nhật, có thể hỏi lại sau.":""),refs:d.refs||[]});
@@ -2312,7 +2352,8 @@ h1 span { color: var(--honey); }
     card.innerHTML=`
       <div class="ch-head"><div><p class="card-kicker">DALGOM · MARKET RADAR</p><h2 class="card-name">🔎 Gấu Insight</h2><p class="card-role">Hà Nội trước · Châu Á & thế giới</p></div><div class="ch-hbtns"><button class="card-close ch-wide" type="button" title="Mở rộng">⤢</button><button class="card-close" type="button" aria-label="Đóng">×</button></div></div>
       <div class="ch-pane" id="insight-pane">
-        <div class="blk"><div class="blk-t">Hỏi Gấu ngay tại Dalgom</div><p class="fine">Tra cứu RSS công khai và phân tích theo quy tắc, không gọi ChatGPT/API. Công thức là đề xuất thử nghiệm, không phải công thức gốc đã xác minh.</p>
+        <div id="in-daily" class="daily-wrap"></div>
+        <div class="blk"><div class="blk-t">Hỏi Gấu ngay tại Dalgom</div><p class="fine">Bản tin nghiên cứu nằm ngay phía trên. Hỏi đáp nhanh bên dưới dùng nguồn RSS và quy tắc; không phải ChatGPT trả lời tự do. Công thức là đề xuất thử nghiệm.</p>
           <label>Khu vực<select id="in-region"><option value="all">Tất cả · ưu tiên Hà Nội</option><option value="hn">Hà Nội</option><option value="kr">Hàn Quốc</option><option value="cn">Trung Quốc</option><option value="tw">Đài Loan</option><option value="sea">Đông Nam Á</option><option value="world">Thế giới</option></select></label>
           <div id="in-live-chat" role="log" aria-live="polite"></div>
           <form id="in-live-form"><textarea id="in-question" rows="2" maxlength="1000" placeholder="Ví dụ: Cà phê sữa ngô có hợp Hà Nội không?" required></textarea><button class="chip-flow" type="submit" id="in-send">Gửi Gấu Insight</button></form>
@@ -2893,8 +2934,10 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
   function select(id, focus) {
     if(selected==="insight"&&id!=="insight"){insightCalled=false;insightNotify();}
     if (selected && tagEls[selected]) tagEls[selected].classList.remove("is-selected");
+    if(workingId&&workingId!==id&&!(id===null&&photoBusy))releaseBear(workingId);
     selected = id;
     if (!id) { if(workingId&&!photoBusy)releaseBear(workingId); renderIntro(); return; }
+    if(AI[id])callBear(id);
     tagEls[id].classList.add("is-selected");
     const a = BY_ID[id], team = TEAMS[a.team];
     card.classList.remove("is-intro");
@@ -3112,10 +3155,10 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
 
     const inBuilder=!!window.dalgomBuilder?.editing();
     if(inBuilder&&!builderWas){workingId=null;BEARS.forEach(a=>{const act=actors[a.id];act.group.position.set(a.hx,a.homeY||0,a.hz);a.x=a.hx;a.z=a.hz;act.group.rotation.y=a.hrot;rest(a);act.walk=0;act.talk=0;});}
-    if(!inBuilder&&builderWas)navDirty=true;builderWas=inBuilder;
+    if(inBuilder)bearCallAlert.hidden=true;if(!inBuilder&&builderWas)navDirty=true;builderWas=inBuilder;
     if(!inBuilder){if(navDirty)refreshWalkGrid();updateWalkers(dt);}
     birds.forEach((b,i)=>{const p=time*.14+b.phase;b.g.position.set(Math.cos(p)*(19+i*.7),7.5+i*.65+Math.sin(p*2)*.65,Math.sin(p)*(14+i*.45));b.g.rotation.y=Math.atan2(-Math.sin(p)*(19+i*.7),Math.cos(p)*(14+i*.45));const flap=Math.sin(time*8+b.phase)*.8;b.l.rotation.z=flap;b.r.rotation.z=-flap;});
-    navTick+=dt;if(navTick>.5){navTick=0;for(const a of BEARS){const ai=AI[a.id],b=tabEls[a.id];if(!b)continue;const k=ai.task.kind, label=workingId===a.id?(ai.state==="walk"?"Đang ra cửa":a.id==="hoa"&&photoBusy?"Đang chỉnh ảnh":"Đang làm việc"):ai.state==="chat"?"Trò chuyện":k==="drink"?"Uống nước":ai.state==="walk"?"Đi dạo":"Sẵn sàng";b.dataset.state=workingId===a.id?"work":"";const sm=b.querySelector("small");if(sm)sm.textContent=label;}}
+    navTick+=dt;if(navTick>.5){navTick=0;for(const a of BEARS){const ai=AI[a.id],b=tabEls[a.id];if(!b)continue;const k=ai.task.kind, label=workingId===a.id?(a.id==="hoa"&&photoBusy?"Đang chỉnh ảnh":"?! Đang nghe"):ai.state==="chat"?"Trò chuyện":k==="drink"?"Uống nước":ai.state==="walk"?"Đi dạo":"Sẵn sàng";b.dataset.state=workingId===a.id?"work":"";const sm=b.querySelector("small");if(sm)sm.textContent=label;}}
     // Walk, chat, sip and work animations
     AGENTS.forEach(a => {
       const act = actors[a.id];
@@ -3149,6 +3192,13 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
           act.pad.visible=working;act.pad.position.set(0,.94,.58);act.pad.rotation.x=.30;
           if(working){act.armL.rotation.x=-1.24;act.armL.rotation.z=.43;act.armR.rotation.x=-1.24+.14*Math.sin(time*(photoBusy?12:5));act.armR.rotation.z=-.43;act.head.rotation.y=.12*Math.sin(time*2);act.head.rotation.x=.12;}
         }
+      }
+      if(workingId===a.id&&act.mascot){
+        act.surprise=Math.max(0,(act.surprise||0)-dt);
+        const u=act.surprise/.65,jolt=Math.sin(u*Math.PI);
+        act.body.position.y=.27*jolt;act.body.rotation.x=-.12*jolt;act.body.rotation.z=0;
+        act.head.rotation.x=-.14*jolt;act.head.rotation.y=.17*Math.sin(time*2.4);act.head.rotation.z=.10*Math.sin(time*2.1);
+        act.armL.rotation.set(-.20*jolt,0,-.13-.24*jolt);act.armR.rotation.set(-.20*jolt,0,.13+.24*jolt);
       }
       const targetOp = (act.active||working) ? 0.6 + Math.sin(time * 5) * 0.3 : (selected === a.id ? 0.45 : 0);
       act.ring.material.opacity += (targetOp - act.ring.material.opacity) * 0.15;
