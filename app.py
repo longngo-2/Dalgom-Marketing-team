@@ -71,4 +71,22 @@ def edit():
     return jsonify(error='API trả phí đã bị vô hiệu hóa. Hãy sử dụng ChatGPT Plus.'),403
 @app.errorhandler(413)
 def too_big(e): return jsonify(error='Tổng dung lượng tải lên tối đa 25 MB.'),413
+from insight import snapshot as insight_snapshot, answer as insight_answer
+
+@app.route('/api/insight/feed')
+def insight_feed():
+    return jsonify(insight_snapshot())
+
+@app.route('/api/insight/ask', methods=['POST'])
+def insight_ask():
+    if not hmac.compare_digest(str(request.headers.get('X-CSRF-Token','')),str(session.get('csrf') or 'missing')):
+        return jsonify(error='Phiên đăng nhập không hợp lệ. Hãy tải lại trang.'),403
+    data=request.get_json(silent=True) or {}
+    if not isinstance(data,dict): return jsonify(error='Yêu cầu không hợp lệ.'),400
+    q=data.get('question')
+    if not isinstance(q,str) or not q.strip() or len(q)>1000: return jsonify(error='Nhập câu hỏi từ 1 đến 1000 ký tự.'),400
+    region=data.get('region','all')
+    if region not in ('all','hn','kr','cn','tw','sea','world'): region='all'
+    return jsonify(insight_answer(q.strip(),region))
+
 if __name__=='__main__':app.run(host='0.0.0.0',port=int(os.environ.get('PORT',8000)))
