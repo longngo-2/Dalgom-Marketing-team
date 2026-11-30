@@ -1,6 +1,6 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
-<title>Dalgom · Floating Island V10 · Living Island</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dalgom · Floating Island V10 · T1 Mascots</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
@@ -557,6 +557,7 @@ h1 span { color: var(--honey); }
   const stepsEl = document.getElementById("steps");
   const stepText = document.getElementById("stepText");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Explicitly requested world animations remain active regardless of OS UI-motion setting.
 
   if (!window.THREE || !(function () { try { return !!document.createElement("canvas").getContext("webgl"); } catch (e) { return false; } })()) {
     document.getElementById("fallback").hidden = false;
@@ -1192,30 +1193,76 @@ h1 span { color: var(--honey); }
   const pickables = [];
   const actors = {};
 
+  // Dalgom T1 mascot: round volumetric head and body; uniform world scale.
+  const T1_MARKINGS=['Zeus','Oner','Faker','Peyz','Keria'];
+  const jerseyMaps=new Map();
+  function t1Jersey(name){
+    if(jerseyMaps.has(name))return jerseyMaps.get(name);
+    const tex=canvasTex(1024,512,(ctx,w,h)=>{
+      ctx.fillStyle='#202124';ctx.fillRect(0,0,w,h);
+      function poly(points,color){ctx.fillStyle=color;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill()}
+      // front at u=.25, back at u=.75. Red panels wrap around both sides.
+      for(const x of [0,512,1024]){
+        poly([[x-105,512],[x+105,512],[x+66,357],[x+48,230],[x,175],[x-48,230],[x-66,357]],'#bc202e');
+        poly([[x-112,512],[x-88,512],[x-58,405],[x-76,430]],'#f1eee9');
+        poly([[x+112,512],[x+88,512],[x+58,405],[x+76,430]],'#f1eee9');
+      }
+      ctx.strokeStyle='#c92434';ctx.lineWidth=7;for(const x of [256,768])for(const d of [-1,1]){ctx.beginPath();ctx.moveTo(x+d*62,9);ctx.quadraticCurveTo(x+d*132,28,x+d*183,135);ctx.stroke()}
+      // Stylized T1 emblem; screen-printed on the front and above back marking.
+      function logo(x,y,k){ctx.save();ctx.translate(x,y);ctx.scale(k,k);
+        poly([[-95,-38],[28,-38],[8,-17],[-72,-17]],'#fff');
+        poly([[-65,-10],[0,-10],[-15,8],[-45,8]],'#fff');
+        poly([[-41,15],[-20,15],[-31,28]],'#fff');
+        poly([[29,-38],[58,-38],[4,38],[-24,38]],'#fff');
+        poly([[70,-38],[91,-38],[40,38],[19,38]],'#fff');ctx.restore();
+      }
+      logo(256,177,1.15);logo(768,82,.52);
+      ctx.fillStyle='#f9f9f7';ctx.font='bold 60px Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(name,768,175);
+    },{static:true});jerseyMaps.set(name,tex);return tex;
+  }
+  const t1ShirtGeo=(()=>{
+    const rings=[[.37,.28,.26],[.40,.43,.36],[.46,.48,.42],[.62,.50,.45],[.82,.50,.45],[1.00,.48,.42],[1.13,.43,.36],[1.22,.29,.26],[1.24,.25,.23]];
+    const v=[],uv=[],idx=[],N=48;for(const [y,rx,rz] of rings)for(let i=0;i<=N;i++){const u=i/N,t=(u-.25)*Math.PI*2;v.push(Math.sin(t)*rx,y,Math.cos(t)*rz);uv.push(u,(y-.37)/.87)}
+    for(let j=0;j<rings.length-1;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+1,c=a+N+1,d=c+1;idx.push(a,b,c,b,d,c)}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;
+  })();
   function makeBear(a) {
-    const g = new THREE.Group();
-    const body = new THREE.Group(); g.add(body);
-    const fur = mat(a.fur,{roughness:.36,metalness:.025}), cream = mat(0xf5dcb5,{roughness:.5}), dark = mat(0x24150f,{roughness:.2}), scarf = mat(a.scarf, { roughness: 0.6 });
-    const torso = mesh(sph(0.62), fur, 0, 0.78, 0, body); torso.scale.set(1, 1.04, 0.9);
-    const belly = mesh(sph(0.42), cream, 0, 0.74, 0.3, body); belly.scale.set(1, 1, 0.5);
-    const footL = mesh(sph(0.2, 14, 10), fur, -0.27, 0.18, 0.2, body);
-    const footR = mesh(sph(0.2, 14, 10), fur, 0.27, 0.18, 0.2, body);
-    const head = new THREE.Group(); head.position.y = 1.64; body.add(head);
-    mesh(sph(0.53,32,24), fur, 0, 0, 0, head);
-    [-1, 1].forEach(s => {
-      mesh(sph(0.17, 14, 10), fur, s * 0.36, 0.38, -0.02, head);
-      const inner = mesh(sph(0.1, 12, 8), cream, s * 0.36, 0.38, 0.07, head); inner.scale.z = 0.5;
-      mesh(sph(0.073, 16, 12), dark, s * 0.19, 0.1, 0.49, head);mesh(sph(.019,10,8),new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false}),s*.19-.022,.127,.553,head);
-      const blush = mesh(sph(0.075, 10, 8), mat(0xf29a9a), s * 0.31, -0.07, 0.38, head); blush.scale.z = 0.35;
-    });
-    const muzzle = mesh(sph(0.2, 16, 12), cream, 0, -0.1, 0.42, head); muzzle.scale.set(1.25, 0.85, 0.8);
-    mesh(sph(0.07, 10, 8), dark, 0, -0.03, 0.6, head);
-    const armL = mesh(sph(0.18, 14, 10), fur, -0.56, 0.98, 0.22, body);
-    const armR = mesh(sph(0.18, 14, 10), fur, 0.56, 0.98, 0.22, body);
-    const sc = mesh(new THREE.TorusGeometry(0.4, 0.09, 10, 24), scarf, 0, 1.22, 0, body); sc.rotation.x = Math.PI / 2;
-    const tail = mesh(box(0.16, 0.36, 0.06), scarf, 0.18, 1.0, 0.42, body); tail.rotation.z = -0.2;
-    accessory(a.acc, head, body);
-    return { group: g, body, head, armL, armR, footL, footR };
+    const group=new THREE.Group(),body=new THREE.Group();group.add(body);
+    const fur=mat(0xb77d4b,{roughness:.81,metalness:0}),dark=mat(0x35180b,{roughness:.74,metalness:0}),eye=mat(0x30180d,{roughness:.24,metalness:0}),white=mat(0xfff5e6,{roughness:.36}),black=mat(0x222327,{roughness:.85}),red=mat(0xc52532,{roughness:.73});
+    const oval=(p,m,x,y,z,sx,sy,sz)=>{const o=mesh(sph(1,28,20),m,x,y,z,p);o.scale.set(sx,sy,sz);return o};
+    const head=new THREE.Group();head.position.set(0,1.67,0);body.add(head);
+    // Full depth (.62) close to width (.67), not a flat disk.
+    const hg=new THREE.SphereGeometry(1,48,32),pos=hg.attributes.position;
+    const sp=(x,e)=>Math.sign(x)*Math.pow(Math.abs(x),e);
+    for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);pos.setXYZ(i,.67*sp(x,.84)*(1-.045*y),.575*sp(y,.88),.62*sp(z,.88))}hg.computeVertexNormals();mesh(hg,fur,0,0,0,head);
+    for(const side of [-1,1]){
+      oval(head,fur,side*.475,.435,-.10,.226,.225,.201);
+      oval(head,dark,side*.475,.448,.072,.103,.110,.045);
+      // Slightly inset dark rim, white sclera slivers, chocolate pupil.
+      const eg=new THREE.Group();eg.position.set(side*.248,.018,.574);eg.rotation.y=side*.32;head.add(eg);
+      oval(eg,dark,0,0,0,.167,.093,.054);oval(eg,white,0,0,.024,.148,.077,.044);oval(eg,eye,-side*.008,0,.050,.111,.079,.041);
+      const bg=new THREE.Group();bg.position.set(side*.248,.190,.551);bg.rotation.y=side*.30;bg.rotation.z=side*.45;head.add(bg);oval(bg,dark,0,0,0,.17,.043,.034);
+    }
+    oval(head,dark,0,-.026,.623,.056,.039,.034);
+    const stroke=(points,r)=>mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))),12,r,8,false),dark,0,0,0,head);
+    stroke([[0,-.045,.638],[0,-.125,.613],[0,-.183,.595]],.013);
+    stroke([[-.112,-.184,.585],[0,-.183,.606],[.112,-.184,.585]],.016);
+    stroke([[-.025,-.228,.584],[.025,-.228,.584]],.010);
+    for(const side of [-1,1])stroke([[side*.035,.145,.612],[side*.030,.103,.625]],.012);
+    oval(body,fur,0,.40,0,.40,.31,.35);
+    const name=T1_MARKINGS[Math.floor(Math.random()*T1_MARKINGS.length)];
+    a.marking=name;
+    mesh(t1ShirtGeo,mat(0xffffff,{map:t1Jersey(name),roughness:.84,metalness:0,side:THREE.DoubleSide}),0,0,0,body);
+    const collar=mesh(new THREE.TorusGeometry(.245,.031,10,36),red,0,1.235,0,body);collar.rotation.x=Math.PI/2;collar.scale.y=.94;
+    function arm(side){const p=new THREE.Group();p.position.set(side*.455,.99,0);body.add(p);
+      const sleeve=oval(p,black,side*.075,-.045,0,.201,.214,.219);sleeve.rotation.z=side*.25;
+      const cuff=oval(p,red,side*.114,-.165,.005,.177,.064,.195);cuff.rotation.z=side*.25;
+      const paw=oval(p,fur,side*.135,-.304,.039,.171,.215,.194);paw.rotation.z=side*.15;
+      for(let i=0;i<2;i++){const stripe=oval(p,white,side*(.08+i*.035),.02,.202,.014,.052,.009);stripe.rotation.z=-side*.6;}
+      return p;
+    }
+    function leg(side){const p=new THREE.Group();p.position.set(side*.228,.16,0);body.add(p);oval(p,fur,0,.075,-.02,.208,.225,.237);oval(p,fur,0,-.035,.06,.221,.133,.275);return p;}
+    return{group,body,head,armL:arm(-1),armR:arm(1),footL:leg(-1),footR:leg(1),mascot:true};
   }
 
   function accessory(kind, head, body) {
@@ -1295,7 +1342,7 @@ h1 span { color: var(--honey); }
   AGENTS.forEach(a => {
     const P = FLOOR_GROUP[a.floor];
     const actor = a.human ? makeHuman() : makeBear(a);
-    actor.group.position.set(a.x, a.human?0:0.43, a.z); if(!a.human) {actor.group.scale.setScalar(0.65);actor.body.scale.y=0.90;}
+    actor.group.position.set(a.x, a.human?0:0.43, a.z); if(!a.human) {actor.group.scale.setScalar(0.65);actor.body.scale.setScalar(1);}
     actor.group.rotation.y = a.rot || 0;
     actor.phase = rand() * Math.PI * 2;
     actor.active = 0; actor.jump = 0;
@@ -1538,7 +1585,7 @@ h1 span { color: var(--honey); }
   const BEARS = AGENTS.filter(a => !a.human);
   const AI = {};
   let roam = true;
-  try { const sv = localStorage.getItem("gau3d-roam-v10"); if (sv === "1") roam = true; else if (sv === "0") roam = false; } catch (e) {}
+  try { const sv = localStorage.getItem("gau3d-roam-t1-v1"); if (sv === "1") roam = true; else if (sv === "0") roam = false; } catch (e) {}
   const dir = { t: 0.7, wasRun: false };
   const pickOne = arr => arr[Math.floor(Math.random() * arr.length)];
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -1686,12 +1733,12 @@ h1 span { color: var(--honey); }
     } else if (ai.state === "walk") {
       if (ai.pop) {
         const p = ai.pop; p.t += dt;
-        if (p.phase === 0) { act.group.scale.setScalar(Math.max(0.01, 1 - p.t / 0.3)); if (p.t >= 0.3) { setFloor(a, p.to); g.set(p.x, p.y, p.z); a.x = p.x; a.z = p.z; p.phase = 1; p.t = 0; } }
-        else { act.group.scale.setScalar(Math.min(1, 0.01 + p.t / 0.3)); if (p.t >= 0.3) { act.group.scale.setScalar(1); ai.pop = null; ai.ri++; ai.seg = null; } }
+        if (p.phase === 0) { act.group.scale.copy(p.scale).multiplyScalar(Math.max(0.01,1-p.t/.3)); if (p.t >= 0.3) { setFloor(a, p.to); g.set(p.x, p.y, p.z); a.x = p.x; a.z = p.z; p.phase = 1; p.t = 0; } }
+        else { act.group.scale.copy(p.scale).multiplyScalar(Math.min(1,.01+p.t/.3)); if (p.t >= 0.3) { act.group.scale.copy(p.scale); ai.pop = null; ai.ri++; ai.seg = null; } }
       } else {
         const n = ai.route[ai.ri];
         if (!n) arrive(a);
-        else if (n.pop) ai.pop = { to: n.pop, x: n.x, y: n.y || 0, z: n.z, t: 0, phase: 0 };
+        else if (n.pop) ai.pop = { to: n.pop, x: n.x, y: n.y || 0, z: n.z, t: 0, phase: 0, scale:act.group.scale.clone() };
         else {
           const dx = n.x - g.x, dz = n.z - g.z, d = Math.hypot(dx, dz);
           if (!ai.seg) ai.seg = { y0: g.y, len: Math.max(d, 0.01) };
@@ -1775,7 +1822,7 @@ h1 span { color: var(--honey); }
     const lbl = btn.querySelector(".lbl");
     const paint = () => { btn.setAttribute("aria-pressed", String(roam)); lbl.textContent = roam ? "Đi dạo: bật" : "Đi dạo: tắt"; };
     paint();
-    btn.addEventListener("click", () => { roam = !roam; paint(); if (roam) dir.t = Math.min(dir.t, 1); try { localStorage.setItem("gau3d-roam-v10", roam ? "1" : "0"); } catch (e) {} });
+    btn.addEventListener("click", () => { roam = !roam; paint(); if (roam) dir.t = Math.min(dir.t, 1); try { localStorage.setItem("gau3d-roam-t1-v1", roam ? "1" : "0"); } catch (e) {} });
   })();
   if (location.hash === "#debug") window.__gau = { AGENTS, BEARS, AI, actors, SPOTS, OBST, hitObst, GRID, reachable, planRoute, updateWalkers, setRoam: v => { roam = v; }, get roam() { return roam; }, STAIR_UP, cellOf, isBlocked };
 
@@ -2940,33 +2987,43 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     const inBuilder=!!window.dalgomBuilder?.editing();
     if(inBuilder&&!builderWas){workingId=null;BEARS.forEach(a=>{const act=actors[a.id];act.group.position.set(a.hx,a.homeY||0,a.hz);a.x=a.hx;a.z=a.hz;act.group.rotation.y=a.hrot;rest(a);act.walk=0;act.talk=0;});}
     if(!inBuilder&&builderWas)navDirty=true;builderWas=inBuilder;
-    if(!inBuilder){if(navDirty)refreshWalkGrid();if(!reduceMotion||workingId)updateWalkers(dt);}
-    if(!reduceMotion)birds.forEach((b,i)=>{const p=time*.14+b.phase;b.g.position.set(Math.cos(p)*(19+i*.7),7.5+i*.65+Math.sin(p*2)*.65,Math.sin(p)*(14+i*.45));b.g.rotation.y=Math.atan2(-Math.sin(p)*(19+i*.7),Math.cos(p)*(14+i*.45));const flap=Math.sin(time*8+b.phase)*.8;b.l.rotation.z=flap;b.r.rotation.z=-flap;});
+    if(!inBuilder){if(navDirty)refreshWalkGrid();updateWalkers(dt);}
+    birds.forEach((b,i)=>{const p=time*.14+b.phase;b.g.position.set(Math.cos(p)*(19+i*.7),7.5+i*.65+Math.sin(p*2)*.65,Math.sin(p)*(14+i*.45));b.g.rotation.y=Math.atan2(-Math.sin(p)*(19+i*.7),Math.cos(p)*(14+i*.45));const flap=Math.sin(time*8+b.phase)*.8;b.l.rotation.z=flap;b.r.rotation.z=-flap;});
     navTick+=dt;if(navTick>.5){navTick=0;for(const a of BEARS){const ai=AI[a.id],b=tabEls[a.id];if(!b)continue;const k=ai.task.kind, label=workingId===a.id?(ai.state==="walk"?"Đang ra cửa":a.id==="hoa"&&photoBusy?"Đang chỉnh ảnh":"Đang làm việc"):ai.state==="chat"?"Trò chuyện":k==="drink"?"Uống nước":ai.state==="walk"?"Đi dạo":"Sẵn sàng";b.dataset.state=workingId===a.id?"work":"";const sm=b.querySelector("small");if(sm)sm.textContent=label;}}
     // Walk, chat, sip and work animations
     AGENTS.forEach(a => {
       const act = actors[a.id];
       const ai=AI[a.id], working=!!ai&&ai.task.kind==="work"&&ai.state==="idle", drinking=!!ai&&ai.task.kind==="drink"&&ai.state==="idle";
       const wk = act.walk || 0, tk = act.talk || 0;
-      const idle = reduceMotion ? 0 : Math.sin(time * 1.6 + act.phase) * 0.03;
+      const idle = Math.sin(time * 1.6 + act.phase) * 0.03;
       if (act.jump > 0) act.jump = Math.max(0, act.jump - dt * 1.8);
-      const hop = reduceMotion || act.jump <= 0 ? 0 : Math.sin((1 - act.jump) * Math.PI) * 0.45;
+      const hop = act.jump <= 0 ? 0 : Math.sin((1 - act.jump) * Math.PI) * 0.45;
       act.body.position.y = idle + hop + (wk ? Math.abs(Math.sin(act.gait)) * 0.08 * wk : 0);
-      if (!reduceMotion) {
+      {
         act.head.rotation.z = Math.sin(time * 0.9 + act.phase) * 0.06;
         act.head.rotation.y = (act.active ? Math.sin(time * 3 + act.phase) * 0.2 : 0) + tk * Math.sin(time * 7 + act.phase) * 0.15;
         const wave = (act.active ? Math.sin(time * 9) * 0.12 : 0) + tk * Math.sin(time * 8) * 0.1;
-        act.armL.position.y = (a.human ? 1.3 : 0.98) + wave; act.armR.position.y = (a.human ? 1.3 : 0.98) - wave;
+        if(a.human){act.armL.position.y=1.3+wave;act.armR.position.y=1.3-wave;}
       }
-      if (act.footL) {
-        const sg = Math.sin(act.gait);
-        act.footL.position.z = .47+sg*.22*wk; act.footL.position.y = .08+Math.max(0,sg)*.12*wk;
-        act.footR.position.z = .47-sg*.22*wk; act.footR.position.y = .08+Math.max(0,-sg)*.12*wk;
-        act.armL.position.z = .38; act.armR.position.z = .38;
-        act.body.rotation.x = 0.06 * wk; act.body.rotation.z = sg * 0.04 * wk;
+      if(act.mascot){
+        const sg=Math.sin(act.gait||0),swing=sg*.42*wk;
+        act.footL.position.set(-.228,.16+Math.max(0,sg)*.10*wk,.12*sg*wk);
+        act.footR.position.set(.228,.16+Math.max(0,-sg)*.10*wk,-.12*sg*wk);
+        act.footL.rotation.x=-swing;act.footR.rotation.x=swing;
+        act.armL.position.set(-.455,.99,0);act.armR.position.set(.455,.99,0);
+        act.armL.rotation.set(swing,0,-.06);act.armR.rotation.set(-swing,0,.06);
+        act.body.rotation.x=.045*wk;act.body.rotation.z=sg*.035*wk;
+        act.head.rotation.x=0;
+        if(act.cup){
+          act.cup.visible=drinking;const sip=(1+Math.sin(time*2.8+act.phase))*.5;
+          act.cup.position.set(.40-.13*sip,.97+.42*sip,.60);
+          if(drinking){act.armR.rotation.x=-1.5-.7*sip;act.armR.rotation.z=-.27;act.head.rotation.x=-.10*sip}
+        }
+        if(act.pad){
+          act.pad.visible=working;act.pad.position.set(0,.94,.58);act.pad.rotation.x=.30;
+          if(working){act.armL.rotation.x=-1.24;act.armL.rotation.z=.43;act.armR.rotation.x=-1.24+.14*Math.sin(time*(photoBusy?12:5));act.armR.rotation.z=-.43;act.head.rotation.y=.12*Math.sin(time*2);act.head.rotation.x=.12;}
+        }
       }
-      if(act.cup){act.cup.visible=drinking;const sip=(1+Math.sin(time*2.8+act.phase))*.5;act.cup.position.set(.40-.15*sip,1.02+.45*sip,.55);if(drinking){act.armR.position.y=1.02+.35*sip;act.armR.position.z=.50;act.head.rotation.x=-.10*sip;}else act.head.rotation.x=working?.12:0;}
-      if(act.pad){act.pad.visible=working;act.pad.position.set(0,1.04,.62);act.pad.rotation.x=.30;if(working){act.armL.position.set(-.32,1.05,.62);act.armR.position.set(.32,1.08+.09*Math.sin(time*(photoBusy?12:5)),.62+.10*Math.cos(time*7));act.head.rotation.y=.12*Math.sin(time*2);}else{act.armL.position.x=-.56;act.armR.position.x=.56;}}
       const targetOp = (act.active||working) ? 0.6 + Math.sin(time * 5) * 0.3 : (selected === a.id ? 0.45 : 0);
       act.ring.material.opacity += (targetOp - act.ring.material.opacity) * 0.15;
     });
