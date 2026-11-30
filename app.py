@@ -33,7 +33,7 @@ def logout(): session.clear();return redirect('/login')
 def home(): return send_from_directory(WEB,'index.html')
 @app.route('/studio')
 def studio(): return send_from_directory(WEB,'studio.html')
-@app.route('/<any(manifest.webmanifest,sw.js,icon-192.png,icon-512.png):asset>')
+@app.route('/<any("manifest.webmanifest","sw.js","icon-192.png","icon-512.png"):asset>')
 def assets(asset):
     if asset.startswith('icon-') and not os.path.exists(os.path.join(WEB,asset)):
         size=192 if asset=='icon-192.png' else 512
