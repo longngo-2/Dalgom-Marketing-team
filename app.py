@@ -47,30 +47,71 @@ def assets(asset):
         oval((37,56,63,72),'#f4dbc0');oval((46,56,54,62),'#4d352d')
         buf=io.BytesIO();im.save(buf,'PNG');buf.seek(0);return send_file(buf,mimetype='image/png')
     return send_from_directory(WEB,asset)
+def image_model():
+    return os.environ.get('IMAGE_MODEL') or 'gpt-image-2.6-sunburst'
+
 @app.route('/api/status')
-def status(): return jsonify(ready=bool(os.environ.get('OPENAI_API_KEY')),csrf=session.get('csrf'),model=os.environ.get('IMAGE_MODEL','gpt-image-2'))
+def status():
+    return jsonify(ready=bool(os.environ.get('OPENAI_API_KEY')),csrf=session.get('csrf'),model=image_model())
+
 def read_image(f):
-    if not f: raise ValueError('Cần đủ ảnh gốc và ảnh Feed mẫu.')
-    im=Image.open(f.stream)
-    if im.width*im.height>30000000: raise ValueError('Ảnh quá lớn; hãy giảm kích thước xuống dưới 30 megapixel.')
-    im=ImageOps.exif_transpose(im).convert('RGB'); im.thumbnail((2048,2048)); b=io.BytesIO();im.save(b,'JPEG',quality=95);return b.getvalue()
+    if not f: raise ValueError('Thiếu ảnh.')
+    with Image.open(f.stream) as im:
+        if im.format not in ('JPEG','PNG','WEBP') or im.width*im.height>40000000:
+            raise ValueError('Ảnh không hợp lệ hoặc quá 40 megapixel.')
+        im=ImageOps.exif_transpose(im).convert('RGB')
+        im.thumbnail((2560,2560))
+        b=io.BytesIO();im.save(b,'JPEG',quality=96);return b.getvalue()
+
 @app.route('/api/edit',methods=['POST'])
 def edit():
-    if not session.get('csrf') or not hmac.compare_digest(request.headers.get('X-CSRF-Token',''),session['csrf']): return jsonify(error='Phiên đăng nhập không hợp lệ.'),403
+    if not session.get('csrf') or not hmac.compare_digest(request.headers.get('X-CSRF-Token',''),session['csrf']):
+        return jsonify(error='Phiên đăng nhập hết hạn. Hãy đăng nhập lại.'),403
     key=os.environ.get('OPENAI_API_KEY')
-    if not key:return jsonify(error='Chưa cấu hình OPENAI_API_KEY trên Render.'),503
+    if not key: return jsonify(error='Chưa có OPENAI_API_KEY trên Render. Chế độ tạo poster AI cần API riêng.'),503
+    mode=request.form.get('mode','style')
+    if mode not in ('style','color','poster','revise'):return jsonify(error='Kiểu chỉnh không hợp lệ.'),400
+    size=request.form.get('size','1024x1280')
+    if size not in ('1024x1024','1024x1280','1024x1536','1008x1792','1536x1024','2048x2560'):
+        return jsonify(error='Kích thước không hợp lệ.'),400
+    quality=request.form.get('quality','high')
+    if quality not in ('medium','high'):return jsonify(error='Chất lượng không hợp lệ.'),400
     try:
-        orig=read_image(request.files.get('original')); ref=read_image(request.files.get('reference'))
-    except Exception: return jsonify(error='Cần hai ảnh JPG/PNG/WebP hợp lệ, mỗi ảnh dưới 30 megapixel.'),400
-    mode=request.form.get('mode','style'); size=request.form.get('size','1024x1024')
-    if size not in ('1024x1024','1024x1536','1536x1024'): return jsonify(error='Kích thước không hợp lệ.'),400
-    detail=request.form.get('prompt','')[:2500]
-    prompt=('Edit ONLY the first image (actual Dalgom Coffee product or space). The second image is a visual style reference only; do not copy its products, people, logos or text. Match its palette, light, contrast, mood and photographic treatment. Preserve the exact real product, beverage layers, cup shape, branding, Dalgom Coffee logo, Korean text and readable lettering as closely as possible. Do not invent or replace brand lettering. Produce one clean commercial photograph. '+('Only adjust color and lighting; preserve background and composition.' if mode=='color' else 'You may restyle the background and composition to match the reference, without changing product identity.')+' Additional user instructions: '+detail)
+        orig=read_image(request.files.get('original'))
+        ref=read_image(request.files.get('reference')) if request.files.get('reference') else None
+        master=read_image(request.files.get('master')) if request.files.get('master') else None
+    except Exception:return jsonify(error='Ảnh phải là JPG, PNG hoặc WebP, tối đa 40 megapixel mỗi ảnh; tổng upload dưới 25 MB.'),400
+    detail=request.form.get('prompt','')[:3500]
+    title=request.form.get('title','')[:100].strip()
+    desc=request.form.get('description','')[:300].strip()
+    price=request.form.get('price','')[:50].strip()
+    palette=request.form.get('palette','same')
+    lock=request.form.get('lock','yes')=='yes'
+    if mode=='poster' and not title:return jsonify(error='Nhập tên món cho poster.'),400
+    if mode=='poster' and not ref:return jsonify(error='Chọn một poster mẫu để đồng bộ phong cách.'),400
+    brand='Preserve the actual beverage identity, glass geometry, ice and liquid layers. Keep the original exact Dalgom Coffee handwritten wordmark, Korean lettering and heart symbol on the cup as faithfully as possible; do not substitute or translate them. Do not invent product details or prices. '
+    if mode=='poster':
+        prompt=('Create ONE finished professional commercial beverage poster. IMAGE 1 is the real product photograph and sole source of product identity. IMAGE 2 is a layout and style reference, not the beverage to copy. Isolate the actual glass, remove hands/person/table and original background, rebuild a clean premium photographic studio scene. Match reference composition, typography hierarchy and orientation, geometric backdrop, shadows, crop, margins, and visual rhythm. '+brand+('Use the same reference palette. ' if palette=='same' else 'Adapt the background accent colors to the actual beverage while retaining the same design system. ')+('If IMAGE 3 is supplied, it is the approved campaign master: preserve its layout, title treatment, scale, text anchors, graphic shapes and lighting as closely as possible, replacing only the drink and supplied copy. ' if master else '')+('Strictly follow the sample layout and keep typography position and sizes consistent across the series. ' if lock else 'Use the reference as creative inspiration. ')+ 'Render EXACTLY the following poster copy, without quotes or extra invented copy. Title: '+title+'; description: '+(desc or '(omit description)')+'; price: '+(price or '(omit price)')+'. Keep all text inside safe margins. No sample brand or obsolete product names. ')
+    elif mode=='revise':
+        prompt='Revise IMAGE 1, the existing result, with the specific requested changes only. Preserve all unrequested composition, branding, product, lettering and typography. If another image is provided it is a style reference only. '+brand
+    else:
+        prompt='Edit IMAGE 1 as the actual source image. '+('IMAGE 2 is a visual style reference, not the product to copy. ' if ref else '')+brand+('Adjust only color, contrast and lighting; preserve background and composition. ' if mode=='color' else 'Follow the requested creative edit, including background or object changes where specifically requested. Preserve all unrequested details. ')
+    prompt+=' User instructions: '+detail
+    files=[('image[]',('original.jpg',orig,'image/jpeg'))]
+    if ref:files.append(('image[]',('reference.jpg',ref,'image/jpeg')))
+    if master:files.append(('image[]',('campaign-master.jpg',master,'image/jpeg')))
     try:
-        r=requests.post('https://api.openai.com/v1/images/edits',headers={'Authorization':'Bearer '+key},data={'model':os.environ.get('IMAGE_MODEL','gpt-image-2'),'prompt':prompt,'size':size,'quality':'medium','n':'1','output_format':'png'},files=[('image[]',('original.jpg',orig,'image/jpeg')),('image[]',('reference.jpg',ref,'image/jpeg'))],timeout=230)
-        if not r.ok: return jsonify(error=f'OpenAI trả lỗi HTTP {r.status_code}. Kiểm tra quyền model, billing, giới hạn sử dụng và API key trên dashboard.'),502
-        result=r.json()['data'][0]['b64_json'];return jsonify(image='data:image/png;base64,'+result)
-    except requests.Timeout: return jsonify(error='API chưa trả kết quả trong giới hạn chờ. Kiểm tra Usage trước khi thử lại.'),504
+        r=requests.post('https://api.openai.com/v1/images/edits',headers={'Authorization':'Bearer '+key},data={'model':image_model(),'prompt':prompt,'size':size,'quality':quality,'n':'1','output_format':'png'},files=files,timeout=(15,225))
+        if not r.ok:
+            code=''
+            try:code=str(r.json().get('error',{}).get('code') or '')[:80]
+            except Exception:pass
+            app.logger.warning('Image API HTTP %s code=%s request_id=%s',r.status_code,code,r.headers.get('x-request-id',''))
+            msg={401:'API key không hợp lệ.',403:'API chưa có quyền dùng model; kiểm tra xác minh tổ chức.',429:'API hết hạn mức hoặc giới hạn tốc độ; kiểm tra Billing/Usage.',400:'Model hoặc yêu cầu không được API chấp nhận; kiểm tra model, kích thước và ảnh.'}.get(r.status_code,'API tạm thời không trả kết quả.')
+            return jsonify(error=msg+' (HTTP '+str(r.status_code)+')'),502
+        result=r.json()['data'][0]['b64_json']
+        return jsonify(image='data:image/png;base64,'+result)
+    except requests.Timeout:return jsonify(error='Hết thời gian chờ API. Kiểm tra Usage trước khi thử lại để tránh phát sinh phí trùng.'),504
     except Exception:return jsonify(error='Không nhận được ảnh hợp lệ từ API.'),502
 @app.errorhandler(413)
 def too_big(e): return jsonify(error='Tổng dung lượng tải lên tối đa 25 MB.'),413
