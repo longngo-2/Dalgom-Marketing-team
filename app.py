@@ -18,7 +18,6 @@ def headers(r):
     r.headers['X-Content-Type-Options']='nosniff'; r.headers['Referrer-Policy']='same-origin';r.headers['Cache-Control']='no-store'; return r
 @app.route('/health')
 def health():
-    start_diagnostic()
     return 'ok'
 @app.route('/login',methods=['GET','POST'])
 def login():
