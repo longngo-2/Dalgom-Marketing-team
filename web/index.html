@@ -353,6 +353,8 @@ h1 span { color: var(--honey); }
 #insight-alert{position:absolute;top:0;left:0;z-index:20;pointer-events:auto;width:29px;height:29px;border:2px solid white;border-radius:50%;background:#b32236;color:white;font:900 21px/1 system-ui;box-shadow:0 2px 7px #55322675;cursor:pointer}#insight-alert[data-busy="true"]{background:#ba7117}#agentTabs button[data-notice="true"]::before{content:"!";float:right;border-radius:50%;width:17px;height:17px;line-height:17px;text-align:center;background:#b32236;color:#fff}#in-live-chat{max-height:42vh;overflow:auto;display:grid;gap:8px}#insight-pane .insight-msg{padding:9px;border-radius:9px;background:#f2e7d9;color:#543b32;white-space:pre-wrap;overflow-wrap:anywhere}#insight-pane .mine{background:#e9d0b7;margin-left:12%}#insight-pane .insight-source{display:block;font-size:12px;margin:5px 0;overflow-wrap:anywhere;white-space:normal}#insight-pane .insight-entry{border-top:1px solid #dcc6af;padding:9px 0}#insight-pane .insight-entry small{display:block;color:#962e40;font-weight:600}#insight-pane .insight-quick{display:flex;flex-wrap:wrap;gap:5px}#insight-pane .insight-quick button{border:1px solid #cfb299;border-radius:8px;background:#fff;color:#543b32;padding:6px;cursor:pointer}#insight-pane #in-send{width:100%}#insight-pane #in-send:disabled{opacity:.5}
 
 #bear-call-alert{position:absolute;top:0;left:0;z-index:21;pointer-events:auto;border:2px solid #fff;border-radius:12px;background:#e6aa36;color:#4b281d;font:900 20px/1 system-ui;padding:5px 8px;box-shadow:0 3px 8px #55322675;cursor:pointer}#bear-call-alert[hidden],#insight-alert[hidden]{display:none!important}.daily-wrap{display:grid;gap:11px;color:#543b32}.daily-hero{padding:17px;border-radius:15px;background:#962e40;color:#fffaf3}.daily-hero h2{font-size:24px;margin:7px 0}.daily-hero p{font-size:14px;line-height:1.5}.daily-hero small{color:#f1d7bf;font-size:11px}.daily-nav{display:flex;flex-wrap:wrap;gap:5px}.daily-nav button{border:1px solid #d8bba0;border-radius:20px;background:#fff9ed;color:#74364a;padding:6px 10px;cursor:pointer}.daily-item{background:#fffaf3;border:1px solid #d9c1a9;border-radius:14px;padding:13px;display:grid;gap:9px;scroll-margin-top:8px}.daily-kicker{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#962e40;font-weight:700}.daily-item h3{font-size:19px;color:#543b32;margin:0;line-height:1.2}.daily-section strong,.daily-procon strong,.daily-action strong,.daily-links strong{font-size:12px;color:#79513e}.daily-item p,.daily-action p{font-size:13px;line-height:1.5;margin:3px 0!important}.daily-procon{display:grid;grid-template-columns:1fr 1fr;gap:7px}.daily-pro,.daily-con,.daily-action{padding:10px;border-radius:9px;background:#eaeedc}.daily-con{background:#f5e3d9}.daily-action{background:#f2e1cc}.daily-links a{display:block;font-size:12px;overflow-wrap:anywhere;margin:5px 0}.daily-wrap .fine{font-size:11px;color:#795f52;line-height:1.5}@media(max-width:420px){.daily-procon{grid-template-columns:1fr}.daily-hero h2{font-size:21px}}
+
+.daily-details{font-size:12px;color:#795f52}.daily-details summary,#insight-pane details>summary{cursor:pointer;font-weight:700;padding:6px 0}.daily-details .daily-section{padding:5px 0}.daily-item{gap:6px!important;padding:11px!important}.daily-hero{padding:12px!important}.daily-hero h2{font-size:20px!important}#in-live-chat{max-height:24vh!important}#in-metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px}#in-metrics label:first-child{grid-column:1/-1}#in-metrics input{width:100%;box-sizing:border-box;padding:7px;border:1px solid #cdb59d;border-radius:6px;background:white;color:#543b32}#m-state{white-space:pre-line;font-size:12px}.daily-item p{white-space:pre-line}
 </style></head><body><div id="app"><nav id="agentTabs" aria-label="Gọi đội Gấu làm việc"><span class="tab-heading">ĐỘI MARKETING</span><button type="button" id="v9studio" aria-haspopup="dialog" aria-controls="v9studioDialog">🎨 Gấu Họa<small>Chỉnh ảnh Feed</small></button></nav>
   <canvas id="scene" aria-label="Mô hình đảo bay một tầng Dalgom Coffee"></canvas>
   <div id="tags"></div>
@@ -2292,26 +2294,45 @@ h1 span { color: var(--honey); }
   function insightRefs(parent,refs){
     for(const x of refs||[]){const a=document.createElement("a");try{const u=new URL(x.url);if(u.protocol!=="https:")continue;a.href=u.href}catch{continue}a.target="_blank";a.rel="noopener noreferrer";a.textContent=x.title+" — "+x.source+" · "+new Date(x.published).toLocaleDateString("vi-VN");a.className="insight-source";parent.append(a)}
   }
+  function dailyCategory(x){return x.category||(/bánh ngọt|pastry|cake|croissant|tiramisu/i.test(x.title)?"cake":/chiến dịch|mùa lễ|poster/i.test(x.title)?"competitor":"drink")}
+  function dailyRows(report){const rows=report?.items||[],picked=[];for(const category of ["drink","cake","competitor","design"]){const item=rows.find(x=>dailyCategory(x)===category);if(item&&picked.length<3)picked.push(item)}for(const x of rows)if(picked.length<3&&!picked.includes(x))picked.push(x);return picked}
+  function dailyShort(t,max=190){t=String(t||"");if(t.length<=max)return t;let cut=t.slice(0,max);const i=cut.lastIndexOf(" ");return cut.slice(0,i>max*.7?i:max)+"…"}
+  const metricsKey="dalgom-insight-comment-counts-v1";
+  function localMetrics(){try{return JSON.parse(localStorage.getItem(metricsKey)||"null")}catch{return null}}
+  function commentSummary(m){
+    if(!m)return "Chưa có dữ liệu bình luận kiểm chứng.";
+    const valid=n=>Number.isInteger(n)&&n>=0,parts=[];
+    const total=m.sample;
+    if(valid(total)&&total>0&&[m.positive,m.neutral,m.negative].every(valid)&&m.positive+m.neutral+m.negative===total){
+      const pct=n=>(n/total*100).toLocaleString("vi-VN",{maximumFractionDigits:1})+"%";
+      parts.push("Cảm nhận khách ("+total+" bình luận): tích cực "+pct(m.positive)+" · trung tính "+pct(m.neutral)+" · tiêu cực "+pct(m.negative)+".");
+    }
+    if(valid(m.eligible)&&m.eligible>0&&valid(m.replied)&&m.replied<=m.eligible)parts.push("Tỷ lệ quán trả lời: "+(m.replied/m.eligible*100).toLocaleString("vi-VN",{maximumFractionDigits:1})+"% ("+m.replied+"/"+m.eligible+" bình luận cần trả lời).");
+    return [m.scope?String(m.scope):"",parts.join("\n")||"Chưa đủ số liệu để tính tỷ lệ.",m.note||""].filter(Boolean).join("\n");
+  }
   function dailyPaint(){
     const root=document.getElementById("in-daily");if(!root)return;
-    const report=dailyState.report;root.replaceChildren();
-    const create=(tag,t,cls)=>{const e=document.createElement(tag);e.textContent=t||"";if(cls)e.className=cls;return e};
+    const report=dailyState.report,create=(tag,t,cls)=>{const e=document.createElement(tag);e.textContent=t||"";if(cls)e.className=cls;return e};
+    // Preserve expanded details while polling; don't erase an active reading session.
+    const expanded=new Set([...root.querySelectorAll("details[open]")].map(e=>e.id));
+    root.replaceChildren();
     if(!report){root.append(create("p",dailyState.error||"Đang tải bản tin 9 giờ sáng…","fine"));return}
-    const head=create("div","","daily-hero");head.append(create("small","GẤU INSIGHT · MORNING BRIEF"),create("h2",report.title),create("p",report.summary),create("small","Ngày "+report.date+" · 09:00 giờ Hà Nội"+(dailyState.stale?" · BẢN TIN GẦN NHẤT, ĐANG CHỜ BẢN MỚI":"")));root.append(head);
+    const head=create("div","","daily-hero");head.append(create("small","GẤU INSIGHT · 60 GIÂY"),create("h2","Hôm nay có gì mới?"),create("p",dailyShort(report.summary,230)),create("small",report.date+" · 09:00 Hà Nội"+(dailyState.stale?" · Đang chờ bản mới":"")));root.append(head);
     if(dailyState.error)root.append(create("p",dailyState.error,"fine"));
-    root.append(create("p",report.coverage,"fine"));
-    const nav=create("div","","daily-nav");for(const x of report.items||[]){const b=create("button",x.region);b.type="button";b.onclick=()=>document.getElementById("daily-"+x.id)?.scrollIntoView({behavior:"smooth",block:"start"});nav.append(b)}root.append(nav);
-    for(const x of report.items||[]){
+    const rows=dailyRows(report);
+    for(const x of rows){
       const article=create("article","","daily-item");article.id="daily-"+x.id;
-      const top=create("div","","daily-kicker");top.append(create("span",x.region),create("span",x.priority));article.append(top,create("h3",x.title));
-      const section=(label,t,cls)=>{const e=create("div","",cls||"daily-section");e.append(create("strong",label),create("p",t));article.append(e)};
-      section("Tín hiệu từ thị trường",x.signal);section("Vì sao đáng chú ý?",x.why);
-      const grid=create("div","","daily-procon");for(const [label,t,cls] of [["Ưu điểm",x.pros,"daily-pro"],["Nhược điểm",x.cons,"daily-con"]]){const e=create("div","",cls);e.append(create("strong",label),create("p",t));grid.append(e)}article.append(grid);
-      section("Công thức thử nghiệm",x.recipe);section("Dalgom nên làm gì?",x.action,"daily-action");section("Brief poster đề xuất",x.poster);
-      const source=create("div","","daily-links");source.append(create("strong","Nguồn tham khảo"));for(const v of x.sources||[]){try{const u=new URL(v.url);if(u.protocol!=="https:")continue;const a=create("a",v.name);a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";source.append(a)}catch{}}article.append(source);
-      const b=create("button","Hỏi sâu hơn về phát hiện này");b.type="button";b.className="chip-flow";b.onclick=()=>{insightMessages.push({role:"user",text:x.title},{role:"bear",text:x.why+"\n\nƯu điểm: "+x.pros+"\nNhược điểm: "+x.cons+"\n\n"+x.recipe+"\n\nHành động: "+x.action,refs:(x.sources||[]).map(v=>({title:v.name,source:x.region,url:v.url,published:report.date}))});insightSaveMessages();insightPaint();document.getElementById("in-live-chat")?.scrollIntoView({behavior:"smooth"})};article.append(b);root.append(article);
+      const top=create("div","","daily-kicker");top.append(create("span",x.region),create("span",x.priority));article.append(top,create("h3",x.title),create("p",dailyShort(x.signal,190)));
+      const action=create("div","","daily-action");action.append(create("strong","Nên làm"),create("p",dailyShort(x.short_action||x.action,145)));article.append(action);
+      const details=create("details","","daily-details");details.id="detail-"+x.id;details.open=expanded.has(details.id);details.append(create("summary","Ưu / nhược điểm · công thức · nguồn"));
+      const section=(label,t)=>{if(!t)return;const e=create("div","","daily-section");e.append(create("strong",label),create("p",t));details.append(e)};
+      section("Vì sao đáng chú ý?",x.why);section("Ưu điểm",x.pros);section("Nhược điểm",x.cons);section("Công thức thử",x.recipe);section("Hành động",x.action);section("Poster",x.poster);
+      const source=create("div","","daily-links");for(const v of x.sources||[]){try{const u=new URL(v.url);if(u.protocol!=="https:")continue;const a=create("a",v.name);a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";source.append(a)}catch{}}details.append(source);article.append(details);root.append(article);
     }
-    const plan=create("div","","daily-action");plan.append(create("strong","Kế hoạch 7 ngày"));for(const p of report.plan||[])plan.append(create("p",p));root.append(plan,create("p",report.note,"fine"));
+    if(!rows.some(x=>dailyCategory(x)==="cake"))root.append(create("p","Bánh ngọt: chưa có món cụ thể đủ bằng chứng trong bản tin này.","fine"));
+    const m=report.commentary_metrics;const metric=create("div","","daily-item");metric.append(create("strong","Phản hồi bình luận"),create("p",commentSummary(m)));if(m?.source){try{const u=new URL(m.source);if(u.protocol==="https:"){const a=create("a","Nguồn mẫu bình luận");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";metric.append(a)}}catch{}}
+    root.append(metric);
+    const all=create("details","","daily-details");all.id="daily-more";all.open=expanded.has(all.id);all.append(create("summary","Phạm vi & lưu ý"),create("p",report.coverage),create("p",report.note));for(const p of report.plan||[])all.append(create("p",p));root.append(all);
     const read=create("button","Đã đọc bản tin");read.className="chip-flow";read.type="button";read.onclick=()=>{dailySeen=report.date;try{localStorage.setItem("dalgom-daily-seen",dailySeen)}catch{}insightNotify();read.textContent="Đã đọc";read.disabled=true};root.append(read);if(dailySeen===report.date){read.disabled=true;read.textContent="Đã đọc"}
   }
   function insightPaint(){
@@ -2323,7 +2344,7 @@ h1 span { color: var(--honey); }
     feed.replaceChildren();
     const rows=insightFeed.items.filter(x=>region.value==="all"||x.region===region.value);
     if(!rows.length){const p=document.createElement("p");p.textContent=insightFeed.running?"Đợi nguồn tin tải…":"Chưa có tiêu đề phù hợp trong vùng này.";feed.append(p)}
-    for(const x of rows.slice(0,40)){
+    for(const x of rows.slice(0,12)){
       const e=document.createElement("article");e.className="insight-entry";
       const meta=document.createElement("small");meta.textContent=x.region_label+" · "+(insightSeen.has(x.id)?"Đã đọc":"MỚI · Chưa kiểm chứng");e.append(meta);
       insightRefs(e,[x]);
@@ -2331,7 +2352,7 @@ h1 span { color: var(--honey); }
       e.append(b);feed.append(e)
     }
     chat.replaceChildren();
-    if(!insightMessages.length){const p=document.createElement("p");p.textContent="Chào bạn! Hỏi tôi về cà phê sữa ngô, matcha, bánh ngọt, xu hướng theo vùng hoặc món nên thử. Tôi tra tiêu đề nguồn mới và đưa gợi ý R&D theo quy tắc.";chat.append(p)}
+    if(!insightMessages.length){const p=document.createElement("p");p.textContent="Hôm nay bạn muốn hỏi món gì? Chọn câu hỏi nhanh hoặc nhập câu hỏi.";chat.append(p)}
     for(const m of insightMessages.slice(-20)){const e=document.createElement("div");e.className="insight-msg "+(m.role==="user"?"mine":"");const p=document.createElement("p");p.textContent=m.text;e.append(p);insightRefs(e,m.refs);chat.append(e)}
     const btn=document.getElementById("in-send");if(btn)btn.disabled=insightBusy;
   }
@@ -2339,7 +2360,19 @@ h1 span { color: var(--honey); }
     if(insightBusy||!q.trim())return;insightBusy=true;insightCalled=true;insightNotify();
     insightMessages.push({role:"user",text:q});insightPaint();callBear("insight");
     try{
-      const qn=q.toLowerCase();const match=dailyState.report?.items?.find(x=>x.title.toLowerCase()===qn||((qn.includes("khoai lang")&&x.title.toLowerCase().includes("khoai lang"))||(qn.includes("matcha")&&x.title.toLowerCase().includes("matcha"))||(qn.includes("dưa lưới")&&x.title.toLowerCase().includes("dưa lưới"))));
+      const qn=q.toLowerCase(),report=dailyState.report;
+      if(/bình luận|phản hồi|comment|sentiment/.test(qn)){
+        const personal=localMetrics(),market=report?.commentary_metrics;
+        const text="Phản hồi của khách trên thị trường:\n"+commentSummary(market)+"\n\nPhản hồi bình luận của Dalgom:\n"+commentSummary(personal)+"\n\nKhông có dữ liệu fanpage trực tiếp. Có thể nhập số đếm ở mục Số liệu bình luận để tính tỷ lệ.";
+        insightMessages.push({role:"bear",text});return;
+      }
+      if(/bánh|cake|pastry|dessert/.test(qn)&&/hot|xu hướng|nào|đang|mùa/.test(qn)){
+        const cakes=(report?.items||[]).filter(x=>dailyCategory(x)==="cake");
+        if(!cakes.length){insightMessages.push({role:"bear",text:"Bản tin gần nhất chưa có món bánh cụ thể đủ bằng chứng để gọi là hot. Chưa có số liệu bình luận hoặc doanh số xác minh. Tôi sẽ ưu tiên tìm bánh trong bản tin 9h tiếp theo; chưa nên nhập nguyên liệu số lượng lớn."});return;}
+        insightMessages.push({role:"bear",text:cakes.slice(0,3).map(x=>x.title+" — "+x.region+"\n"+dailyShort(x.signal,180)+"\nNên làm: "+dailyShort(x.short_action||x.action,140)).join("\n\n"),refs:cakes.flatMap(x=>(x.sources||[]).map(v=>({title:v.name,source:x.region,url:v.url,published:report.date})))});return;
+      }
+      if(/promote|đẩy món|đồ uống nào|nước nào/.test(qn)&&report){const drinks=dailyRows(report).filter(x=>dailyCategory(x)==="drink");insightMessages.push({role:"bear",text:drinks.length?drinks.map(x=>x.title+"\nNên làm: "+dailyShort(x.short_action||x.action,170)).join("\n\n"):"Chưa có đề xuất đồ uống đủ nguồn hôm nay.",refs:drinks.flatMap(x=>(x.sources||[]).map(v=>({title:v.name,source:x.region,url:v.url,published:report.date})))});return;}
+      const match=dailyState.report?.items?.find(x=>x.title.toLowerCase()===qn||((qn.includes("khoai lang")&&x.title.toLowerCase().includes("khoai lang"))||(qn.includes("matcha")&&x.title.toLowerCase().includes("matcha"))||(qn.includes("dưa lưới")&&x.title.toLowerCase().includes("dưa lưới"))));
       if(match){insightMessages.push({role:"bear",text:match.signal+"\n\n"+match.why+"\nƯu điểm: "+match.pros+"\nNhược điểm: "+match.cons+"\nCông thức: "+match.recipe+"\nHành động: "+match.action,refs:(match.sources||[]).map(v=>({title:v.name,source:match.region,url:v.url,published:dailyState.report.date}))});return;}
       if(!insightCsrf){const res=await fetch("/api/status");if(!res.ok)throw Error("Phiên đăng nhập hết hạn.");insightCsrf=(await res.json()).csrf}
       const res=await fetch("/api/insight/ask",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":insightCsrf||""},body:JSON.stringify({question:q.slice(0,1000),region})});const d=await res.json();if(!res.ok)throw Error(d.error||"Không tra cứu được.");
@@ -2352,18 +2385,21 @@ h1 span { color: var(--honey); }
     card.innerHTML=`
       <div class="ch-head"><div><p class="card-kicker">DALGOM · MARKET RADAR</p><h2 class="card-name">🔎 Gấu Insight</h2><p class="card-role">Hà Nội trước · Châu Á & thế giới</p></div><div class="ch-hbtns"><button class="card-close ch-wide" type="button" title="Mở rộng">⤢</button><button class="card-close" type="button" aria-label="Đóng">×</button></div></div>
       <div class="ch-pane" id="insight-pane">
-        <div id="in-daily" class="daily-wrap"></div>
-        <div class="blk"><div class="blk-t">Hỏi Gấu ngay tại Dalgom</div><p class="fine">Bản tin nghiên cứu nằm ngay phía trên. Hỏi đáp nhanh bên dưới dùng nguồn RSS và quy tắc; không phải ChatGPT trả lời tự do. Công thức là đề xuất thử nghiệm.</p>
-          <label>Khu vực<select id="in-region"><option value="all">Tất cả · ưu tiên Hà Nội</option><option value="hn">Hà Nội</option><option value="kr">Hàn Quốc</option><option value="cn">Trung Quốc</option><option value="tw">Đài Loan</option><option value="sea">Đông Nam Á</option><option value="world">Thế giới</option></select></label>
+        <div class="blk"><div class="blk-t">Hỏi nhanh Gấu Insight</div><p class="fine">Trả lời từ bản tin và dữ liệu có sẵn; không tự bịa số liệu.</p>
+          <label hidden>Khu vực<select id="in-region"><option value="all">Tất cả · ưu tiên Hà Nội</option><option value="hn">Hà Nội</option><option value="kr">Hàn Quốc</option><option value="cn">Trung Quốc</option><option value="tw">Đài Loan</option><option value="sea">Đông Nam Á</option><option value="world">Thế giới</option></select></label>
           <div id="in-live-chat" role="log" aria-live="polite"></div>
           <form id="in-live-form"><textarea id="in-question" rows="2" maxlength="1000" placeholder="Ví dụ: Cà phê sữa ngô có hợp Hà Nội không?" required></textarea><button class="chip-flow" type="submit" id="in-send">Gửi Gấu Insight</button></form>
-          <div class="insight-quick"><button type="button" data-q="Cà phê sữa ngô: ưu nhược điểm và công thức thử">Cà phê sữa ngô</button><button type="button" data-q="Matcha nào đáng thử?">Matcha</button><button type="button" data-q="Bánh ngọt theo mùa">Bánh ngọt</button><button type="button" data-q="Xu hướng mới tại Hà Nội">Hà Nội</button></div>
+          <div class="insight-quick"><button type="button" data-q="Bánh nào đang hot?">Bánh nào hot?</button><button type="button" data-q="Đồ uống nào nên promote hôm nay?">Đẩy món gì?</button><button type="button" data-q="Tỷ lệ phản hồi bình luận thế nào?">Phản hồi bình luận</button></div>
         </div>
-        <div class="blk"><div class="blk-t">Radar phát hiện mới</div><p class="fine">Tiêu đề nguồn gần 30 ngày, giữ nguyên ngôn ngữ gốc. Vùng là bộ lọc tìm kiếm, không xác nhận xuất xứ. Quét lại mỗi 30 phút khi web hoạt động.</p><p id="in-live-state" role="status"></p><div class="insight-quick"><button id="in-refresh" type="button">Kiểm tra tin</button><button id="in-mark" type="button">Đánh dấu đã đọc tất cả</button></div><div id="in-live-feed"></div></div>
+        <div id="in-daily" class="daily-wrap"></div>
+        <details class="blk"><summary>Radar nguồn tin (xem thêm)</summary><p class="fine">Tiêu đề nguồn gần 30 ngày, giữ nguyên ngôn ngữ gốc. Vùng là bộ lọc tìm kiếm, không xác nhận xuất xứ. Quét lại mỗi 30 phút khi web hoạt động.</p><p id="in-live-state" role="status"></p><div class="insight-quick"><button id="in-refresh" type="button">Kiểm tra tin</button><button id="in-mark" type="button">Đánh dấu đã đọc tất cả</button></div><div id="in-live-feed"></div></details>
+        <details class="blk"><summary>Số liệu bình luận của Dalgom (nhập nếu có)</summary><p class="fine">Chỉ lưu trên trình duyệt; không tự kết nối fanpage. Đếm bình luận của khách trong cùng kỳ, không tính reply của quán vào mẫu cảm nhận.</p><form id="in-metrics"><label>Phạm vi / kỳ đo<input id="m-scope" placeholder="VD: Facebook 7 ngày qua" maxlength="200"></label><label>Tổng bình luận khách đã phân loại<input id="m-sample" type="number" min="0" step="1"></label><label>Tích cực<input id="m-positive" type="number" min="0" step="1"></label><label>Trung tính<input id="m-neutral" type="number" min="0" step="1"></label><label>Tiêu cực<input id="m-negative" type="number" min="0" step="1"></label><label>Bình luận cần trả lời<input id="m-eligible" type="number" min="0" step="1"></label><label>Đã được quán trả lời<input id="m-replied" type="number" min="0" step="1"></label><button type="submit" class="chip-flow">Lưu & tính tỷ lệ</button></form><p id="m-state" role="status"></p></details>
         <details class="blk"><summary>Lưu báo cáo & brief poster</summary><textarea id="in-report" rows="8" maxlength="150000" placeholder="Ghi chú nghiên cứu, link poster, công thức và dữ liệu thử món..."></textarea><button id="in-save" class="chip-flow" type="button">Lưu ghi chú</button><button id="in-download" class="chip-flow" type="button">Tải báo cáo</button><p id="in-state" role="status"></p></details>
       </div>`;
     const el=id=>document.getElementById(id);
     el("in-region").onchange=insightPaint;
+    const saved=localMetrics()||{},keys=["sample","positive","neutral","negative","eligible","replied"];el("m-scope").value=saved.scope||"";for(const k of keys)el("m-"+k).value=saved[k]??"";el("m-state").textContent=commentSummary(saved);
+    el("in-metrics").onsubmit=e=>{e.preventDefault();const m={scope:el("m-scope").value.trim()||"Dalgom · kỳ đo chưa ghi",note:"Số liệu do chủ quán nhập."};for(const k of keys){const v=el("m-"+k).value;m[k]=v===""?null:Number(v);if(m[k]!==null&&(!Number.isInteger(m[k])||m[k]<0)){el("m-state").textContent="Chỉ nhập số nguyên không âm.";return;}}if([m.sample,m.positive,m.neutral,m.negative].every(v=>v!==null)&&m.sample!==m.positive+m.neutral+m.negative){el("m-state").textContent="Tổng tích cực, trung tính, tiêu cực phải bằng cỡ mẫu.";return;}if(m.replied!==null&&m.eligible!==null&&m.replied>m.eligible){el("m-state").textContent="Số đã trả lời không thể lớn hơn số cần trả lời.";return;}try{localStorage.setItem(metricsKey,JSON.stringify(m));el("m-state").textContent=commentSummary(m)}catch{el("m-state").textContent="Không lưu được dữ liệu."}};
     el("in-live-form").onsubmit=e=>{e.preventDefault();const q=el("in-question").value;el("in-question").value="";insightAsk(q,el("in-region").value)};
     card.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>insightAsk(b.dataset.q,el("in-region").value));
     el("in-refresh").onclick=insightRefresh;el("in-mark").onclick=()=>{insightCalled=false;insightReadAll()};
