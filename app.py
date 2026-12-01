@@ -280,8 +280,7 @@ def department_script():
 def agent_chat_script():
     return send_from_directory(WEB,'agent-chat.js')
 
-# One short connectivity test per worker start; no user data transmitted.
-threading.Thread(target=test_connection,daemon=True).start()
+# No network calls or background threads at module import.
 
 
 # Facebook Page read-only integration. Token is kept server-side; no private comment text is sent to Gemini.
@@ -335,7 +334,48 @@ def _fb_snapshot():
 def facebook_page():
     return jsonify(_fb_snapshot())
 
-# Read-only probe at boot; never log credentials or post/comment content.
-_fb_snapshot()
+# Lazy Facebook reads start only after a request in the serving worker.
+
+@app.get('/work')
+def content_workspace():
+    return send_from_directory(WEB,'work.html')
+
+_work_demo={"state":"not_started","answer":None}
+_work_demo_started=False
+
+@app.get('/api/work/demo')
+def content_demo():
+    return jsonify(_work_demo)
+
+@app.before_request
+def start_work_smoke_once():
+    # A real end-to-end synthetic content request, once per worker, after boot.
+    # No private user content, credentials or social media actions.
+    global _work_demo_started
+    if _work_demo_started or not os.environ.get("GEMINI_API_KEY"):
+        return
+    _work_demo_started=True
+    _work_demo["state"]="checking"
+    def smoke():
+        try:
+            with app.test_client() as c:
+                with c.session_transaction() as sess:
+                    sess["ok"]=True
+                    sess["csrf"]=secrets.token_urlsafe(32)
+                    csrf=sess["csrf"]
+                resp=c.post("/api/agents/ask",json={"role":"viet","question":"Viết một caption Facebook hoàn chỉnh (60–90 từ) giới thiệu Matcha Sakura tại Dalgom Coffee, hướng đến khách trẻ. Không tự nêu giá, thành phần, ưu đãi hoặc lịch bán chưa xác nhận. Giao caption và một gợi ý ảnh, không chỉ lập kế hoạch.","context":"Yêu cầu mẫu kiểm tra hệ thống, không chứa dữ liệu cá nhân."},headers={"X-CSRF-Token":csrf})
+                body=resp.get_json(silent=True) or {}
+                answer=body.get("answer")
+                if resp.status_code==200 and isinstance(answer,str) and len(answer)>60:
+                    _work_demo.update(state="passed",answer=answer)
+                    app.logger.warning("DALGOM WORK SMOKE PASS: authenticated POST /api/agents/ask HTTP 200; chars=%d",len(answer))
+                else:
+                    _work_demo.update(state="failed",answer=None,error=body.get("error","Không có câu trả lời."))
+                    app.logger.warning("DALGOM WORK SMOKE FAIL: HTTP %d",resp.status_code)
+        except Exception:
+            _work_demo.update(state="failed",answer=None,error="Chưa kiểm thử thành công.")
+            app.logger.warning("DALGOM WORK SMOKE FAIL: exception",exc_info=True)
+    threading.Thread(target=smoke,daemon=True).start()
+
 
 if __name__=='__main__':app.run(host='0.0.0.0',port=int(os.environ.get('PORT',8000)))
