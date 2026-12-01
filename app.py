@@ -272,6 +272,10 @@ def agents_ask():
         app.logger.warning('Agent request failed')
         return jsonify(error='Chưa xử lý được yêu cầu.'),502
 
+@app.get('/departments.js')
+def department_script():
+    return send_from_directory(WEB,'departments.js')
+
 @app.get('/agent-chat.js')
 def agent_chat_script():
     return send_from_directory(WEB,'agent-chat.js')
