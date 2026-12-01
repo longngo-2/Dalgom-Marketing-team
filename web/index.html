@@ -1653,7 +1653,7 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
   function accessory(kind, head, body) {
     const gold = mat(0xf0c048, { metalness: 0.7, roughness: 0.3, emissive: 0x3a2400 });
     if (["barista","sweep","wipe"].includes(kind)) {
-      const cream=mat(0xf1e3cd),apron=mat(kind==="barista"?0x557a49:kind==="sweep"?0x9e6272:0x7195a4),pocket=mat(0xe7d4b8);
+      const cream=mat(0xf1e3cd),apron=mat(kind==="barista"?0xb09273:kind==="sweep"?0x9e6272:0x7195a4),pocket=mat(0xe7d4b8);
       if(kind==="barista"){mesh(cyl(.33,.34,.14,24),cream,0,.48,0,head);mesh(sph(.34,24,16),cream,0,.57,0,head).scale.y=.48}
       else{const bow=mat(kind==="sweep"?0xb95b79:0x77a9b2);for(const d of [-1,1]){const b=mesh(sph(.14,12,8),bow,.41+d*.11,.58,.12,head);b.scale.set(1.3,.7,.55);b.rotation.z=d*.45}mesh(sph(.065,10,8),cream,.41,.58,.20,head)}
       mesh(box(.51,.58,.055),apron,0,.73,.425,body);mesh(box(.36,.16,.065),pocket,0,.63,.465,body);
@@ -1793,7 +1793,7 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
   function setLayers(layer,progress=1){const r=brew.recipe;if(!r)return;const sum=r.weights.reduce((a,b)=>a+b,0);let y=.023;fill.forEach((o,i)=>{if(i>layer||i>=r.colors.length){o.visible=false;return}const h=.51*r.weights[i]/sum*(i===layer?Math.max(.02,progress):1);o.visible=true;o.material.color.set(r.colors[i]);o.material.emissive.set(r.colors[i]);o.scale.set(.91+Math.min(.10,y*.18),h,.91+Math.min(.10,y*.18));o.position.y=y+h/2;y+=h;});iceG.visible=brew.ice;specks.position.y=y+.007;specks.visible=layer===r.colors.length-1&&progress>.95&&r.id.startsWith("sesame")&&r.id!=="sesame-matcha";}
   function drawStream(from,to,color){station.updateWorldMatrix(true,true);from.getWorldPosition(vA);station.worldToLocal(vA);vB.copy(to);vD.copy(vB).sub(vA);stream.position.copy(vA).addScaledVector(vD,.5);stream.scale.y=Math.max(.01,vD.length());stream.quaternion.setFromUnitVectors(up,vD.normalize());stream.material.color.set(color);stream.material.emissive.set(color);stream.visible=true;}
   function clearTools(){[spoon,whiskTool,pourTool,iceTool,sieve].forEach(o=>{o.visible=false;o.rotation.set(0,0,0)});stream.visible=false}
-  window.dalgomBrewStart=r=>{brew.generation++;brew.prior=[];brew.recipe=r;brew.item=null;brew.layer=-1;brew.ice=false;brew.active=true;brew.finished=false;brew.paused=false;brew.progress=0;station.visible=true;cupG.position.set(0,.02,.25);cupG.scale.setScalar(1);bowlTea.visible=false;setLayers(-1);document.body.classList.add("rd-brewing");};
+  window.dalgomBrewStart=r=>{brew.generation++;brew.prior=[];brew.recipe=r;brew.item=null;brew.layer=-1;brew.ice=false;brew.active=true;brew.finished=false;brew.paused=false;brew.progress=0;station.visible=false;cupG.position.set(0,.02,.25);cupG.scale.setScalar(1);bowlTea.visible=false;setLayers(-1);document.body.classList.add("rd-brewing");};
   window.dalgomBrewStep=(r,item,j,total,duration=4000)=>{brew.duration=duration;brew.j=j;brew.total=total;if(!brew.active||brew.recipe?.id!==r.id)window.dalgomBrewStart(r);brew.item=item;brew.at=performance.now();brew.paused=false;brew.progress=0;brew.layer=item[1];brew.finished=false;document.body.classList.add("rd-brewing");if(item[0]==="ice")brew.ice=true;setLayers(brew.layer,["milk","tea","coffee","cream","fruit"].includes(item[0])?.02:1);};
   window.dalgomBrewPause=()=>{brew.paused=true;stream.visible=false};
   window.dalgomBrewResume=(duration=brew.duration)=>{brew.duration=duration;brew.at=performance.now()-brew.progress*duration;brew.paused=false};
@@ -1815,16 +1815,17 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
     aimArm(b.armR,1,pos);if(kind!=="whisk"&&kind!=="creamWhisk"&&kind!=="blend")aimArm(b.armL,-1,new THREE.Vector3(-.24,.23,.24));
     const fillProgress=["milk","tea","coffee","cream","fruit"].includes(kind)?Math.min(1,Math.max(.02,(u-.12)/.78)):1;setLayers(brew.layer,fillProgress);if(kind==="ice")iceG.visible=u>.18;return true;
   }
-  // Dedicated training view. Reuses the existing renderer, never changes the island geometry.
-  let trainingOn=false,trainingLab=null;
-  const trainingHud=document.createElement("div");trainingHud.id="brew-hud";trainingHud.hidden=true;trainingHud.innerHTML='<div class="brew-hud-top"><div><small data-brew-name></small><strong data-brew-amount></strong><span data-brew-step></span></div><button type="button" aria-label="Trở về đảo">Về đảo</button></div><div class="brew-step-strip" data-brew-strip></div>';document.getElementById("app").append(trainingHud);trainingHud.querySelector("button").onclick=()=>window.dalgomTrainingClose();
-  const trainingStyle=document.createElement("style");trainingStyle.textContent='#brew-hud{position:absolute;z-index:22;top:8px;left:12px;width:min(650px,calc(100% - var(--work-width, 0px) - 35px));box-sizing:border-box;background:#fffaf0f5;color:#443426;border:1px solid #c9b8a2;border-radius:12px;padding:10px;box-shadow:0 3px 10px #0002;font:13px/1.3 system-ui}#brew-hud[hidden]{display:none!important}.brew-hud-top{display:flex;justify-content:space-between;gap:8px}.brew-hud-top div{display:grid;gap:3px;min-width:0}.brew-hud-top small{color:#795f4c}.brew-hud-top strong{font-size:23px;color:#496b3d}.brew-hud-top span{font-size:12px;line-height:1.35}.brew-hud-top button{align-self:start;border:1px solid #b7a68e;border-radius:8px;background:#fffdf8;padding:8px;color:#493629;cursor:pointer;white-space:nowrap}.brew-step-strip{display:flex;gap:5px;overflow-x:auto;margin-top:8px;scrollbar-width:thin}.brew-step-strip span{flex:none;padding:5px 8px;border-radius:7px;background:#e9e3d8;color:#84786a;font-size:11px;white-space:nowrap}.brew-step-strip span:last-child{background:#56754b;color:white;font-weight:700}body.rd-training #tags,body.rd-training #rd-camera-help{display:none!important}@media(max-width:760px){#brew-hud{left:5px;top:5px;width:calc(100% - 10px);padding:6px}.brew-hud-top strong{font-size:17px}.brew-hud-top span{font-size:10px}.brew-hud-top small{font-size:10px}.brew-step-strip{margin-top:4px}.brew-step-strip span{font-size:10px;padding:3px 5px}body.island-working.rd-training{--island-height:calc(var(--visible-height,100dvh)*.57)!important}}';document.head.append(trainingStyle);
-  window.dalgomTrainingOpen=()=>{if(!brew.active)return;try{if(!trainingLab)trainingLab=createTrainingLab();trainingOn=true;controls.enabled=false;document.body.classList.add("rd-training");trainingHud.hidden=false;}catch(e){console.error("Training view",e);window.dalgomTrainingClose()}};
-  window.dalgomTrainingClose=()=>{trainingOn=false;controls.enabled=true;controls.enablePan=true;trainingHud.hidden=true;document.body.classList.remove("rd-training")};
+  // Comic speech bubble anchored to the real barista, never a second scene.
+  let trainingLab=null,trainingOn=false;
+  const trainingHud=document.createElement("div");trainingHud.id="brew-hud";trainingHud.hidden=true;trainingHud.setAttribute("role","status");trainingHud.innerHTML='<small data-brew-name></small><strong data-brew-amount></strong><span data-brew-step></span>';document.getElementById("app").append(trainingHud);
+  const trainingStyle=document.createElement("style");trainingStyle.textContent='#brew-hud{position:absolute;z-index:22;left:0;top:0;width:max-content;max-width:220px;box-sizing:border-box;background:#fffdf4;color:#543b2b;border:2px solid #76573e;border-radius:19px;padding:9px 13px;box-shadow:3px 4px 0 #543b2b35;font:13px/1.3 system-ui;pointer-events:none}#brew-hud[hidden]{display:none!important}#brew-hud:after{content:"";position:absolute;bottom:-11px;left:50%;width:17px;height:17px;background:#fffdf4;border-right:2px solid #76573e;border-bottom:2px solid #76573e;transform:rotate(45deg)}#brew-hud small,#brew-hud strong,#brew-hud span{display:block}#brew-hud small{color:#927559;font-size:10px}#brew-hud strong{font-size:19px;color:#62462e;margin:3px 0}#brew-hud span{font-size:11px}#brew-hud.pop{animation:brewpop .25s ease-out}@keyframes brewpop{from{opacity:0;scale:.88}to{opacity:1;scale:1}}@media(max-width:760px){#brew-hud{max-width:166px;padding:6px 9px}#brew-hud strong{font-size:15px}#brew-hud span{font-size:10px}body.island-working.rd-training{--island-height:calc(var(--visible-height,100dvh)*.56)!important}}@media(prefers-reduced-motion:reduce){#brew-hud.pop{animation:none}}';document.head.append(trainingStyle);
+  function showBrewBubble(r,it,j,total){const [kind,layer,desc,secs,extra={}]=it;const titles={rinse:"Chuẩn bị dụng cụ",grind:"Xay cà phê",weighCoffee:"Cân dose",distribute:"Dàn bột",tamp:"Nén cà phê",flush:"Xả group",lock:"Lắp tay pha",extract:"Chiết espresso",knock:"Vệ sinh",weigh:"Cân matcha",water:"Thêm nước",whisk:"Đánh matcha",creamWhisk:"Đánh kem",creamPrep:"Chuẩn bị kem",blend:"Xay nền chuối",mix:"Khuấy nền sữa",milk:"Rót nền sữa",tea:"Rót matcha",coffee:"Rót espresso",ice:"Thêm đá",cream:"Phủ kem",fruit:"Thêm sốt",serve:"Hoàn thành!"};trainingHud.querySelector("[data-brew-name]").textContent=r.name+" · "+(j+1)+"/"+total;trainingHud.querySelector("[data-brew-amount]").textContent=extra.amount!==undefined?String(extra.amount).replace(".",",")+" "+(extra.unit||"g")+" "+(extra.ingredient||""):titles[kind]||"Pha chế";trainingHud.querySelector("[data-brew-step]").textContent=desc;trainingHud.classList.remove("pop");void trainingHud.offsetWidth;trainingHud.classList.add("pop");}
+  const bubblePos=new THREE.Vector3();
+  function placeBrewBubble(){if(!trainingOn||!brew.item||document.body.classList.contains("ui-off")){trainingHud.hidden=true;return}const act=actors.owner;act.group.updateWorldMatrix(true,false);bubblePos.set(0,2.55,0);act.group.localToWorld(bubblePos);bubblePos.project(camera);if(bubblePos.z>1||Math.abs(bubblePos.x)>1.15||Math.abs(bubblePos.y)>1.2){trainingHud.hidden=true;return}trainingHud.hidden=false;const bw=trainingHud.offsetWidth,bh=trainingHud.offsetHeight;const x=Math.max(6,Math.min(W-bw-6,(bubblePos.x+1)*W/2-bw/2)),y=Math.max(5,Math.min(H-bh-8,(1-bubblePos.y)*H/2-bh-14));trainingHud.style.transform="translate("+x+"px,"+y+"px)";}
+  window.dalgomTrainingOpen=()=>{if(!brew.active)return;trainingOn=true;controls.enabled=true;controls.enablePan=true;document.body.classList.add("rd-training");const a=actors.owner;a.group.updateWorldMatrix(true,true);const t=a.group.localToWorld(new THREE.Vector3(0,1.3,.55));focusOn(t,4.8,new THREE.Vector3(-.83,.45,.32).normalize());};
+  window.dalgomTrainingClose=()=>{trainingLab?.reset();trainingOn=false;trainingHud.hidden=true;document.body.classList.remove("rd-training");controls.enabled=true;controls.enablePan=true;const a=actors.owner;a.group.position.z=BY_ID.owner.hz;a.armL.scale.setScalar(1);a.armR.scale.setScalar(1);};
   function createTrainingLab(){
-    const sc=new THREE.Scene();sc.background=new THREE.Color(0xe7ded0);
-    const cam=new THREE.PerspectiveCamera(49,1,.04,40);
-    sc.add(new THREE.HemisphereLight(0xfff4df,0xada8a0,1.15));const l=new THREE.DirectionalLight(0xffffff,1.2);l.position.set(2,6,4);sc.add(l);const fl=new THREE.DirectionalLight(0xfff3dc,.55);fl.position.set(-5,3,2);sc.add(fl);
+    const sc=new THREE.Group();sc.name="Dụng cụ quầy pha chế";FLOOR_GROUP[1].add(sc);sc.position.set(8.45,1.045,5.6);sc.rotation.y=-Math.PI/2;sc.scale.setScalar(.37);
     const M=(c,r=.52,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});const inox=M(0xc3c9ca,.29,.62),black=M(0x282b2c),white=M(0xf6f1e6),green=M(0x64834a),walnut=M(0x9c7551),red=M(0xaa3938),bean=M(0x523120),foam=M(0x88827c),teaMat=M(0x507c2b);
     const B=(w,h,d,m,x,y,z,g=sc)=>mesh(box(w,h,d),m,x,y,z,g);
     const C=(rt,rb,h,m,x,y,z,g=sc)=>mesh(cyl(rt,rb,h,32),m,x,y,z,g);
@@ -1836,7 +1837,6 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
     function display(w,h,x,y,z,g=sc){const c=document.createElement("canvas");c.width=256;c.height=96;const ctx=c.getContext("2d"),tx=new THREE.CanvasTexture(c);const o=mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx}),x,y,z,g);let prev="";return {o,set(v){if(prev===v)return;prev=v;ctx.fillStyle="#172725";ctx.fillRect(0,0,256,96);ctx.fillStyle="#b3ffd0";ctx.font="bold 46px monospace";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(v,128,48);tx.needsUpdate=true}}}
     function rod(a,b,r,m,g=sc){const v=new THREE.Vector3(...b).sub(new THREE.Vector3(...a));const o=C(r,r,v.length(),m,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,g);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());return o}
     function vessel(rt,rb,h,m,g){const pts=[[0,0],[rb,0],[rb,.018],[rt,h],[rt-.018,h],[rb-.018,.027],[0,.027]].map(x=>new THREE.Vector2(...x));return mesh(new THREE.LatheGeometry(pts,48),m,0,0,0,g)}
-    const counter=M(0xcdbfa8,.72),tile=M(0xf3e9d8,.9);B(8.6,.12,2.7,counter,0,-.06,0);B(8.6,2.8,.1,tile,0,1.4,-2.0);for(let i=-8;i<=8;i++)B(.012,2.8,.014,M(0xd9cbbb),i*.5,1.4,-1.939);
     // Espresso station, two groups, drip tray, buttons, gauge and wands.
     const ex=-2.65,gr=-3.9;
     const machine=G(ex,0,-.83);B(1.66,.12,.88,black,0,.08,0,machine);B(1.66,.10,.90,inox,0,.2,.04,machine);for(let i=-7;i<=7;i++)B(.022,.008,.70,black,i*.105,.255,.07,machine);B(1.67,.64,.73,inox,0,.87,-.03,machine);B(.10,.63,.78,white,-.81,.87,-.03,machine);B(.10,.63,.78,white,.81,.87,-.03,machine);B(1.70,.09,.81,black,0,1.21,-.02,machine);B(1.52,.22,.025,inox,0,.99,.35,machine);label("LA MARZOCCO",.56,.10,0,1.09,.369,machine);
@@ -1882,28 +1882,25 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
     B(.19,.09,.22,inox,0,0,0,t.scoop);rod([0,0,.08],[0,0,.29],.026,black,t.scoop);vessel(.14,.10,.26,white,t.jug);tor(.075,.014,white,.17,.15,0,t.jug,false);vessel(.15,.115,.31,inox,t.pitcher);tor(.08,.015,inox,.18,.16,0,t.pitcher,false);B(.22,.038,.18,M(0xe5d0b0),0,0,0,t.cloth);
     const stream=C(.019,.015,1,M(0xffffff,.42),0,0,0);stream.visible=false;
     const particles=[];for(let i=0;i<8;i++){const o=S(.014,bean,0,0,0);o.visible=false;particles.push(o)}
-    const pawMat=M(0xb58152,.92),pawLight=M(0xe1b48d,.9),sleeveMat=M(0x557a49,.9);
+    const pawMat=M(0xb58152,.92),pawLight=M(0xe1b48d,.9),sleeveMat=M(0xb09273,.9);
     function hand(side){const arm=C(.093,.115,1,sleeveMat,0,0,0);const cuff=C(.098,.098,1,white,0,0,0);const paw=G(0,0,0);const q=S(.115,pawMat,0,0,0,paw);q.scale.set(1,.69,1.12);const thumb=S(.061,pawMat,-side*.084,.015,-.046,paw);const pad=S(.061,pawLight,0,-.065,0,paw);pad.scale.y=.25;return{arm,cuff,paw,side}}
-    const hands=[hand(-1),hand(1)];const mascot=makeBear({...BY_ID.owner});sc.add(mascot.group);mascot.group.position.set(0,-.91,-.92);mascot.group.rotation.y=0;mascot.group.scale.setScalar(1.08);mascot.armL.visible=false;mascot.armR.visible=false;
-    const va=new THREE.Vector3(),vb=new THREE.Vector3(),vv=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),look=new THREE.Vector3(),eye=new THREE.Vector3(),target=new THREE.Vector3();
+    const mascot=actors.owner;
+    const va=new THREE.Vector3(),vb=new THREE.Vector3(),vv=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),target=new THREE.Vector3();
     function line(o,a,b){vv.copy(b).sub(a);o.position.copy(a).addScaledVector(vv,.5);o.scale.y=Math.max(.001,vv.length());o.quaternion.setFromUnitVectors(up,vv.normalize())}
-    function pose(h,p,cx){const a=new THREE.Vector3(mascot.group.position.x+h.side*.49,.36,-.69),b=new THREE.Vector3(...p),c=a.clone().lerp(b,.83);line(h.arm,a,c);line(h.cuff,c,b);h.paw.position.copy(b);h.paw.rotation.set(-.16,0,h.side*.15)}
+    function pose(h,p,cx){}
     function move(o,x,y,z,rx=0,ry=0,rz=0){o.visible=true;o.position.set(x,y,z);o.rotation.set(rx,ry,rz)}
     const pour=(a,b,color)=>{va.set(...a);vb.set(...b);line(stream,va,vb);stream.material.color.set(color);stream.visible=true};
     let lastRecipe="",lastStep=-999,lastStamp=0,lastGeneration=-1,iceDone=false,coffeeDone=false,teaDone=false,creamDone=false,blendDone=false,groundsDone=false,baseHeight=-1,prevFocus=0,focusX=0;
     function render(){
       const r=brew.recipe,it=brew.item;if(!r||!it)return false;
       const [kind,layer,desc,secs,extra={}]=it;
-      const u=brew.finished?1:brew.paused?brew.progress:Math.min(1,(performance.now()-brew.at)/brew.duration);
+      const u=brew.finished?1:brew.paused?brew.progress:Math.min(1,(performance.now()-brew.at)/brew.duration);brew.progress=u;
       const active=!brew.paused&&!brew.finished,osc=active?Math.sin(u*Math.PI*10):0;
       const newRecipe=r.id!==lastRecipe||brew.generation!==lastGeneration;
       if(newRecipe){const had=k=>brew.prior.some(x=>x[0]===k);iceDone=had("ice");coffeeDone=had("extract");teaDone=had("whisk");creamDone=had("creamWhisk");blendDone=had("blend");groundsDone=had("grind")&&!had("knock");lastGeneration=brew.generation;lastRecipe=r.id;lastStep=-999;shotFill.scale.y=1;shotFill.position.y=.065;tea.scale.y=1;creamSurface.scale.y=1;creamSurface.position.y=.06;}
       if(lastStep!==brew.j||newRecipe){lastStep=brew.j;lastStamp=brew.at;const previous=kind;
         if(kind==="ice")iceDone=true;if(kind==="extract")coffeeDone=true;if(kind==="whisk")teaDone=true;if(kind==="creamWhisk")creamDone=true;if(kind==="blend")blendDone=true;if(kind==="grind")groundsDone=true;if(kind==="knock")groundsDone=false;
-        const h=trainingHud.querySelector("[data-brew-name]");h.textContent=r.name+" · "+(brew.j+1)+"/"+brew.total;
-        const amount=extra.amount!==undefined?extra.amount+" "+(extra.unit||"g")+" "+(extra.ingredient||""):kind==="serve"?"Hoàn thành":({rinse:"Chuẩn bị",grind:"Xay cà phê",weighCoffee:"Cân dose",distribute:"Dàn bột",tamp:"Nén cà phê",flush:"Xả group",lock:"Lắp tay pha",extract:"Chiết espresso",knock:"Vệ sinh",weigh:"Cân matcha",water:"Thêm nước",whisk:"Đánh matcha",creamWhisk:"Đánh kem",creamPrep:"Chuẩn bị kem",blend:"Xay nền chuối",mix:"Khuấy nền sữa",milk:"Rót nền sữa",tea:"Rót matcha",coffee:"Rót espresso",ice:"Thêm đá",cream:"Phủ kem",fruit:"Thêm sốt"}[kind]||"Pha chế");
-        trainingHud.querySelector("[data-brew-amount]").textContent=amount;trainingHud.querySelector("[data-brew-step]").textContent=desc;
-        const strip=trainingHud.querySelector("[data-brew-strip]");if(newRecipe)strip.replaceChildren();const chip=document.createElement("span");chip.textContent=(brew.j+1)+". "+amount;strip.append(chip);while(strip.children.length>8)strip.firstElementChild.remove();strip.scrollLeft=strip.scrollWidth;
+        showBrewBubble(r,it,brew.j,brew.total);
       }
       Object.values(tools).forEach(o=>o.visible=false);stream.visible=false;particles.forEach(o=>o.visible=false);
       grounds.visible=groundsDone;shotFill.visible=coffeeDone&&!(kind==="extract"&&u<.10);tea.visible=teaDone||kind==="weigh"||kind==="water";creamSurface.visible=creamDone||kind==="creamPrep"||kind==="addIngredient"&&extra.where==="ca kem lạnh";blendFill.visible=blendDone||kind==="blend";
@@ -1953,16 +1950,24 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
       layers.forEach((o,i)=>{o.visible=i<=layer&&i<r.colors.length;if(!o.visible)return;const h=.50*r.weights[i]/sum*(i===layer&&isPour?Math.max(.015,Math.min(1,(u-.12)/.8)):1);o.scale.set(1,h,1);o.material.color.set(r.colors[i]);o.position.y=y+h/2;y+=h});
       cubes.forEach((o,i)=>{o.visible=(iceDone||brew.ice)&&(!isPour||layer>=0);o.position.y=.12+i*.069+(kind==="ice"&&u<.5?(.5-u)*.70:0)});
       garnish.position.y=y+.005;garnish.visible=(kind==="serve"||brew.finished)&&extra.garnish==="me";berry.visible=(kind==="serve"||brew.finished)&&extra.garnish==="dau";berry.position.y=y+.025;
-      mascot.group.position.x+=(cx-mascot.group.position.x)*.16;mascot.head.rotation.x=.13;mascot.head.rotation.y=.12*Math.sin(u*Math.PI);pose(hands[0],lp,cx);pose(hands[1],rp,cx);
-      focusX+=(cx-focusX)*.14;const mobile=W/H<1.15;cam.aspect=W/Math.max(1,H);cam.fov=mobile?58:46;cam.updateProjectionMatrix();
-      eye.set(focusX+.75,2.18,mobile?4.35:3.75);look.set(focusX,.52,-.18);cam.position.copy(eye);cam.lookAt(look);
-      renderer.render(sc,cam);return true;
+      // Real existing island bear moves along the actual bar aisle, reaches toward local equipment.
+      const actor=actors.owner,goal=sc.localToWorld(new THREE.Vector3(cx,0,-.68));
+      actor.group.position.z+=(goal.z-actor.group.position.z)*.12;
+      actor.group.rotation.y=-Math.PI/2;actor.body.position.y=0;actor.head.rotation.x=.13;actor.head.rotation.y=.10*Math.sin(u*Math.PI);
+      actor.armL.scale.setScalar(1);actor.armR.scale.setScalar(1);
+      sc.updateWorldMatrix(true,true);station.updateWorldMatrix(true,true);
+      const convert=p=>station.worldToLocal(sc.localToWorld(new THREE.Vector3(...p)));
+      aimArm(actor.armR,1,convert(rp));aimArm(actor.armL,-1,convert(lp));
+      originalHandTools.concat(originalLeftTools).forEach(o=>o.visible=false);
+      return true;
     }
-    return {render};
+    return {render,group:sc,reset(){Object.values(tools).forEach(o=>o.visible=false);stream.visible=false;particles.forEach(o=>o.visible=false);layers.forEach(o=>o.visible=false);cubes.forEach(o=>o.visible=false);garnish.visible=false;berry.visible=false;grounds.visible=false;shotFill.visible=false;tea.visible=false;creamSurface.visible=false;blendFill.visible=false;baseSurface.visible=false;blendJug.visible=false;move(cup,0,.02,.31);move(port,-1.85,.12,.32);move(shot,ex-.43,.30,-.43);move(chawan,tx,.08,.12);move(creamJar,.92,0,-.52);move(kettle,3.32,0,-.51);move(milkBase,-.32,.02,-.32);move(milkCarton,-.89,0,-.42);}};
   }
+
+  trainingLab=createTrainingLab();
   function animateServiceStaff(t,paused){
     const b=actors.owner;
-    if(!animateBrew(t,paused)&&!paused&&workingId!=="owner"){b.armL.rotation.set(-1.06,0,.30);b.armR.rotation.set(-1.12+.16*Math.sin(t*4),0,-.36+.13*Math.sin(t*4));b.head.rotation.x=.08;}
+    if(!(brew.active&&brew.item&&trainingLab?.render())&&!paused&&workingId!=="owner"){b.armL.rotation.set(-1.06,0,.30);b.armR.rotation.set(-1.12+.16*Math.sin(t*4),0,-.36+.13*Math.sin(t*4));b.head.rotation.x=.08;}
     for(const {a,act} of serviceCameos){
       const u=paused?0:Math.sin(t*(a.acc==="sweep"?2.7:3.2));
       act.body.position.y=paused?0:.025*Math.sin(t*2);
@@ -2907,9 +2912,9 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
     AGENTS.forEach(a => {
       const act = actors[a.id];
       wp.set(a.x, floorY(a.floor) + act.group.position.y + (a.human ? 2.75 : 1.65) + act.body.position.y, a.z);
-      placeEl(tagEls[a.id], wp, w, h, shown(a.floor));
+      placeEl(tagEls[a.id], wp, w, h, shown(a.floor)&&!(trainingOn&&a.id==="owner"));
     });
-    if(!bearCallAlert.hidden&&workingId&&actors[workingId]){const act=actors[workingId];act.group.updateWorldMatrix(true,false);wp.set(0,2.85+act.body.position.y,0);act.group.localToWorld(wp);placeEl(bearCallAlert,wp,w,h,shown(BY_ID[workingId].floor)&&!document.body.classList.contains("builder-on"));}
+    if(!bearCallAlert.hidden&&workingId&&actors[workingId]){const act=actors[workingId];act.group.updateWorldMatrix(true,false);wp.set(0,2.85+act.body.position.y,0);act.group.localToWorld(wp);placeEl(bearCallAlert,wp,w,h,shown(BY_ID[workingId].floor)&&!(trainingOn&&workingId==="owner")&&!document.body.classList.contains("builder-on"));}
     if(!insightAlert.hidden){const act=actors.insight;act.group.updateWorldMatrix(true,false);wp.set(0,2.7+act.body.position.y,0);act.group.localToWorld(wp);placeEl(insightAlert,wp,w,h,!selected&&shown(BY_ID.insight.floor)&&!document.body.classList.contains("builder-on"));}
     PROP_TAGS.forEach(p => { wp.copy(p.pos); wp.y += floorY(p.floor); placeEl(p.el, wp, w, h, !selected && view !== "all" && shown(p.floor)); });
     FLOOR_TAGS.forEach(p => { wp.copy(p.pos); wp.y += floorY(p.floor); placeEl(p.el, wp, w, h, !selected && shown(p.floor)); });
@@ -3934,7 +3939,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     if (!down) return;
     const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
     down = null;
-    if (trainingOn || moved > 6 || e.button!==0 || !e.isPrimary) return;
+    if (moved > 6 || e.button!==0 || !e.isPrimary) return;
     const id = pick(e);
     if (id && !document.body.classList.contains("ui-off") && !document.body.classList.contains("builder-on")) {select(id,id!=="insight");if(id==="insight")callBear(id);}
   });
@@ -4177,7 +4182,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     const bearFocus=false; // Natural depth, no artificial second render or forced occlusion.
     const concealed=bearFocus?blockersFor(selected,time).filter(o=>o.visible):[];
     for(const o of concealed)o.visible=false;
-    try{if(!trainingOn||!trainingLab?.render())renderer.render(scene,camera)}finally{for(const o of concealed)o.visible=true}
+    try{renderer.render(scene,camera)}finally{for(const o of concealed)o.visible=true}
     if(bearFocus){
       const root=actors[selected].group,changed=[],originalMask=camera.layers.mask,bg=scene.background,clear=renderer.autoClear,shadow=renderer.shadowMap.autoUpdate;
       root.traverse(o=>{if(o.isMesh||o.isSprite){changed.push([o,o.layers.mask]);o.layers.enable(1)}});
@@ -4185,7 +4190,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
       try{camera.layers.set(1);scene.background=null;renderer.autoClear=false;renderer.shadowMap.autoUpdate=false;renderer.clearDepth();renderer.render(scene,camera)}
       finally{camera.layers.mask=originalMask;scene.background=bg;renderer.autoClear=clear;renderer.shadowMap.autoUpdate=shadow;for(const [o,mask] of changed)o.layers.mask=mask}
     }
-    if (!trainingOn&&!document.body.classList.contains("ui-off")) placeTags(W, H);
+    if (!document.body.classList.contains("ui-off")) placeTags(W, H);placeBrewBubble();
     requestAnimationFrame(tick);
   }
 
