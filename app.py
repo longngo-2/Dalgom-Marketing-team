@@ -417,6 +417,7 @@ def start_work_smoke_once():
                 if resp.status_code==200 and isinstance(answer,str) and len(answer)>60:
                     _work_demo.update(state="passed",answer=answer)
                     app.logger.warning("DALGOM WORK SMOKE PASS: authenticated POST /api/agents/ask HTTP 200; chars=%d",len(answer))
+                    app.logger.warning("DALGOM BRAND SMOKE: %s", "PASS" if not any(m.group(0)!="dalgom coffee" for m in re.finditer(r"(?i)\bdalgom[\s_-]*coffee\b",answer)) else "FAIL")
                     # Verify the same authenticated route for the two most-used tabs, with synthetic inputs only.
                     for role,question in (
                         ("team","Đề xuất đúng hai ý tưởng content cho một quán cà phê, mỗi ý có caption ngắn. Không đưa giá hoặc số liệu."),
@@ -426,6 +427,10 @@ def start_work_smoke_once():
                         ans=v.get("answer")
                         app.logger.warning("DALGOM ROLE SMOKE: role=%s HTTP %d chars=%d",role,t.status_code,len(ans) if isinstance(ans,str) else 0)
                         if t.status_code==429:break
+                    f=c.post("/api/library/facebook",json={"url":"https://www.facebook.com/431024853426463"},headers={"X-CSRF-Token":csrf})
+                    fb=f.get_json(silent=True) or {}
+                    app.logger.warning("DALGOM LIBRARY SMOKE: HTTP %d state=%s posts=%d",f.status_code,fb.get("state","unknown"),len(fb.get("posts",[])))
+
                 else:
                     _work_demo.update(state="failed",answer=None,error=body.get("error","Không có câu trả lời."))
                     app.logger.warning("DALGOM WORK SMOKE FAIL: HTTP %d",resp.status_code)
