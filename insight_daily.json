@@ -2,102 +2,92 @@
   "version": 1,
   "date": "2026-12-01",
   "title": "Dalgom Morning Brief · 01.12",
-  "summary": "Ưu tiên mùa lễ: đẩy matcha dừa theo tín hiệu tại Hà Nội; thử latte khoai lang nóng và một món bánh theo mùa. Chưa có dữ liệu doanh số để kết luận món nào viral.",
-  "coverage": "Hà Nội, Hàn Quốc, Đài Loan, Đông Nam Á; chưa có phát hiện riêng tại Trung Quốc đủ căn cứ trong lần rà soát này. Nguồn hiện dựa trên thông tin công khai được lập chỉ mục; chưa mở được toàn văn một số trang.",
+  "summary": "Ưu tiên bánh Noel cỡ nhỏ tại Hà Nội; thử cacao kem marshmallow và theo dõi cheesecake mochi Hàn Quốc. Chưa có số liệu xác nhận món viral.",
+  "coverage": "Rà soát Hà Nội, Hàn Quốc và Mỹ; chưa có phát hiện mới đủ căn cứ tại Đống Đa, Trung Quốc, Đài Loan và Đông Nam Á trong lần này.",
   "items": [
     {
-      "id": "20261201-kafa",
+      "id": "20261201-laparis",
       "region": "Hà Nội",
-      "priority": "Ưu tiên thử",
-      "title": "Matcha Coco: đối thủ dùng món làm quà khai trương",
-      "signal": "KAFA công bố chương trình tặng Matcha Coco tại Chùa Láng ngày 05–06/11 và tại 25 Đặng Dung từ 24/11/2026.",
-      "why": "Hai chiến dịch trong cùng tháng là tín hiệu món được chọn để thu hút khách, không chứng minh doanh số hay độ viral.",
-      "pros": "Dễ hiểu, màu xanh nổi bật, hợp khách trẻ; nguyên liệu dừa quen thuộc.",
-      "cons": "Có nhiều đối thủ, dễ bị nhạt vị matcha hoặc quá ngọt; cần kiểm tra cost và mùa lạnh.",
-      "recipe": "R&D 1 ly: 2 g matcha, 35 ml nước 75–80°C, 100 ml nước dừa, 30 ml sữa hoặc kem dừa tùy định vị, đá. Test hai mức ngọt. Không phải công thức KAFA.",
-      "action": "Thử 2 phiên bản trong 3 ngày; nếu đã có món tương tự, ưu tiên quảng bá món hiện có. Theo dõi số ly bán, tỷ lệ khách quay lại và lãi gộp.",
-      "poster": "Đề xuất riêng: xanh matcha – kem – đỏ đô, ly chính chiếm 60% khung, chữ MATCHA COCO, logo Dalgom nguyên bản. Chưa kiểm tra ảnh poster đối thủ.",
+      "category": "competitor",
+      "priority": "Ưu tiên hôm nay",
+      "title": "Bánh Noel cỡ nhỏ",
+      "signal": "Menu La Paris kiểm tra 01/12 có Joy Cup Choco và Chestnut 40.000đ, bánh Santa Hat 55.000đ.",
+      "why": "Bánh nhỏ theo mùa tạo cơ hội bán kèm; chưa có số liệu sức bán.",
+      "pros": "Dễ thử combo và chụp ảnh theo chủ đề Noel.",
+      "cons": "Trang trí tăng công; bánh kem cần bảo quản lạnh.",
+      "recipe": "R&D: dùng croffle hiện có nếu còn bán, thử 15 g sốt chocolate và 10 g kem đánh bông mỗi phần; không phải công thức La Paris.",
+      "action": "Thử combo bánh nhỏ và cacao nóng, tính cost trước khi chốt giá.",
+      "short_action": "Thử combo bánh Noel và cacao.",
+      "poster": "Concept riêng: đỏ đô, kem, bánh cạnh ly Dalgom; ảnh sản phẩm thật. Nguồn có hình sản phẩm, chưa đánh giá poster.",
       "sources": [
         {
-          "name": "KAFA · Chùa Láng",
-          "url": "https://kafa.com.vn/news-detail/kafa-chua-lang-chinh-thuc-mo-cua-nhan-108-coc-matcha-coco-mien-phi"
-        },
-        {
-          "name": "KAFA · Đặng Dung",
-          "url": "https://kafa.com.vn/news-detail/kafa-25-dang-dung-chinh-thuc-khai-truong-nhan-ngay-matcha-coco-mien-phi"
+          "name": "La Paris · menu kiểm tra 01/12/2026, không ghi ngày ra mắt",
+          "url": "https://www.laparis.com.vn/vi"
         }
       ]
     },
     {
-      "id": "20261201-korea",
+      "id": "20261201-mochi",
       "region": "Hàn Quốc",
-      "priority": "R&D mùa đông",
-      "title": "Latte khoai lang nướng",
-      "signal": "Starbucks Korea công bố Castella Sweet Potato Latte ngày 11/09, ra mắt 15/09/2026; sử dụng khoai lang nướng, sữa, bột castella và topping pearl, không caffeine.",
-      "why": "Tín hiệu phát triển menu theo mùa từ chuỗi lớn. Khoai lang nướng có câu chuyện hương vị phù hợp mùa lạnh; chưa xác nhận đang hot tháng 12.",
-      "pros": "Nguyên liệu quen ở Việt Nam, vị bùi, có lựa chọn không caffeine; hợp concept Hàn.",
-      "cons": "Độ sánh, độ ngọt và tách lớp; công chuẩn bị puree và hao hụt.",
-      "recipe": "R&D: 45 g khoai lang nướng nghiền mịn, 150 ml sữa, 5–10 ml syrup, chút muối; xay, làm nóng và rắc bột bánh tùy chọn. Phiên bản cà phê thêm espresso 25–30 ml. Không phải công thức gốc.",
-      "action": "Thử 10–15 ly nội bộ/khách tự nguyện, so hai phiên bản có và không espresso trước khi định giá.",
-      "poster": "Kem vàng, nâu khoai nướng, đỏ rượu vang; ánh sáng ấm; headline Korean Winter Latte. Chưa xác minh poster gốc.",
+      "category": "cake",
+      "priority": "R&D",
+      "title": "Basque cheesecake nhân mochi",
+      "signal": "Starbucks Korea ra mắt bốn bánh nguyên chiếc ngày 01/11, gồm Basque nhân mochi và tiramisu crepe.",
+      "why": "Chuỗi phát triển bánh từ các mẫu bánh lát được đón nhận; chưa có doanh số riêng.",
+      "pros": "Kết cấu dẻo và béo tạo khác biệt.",
+      "cons": "Mochi dễ cứng khi lạnh; cần kiểm tra hạn dùng.",
+      "recipe": "Thử với nhà cung cấp bánh: 1 phần cheesecake 70 g và 15 g mochi mềm, đánh giá kết cấu sau bảo quản lạnh. Đây là mẫu thử kết hợp, không phải công thức nướng gốc.",
+      "action": "Đặt mẫu nhỏ từ nhà cung cấp trước khi đưa vào menu.",
+      "short_action": "Thử mẫu cheesecake mochi.",
+      "poster": "Cận mặt cắt bánh, nền kem nâu; nguồn hãng có ảnh bánh, không sao chép thiết kế.",
       "sources": [
         {
-          "name": "Shinsegae Newsroom · 11/09/2026",
-          "url": "https://www.shinsegaegroupnewsroom.com/autumn-starbucks-launch-sweetpotato/"
+          "name": "Shinsegae Newsroom · 02/11/2026",
+          "url": "https://www.shinsegaegroupnewsroom.com/starbucks-launches-4-types-of-whole-cakes-ahead-of-year-end-season/"
         },
         {
-          "name": "Yonhap · 11/09/2026",
-          "url": "https://www.yna.co.kr/view/AKR20260911039400030"
+          "name": "Yonhap · 01/11/2026",
+          "url": "https://www.yna.co.kr/amp/view/AKR20261101021200030"
         }
       ]
     },
     {
-      "id": "20261201-tw",
-      "region": "Đài Loan",
-      "priority": "Theo dõi",
-      "title": "Ô long dưa lưới & latte kiều mạch",
-      "signal": "Taiwan Table ngày 16/11 đưa tin WooTea dự kiến ra mắt hai món dưa lưới ngày 19/11: ô long thạch trà xanh NT$79 và latte kiều mạch sữa tươi NT$85.",
-      "why": "Sự kết hợp trái cây với nền trà/ngũ cốc tạo khác biệt về kết cấu; mới là tín hiệu ra mắt, chưa xác minh sức bán.",
-      "pros": "Có thể dùng nền ô long sẵn có; hình ảnh sáng và tươi.",
-      "cons": "Dưa lưới thay đổi độ ngọt, hao hụt, giá theo mùa; chưa chắc hợp mùa đông Hà Nội.",
-      "recipe": "R&D ô long dưa lưới: 120 ml ô long, 50 g dưa lưới chín xay, 10 ml syrup tùy vị, 20 g thạch trà, đá; thử ngay sau pha. Không phải công thức WooTea.",
-      "action": "Đưa vào danh sách thử sau; không nhập nguyên liệu số lượng lớn trước khi có phản hồi.",
-      "poster": "Vàng nhạt – xanh ngọc, cận lớp thạch và thịt quả; đề xuất, không phải poster đối thủ.",
+      "id": "20261201-snowcap",
+      "region": "Mỹ",
+      "category": "drink",
+      "priority": "Thử mùa đông",
+      "title": "Cacao kem marshmallow",
+      "signal": "People đưa tin Starbucks dự kiến ra mắt Snowcap Marshmallow ngày 01/12, gồm cacao, mocha và matcha.",
+      "why": "Topping kem theo mùa có thể làm mới đồ uống quen thuộc.",
+      "pros": "Dễ tận dụng nền cacao và tạo hình ảnh Noel.",
+      "cons": "Dễ quá ngọt; cần kiểm tra độ ổn định của kem.",
+      "recipe": "R&D 1 ly: 15 g cacao, 150 ml sữa, 5–10 ml syrup, 25 g kem đánh bông, 5 g marshmallow cắt nhỏ. Không phải công thức Starbucks.",
+      "action": "Thử hai mức ngọt và chọn một phiên bản trước khi quảng bá.",
+      "short_action": "Test cacao kem marshmallow.",
+      "poster": "Nền đỏ đô, kem trắng như tuyết, giữ logo Dalgom; không sao chép poster Starbucks.",
       "sources": [
         {
-          "name": "Taiwan Table · 16/11/2026",
-          "url": "https://taiwantable.com/news/weekly/2026-11-16"
-        }
-      ]
-    },
-    {
-      "id": "20261201-season",
-      "region": "Việt Nam / Đông Nam Á",
-      "priority": "Ý tưởng campaign",
-      "title": "Mùa lễ: đồ uống đi cùng trải nghiệm",
-      "signal": "The Cup Cafe công bố ly Giáng sinh và menu Đông Đầy từ 26/11/2026. Starbucks Asia công bố Black Cat Frappuccino giới hạn từ 20/10 tại nhiều thị trường gồm Việt Nam, Đài Loan, Malaysia, Singapore.",
-      "why": "Hai ví dụ cho thấy cách dùng sản phẩm giới hạn và bao bì để tạo lý do ghé quán; không phải bằng chứng khách Hà Nội chắc chắn mua.",
-      "pros": "Tận dụng không gian Noel, dễ làm nội dung và combo bánh – nước.",
-      "cons": "Bao bì có chi phí, tồn kho sau lễ; không sao chép nhân vật/logo đối thủ.",
-      "recipe": "Bản thử cacao nóng: 15 g cacao, 150 ml sữa, 10–15 ml syrup, tùy chọn kem sữa. Dùng bánh đang có thay vì nhập loại mới ngay.",
-      "action": "Chọn một đồ uống nóng chủ lực và một combo bánh, thử trong 7 ngày; chốt giá sau khi tính cost.",
-      "poster": "Dalgom Cozy Christmas: kem – đỏ đô, cận ly và bánh, một headline, CTA rõ. Chưa kiểm chứng bố cục poster đối thủ.",
-      "sources": [
-        {
-          "name": "The Cup Cafe · 26/11/2026",
-          "url": "https://www.thecupcafevietnam.com/ly-giang-sinh-the-cup-cafe-chinh-thuc-ra-mat-cung-menu-dong-day/"
-        },
-        {
-          "name": "Starbucks Stories Asia · 15/10/2026",
-          "url": "https://stories.starbucks.com/asia/stories/2026/black-cat-energy/"
+          "name": "People · tháng 11/2026, lịch ra mắt dự kiến 01/12",
+          "url": "https://people.com/starbucks-will-debut-snowcap-marshmallow-drinks-and-merry-berry-frappuccino-12241069"
         }
       ]
     }
   ],
   "plan": [
-    "Ngày 1–2: kiểm tra menu, cost, nguyên liệu; thử matcha dừa và latte khoai lang.",
-    "Ngày 3–4: chụp 2 concept poster và cho khách thử; ghi nhận phản hồi.",
-    "Ngày 5–7: chọn món tốt nhất, thử ưu đãi có giới hạn và đo doanh số/lãi gộp."
+    "Thử combo bánh nhỏ và cacao kem marshmallow; ghi cost và phản hồi khách.",
+    "Hỏi nhà cung cấp mẫu cheesecake mochi, chưa nhập số lượng lớn."
   ],
-  "note": "Các công thức và hướng thiết kế là đề xuất của Gấu Insight, không phải công thức/ảnh gốc thương hiệu. Không có dữ liệu bán hàng Dalgom, không tự đặt giá hoặc cam kết hiệu quả."
+  "commentary_metrics": {
+    "status": "unavailable",
+    "scope": "Facebook/TikTok Dalgom và đối thủ",
+    "sample": null,
+    "positive": null,
+    "neutral": null,
+    "negative": null,
+    "replied": null,
+    "eligible": null,
+    "source": null,
+    "note": "Chưa đọc được mẫu bình luận thực tế; không tính tỷ lệ cảm xúc hay tỷ lệ trả lời."
+  },
+  "note": "Tín hiệu menu và ra mắt không chứng minh độ viral. Công thức, poster là đề xuất R&D; chưa xác nhận doanh số hoặc giá bán Dalgom."
 }
