@@ -429,6 +429,151 @@ def _competitor_research(q):
         pass
     return {'answer':raw,'model':'competitor_public_research','sources':refs[:30],'remaining':max(0,30-agent_status()['used'])}
 
+# Social listening: read-only official provider APIs. No paid fallback, no
+# private posts, no browser login cookies, and no invented engagement counts.
+_social_lock=threading.Lock()
+_social_cache={}
+def _social_token(name):
+    return os.environ.get(name,'').strip()
+def _social_count(x):
+    return x if isinstance(x,int) and not isinstance(x,bool) and x>=0 else None
+def _social_graph(path,params,token):
+    with requests.get('https://graph.facebook.com/v27.0/'+path,params=params,headers={'Authorization':'Bearer '+token},timeout=(4,10),allow_redirects=False) as res:
+        d=res.json()
+        if res.status_code!=200 or 'error' in d:
+            err=d.get('error',{})
+            raise ValueError('Meta HTTP '+str(res.status_code)+' / mã '+str(err.get('code','?'))[:12])
+        return d
+def _fb_social_one(brand):
+    name,aliases,_=brand
+    token=_social_token('FACEBOOK_PUBLIC_CONTENT_TOKEN') or _social_token('FACEBOOK_PAGE_ACCESS_TOKEN')
+    if not token:return {'brand':name,'state':'missing_token','posts':[],'error':'Chưa có token Meta.'}
+    try:
+        # Optional verified IDs supplied by owner, otherwise exact name search.
+        mapping=json.loads(_social_token('FACEBOOK_COMPETITOR_PAGE_IDS') or '{}')
+        pid=str(mapping.get(name,'')) if isinstance(mapping,dict) else ''
+        if not pid.isdigit():
+            candidates=_social_graph('pages/search',{'q':name,'fields':'id,name','limit':15},token).get('data',[])
+            exact=[x for x in candidates if _market_norm(str(x.get('name',''))).strip() in {_market_norm(name),*aliases} and str(x.get('id','')).isdigit()]
+            if len(exact)!=1:return {'brand':name,'state':'identity_unverified','posts':[],'error':'Chưa xác định duy nhất Page chính thức; cần ID đã xác minh.'}
+            pid=str(exact[0]['id'])
+        meta=_social_graph(pid,{'fields':'id,name,fan_count'},token)
+        since=int((datetime.now(timezone.utc)-timedelta(days=30)).timestamp())
+        fields='id,message,created_time,permalink_url,reactions.limit(0).summary(true),comments.limit(0).summary(true),shares'
+        try:
+            data=_social_graph(pid+'/published_posts',{'fields':fields,'limit':30,'since':since},token)
+        except ValueError:
+            data=_social_graph(pid+'/published_posts',{'fields':'id,message,created_time,permalink_url','limit':30,'since':since},token)
+        posts=[]
+        for p in data.get('data',[]):
+            if not isinstance(p,dict):continue
+            try:
+                created=datetime.fromisoformat(str(p.get('created_time','')).replace('Z','+00:00'))
+                if created.tzinfo is None or created.timestamp()<since:continue
+            except (ValueError,TypeError):continue
+            likes=_social_count(p.get('reactions',{}).get('summary',{}).get('total_count'))
+            comments=_social_count(p.get('comments',{}).get('summary',{}).get('total_count'))
+            shares=_social_count(p.get('shares',{}).get('count'))
+            total=likes+comments+shares if None not in (likes,comments,shares) else None
+            posts.append({'brand':name,'page':str(meta.get('name',name))[:100],'caption':str(p.get('message',''))[:650],'date':created.date().isoformat(),'url':str(p.get('permalink_url',''))[:500],'reactions':likes,'comments':comments,'shares':shares,'interactions':total,'followers':_social_count(meta.get('fan_count'))})
+        return {'brand':name,'state':'read','posts':posts}
+    except (requests.RequestException,ValueError,TypeError,AttributeError) as e:
+        return {'brand':name,'state':'unavailable','posts':[],'error':str(e)[:90] if isinstance(e,ValueError) and str(e).startswith('Meta HTTP') else 'Không đọc được API Meta.'}
+def _tt_business(path,params):
+    token=_social_token('TIKTOK_BUSINESS_ACCESS_TOKEN')
+    with requests.get('https://business-api.tiktok.com/open_api/v1.3/discovery/'+path+'/',params=params,headers={'Access-Token':token},timeout=(4,10),allow_redirects=False) as res:
+        d=res.json()
+        if res.status_code!=200 or d.get('code')!=0:raise ValueError('TikTok HTTP '+str(res.status_code)+' / mã '+str(d.get('code','?'))[:12])
+        return d.get('data',{})
+def _tt_embed(url):
+    u=urlparse(url)
+    if u.scheme!='https' or u.hostname not in ('www.tiktok.com','tiktok.com') or not re.fullmatch(r'/@[\w.-]+/video/\d+',u.path):return {}
+    # Official oEmbed returns caption and author, not view/like totals.
+    try:
+        with requests.get('https://www.tiktok.com/oembed',params={'url':'https://www.tiktok.com'+u.path},timeout=(3,6),allow_redirects=False) as res:
+            if res.status_code!=200:return {}
+            d=res.json()
+            return {'caption':str(d.get('title',''))[:650],'author':str(d.get('author_name',''))[:100]}
+    except (requests.RequestException,ValueError):return {}
+def _tt_social(country,brands):
+    token=_social_token('TIKTOK_BUSINESS_ACCESS_TOKEN');aid=_social_token('TIKTOK_ADVERTISER_ID')
+    if not token or not aid.isdigit():return {'state':'missing_credentials','videos':[],'error':'Cần quyền Discovery API và Advertiser ID.'}
+    try:
+        common={'advertiser_id':aid,'discovery_type':'HASHTAG','country_code':country,'date_range':'7DAY'}
+        data=_tt_business('trending_list',dict(common,category_name='ALL'))
+        tags=data.get('list',[])
+        keywords=('coffee','cafe','café','matcha','latte','milktea','bubbletea','cafeteria','dessert','caphe','trasua','douong','quancafe','카페','커피','말차','디저트')+tuple(a for _,aliases,_ in brands for a in aliases)
+        selected=[]
+        for t in tags:
+            if not isinstance(t,dict):continue
+            name=str(t.get('hashtag_name',''));hid=str(t.get('hashtag_id',''))
+            n=_market_norm(name).replace(' ','')
+            if hid.isdigit() and any(_market_norm(k).replace(' ','') in n for k in keywords):
+                countries=t.get('top_country_list')
+                if isinstance(countries,list) and countries:
+                    codes=[str(x.get('country_code','')) if isinstance(x,dict) else str(x) for x in countries]
+                    if country not in codes:continue
+                selected.append(hid)
+        if not selected:return {'state':'read','videos':[],'error':'Không có hashtag F&B phù hợp trong danh sách thịnh hành API trả về.'}
+        d=_tt_business('video_list',dict(common,hashtag_ids=json.dumps(selected[:5])))
+        videos=[];seen=set()
+        for g in d.get('list',[]):
+            tag=str(g.get('hashtag_name',''))[:100]
+            for rank,v in enumerate(g.get('top_video_list',[])[:20],1):
+                vid=str(v.get('video_id',''));url=str(v.get('share_url',''))
+                if not vid.isdigit() or vid in seen:continue
+                seen.add(vid)
+                videos.append({'id':vid,'url':url,'hashtag':tag,'rank':rank})
+        with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+            for v,meta in zip(videos[:12],pool.map(_tt_embed,[x['url'] for x in videos[:12]])):
+                v.update(meta)
+        return {'state':'read','videos':videos[:12]}
+    except (requests.RequestException,ValueError,TypeError,AttributeError) as e:
+        return {'state':'unavailable','videos':[],'error':str(e)[:90] if isinstance(e,ValueError) and str(e).startswith('TikTok HTTP') else 'Không đọc được Discovery API.'}
+def _social_intent(q):
+    n=_market_norm(q)
+    if any(x in n for x in ('viet caption','viet content','soan bai','kich ban','tao poster')):return False
+    return any(x in n for x in ('viral','tiktok','facebook','mang xa hoi','luot xem','tuong tac','trending')) and any(x in n for x in ('viral','trend','bai','video','doi thu','thi truong','mon','quan','ca phe','nghien cuu','kiem tra','ket noi'))
+def _social_research(q):
+    n=_market_norm(q);country='KR' if any(x in n for x in _KOREAN_MARKERS) else 'VN'
+    brands=_competitor_names(q) or (_KOREAN_COMPETITORS if country=='KR' else _LOCAL_COMPETITORS)
+    if any(b[0] in _KOREAN_NAMES for b in brands):country='KR'
+    key=(country,tuple(b[0] for b in brands))
+    with _social_lock:
+        cache=_social_cache.get(key)
+        if cache and time.monotonic()-cache[0]<300:return cache[1]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        jobs=[pool.submit(_fb_social_one,b) for b in brands[:7]]
+        tj=pool.submit(_tt_social,country,brands)
+        fb=[j.result() for j in jobs];tt=tj.result()
+    rows=[p for b in fb for p in b['posts']]
+    measured=sorted([p for p in rows if p['interactions'] is not None],key=lambda x:x['interactions'],reverse=True)
+    lines=['GẤU INSIGHT · SOCIAL LISTENING','Kiểm tra '+datetime.now(timezone(timedelta(hours=7))).strftime('%d/%m/%Y %H:%M')+' · '+('Hàn Quốc' if country=='KR' else 'Việt Nam')+'. Facebook: bài 30 ngày; TikTok: bảng thịnh hành 7 ngày.']
+    refs=[]
+    lines.append('\nFACEBOOK · bài nổi bật trong mẫu đã đọc')
+    for b in fb:lines.append(b['brand']+': '+(str(len(b['posts']))+' bài đã đọc' if b['state']=='read' else b.get('error','Không đọc được')))
+    for p in measured[:8]:
+        lines.append('\n'+p['page']+' · '+p['date']+' · '+str(p['interactions'])+' tương tác (reaction '+str(p['reactions'])+', bình luận '+str(p['comments'])+', chia sẻ '+str(p['shares'])+').\n'+(p['caption'] or 'Không có caption văn bản.'))
+        if p['url']:refs.append({'title':p['page']+' · bài '+p['date'],'url':p['url'],'date':p['date']})
+    if not measured:lines.append('Chưa đủ số liệu reaction, bình luận và chia sẻ để xếp hạng; không xác nhận bài nào viral.')
+    for p in [x for x in rows if x['interactions'] is None][:4]:
+        lines.append('Bài chưa đủ số liệu: '+p['page']+' · '+p['date']+' · '+p['caption'][:250])
+        if p['url']:refs.append({'title':p['page']+' · '+p['date'],'url':p['url']})
+    lines.append('\nTIKTOK · video thịnh hành theo hashtag (xếp hạng của nền tảng)')
+    if tt.get('error'):lines.append(tt['error'])
+    for v in tt['videos']:
+        caption=v.get('caption','');author=v.get('author','')
+        if not caption:continue
+        lines.append('#'+v['hashtag']+' · hạng '+str(v['rank'])+' · '+(author or 'Tác giả chưa rõ')+'\n'+caption)
+        refs.append({'title':(author or 'TikTok')+' · '+caption[:90],'url':v['url']})
+    if tt['videos'] and not any(v.get('caption') for v in tt['videos']):lines.append('Có video trong bảng thịnh hành nhưng chưa đọc được caption; chưa đủ dữ liệu để gán quán hoặc món.')
+    lines.append('\nPhân tích: tương tác cao trong mẫu không đồng nghĩa viral toàn thị trường. Không suy diễn lượt xem TikTok từ hạng hashtag; cần nhiều lần đo để kết luận tốc độ tăng. Không có dữ liệu thì không tự bịa.')
+    raw='\n'.join(lines)
+    # No dependence on Gemini for the measured report; optional future synthesis.
+    result={'answer':raw,'model':'social_official_readonly','sources':refs[:25],'social_status':{'facebook':[{'brand':b['brand'],'state':b['state'],'count':len(b['posts'])} for b in fb],'tiktok':tt['state'],'measured_facebook':len(measured),'tiktok_videos':len(tt['videos'])},'remaining':max(0,30-agent_status()['used'])}
+    with _social_lock:_social_cache[key]=(time.monotonic(),result)
+    return result
+
 def _promotion_intent(q):
     n=_market_norm(q)
     if any(x in n for x in ('viet caption','viet content','soan bai','kich ban','lap ke hoach','tao poster','chinh anh')):
@@ -536,6 +681,14 @@ def agents_ask():
                 buf=io.BytesIO();im.save(buf,'JPEG',quality=85)
                 img64=base64.b64encode(buf.getvalue()).decode()
         except Exception:return jsonify(error='Ảnh không hợp lệ hoặc quá lớn.'),400
+    if role in ('insight','team','truong') and not img64 and _social_intent(q):
+        try:
+            result=_social_research(q)
+            app.logger.warning('DALGOM SOCIAL: fb_measured=%d tt_videos=%d tt_state=%s',result['social_status']['measured_facebook'],result['social_status']['tiktok_videos'],result['social_status']['tiktok'])
+            return jsonify(**result)
+        except Exception:
+            app.logger.warning('DALGOM SOCIAL: failed')
+            return jsonify(error='Chưa hoàn thành nghiên cứu mạng xã hội.'),503
     if role in ('insight','team','truong') and not img64 and _competitor_intent(q):
         try:
             research=_competitor_research(q)
