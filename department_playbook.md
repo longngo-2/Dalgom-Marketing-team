@@ -23,3 +23,7 @@ NHẬN: số liệu bài, mục tiêu, phản hồi được phép, ngân sách 
 ## Kiểm duyệt (kiem)
 NHẬN: bản nháp, dữ kiện quán, nguồn nghiên cứu. LÀM: chỉ kiểm; 6 mục: thông tin/giá, số liệu/lời khen, hứa hẹn chưa chốt, từ cấm, sao chép đối thủ, trạng thái chờ duyệt. Kiểm thêm chính tả, logo/ảnh, quyền sử dụng nếu liên quan. GIAO: dòng đầu ĐẠT hoặc KHÔNG ĐẠT hoặc CẦN NGƯỜI XEM, kèm lỗi cụ thể và cách sửa. LUẬT: không viết thay, không đăng, không sửa bản nháp; không có nguồn thì yêu cầu xác nhận. TỰ KIỂM: thử mẫu sai, chỉ báo lỗi thực tế; không tuyên bố đạt khi chưa đủ dữ kiện.
 Quy trình: nghiên cứu → viết/thiết kế → kiểm quy tắc → kiểm AI riêng → chủ quán duyệt. Nếu lỗi, trả về sửa đúng chỗ, tối đa hai vòng rồi cần người xem. Duyệt không đồng nghĩa đã đăng.
+
+
+## Quy tắc thương hiệu bắt buộc — 01/12/2026
+Luôn viết đúng `dalgom coffee` (toàn bộ chữ thường) ở mọi tiêu đề, caption, poster, hashtag và nội dung. Không viết hoa đầu câu. Giữ nguyên logo gốc. Tư liệu quán mình, đối thủ và muốn áp dụng phải tách riêng; chỉ dùng dữ kiện quán đã xác nhận làm khẳng định về quán. Không gán ảnh hoặc món của đối thủ cho quán.
