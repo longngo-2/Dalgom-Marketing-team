@@ -15,7 +15,7 @@ async function getJSON(url,opts={}){
 window.dalgomAsk=async(role,question,opts={})=>{
  if(!names[role])throw Error("Phòng ban không hợp lệ.");
  const state=await getJSON("/api/agents/status");if(!state.configured)throw Error("Chưa cấu hình Gemini trên server.");
- const d=await getJSON("/api/agents/ask",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":state.csrf||""},body:JSON.stringify({role,question:String(question).slice(0,6000),context:[context(),opts.context||""].join("\n").slice(0,12000),history:opts.history||[],skill:opts.skill||"",image:opts.image||null})});
+ const d=await getJSON("/api/agents/ask",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":state.csrf||""},body:JSON.stringify({role,question:String(question).slice(0,6000),context:opts.context?String(opts.context).slice(0,8000)+"\n"+context().slice(0,3900):context(),history:opts.history||[],skill:opts.skill||"",image:opts.image||null})});
  if(typeof d.answer!=="string"||!d.answer.trim())throw Error("AI chưa trả lời. Hãy gửi lại.");return d.answer;
 };
 window.dalgomAgentImage=async file=>{
