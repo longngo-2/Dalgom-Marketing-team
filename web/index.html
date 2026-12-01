@@ -98,7 +98,7 @@ body {
   pointer-events: none;
 }
 .brand > * { pointer-events: auto; }
-.eyebrow { margin: 0; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.eyebrow { margin: 0; font-size: 11px; letter-spacing: .14em; text-transform: none; color: var(--muted); }
 .eyebrow .hangul { font-family: var(--hangul); letter-spacing: .02em; text-transform: none; color: var(--honey); font-size: 14px; margin-right: 4px; }
 h1 { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(28px, 4.2vw, 44px); line-height: 1; letter-spacing: -.01em; text-wrap: balance; }
 h1 span { color: var(--honey); }
@@ -482,7 +482,7 @@ body.island-working{--work-width:min(520px,43vw)}
 body.island-working #card.live-role{width:var(--work-width)!important;top:12px;right:12px;bottom:12px;max-height:none!important;height:auto!important;overflow:auto;padding:14px;align-content:start;background:#fffaf3}
 @media(min-width:761px){body.island-working #scene,body.island-working #tags{width:calc(100% - var(--work-width) - 24px);height:100%}body.island-working .brand,body.island-working #dock,body.island-working #builder-toggle{display:none!important}body.island-working #agentTabs{left:8px;right:calc(var(--work-width) + 20px);bottom:12px;width:auto;max-width:none;margin:0;justify-content:flex-start}body.island-working #card.live-role .card-name{font-size:20px}}
 @media(max-width:760px){body.island-working{--island-height:calc(var(--visible-height,100dvh) * .32);--bear-row:58px}body.island-working #card.live-role,body.island-working #islandWorkPane{inset:calc(var(--island-height) + var(--bear-row)) 0 0!important;width:100%!important;height:calc(var(--visible-height,100dvh) - var(--island-height) - var(--bear-row))!important;max-height:none!important;border-radius:14px 14px 0 0;padding:8px}body.island-working #islandWorkPane{padding:0}body.island-working #card.live-role .card-name{font-size:19px}body.island-working #agentTabs{inset:var(--island-height) 0 auto!important}}
-</style></head><body><div id="app"><nav id="agentTabs" aria-label="Gọi đội Gấu làm việc"><span class="tab-heading">ĐỘI MARKETING</span><button type="button" id="v9studio" aria-haspopup="dialog" aria-controls="v9studioDialog">🎨 Gấu Họa<small>Chỉnh ảnh Feed</small></button></nav>
+body .brand :is(h1,.eyebrow,.sub){text-transform:none!important}</style></head><body><div id="app"><nav id="agentTabs" aria-label="Gọi đội Gấu làm việc"><span class="tab-heading">ĐỘI MARKETING</span><button type="button" id="v9studio" aria-haspopup="dialog" aria-controls="v9studioDialog">🎨 Gấu Họa<small>Chỉnh ảnh Feed</small></button></nav>
   <canvas id="scene" aria-label="Mô hình đảo bay một tầng dalgom coffee"></canvas>
   <div id="tags"></div>
 
