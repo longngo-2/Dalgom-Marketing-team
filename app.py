@@ -100,6 +100,58 @@ try:
         _daily_cache["report"]=json.load(f)
 except Exception: app.logger.warning("Insight daily fallback unavailable")
 
+
+_REPORT_BRANCH = "insight-daily-data"
+_REPO = "longngo-2/Dalgom-Marketing-team"
+_archive = {}
+_archive_checked = 0
+_archive_commits = set()
+
+def _compact_report(report):
+    datetime.strptime(report["date"], "%Y-%m-%d")
+    if report.get("version") != 1 or not isinstance(report.get("items"), list):
+        raise ValueError("Invalid daily brief")
+    fields = ("title", "region", "category", "signal", "why", "short_action", "action", "recipe", "cons")
+    return {
+        "date": report["date"], "summary": report.get("summary", ""),
+        "commentary_metrics": report.get("commentary_metrics"),
+        "items": [{k: row[k] for k in fields if k in row} for row in report["items"][:20]]
+    }
+
+def _refresh_archive():
+    global _archive_checked
+    if _archive_checked and time.monotonic() - _archive_checked < 3600:
+        return
+    pending = {}
+    visited = set()
+    endpoint = f"https://api.github.com/repos/{_REPO}/commits"
+    params = {"sha": _REPORT_BRANCH, "path": "insight_daily.json", "per_page": 30}
+    while endpoint and len(pending) < 30:
+        response = requests.get(endpoint, params=params, timeout=(4, 8))
+        response.raise_for_status()
+        reached_known = False
+        for commit in response.json():
+            sha = commit["sha"]
+            if sha in _archive_commits:
+                reached_known = True
+                break
+            raw = requests.get(f"https://raw.githubusercontent.com/{_REPO}/{sha}/insight_daily.json", timeout=(4, 8))
+            if raw.status_code != 404:
+                raw.raise_for_status()
+                entry = _compact_report(raw.json())
+                pending.setdefault(entry["date"], entry)
+            visited.add(sha)
+            if len(pending) >= 30:
+                break
+        endpoint = None if reached_known else response.links.get("next", {}).get("url")
+        params = None
+    with _daily_lock:
+        _archive.update(pending)
+        for day in sorted(_archive, reverse=True)[30:]:
+            del _archive[day]
+        _archive_commits.update(visited)
+    _archive_checked = time.monotonic()
+
 def _pull_daily():
     try:
         url="https://raw.githubusercontent.com/longngo-2/Dalgom-Marketing-team/insight-daily-data/insight_daily.json"
@@ -116,6 +168,10 @@ def _pull_daily():
             old=_daily_cache["report"]
             if not old or report["date"]>=old["date"]: _daily_cache["report"]=report
             _daily_cache["error"]=None
+        try:
+            _refresh_archive()
+        except (requests.RequestException, KeyError, ValueError, TypeError):
+            app.logger.warning("Daily brief archive refresh deferred")
     except Exception:
         with _daily_lock: _daily_cache["error"]="Chưa kết nối được nguồn bản tin. Đang giữ bản tin gần nhất."
     finally:
@@ -130,6 +186,9 @@ def insight_daily():
         now=datetime.now(timezone(timedelta(hours=7)))
         expected=(now if now.hour>=9 else now-timedelta(days=1)).date().isoformat()
         report=_daily_cache["report"]
-        return jsonify(report=report,expected=expected,stale=not report or report["date"]<expected,checking=_daily_cache["busy"],error=_daily_cache["error"])
+        history = dict(_archive)
+        if report:
+            history[report["date"]] = _compact_report(report)
+        return jsonify(history=[history[d] for d in sorted(history, reverse=True)[:30]],report=report,expected=expected,stale=not report or report["date"]<expected,checking=_daily_cache["busy"],error=_daily_cache["error"])
 
 if __name__=='__main__':app.run(host='0.0.0.0',port=int(os.environ.get('PORT',8000)))
