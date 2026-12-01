@@ -18,7 +18,7 @@ window.skillButton = function(id) {
 function openSkill(id) {
  const dialog=document.createElement('dialog');
  dialog.style.cssText='box-sizing:border-box;width:min(94vw,520px);max-height:86dvh;overflow:auto;border:1px solid #c9ad96;border-radius:18px;padding:18px;background:#fffaf3;color:#543b32';
- dialog.innerHTML='<form style="display:grid;gap:10px"><b>Giao việc theo skill</b><label>Chọn kỹ năng <select></select></label><label>Việc cần làm<textarea required rows="3" style="width:98%"></textarea></label><details><summary>Tư liệu quán trên thiết bị này</summary><label>Thông tin quán<textarea class="facts" rows="3" style="width:98%"></textarea></label><label>Ảnh tham khảo <input type="file" accept="image/*"></label><img alt="" hidden style="max-width:95%;max-height:130px"><button type="button" class="save">Lưu tư liệu</button></details><button>Tạo brief</button><textarea hidden readonly rows="7" aria-label="Brief"></textarea><button type="button" hidden class="copy">Sao chép sang ChatGPT</button><span role="status"></span><button type="button" class="close">Đóng</button></form>';
+ dialog.innerHTML='<form style="display:grid;gap:10px"><b>Giao việc theo skill</b><label>Chọn kỹ năng <select></select></label><label>Việc cần làm<textarea required rows="3" style="width:98%"></textarea></label><details><summary>Tư liệu quán trên thiết bị này</summary><label>Thông tin quán<textarea class="facts" rows="3" style="width:98%"></textarea></label><label>Ảnh tham khảo <input type="file" accept="image/*"></label><img alt="" hidden style="max-width:95%;max-height:130px"><button type="button" class="save">Lưu tư liệu</button></details><button type="submit">Gửi Gấu thực hiện</button><textarea hidden readonly rows="7" aria-label="Kết quả"></textarea><button type="button" hidden class="copy">Sao chép kết quả</button><span role="status"></span><button type="button" class="close">Đóng</button></form>';
  document.body.append(dialog);
  const $=s=>dialog.querySelector(s), picker=$('select'), out=$('[readonly]'),status=$('[role=status]'), photo=$('img');
  const choices=bearSkills[id]||[];
@@ -27,8 +27,8 @@ function openSkill(id) {
  $('.facts').value=saved.text||'';if(saved.image){photo.src=saved.image;photo.hidden=false}
  $('input').onchange=async()=>{const file=$('input').files[0];if(!file)return;try{const img=await createImageBitmap(file),ratio=Math.min(1,720/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*ratio;c.height=img.height*ratio;c.getContext('2d').drawImage(img,0,0,c.width,c.height);photo.src=c.toDataURL('image/jpeg',.78);photo.hidden=false;img.close()}catch{status.textContent='Chưa đọc được ảnh này.'}};
  $('.save').onclick=()=>{try{localStorage.setItem('dalgom-shop-material',JSON.stringify({text:$('.facts').value,image:photo.hidden?'':photo.src}));status.textContent='Đã lưu tư liệu trên thiết bị.'}catch{status.textContent='Thiết bị chưa lưu được tư liệu.'}};
- $('form').onsubmit=async e=>{e.preventDefault();try{const res=await fetch('/api/marketing-skill/'+picker.value);if(!res.ok||!res.headers.get('content-type')?.includes('application/json'))throw Error();const data=await res.json();out.value=['Bạn là gấu phụ trách '+labels[picker.value]+' của Dalgom Coffee. Trả lời bằng tiếng Việt, thực hiện yêu cầu dựa trên dữ kiện quán cung cấp.',data.context,'Hướng dẫn kỹ năng',data.skill,'Dữ kiện quán', $('.facts').value,'Yêu cầu', $('textarea').value].join('\n\n');out.hidden=false;$('.copy').hidden=false;status.textContent=photo.hidden?'Brief đã sẵn sàng.':'Khi dùng brief trong ChatGPT, đính kèm ảnh tham khảo.'}catch{status.textContent='Không tải được skill. Kiểm tra kết nối và phiên đăng nhập.'}};
- $('.copy').onclick=async()=>{try{await navigator.clipboard.writeText(out.value);status.textContent='Đã sao chép brief.'}catch{out.focus();out.select();status.textContent='Đã chọn brief để sao chép.'}};
+ $('form').onsubmit=async e=>{e.preventDefault();const btn=$('button[type=submit]');if(btn.disabled)return;btn.disabled=true;status.textContent='Gấu đang làm việc…';out.hidden=true;$('.copy').hidden=true;try{const q=$('textarea').value.trim();if(!q)throw Error('Nhập yêu cầu.');out.value=await window.dalgomAsk(id,q,{skill:picker.value,context:$('.facts').value,image:photo.hidden?null:photo.src});out.hidden=false;$('.copy').hidden=false;status.textContent='Hoàn thành. Kết quả ngay trong Dalgom.'}catch(err){status.textContent=err.message}finally{btn.disabled=false}};
+ $('.copy').onclick=async()=>{try{await navigator.clipboard.writeText(out.value);status.textContent='Đã sao chép kết quả.'}catch{out.focus();out.select();status.textContent='Đã chọn brief để sao chép.'}};
  $('.close').onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();dialog.showModal();
 }
 
@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const dialog=document.createElement('dialog');
   dialog.setAttribute('aria-label','Hỏi đội gấu');
   dialog.style.cssText='border:1px solid #ccb9a9;border-radius:20px;width:min(94vw,560px);max-height:88dvh;box-sizing:border-box;background:#fffaf3;color:#50392d;padding:16px;overflow:auto';
-  dialog.innerHTML='<header style="display:flex;justify-content:space-between;align-items:center"><strong>Hỏi đội gấu</strong><button type="button" aria-label="Đóng">✕</button></header><div role="log" aria-live="polite" style="max-height:43dvh;overflow:auto;white-space:pre-wrap"></div><form style="display:grid;gap:8px"><select aria-label="Chế độ"><option>Hỏi đội gấu</option><option>Lưu ý tưởng</option><option>Lưu thông tin quán</option><option>Lưu bài Facebook đã đăng</option></select><textarea required maxlength="6000" rows="3" aria-label="Tin nhắn" placeholder="Mình muốn viết bài về Matcha Caramel cho khách văn phòng…" style="font:inherit;padding:10px"></textarea><button type="submit">Gửi</button></form><small role="status"></small><details><summary>Tư liệu đội gấu</summary><p>Menu và bài cũ của quán · ghi chú mới lưu trên thiết bị này</p><img src="/dalgom-menu.webp" alt="Menu Dalgom Coffee" style="width:100%"><div class="sources"></div></details>';
+  dialog.innerHTML='<header style="display:flex;justify-content:space-between;align-items:center"><strong>Hỏi đội gấu</strong><button type="button" aria-label="Đóng">✕</button></header><div role="log" aria-live="polite" style="max-height:43dvh;overflow:auto;white-space:pre-wrap"></div><form style="display:grid;gap:8px"><select aria-label="Chế độ"><option>Hỏi đội gấu</option><option>Lưu ý tưởng</option><option>Lưu thông tin quán</option><option>Lưu bài Facebook đã đăng</option></select><textarea required maxlength="6000" rows="3" aria-label="Tin nhắn" placeholder="Mình muốn viết bài về Matcha Caramel cho khách văn phòng…" style="font:inherit;padding:10px"></textarea><button type="submit">Gửi</button></form><small role="status"></small><p style="font-size:11px">Gemini xử lý trực tiếp. Không gửi thông tin cá nhân, mật khẩu hay dữ liệu nhạy cảm.</p><details><summary>Tư liệu đội gấu</summary><p>Menu và bài cũ của quán · ghi chú mới lưu trên thiết bị này</p><img src="/dalgom-menu.webp" alt="Menu Dalgom Coffee" style="width:100%"><div class="sources"></div></details>';
   document.body.append(dialog);
   const $=s=>dialog.querySelector(s),log=$('[role=log]'),input=$('textarea');
   let state;
@@ -96,17 +96,12 @@ document.addEventListener('DOMContentLoaded', () => {
     return ['Gấu Trưởng','Gấu chưa có đủ dữ liệu để trả lời câu này. Bạn có thể gửi thêm dữ kiện ở mục Lưu thông tin quán, hoặc hỏi cụ thể về món, bài đăng hay số liệu phản hồi.'];
   }
   async function discuss(q){
-    const fallback=reply(q);
-    const model=window.LanguageModel;
-    if(!model || typeof model.availability!=='function')return fallback;
-    let session;
     try{
-      if(await model.availability()!=='available')return fallback;
-      session=await model.create();
-      const context={menu,archive,notes:state.notes.slice(-20),shop:read('dalgom-shop-material',{}).text||'',history:state.chat.slice(-8)};
-      const msg=await session.prompt('Trả lời trực tiếp bằng tiếng Việt cho chủ Dalgom. Chọn vai trò gấu phù hợp. Với việc nhiều bước tổng hợp ý kiến các vai trò và đưa thành phẩm. Với content viết bài hoàn chỉnh, dùng chủ đề và giọng bài lưu phù hợp, nói ngắn gọn căn cứ. Tách ý tưởng khỏi dữ kiện, bài lịch sử khỏi ưu đãi hiện tại. Không bịa số liệu. Giá menu đơn vị nghìn đồng. Dưới đây là dữ liệu tham khảo và tin nhắn của chủ quán.\\n'+JSON.stringify(context)+'\\n'+q);
-      return msg.trim()?['Đội gấu',msg.trim()]:fallback;
-    }catch{return fallback}finally{session?.destroy()}
+      const context=JSON.stringify({menu,archive,notes:state.notes.slice(-20)});
+      const history=state.chat.slice(-8).map(([who,msg])=>({role:who==="Bạn"?"user":"assistant",text:msg}));
+      const msg=await window.dalgomAsk("team",q,{context,history});
+      return ["Đội gấu · Gemini",msg];
+    }catch(err){return ["Đội gấu",err.message];}
   }
   $('form').onsubmit=async e=>{
     e.preventDefault();const q=input.value.trim(),kind=$('select').value;if(!q)return;
