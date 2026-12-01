@@ -1,6 +1,6 @@
 import os, secrets, hmac, io, base64, threading, logging
 from flask import Flask, request, session, redirect, send_from_directory, jsonify, render_template_string, abort, url_for, send_file
-from PIL import Image, ImageOps, ImageDraw
+from PIL import Image, ImageOps
 import requests
 app=Flask(__name__,static_folder=None)
 app.secret_key=os.environ.get('SESSION_SECRET') or secrets.token_hex(32)
@@ -8,7 +8,7 @@ app.config.update(MAX_CONTENT_LENGTH=25*1024*1024, SESSION_COOKIE_HTTPONLY=True,
 WEB=os.path.join(os.path.dirname(__file__),'web')
 @app.before_request
 def guard():
-    if request.path in ('/login','/health','/manifest.webmanifest','/sw.js','/icon-192.png','/icon-512.png'): return
+    if request.path in ('/login','/health','/manifest.webmanifest','/sw.js','/icon-192.png','/icon-512.png','/bear-maskable.png','/dalgom-bear.webp','/favicon.ico'): return
     if not os.environ.get('APP_PASSWORD'): return ('Cần cấu hình APP_PASSWORD trên server.',503)
     if not session.get('ok'):
         if request.path.startswith('/api/'): return jsonify(error='Hãy đăng nhập lại.'),401
@@ -27,26 +27,33 @@ def login():
         if pw and hmac.compare_digest(request.form.get('password','').encode(),pw.encode()):
             session.clear();session['ok']=True;session['csrf']=secrets.token_urlsafe(32);return redirect('/')
         error='Sai mật khẩu hoặc server chưa được cấu hình.'
-    return render_template_string('''<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><title>Dalgom Studio</title><style>body{background:#f5e8da;font:16px system-ui;color:#56382c;display:grid;place-items:center;min-height:95vh;margin:0}main{background:#fffaf3;padding:28px;border-radius:24px;width:min(330px,80vw)}input,button{box-sizing:border-box;width:100%;padding:13px;font:inherit;border-radius:10px;border:1px solid #c9ad96;margin:8px 0}button{background:#962e40;color:white;border:0}</style><main><small>달곰 · PRIVATE STUDIO</small><h1>dalgom coffee.</h1><p>Nhập mật khẩu riêng của chủ quán.</p><form method="post"><input name="password" type="password" required autocomplete="current-password" placeholder="Mật khẩu"><button>Vào studio</button></form><p>{{error}}</p></main></html>''',error=error)
+    return render_template_string('''<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/png" href="/icon-192.png?v=bear"><link rel="apple-touch-icon" href="/icon-192.png?v=bear">
+<link rel="preload" as="image" href="/dalgom-bear.webp"><meta name="theme-color" content="#ffffff"><title>Đăng nhập · Dalgom Coffee</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:#f5e8da;color:#56382c;font:16px/1.45 system-ui}
+main{width:min(100%,360px);border-radius:24px;background:white;padding:22px clamp(18px,6vw,32px);text-align:center}
+img{display:block;width:min(78%,220px,34svh);height:auto;margin:0 auto 16px}h1{font-size:1.25rem;margin:0 0 12px}
+input,button{width:100%;font:inherit;padding:12px;border-radius:10px}input{border:1px solid #bda18a}
+button{margin-top:10px;background:#962e40;color:white;border:0;cursor:pointer}.error{color:#93273b}
+</style></head><body><main>
+<img src="/dalgom-bear.webp" width="1536" height="1536" alt="Gấu cầm bảng dalgom coffee" fetchpriority="high">
+<h1>Đăng nhập studio</h1><form method="post"><input name="password" type="password" required autocomplete="current-password" aria-label="Mật khẩu" placeholder="Mật khẩu">
+<button type="submit">Vào studio</button></form>{% if error %}<p class="error" role="alert">{{error}}</p>{% endif %}
+</main></body></html>''',error=error)
 @app.route('/logout',methods=['POST'])
 def logout(): session.clear();return redirect('/login')
 @app.route('/')
 def home(): return send_from_directory(WEB,'index.html')
 @app.route('/studio')
 def studio(): return send_from_directory(WEB,'studio.html')
-@app.route('/<any("manifest.webmanifest","sw.js","icon-192.png","icon-512.png"):asset>')
+@app.route('/favicon.ico')
+def favicon():
+    return send_from_directory(WEB,'icon-192.png',mimetype='image/png')
+
+@app.route('/<any("manifest.webmanifest","sw.js","icon-192.png","icon-512.png","bear-maskable.png","dalgom-bear.webp"):asset>')
 def assets(asset):
-    if asset.startswith('icon-') and not os.path.exists(os.path.join(WEB,asset)):
-        size=192 if asset=='icon-192.png' else 512
-        im=Image.new('RGB',(size,size),'#962e40')
-        d=ImageDraw.Draw(im)
-        def oval(coords,color):
-            d.ellipse(tuple(round(x*size/100) for x in coords),fill=color)
-        oval((17,16,43,42),'#c99b70');oval((57,16,83,42),'#c99b70')
-        oval((22,23,78,79),'#d8b28c')
-        oval((35,48,42,55),'#4d352d');oval((58,48,65,55),'#4d352d')
-        oval((37,56,63,72),'#f4dbc0');oval((46,56,54,62),'#4d352d')
-        buf=io.BytesIO();im.save(buf,'PNG');buf.seek(0);return send_file(buf,mimetype='image/png')
     return send_from_directory(WEB,asset)
 @app.route('/api/status')
 def status():
