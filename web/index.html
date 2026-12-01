@@ -493,7 +493,7 @@ h1 span { color: var(--honey); }
     </div>
     <p class="eyebrow"><span class="hangul">달곰</span> dalgom coffee · Phòng Marketing AI</p>
     <h1>Dalgom <span>Island</span></h1><span class="island-demo">● V10 · LIVING ISLAND</span>
-    <p class="sub">8 Gấu AI · Văn phòng marketing Dalgom Coffee.</p>
+    <p class="sub">Các phòng Marketing AI · Dalgom Coffee.</p>
     <div class="floors" role="group" aria-label="Chọn tầng">
       <button class="floor-btn" type="button" data-view="all" aria-pressed="true">Cả tòa<small>2 tầng</small></button>
       <button class="floor-btn" type="button" data-view="f1" aria-pressed="false">Tầng 1<small>Sảnh và Sự kiện</small></button>
@@ -551,6 +551,7 @@ h1 span { color: var(--honey); }
 </script>
 <script src="/agent-chat.js"></script>
 <script src="/marketing-work.js"></script>
+<script src="/departments.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -1774,6 +1775,7 @@ h1 span { color: var(--honey); }
   }
   function nearWalk(x,z){const p=snapFree(1,x,z);if(!p)return null;const [a,b]=cellXZ(...p);return {f:1,x:a,z:b};}
   function callBear(id){
+    if(departmentGroup.length)window.dalgomReleaseDepartment();
     const a=BY_ID[id],ai=AI[id],act=actors[id];if(!a||!ai||!act)return;
     if(workingId===id)return;
     if(workingId)releaseBear(workingId);
@@ -1855,6 +1857,30 @@ h1 span { color: var(--honey); }
     if (!sp) return false;
     return startRoute(A, { f: fl, x: sp.x, z: sp.z }, { kind: "solo", face: Math.random() * Math.PI * 2 });
   }
+  let departmentGroup=[];
+  window.dalgomReleaseDepartment=()=>{
+    const ids=departmentGroup;departmentGroup=[];
+    for(const id of ids){const a=BY_ID[id],ai=AI[id];if(!a||!ai)continue;if(ai.pop?.scale)actors[id].group.scale.copy(ai.pop.scale);ai.pop=null;dropMeet(a);sendHome(a)}
+  };
+  window.dalgomGatherDepartment=ids=>{
+    if(window.dalgomBuilder?.editing()||photoBusy||run)return false;
+    window.dalgomReleaseDepartment();if(selected)select(null);if(workingId)releaseBear(workingId);
+    const members=ids.map(id=>BY_ID[id]).filter(a=>a&&AI[a.id]);if(members.length<2)return false;
+    if(navDirty)refreshWalkGrid();
+    for(const sp of SPOTS[1]){
+      if(BEARS.some(a=>!members.includes(a)&&a.floor===1&&Math.hypot(a.x-sp.x,a.z-sp.z)<2.4))continue;
+      for(const theta of sp.angs){
+        const goals=members.map((a,i)=>{const angle=theta+i*2*Math.PI/members.length;return {f:1,x:sp.x+1.05*Math.cos(angle),z:sp.z+1.05*Math.sin(angle)}});
+        if(!goals.every((g,i)=>reachable(1,g.x,g.z)&&planRoute(members[i],g)))continue;
+        for(const [i,a] of members.entries()){
+          const ai=AI[a.id];if(ai.pop?.scale)actors[a.id].group.scale.copy(ai.pop.scale);ai.pop=null;dropMeet(a);
+          startRoute(a,goals[i],{kind:"work"});
+        }
+        departmentGroup=members.map(a=>a.id);return true;
+      }
+    }
+    return false;
+  };
   function startActivity() {
     const free = BEARS.filter(a => { const ai = AI[a.id]; return ai.state === "idle" && ai.task.kind === "rest" && ai.timer <= 0 && selected !== a.id; });
     if (!free.length) return;
@@ -1868,7 +1894,7 @@ h1 span { color: var(--honey); }
   function stepAI(a, dt) {
     const ai = AI[a.id], act = actors[a.id], g = act.group.position;
     if(workingId===a.id){act.walk=0;act.talk=0;ai.state="hold";ai.task={kind:"hold"};turnTo(act,Math.atan2(camera.position.x-g.x,camera.position.z-g.z),dt,7);return;}
-    const stair = onStairs(a, ai), assigned=workingId===a.id, pinned = selected === a.id && !assigned, calm = (!roam || !!run) && !assigned;
+    const stair = onStairs(a, ai), assigned=workingId===a.id, pinned = selected === a.id && !assigned, calm = (!roam || !!run) && !assigned && !departmentGroup.includes(a.id);
     if (!stair) {
       if (pinned && ai.state !== "hold") { dropMeet(a); ai.route = []; ai.state = "hold"; ai.task = { kind: "hold" }; }
       else if (!pinned && ai.state === "hold") sendHome(a);
