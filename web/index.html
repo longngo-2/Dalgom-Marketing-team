@@ -483,7 +483,7 @@ body.island-working #card.live-role{width:var(--work-width)!important;top:12px;r
 @media(min-width:761px){body.island-working #scene,body.island-working #tags{width:calc(100% - var(--work-width) - 24px);height:100%}body.island-working .brand,body.island-working #dock,body.island-working #builder-toggle{display:none!important}body.island-working #agentTabs{left:8px;right:calc(var(--work-width) + 20px);bottom:12px;width:auto;max-width:none;margin:0;justify-content:flex-start}body.island-working #card.live-role .card-name{font-size:20px}}
 @media(max-width:760px){body.island-working{--island-height:calc(var(--visible-height,100dvh) * .32);--bear-row:58px}body.island-working #card.live-role,body.island-working #islandWorkPane{inset:calc(var(--island-height) + var(--bear-row)) 0 0!important;width:100%!important;height:calc(var(--visible-height,100dvh) - var(--island-height) - var(--bear-row))!important;max-height:none!important;border-radius:14px 14px 0 0;padding:8px}body.island-working #islandWorkPane{padding:0}body.island-working #card.live-role .card-name{font-size:19px}body.island-working #agentTabs{inset:var(--island-height) 0 auto!important}}
 </style></head><body><div id="app"><nav id="agentTabs" aria-label="Gọi đội Gấu làm việc"><span class="tab-heading">ĐỘI MARKETING</span><button type="button" id="v9studio" aria-haspopup="dialog" aria-controls="v9studioDialog">🎨 Gấu Họa<small>Chỉnh ảnh Feed</small></button></nav>
-  <canvas id="scene" aria-label="Mô hình đảo bay một tầng Dalgom Coffee"></canvas>
+  <canvas id="scene" aria-label="Mô hình đảo bay một tầng dalgom coffee"></canvas>
   <div id="tags"></div>
 
   <header class="brand">
@@ -503,8 +503,8 @@ body.island-working #card.live-role{width:var(--work-width)!important;top:12px;r
       </button>
     </div>
     <p class="eyebrow"><span class="hangul">달곰</span> dalgom coffee · Phòng Marketing AI</p>
-    <h1>Dalgom <span>Island</span></h1><span class="island-demo">● V10 · LIVING ISLAND</span><a id="content-studio-entry" href="/work" style="display:inline-block;align-self:flex-start;padding:10px 16px;background:#962e40;color:#fff!important;border-radius:10px;text-decoration:none;font:650 13px/1.2 system-ui;pointer-events:auto">✍ Content Studio · Làm việc ngay</a>
-    <p class="sub">Các phòng Marketing AI · Dalgom Coffee.</p>
+    <h1>dalgom coffee <span>island</span></h1><span class="island-demo">● V10 · LIVING ISLAND</span><a id="content-studio-entry" href="/work" style="display:inline-block;align-self:flex-start;padding:10px 16px;background:#962e40;color:#fff!important;border-radius:10px;text-decoration:none;font:650 13px/1.2 system-ui;pointer-events:auto">✍ Content Studio · Làm việc ngay</a>
+    <p class="sub">Các phòng Marketing AI · dalgom coffee.</p>
     <div class="floors" role="group" aria-label="Chọn tầng">
       <button class="floor-btn" type="button" data-view="all" aria-pressed="true">Cả tòa<small>2 tầng</small></button>
       <button class="floor-btn" type="button" data-view="f1" aria-pressed="false">Tầng 1<small>Sảnh và Sự kiện</small></button>
@@ -580,7 +580,7 @@ body.island-working #card.live-role{width:var(--work-width)!important;top:12px;r
     control:   { name: "Kiểm soát",        color: 0xc39af0, css: "var(--t-control)" },
     owner:     { name: "Chủ quán",         color: 0xe9d3b4, css: "var(--t-owner)" }
   };
-  const FLOOR_NAMES = { 1: "Dalgom Coffee · Studio Marketing", 2: "Không sử dụng" };
+  const FLOOR_NAMES = { 1: "dalgom coffee · Studio Marketing", 2: "Không sử dụng" };
 
   const AGENTS = [
     // ---- Tầng 1: gặp khách, sự kiện, duyệt và đăng ----
@@ -2616,13 +2616,13 @@ body.island-working #card.live-role{width:var(--work-width)!important;top:12px;r
     ["posters","Phân tích poster & xu hướng thiết kế"],
     ["season","Món theo mùa & ưu đãi nên thử"]
   ];
-  const INSIGHT_DEFAULT={topic:"weekly",scope:"Hà Nội; ưu tiên khu vực Đống Đa và bán kính 3–5 km quanh Dalgom Coffee",period:"30",competitors:"Highlands Coffee, Phúc Long, Katinat, The Coffee House (nếu còn hoạt động tại địa bàn), các quán độc lập gần Dalgom",menu:"",goal:"",report:"",updated:""};
+  const INSIGHT_DEFAULT={topic:"weekly",scope:"Hà Nội; ưu tiên khu vực Đống Đa và bán kính 3–5 km quanh dalgom coffee",period:"30",competitors:"Highlands Coffee, Phúc Long, Katinat, The Coffee House (nếu còn hoạt động tại địa bàn), các quán độc lập gần Dalgom",menu:"",goal:"",report:"",updated:""};
   function insightRead(){try{return {...INSIGHT_DEFAULT,...JSON.parse(localStorage.getItem(INSIGHT_KEY)||"{}")}}catch{return {...INSIGHT_DEFAULT}}}
   function insightPrompt(d){
     const date=new Intl.DateTimeFormat("vi-VN",{dateStyle:"long",timeZone:"Asia/Ho_Chi_Minh"}).format(new Date());
     const topic=INSIGHT_TOPICS.find(x=>x[0]===d.topic)?.[1]||INSIGHT_TOPICS[0][1];
     return [
-      "Bạn là Gấu Insight, chuyên gia nghiên cứu thị trường F&B của Dalgom Coffee. Hãy thực hiện nghiên cứu web thực tế, không chỉ hướng dẫn tôi tự nghiên cứu. Viết bằng tiếng Việt.",
+      "Bạn là Gấu Insight, chuyên gia nghiên cứu thị trường F&B của dalgom coffee. Hãy thực hiện nghiên cứu web thực tế, không chỉ hướng dẫn tôi tự nghiên cứu. Viết bằng tiếng Việt.",
       "Ngày nghiên cứu: "+date+" (giờ Hà Nội). Chủ đề ưu tiên: "+topic+".",
       "Địa bàn: "+d.scope+". Ưu tiên dữ liệu "+d.period+" ngày gần nhất; so với kỳ trước nếu có dữ liệu tương đương.",
       "Đối thủ cần kiểm tra (danh sách gợi ý, xác minh còn hoạt động ở Hà Nội và bổ sung quán địa phương phù hợp): "+d.competitors+".",
@@ -2786,7 +2786,7 @@ body.island-working #card.live-role{width:var(--work-width)!important;top:12px;r
     card.innerHTML=`
       <div class="ch-head"><div><p class="card-kicker">DALGOM · MARKET RADAR</p><h2 class="card-name">🔎 Gấu Insight</h2><p class="card-role">Hà Nội trước · Châu Á & thế giới</p></div><div class="ch-hbtns"><button class="card-close ch-wide" type="button" title="Mở rộng">⤢</button><button class="card-close" type="button" aria-label="Đóng">×</button></div></div>
       <div class="ch-pane" id="insight-pane">
-        <div id="in-daily" class="brief-history"></div><details class="blk" open><summary>Facebook · Dalgom Coffee</summary><div id="in-fb-status" role="status" class="fine">Đang kiểm tra kết nối…</div><div id="in-fb-posts"></div><button type="button" id="in-fb-refresh" class="chip-flow">Kiểm tra dữ liệu Facebook</button></details>
+        <div id="in-daily" class="brief-history"></div><details class="blk" open><summary>Facebook · dalgom coffee</summary><div id="in-fb-status" role="status" class="fine">Đang kiểm tra kết nối…</div><div id="in-fb-posts"></div><button type="button" id="in-fb-refresh" class="chip-flow">Kiểm tra dữ liệu Facebook</button></details>
         <details class="blk" open><summary>Hỏi Gấu Insight bằng AI</summary>
           <label hidden>Khu vực<select id="in-region"><option value="all">Tất cả · ưu tiên Hà Nội</option><option value="hn">Hà Nội</option><option value="kr">Hàn Quốc</option><option value="cn">Trung Quốc</option><option value="tw">Đài Loan</option><option value="sea">Đông Nam Á</option><option value="world">Thế giới</option></select></label>
           <div id="in-live-chat" role="log" aria-live="polite"></div>
@@ -3410,7 +3410,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     if(AI[id]){
       const tools=document.createElement("div");tools.className="island-work-actions";
       if(role!=="team")for(const member of roleGroups.find(g=>g.includes(id))||[]){if(member!==id)tools.append(cardButton(BY_ID[member].name,()=>select(member,true)))}
-      tools.append(cardButton("Content Studio",()=>openIslandFrame("work")),cardButton("Ảnh hàng loạt",()=>openIslandFrame("bulk")));
+      tools.append(cardButton("Content Studio",()=>openIslandFrame("work")),cardButton("Ảnh hàng loạt",()=>openIslandFrame("bulk")),cardButton("Kho tư liệu",()=>openIslandFrame("library")));
       card.append(tools);
       const host=document.createElement("div");host.style.minWidth="0";card.append(host);
       window.mountDalgomChat(host,role,{context:()=>id==="insight"?JSON.stringify({report:dailyState.report,commentary:localMetrics()||null}).slice(0,9000):""});
@@ -3425,9 +3425,9 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     focusBear(id);
   }
   function openIslandFrame(kind){
-    const id=kind==="bulk"?"hoa":"truong";select(id,true);card.classList.add("is-intro");card.classList.remove("live-role");framePane.hidden=false;
-    frameTitle.textContent=kind==="bulk"?"🎨 Gấu Họa · Ảnh hàng loạt":"✍ Content Studio";
-    if(!frames[kind]){const f=document.createElement("iframe");f.title=frameTitle.textContent;f.src=kind==="bulk"?"/studio?embed=1&mode=bulk":"/work?embed=1";frames[kind]=f;framePane.append(f)}
+    const id=kind==="bulk"?"hoa":kind==="library"?"insight":"truong";select(id,true);card.classList.add("is-intro");card.classList.remove("live-role");framePane.hidden=false;
+    frameTitle.textContent=kind==="bulk"?"🎨 Gấu Họa · Ảnh hàng loạt":kind==="library"?"📚 Kho tư liệu":"✍ Content Studio";
+    if(!frames[kind]){const f=document.createElement("iframe");f.title=frameTitle.textContent;f.src=kind==="bulk"?"/studio?embed=1&mode=bulk":kind==="library"?"/library?embed=1":"/work?embed=1";frames[kind]=f;framePane.append(f)}
     for(const [key,f] of Object.entries(frames))f.hidden=key!==kind;
     document.body.classList.add("island-working");
     focusBear(id);
@@ -3845,7 +3845,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     window.dalgomCloseRole=()=>{card.classList.add("is-intro");card.classList.remove("live-role");card.replaceChildren()};
     function shell(title){card.classList.remove("is-intro","chat");card.classList.add("live-role");card.replaceChildren();const header=document.createElement("div");header.className="card-top";const h=document.createElement("h2");h.className="card-name";h.textContent=title;const b=document.createElement("button");b.className="card-close";b.textContent="×";b.onclick=window.dalgomCloseRole;header.append(h,b);card.append(header)}
     window.dalgomOpenRole=role=>{shell(fallbackNames[role]||"Hỏi Gấu");window.mountDalgomChat(card,role)};
-    window.dalgomOpenFrame=kind=>{shell(kind==="bulk"?"Ảnh hàng loạt":"Content Studio");const frame=document.createElement("iframe");frame.title=kind;frame.src=kind==="bulk"?"/studio?embed=1&mode=bulk":"/work?embed=1";frame.style.cssText="width:100%;height:65vh;border:0;";card.append(frame)};
+    window.dalgomOpenFrame=kind=>{shell(kind==="bulk"?"Ảnh hàng loạt":kind==="library"?"Kho tư liệu":"Content Studio");const frame=document.createElement("iframe");frame.title=kind;frame.src=kind==="bulk"?"/studio?embed=1&mode=bulk":kind==="library"?"/library?embed=1":"/work?embed=1";frame.style.cssText="width:100%;height:65vh;border:0;";card.append(frame)};
     for(const id of ["go-output","content-studio-entry"])document.getElementById(id)?.addEventListener("click",e=>{e.preventDefault();window.dalgomOpenFrame("work")});
   }
   function syncPanel() {
