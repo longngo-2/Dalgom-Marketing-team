@@ -369,6 +369,15 @@ def start_work_smoke_once():
                 if resp.status_code==200 and isinstance(answer,str) and len(answer)>60:
                     _work_demo.update(state="passed",answer=answer)
                     app.logger.warning("DALGOM WORK SMOKE PASS: authenticated POST /api/agents/ask HTTP 200; chars=%d",len(answer))
+                    # Verify the same authenticated route for the two most-used tabs, with synthetic inputs only.
+                    for role,question in (
+                        ("team","Đề xuất đúng hai ý tưởng content cho một quán cà phê, mỗi ý có caption ngắn. Không đưa giá hoặc số liệu."),
+                        ("insight","Dựa vào bản tin đã lưu nếu có, đề xuất một hướng thử nghiệm đồ uống cho quán; ghi rõ giới hạn dữ liệu. Không tự bịa xu hướng.")):
+                        t=c.post("/api/agents/ask",json={"role":role,"question":question,"context":"Kiểm thử tổng hợp, không có dữ liệu cá nhân."},headers={"X-CSRF-Token":csrf})
+                        v=t.get_json(silent=True) or {}
+                        ans=v.get("answer")
+                        app.logger.warning("DALGOM ROLE SMOKE: role=%s HTTP %d chars=%d",role,t.status_code,len(ans) if isinstance(ans,str) else 0)
+                        if t.status_code==429:break
                 else:
                     _work_demo.update(state="failed",answer=None,error=body.get("error","Không có câu trả lời."))
                     app.logger.warning("DALGOM WORK SMOKE FAIL: HTTP %d",resp.status_code)
