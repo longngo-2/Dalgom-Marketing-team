@@ -46,6 +46,9 @@ button{margin-top:10px;background:#962e40;color:white;border:0;cursor:pointer}.e
 def logout(): session.clear();return redirect('/login')
 @app.route('/')
 def home(): return send_from_directory(WEB,'index.html')
+@app.route('/dalgom-menu.webp')
+def shop_menu(): return send_from_directory(WEB,'dalgom-menu.webp')
+
 @app.route('/studio')
 def studio(): return send_from_directory(WEB,'studio.html')
 @app.route('/favicon.ico')

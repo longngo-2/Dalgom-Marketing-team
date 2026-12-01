@@ -454,6 +454,13 @@ h1 span { color: var(--honey); }
 .bear-work :is(select,input,textarea){width:100%;box-sizing:border-box;border-radius:9px;border:1px solid #cdb49b;padding:9px;background:#fffdfa;color:#493629;font:16px var(--body)}
 .work-go{border:0;border-radius:10px;min-height:44px;background:#852e44;color:white;font:600 15px var(--body);cursor:pointer}
 .bear-work output:not(:empty){white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;border-left:3px solid #a77966;padding:10px 12px;background:#fff6e8;user-select:text}
+</style><style>
+#shop-library{width:min(440px,calc(100% - 26px));box-sizing:border-box;max-height:85dvh;padding:0;border:1px solid #c6ab91;border-radius:18px;background:#fffaf3;color:#4c362c}
+#shop-library::backdrop{background:#37282364}#shop-library header{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;border-bottom:1px solid #e1d2c3}#shop-title{font-size:20px;margin:0}
+.shop-scroll{padding:16px;max-height:calc(85dvh - 64px);box-sizing:border-box;overflow:auto;display:grid;gap:14px}
+.shop-scroll img{max-width:100%;height:auto;display:block}.shop-scroll form,.shop-scroll label{display:grid;gap:6px}.shop-scroll form{gap:12px}.shop-scroll p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#shop-library :is(button,textarea,input),.shop-use select{box-sizing:border-box;max-width:100%;font:inherit;padding:9px;border:1px solid #c9ad96;background:white;color:#543b32;border-radius:9px}
+#shop-library button{min-height:44px;cursor:pointer}.shop-scroll button[type=submit]{background:#852e44;color:white}.shop-scroll article{padding:10px 0;border-top:1px solid #dccbbc}.shop-scroll a{color:#853649}.shop-use select{width:100%;margin-top:8px}.ui-off #shop-open,body.builder-on #shop-open{display:none!important}
 </style></head><body><div id="app"><nav id="agentTabs" aria-label="Gọi đội Gấu làm việc"><span class="tab-heading">ĐỘI MARKETING</span><button type="button" id="v9studio" aria-haspopup="dialog" aria-controls="v9studioDialog">🎨 Gấu Họa<small>Chỉnh ảnh Feed</small></button></nav>
   <canvas id="scene" aria-label="Mô hình đảo bay một tầng Dalgom Coffee"></canvas>
   <div id="tags"></div>
@@ -464,7 +471,7 @@ h1 span { color: var(--honey); }
         <a href="#" aria-current="page">Văn phòng</a>
         <a id="go-output" href="../output/index.html" target="_blank" rel="noopener noreferrer">Output <small>↗</small></a>
       </nav>
-      <button class="btn-ghost" type="button" id="toggle-dock" aria-expanded="false" aria-controls="dock">Quy trình</button>
+      <button class="btn-ghost" type="button" id="shop-open">Tư liệu quán</button><button class="btn-ghost" type="button" id="toggle-dock" aria-expanded="false" aria-controls="dock">Quy trình</button>
       <button class="hide-btn" id="hide-ui" type="button" aria-pressed="false" title="Ẩn hoặc hiện toàn bộ chữ (phím H)">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path><circle cx="12" cy="12" r="3"></circle><path class="slash" d="M3 3l18 18"></path></svg>
         <span class="lbl">Ẩn chữ</span>
@@ -2512,6 +2519,7 @@ h1 span { color: var(--honey); }
         wrap.textContent=label;wrap.append(el);fields.append(wrap);
       });
       result.textContent=saved.output||"";
+      window.addShopInputs?.(host,id,Number(picker.value),inputs,()=>{result.textContent="";syncCopy();save()});
     }
     const copy=host.querySelector(".work-copy");
     const syncCopy=()=>{copy.hidden=!result.textContent;copy.textContent="Sao chép kết quả"};
@@ -3744,5 +3752,92 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     viewport.addEventListener('resize', fit);
     fit();
   }
+})();
+</script><dialog id="shop-library" aria-labelledby="shop-title">
+<header><h2 id="shop-title">Tư liệu quán</h2><button type="button" id="shop-close" aria-label="Đóng tư liệu">✕</button></header>
+<div class="shop-scroll">
+<details><summary>Menu Dalgom · 31 món</summary><a href="/dalgom-menu.webp" target="_blank" rel="noopener"><img src="/dalgom-menu.webp" width="1536" height="864" alt="Menu Dalgom Coffee, chạm để xem ảnh lớn" loading="lazy"></a><ul id="shop-prices"></ul></details>
+<a href="https://www.facebook.com/share/1HABvhVi7m/" target="_blank" rel="noopener">Facebook của Dalgom ↗</a>
+<form id="shop-form"><label>Thông tin muốn gửi cho gấu<textarea rows="3" maxlength="8000" placeholder="Ví dụ: Cách phục vụ món, giờ mở cửa hoặc lưu ý khi viết bài"></textarea></label>
+<label>Ảnh quán<input type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+<small>Tư liệu bạn thêm được lưu trong trình duyệt trên thiết bị này.</small><button type="submit">Lưu tư liệu</button></form>
+<p id="shop-state" role="status"></p><div id="shop-records"></div></div></dialog><script>
+(() => {
+  const menu=[["Iced Americano",45],["Peach Americano",50],["Coco Americano",50],["CU Latte",55],["Caramel Macchiato",65],["Orange Americano",55],["Hazelnut Latte",55],["Coco Ice-Cream Latte",60],["Vietnam Bạc Sỉu",50],["Espresso Đen Đá",40],["Nâu Đá Milk Espresso",45],["CF Kem Béo",55],["Trà Quýt",60],["Trà Thanh Yên",55],["Trà Lựu",55],["Nhài Kem Sữa",55],["Milo Kem Sữa",55],["Trà Vải",55],["Matcha Latte",60],["Matcha Caramel",65],["Matcha Latte Dâu",65],["Soda Thanh Yên",55],["Soda Vải",50],["Soda Đào",50],["Smoothie Xoài",65],["Smoothie Bơ",65],["Smoothie Dâu",65],["Original Croffle",55],["Salted Cheese Croffle",60],["Coconut Croffle",65],["Banana Croffle",65]], el=id=>document.getElementById(id);
+  const dialog=el("shop-library"),form=el("shop-form"),status=el("shop-state");
+  let records=[],urls=[],database;
+  function openDB(){
+    if(!database)database=new Promise((resolve,reject)=>{
+      const req=indexedDB.open("dalgom-shop-library",1);
+      req.onupgradeneeded=()=>req.result.createObjectStore("entries",{keyPath:"id",autoIncrement:true});
+      req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+    }).catch(err=>{database=null;throw err});
+    return database;
+  }
+  async function data(write,value){
+    const db=await openDB();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction("entries",write?"readwrite":"readonly");
+      const table=tx.objectStore("entries"),req=write?table.add(value):table.getAll();
+      tx.oncomplete=()=>resolve(req.result);tx.onabort=()=>reject(tx.error);tx.onerror=()=>reject(tx.error);
+    });
+  }
+  function node(tag,text){const n=document.createElement(tag);if(text)n.textContent=text;return n}
+  function clearPhotos(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[]}
+  async function refresh(){
+    records=(await data(false)).reverse();
+    if(!dialog.open)return;
+    clearPhotos();const root=el("shop-records");root.replaceChildren();
+    for(const record of records){
+      const article=node("article");article.append(node("small",new Date(record.date).toLocaleDateString("vi-VN")));
+      if(record.note)article.append(node("p",record.note));
+      for(const file of record.files){
+        const url=URL.createObjectURL(file),details=node("details"),img=node("img");urls.push(url);img.src=url;img.alt=file.name;details.append(node("summary",file.name),img);article.append(details);
+      }
+      root.append(article);
+    }
+  }
+  el("shop-open").onclick=()=>{
+    dialog.showModal();status.textContent="";refresh().catch(()=>{status.textContent="Không đọc được tư liệu trên thiết bị này."});
+  };
+  el("shop-close").onclick=()=>dialog.close();
+  dialog.addEventListener("close",clearPhotos);
+  for(const [name,price] of menu)el("shop-prices").append(node("li",name+" · "+price+".000đ"));
+  form.onsubmit=async e=>{
+    e.preventDefault();const note=form.querySelector("textarea").value.trim(),files=Array.from(form.querySelector("input").files);
+    if(!note&&!files.length){status.textContent="Nhập ghi chú hoặc chọn ảnh.";return}
+    if(files.some(f=>!["image/jpeg","image/png","image/webp"].includes(f.type))){status.textContent="Chọn ảnh JPG, PNG hoặc WebP.";return}
+    const btn=form.querySelector("button");btn.disabled=true;
+    try{await data(true,{note,files,date:Date.now()});form.reset();status.textContent="Đã lưu tư liệu.";await refresh()}
+    catch{status.textContent="Không lưu hoặc đọc được tư liệu. Hãy kiểm tra dung lượng trình duyệt."}finally{btn.disabled=false}
+  };
+  window.addShopInputs=(host,id,index,inputs,onChange)=>{
+    host.querySelector(".shop-use")?.remove();
+    if(!["viet","truc","kiem","truong","so"].includes(id)||(id==="so"&&index!==1))return;
+    const wrap=node("details");wrap.className="shop-use";wrap.append(node("summary","Dùng tư liệu quán"));
+    const picker=node("select");picker.setAttribute("aria-label","Chọn món từ menu");picker.add(new Option("Chọn món từ menu…",""));
+    menu.forEach(([n,p],i)=>picker.add(new Option(n+" · "+p+".000đ",String(i))));
+    picker.onchange=()=>{
+      if(!picker.value)return;
+      const [n,p]=menu[Number(picker.value)],fields=inputs(),price=p*1000;
+      if(id==="kiem"){fields[1].value=n;fields[2].value=price}
+      else if(id==="so"){fields[0].value=n;fields[1].value=price}
+      else if(id==="truong")fields[1].value=n;
+      else if(id==="truc")fields[1].value=n+" hiện có giá "+p+".000đ.";
+      else{fields[0].value=n;if(index===0)fields[1].value="Giá tại Dalgom: "+p+".000đ."}
+      onChange();picker.selectedIndex=0;
+    };
+    wrap.append(picker);host.insertBefore(wrap,host.querySelector("form"));
+    if(id==="so")return;
+    const notes=node("select");notes.setAttribute("aria-label","Chọn ghi chú đã lưu");
+    wrap.addEventListener("toggle",async()=>{
+      if(!wrap.open)return;
+      try{const rows=(await data(false)).reverse().filter(r=>r.note);
+        notes.replaceChildren(new Option("Chèn ghi chú đã lưu…",""));
+        rows.forEach(r=>notes.add(new Option(r.note.slice(0,70),r.note)));if(rows.length)wrap.append(notes);else notes.remove();
+      }catch{notes.remove()}
+    });
+    notes.onchange=()=>{if(!notes.value)return;const f=inputs()[id==="kiem"?0:id==="truong"?0:1];f.value=[f.value,notes.value].filter(Boolean).join("\n");notes.selectedIndex=0;onChange()};
+  };
 })();
 </script></body></html>
