@@ -233,6 +233,19 @@ _COMPETITORS=[
     ('SOLUS brew & tea',('solus',),[('https://solushanoi.vn/menu/','Menu chính thức'),('https://solushanoi.vn/','Website chính thức')]),
     ('The Running Bean',('running bean',),[('https://food.be.com.vn/ha-noi/the-running-bean-coffee-brunch-ngo-thi-nham-128065','Menu trên beFood')]),
 ]
+_KOREAN_COMPETITORS=[
+    ('Mega MGC Coffee',('mega mgc coffee','mega coffee','mega mgc','메가mgc커피','메가커피'),[('https://www.mega-mgccoffee.com/','Trang chủ / món nổi bật chính thức'),('https://www.mega-mgccoffee.com/menu/','Menu chính thức'),('https://www.mega-mgccoffee.com/bbs/?bbs_category=7&bbs_detail_category=&bbs_page=1','Tin chính thức có ngày'),('https://pf.kakao.com/_xePkJb','KakaoTalk chính thức')]),
+    ('Compose Coffee',('compose coffee','compose','컴포즈커피'),[('https://composecoffee.com/','Website chính thức')]),
+    ("Paik’s Coffee",('paik','paiks coffee','빽다방'),[('https://paikdabang.com/menu/','Menu chính thức'),('https://paikdabang.com/','Trang chủ chính thức')]),
+    ('EDIYA Coffee',('ediya','이디야커피','이디야'),[('https://www.ediya.com/','Trang chủ / tin chính thức'),('https://www.ediya.com/contents/drink.html','Menu đồ uống chính thức')]),
+    ('The Venti',('the venti','theventi','더벤티'),[('https://www.theventi.co.kr/','Website chính thức')]),
+    ('Mammoth Coffee',('mammoth','매머드커피','매머드'),[('https://mmthcoffee.com/','Trang chủ / món mới chính thức'),('https://mmthcoffee.com/sub/menu/list_coffee_sub.php?menuType=N','Menu mới chính thức')]),
+    ('A Twosome Place',('twosome','투썸플레이스','투썸'),[('https://www.twosome.co.kr/','Website chính thức'),('https://d-mcdn.twosome.co.kr/mn/menuInfoList.do','Menu chính thức')]),
+]
+_LOCAL_COMPETITORS=list(_COMPETITORS)
+_COMPETITORS+=_KOREAN_COMPETITORS
+_KOREAN_NAMES={x[0] for x in _KOREAN_COMPETITORS}
+_KOREAN_MARKERS=('han quoc','korea','korean','xứ han','xu han','한국','chuoi han')
 _competitor_lock=threading.Lock()
 _competitor_cache={}
 class _PublicText(HTMLParser):
@@ -259,45 +272,51 @@ def _read_competitor_page(url,label):
         parser=_PublicText();parser.feed(raw.decode('utf-8',errors='replace'))
     lines=[' '.join(x.split()) for x in ''.join(parser.parts).splitlines()]
     lines=[x for x in lines if x]
-    if len(' '.join(lines))<120 or any(x in _market_norm(' '.join(lines[:8])) for x in ('access denied','verify you are human','just a moment','captcha')):raise ValueError('no accessible text')
+    if len(' '.join(lines))<120 or any(x in _market_norm(' '.join(lines[:8])) for x in ('access denied','verify you are human','prove that you are human','just a moment','captcha','자동등록방지','보안절차')):raise ValueError('no accessible text')
     return {'url':url,'label':label,'lines':lines[:2500]}
 def _competitor_names(q):
     n=_market_norm(q)
     chosen=[c for c in _COMPETITORS if any(a in n for a in c[1])]
+    korean=any(a in n for a in _KOREAN_MARKERS)
+    expand=any(a in n for a in ('cac hang','hang khac','thuong hieu khac','tuong tu','cac chuoi','nhu mega','kham pha','tu tim'))
+    if korean and (not chosen or expand):return _KOREAN_COMPETITORS
     if chosen:return chosen
-    if any(a in n for a in ('doi thu','thuong hieu dang theo doi','cac hang','cac quan tuong tu','bao cao thi truong','thi truong')):return _COMPETITORS
+    if any(a in n for a in ('doi thu','thuong hieu dang theo doi','cac hang','cac quan tuong tu','bao cao thi truong','thi truong')):return _LOCAL_COMPETITORS
     return []
 def _competitor_intent(q):
     n=_market_norm(q)
     if any(a in n for a in ('viet caption','viet content','soan bai','kich ban','tao poster','chinh anh')):return False
     chosen=_competitor_names(q)
-    if not any(a in n for c in _COMPETITORS for a in c[1]) and not any(a in n for a in ('doi thu','thuong hieu dang theo doi','cac hang','cac quan tuong tu')):return False
-    return bool(chosen and (any(a in n for a in ('tim hieu','nghien cuu','phan tich','so sanh','theo doi','doi thu','promote','quang ba','mon moi','dang day','menu','gia ban','chien dich','bao cao','thi truong')) or any(a in n for c in _COMPETITORS for a in c[1])))
+    if not any(a in n for c in _COMPETITORS for a in c[1]) and not any(a in n for a in ('doi thu','thuong hieu dang theo doi','cac hang','cac quan tuong tu')+_KOREAN_MARKERS):return False
+    return bool(chosen and (any(a in n for a in ('tim hieu','nghien cuu','phan tich','so sanh','theo doi','doi thu','promote','quang ba','mon moi','dang day','menu','gia ban','chien dich','bao cao','thi truong','kham pha','hang khac','tu tim','noi tieng','xu huong')) or any(a in n for c in _COMPETITORS for a in c[1])))
 def _competitor_scan_one(c):
     name,aliases,pages=c
     with _competitor_lock:
         old=_competitor_cache.get(name)
         if old and time.monotonic()-old[0]<600:return old[1]
     result={'name':name,'pages':[],'news':[],'errors':[]}
-    region=_market_regions[0]
-    query='"'+('MONO Coffee Lab' if name.startswith('MONO') else 'SOLUS' if name.startswith('SOLUS') else name)+'" Hà Nội menu món mới ra mắt ưu đãi'
+    korean=name in _KOREAN_NAMES
+    region=_market_regions[1] if korean else _market_regions[0]
+    searchname=aliases[-1] if korean else ('MONO Coffee Lab' if name.startswith('MONO') else 'SOLUS' if name.startswith('SOLUS') else name)
+    queries=['"'+searchname+'" 신메뉴 출시','"'+searchname+'" 시즌 메뉴 이벤트 프로모션'] if korean else ['"'+searchname+'" món mới ra mắt','"'+searchname+'" menu ưu đãi']
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         tasks={pool.submit(_read_competitor_page,u,l):('page',l) for u,l in pages}
-        tasks[pool.submit(_market_feed,region,query)]=('news','Tin công khai 30 ngày')
+        for query in queries:tasks[pool.submit(_market_feed,region,query)]=('news','Tin công khai 30 ngày')
         for job in concurrent.futures.as_completed(tasks):
             kind,label=tasks[job]
             try:
                 value=job.result()
                 if kind=='page':result['pages'].append(value)
-                else:result['news']=[x for x in value if any(a in _market_norm(x['title']) for a in aliases)]
+                else:result['news'].extend(x for x in value if any(a in _market_norm(x['title']) for a in aliases))
             except Exception:result['errors'].append(label)
+    result['news']=sorted({x['id']:x for x in result['news']}.values(),key=lambda x:x['published'],reverse=True)[:8]
     # Extract explicit new-season sections and price evidence; no claim that a listing is a promotion.
     evidence=[]
     for page in result['pages']:
         lines=page['lines'];picked=[]
         for i,line in enumerate(lines):
             n=_market_norm(line)
-            if any(x in n for x in ('mon moi mua lanh','mon moi','new drink','seasonal','signature theo mua','menu moi','thuc don moi','ra mat','khuyen mai','uu dai')) or n=='new':
+            if any(x in n for x in ('mon moi mua lanh','mon moi','new drink','seasonal','signature theo mua','menu moi','thuc don moi','ra mat','khuyen mai','uu dai','신메뉴','신제품','겨울시즌','겨울 시즌','출시','프로모션','이벤트','한정','단종','부활 투표')) or n=='new':
                 if len(line)>260:continue
                 excerpt=' · '.join(lines[max(0,i-1):i+5])[:420]
                 if excerpt not in picked:picked.append(excerpt)
@@ -305,7 +324,7 @@ def _competitor_scan_one(c):
         if not picked:
             for i,line in enumerate(lines):
                 n=_market_norm(line)
-                if len(line)<110 and any(x in n for x in ('matcha','cold brew','tra sua','ca phe kem','espresso','croffle','signature','tra trai cay')):
+                if len(line)<110 and any(x in n for x in ('matcha','cold brew','tra sua','ca phe kem','espresso','croffle','signature','tra trai cay','라떼','프라페','밀크티','스무디','말차','아메리카노','모찌','디저트','샌드위치')):
                     excerpt=' · '.join(lines[i:i+3])[:280]
                     if excerpt not in picked:picked.append(excerpt)
                 if len(picked)>=4:break
@@ -318,8 +337,14 @@ def _competitor_scan_one(c):
     return result
 def _competitor_research(q):
     chosen=_competitor_names(q)
-    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-        results=list(pool.map(_competitor_scan_one,chosen))
+    started=time.monotonic()
+    korean=any(c[0] in _KOREAN_NAMES for c in chosen)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        jobs=[pool.submit(_competitor_scan_one,c) for c in chosen]
+        discovery=pool.submit(_market_feed,_market_regions[1],'한국 커피 프랜차이즈 카페 신메뉴 겨울 음료 디저트 출시') if korean else None
+        results=[j.result() for j in jobs]
+        try: discovered=discovery.result() if discovery else []
+        except Exception:discovered=[]
     lines=['GẤU INSIGHT · THEO DÕI THƯƠNG HIỆU','Đọc nguồn công khai theo yêu cầu (cache tối đa 10 phút). Phân biệt menu hiện có và chiến dịch mới.']
     refs=[]
     for row in results:
@@ -337,17 +362,26 @@ def _competitor_research(q):
                 refs.append({'title':news['title'],'url':news['url']})
         else:lines.append('Chưa tìm được tin gần đây khớp tên thương hiệu.')
         if row['errors']:lines.append('Nguồn chưa đọc được: '+', '.join(row['errors'])+'.')
+    if korean:
+        lines.append('\nKhám phá thêm thị trường Hàn Quốc (không giới hạn hãng theo dõi):')
+        known=[a for c in chosen for a in c[1]]
+        extra=[x for x in discovered if not any(a in _market_norm(x['title']) for a in known)]
+        if not extra:lines.append('Chưa có tin mới ngoài nhóm hãng đã theo dõi.')
+        for x in extra[:5]:
+            lines.append('• '+x['title']+' ('+x['published'][:10]+', '+x['source']+').')
+            refs.append({'title':x['title'],'url':x['url']})
     lines.append('\nGợi ý cho dalgom coffee: đối chiếu món có nhãn mới hoặc theo mùa với nguyên liệu đang có; thử 1–2 biến thể trước khi triển khai rộng. Chưa đủ bằng chứng để khẳng định doanh số hay món đang viral. Chưa đọc bài đăng Facebook/TikTok trực tiếp.')
     raw='\n'.join(lines)
     # Optional synthesis uses the existing free text provider; failure returns real extracted evidence.
     try:
-        brief={'date':datetime.now(timezone(timedelta(hours=7))).date().isoformat(),'source_type':'live public pages and indexed news','competitors':results}
-        prompt='Tổng hợp báo cáo đối thủ từ dữ liệu vừa truy xuất. '+q+' . Trả lời theo từng hãng: món được đánh dấu mới, món chỉ có trong menu, tin chiến dịch có ngày, giá nếu nguồn nêu rõ, bài học cụ thể cho dalgom coffee. Không gọi một món là đang promote nếu chỉ có tên trong menu. Không bịa dữ liệu, không liệt kê đường link trong nội dung chính.'
+        if time.monotonic()-started>16:raise RuntimeError('Research budget exceeded; show evidence without waiting on AI')
+        brief={'date':datetime.now(timezone(timedelta(hours=7))).date().isoformat(),'source_type':'live public pages and indexed news','competitors':results,'discovery':discovered[:6]}
+        prompt='Tổng hợp báo cáo đối thủ từ dữ liệu vừa truy xuất. '+q+' . Trả lời theo từng hãng: món được đánh dấu mới, món chỉ có trong menu, tin chiến dịch có ngày, giá nếu nguồn nêu rõ, bài học cụ thể cho dalgom coffee. Không gọi một món là đang promote nếu chỉ có tên trong menu. Dịch tên món và tin tiếng Hàn sang tiếng Việt, giữ tên gốc trong ngoặc khi cần. Tóm tắt các hãng mới xuất hiện trong mục khám phá nếu có. Không bịa dữ liệu, không liệt kê đường link trong nội dung chính.'
         answer=agent_generate('insight',prompt,raw[:10000],[], 'competitor-profiling',None,brief)
         if answer and answer.strip():raw=answer+'\n\nPhạm vi: nguồn công khai vừa truy xuất; chưa đọc trực tiếp Facebook/TikTok. '+('; '.join(r['name']+': '+', '.join(r['errors']) for r in results if r['errors']) or 'Không ghi nhận lỗi truy xuất.') 
     except Exception:
         pass
-    return {'answer':raw,'model':'competitor_public_research','sources':refs[:20],'remaining':max(0,30-agent_status()['used'])}
+    return {'answer':raw,'model':'competitor_public_research','sources':refs[:30],'remaining':max(0,30-agent_status()['used'])}
 
 def _promotion_intent(q):
     n=_market_norm(q)
