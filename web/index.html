@@ -2450,7 +2450,7 @@ h1 span { color: var(--honey); }
   const workTasks = {
     viet: [
       {name:"Viết caption Facebook", fields:["Tên món","Chi tiết thật về món","Lời mời khách"], run:([dish,detail,cta])=>dish+" ở Dalgom ☕\n\n"+detail+"\n\n"+cta},
-      {name:"Lên kịch bản TikTok 15 giây",fields:["Tên món","Chi tiết muốn quay cận","Lời mời cuối video"],run:([dish,detail,cta])=>["0–3 giây · Cận thành phẩm. Chữ trên hình: “Một ly "+dish+" ở Dalgom có gì?”","3–10 giây · Quay thao tác thực tế: "+detail+". Giữ tiếng pha chế.","10–15 giây · Đưa ly về phía máy quay, xoay mặt logo ra trước. Chữ cuối: "+cta].join("\n\n")}
+      {name:"Lên kịch bản TikTok 15 giây",fields:["Tên món","Chi tiết muốn quay cận","Lời mời cuối video"],run:([dish,detail,cta])=>["0–3 giây · Cận thành phẩm. Chữ trên hình: “"+dish+" ở Dalgom có gì?”","3–10 giây · Quay thao tác thực tế: "+detail+". Giữ tiếng pha chế.","10–15 giây · Quay món đã hoàn thiện cạnh logo Dalgom. Chữ cuối: "+cta].join("\n\n")}
     ],
     truong: [
       {name:"Lập kế hoạch 3 ngày",fields:["Mục tiêu cụ thể","Món hoặc chương trình"],run:([goal,item])=>["Mục tiêu: "+goal,"Ngày 1 · Gấu Họa chụp "+item+" tại quầy. Gấu Viết soạn caption, Gấu Kiểm Duyệt đối chiếu menu.","Ngày 2 · Chủ quán duyệt và đăng. Gấu Trực Page gom câu hỏi về "+item+" để trả lời.","Ngày 3 · Gấu Số tổng hợp lượt hỏi và số đơn của "+item+". Đối chiếu với mục tiêu “"+goal+"” trước khi quyết định tiếp tục."].join("\n\n")}
@@ -2513,14 +2513,20 @@ h1 span { color: var(--honey); }
       });
       result.textContent=saved.output||"";
     }
-    picker.onchange=show;show();
-    fields.oninput=()=>{result.textContent="";save()};
+    const copy=host.querySelector(".work-copy");
+    const syncCopy=()=>{copy.hidden=!result.textContent;copy.textContent="Sao chép kết quả"};
+    copy.onclick=async()=>{
+      try{await navigator.clipboard.writeText(result.textContent);copy.textContent="Đã sao chép"}
+      catch{const range=document.createRange();range.selectNodeContents(result);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);copy.textContent="Đã chọn nội dung để sao chép"}
+    };
+    picker.onchange=()=>{show();syncCopy()};show();syncCopy();
+    fields.oninput=()=>{result.textContent="";syncCopy();save()};
     form.onsubmit=e=>{
       e.preventDefault();const task=tasks[Number(picker.value)],values=inputs().map(el=>el.value.trim());
       try{
         if(values.some((v,i)=>!v&&!task.optional?.includes(i)))throw Error("Điền đủ thông tin để gấu thực hiện.");
         if(task.numbers?.some(i=>values[i]!==""&&(!Number.isSafeInteger(Number(values[i]))||Number(values[i])<0)))throw Error("Nhập số nguyên từ 0 trở lên.");
-        result.textContent=task.run(values);save();
+        result.textContent=task.run(values);syncCopy();save();
       }catch(err){result.textContent=err.message}
     };
   }
@@ -3321,7 +3327,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
         <div><p class="card-kicker">${esc(team.name)}</p><h2 class="card-name">${esc(a.emoji + " " + a.name)}</h2><p class="card-role">${esc(a.role)}</p></div>
         <button class="card-close" type="button" aria-label="Đóng">×</button>
       </div>
-      ${workTasks[id] ? '<section class="bear-work"><label>Tác vụ<select></select></label><form><div class="work-fields"></div><button class="work-go" type="submit">Thực hiện</button></form><output aria-live="polite"></output></section><details><summary>Vai trò và quy trình</summary>'+infoBody(a)+'</details>' : infoBody(a)}`;
+      ${workTasks[id] ? '<section class="bear-work"><label>Tác vụ<select></select></label><form><div class="work-fields"></div><button class="work-go" type="submit">Thực hiện</button></form><output aria-live="polite"></output><button type="button" class="work-copy" hidden>Sao chép kết quả</button></section><details><summary>Vai trò và quy trình</summary>'+infoBody(a)+'</details>' : infoBody(a)}`;
       if(workTasks[id])renderWork(id);
       bindCardCommon();
     }
