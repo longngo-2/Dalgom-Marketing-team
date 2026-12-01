@@ -23,6 +23,7 @@ room.addEventListener("close",()=>{if(room.open)return;window.dalgomReleaseDepar
 for(const d of departments){const b=btn("",()=>open(d),"department-tab");b.dataset.department=d.id;b.dataset.bear="dept-"+d.id;const i=make("span",d.icon,"bear-icon"),n=make("span",d.name,"bear-name");b.append(i,n);nav.append(b);tabs.push(b)}
 const board=btn("",()=>open({id:"board",icon:"🗂️",name:"Bàn giao việc",members:[],roles:[],summary:"Một yêu cầu → kết quả các phòng → chủ quán duyệt."}),"department-tab");board.dataset.department="board";board.dataset.bear="dept-board";board.append(make("span","🗂️","bear-icon"),make("span","Bàn giao việc","bear-name"));nav.append(board);tabs.push(board);
 const bulk=btn("",()=>{if(room.open)room.close();window.dalgomOpenFrame?.("bulk")},"department-tab");bulk.dataset.bear="bulk";bulk.append(make("span","🖼️","bear-icon"),make("span","Ảnh hàng loạt","bear-name"));nav.append(bulk);
+const feed=btn("",()=>{if(room.open)room.close();window.dalgomOpenFrame?.("library")},"department-tab");feed.dataset.bear="library";feed.append(make("span","📚","bear-icon"),make("span","Kho tư liệu","bear-name"));if(oldButtons.team)oldButtons.team.after(feed);else nav.prepend(feed);
 function persist(){return save(jobsKey,jobs.slice(0,20))}
 function current(){return jobs.find(j=>j.id===active)}
 function fileFor(j){return "# "+j.title+"\nNgày: "+j.date+"\nTrạng thái: "+j.status+"\n\n## Yêu cầu\n"+j.question+"\n\n"+Object.entries(j.outputs).map(([k,v])=>"## "+k+"\n"+v).join("\n\n")}
