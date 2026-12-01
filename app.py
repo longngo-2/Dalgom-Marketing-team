@@ -894,6 +894,21 @@ def start_work_smoke_once():
             _work_demo.update(state="failed",answer=None,error="Chưa kiểm thử thành công.")
             app.logger.warning("DALGOM WORK SMOKE FAIL: exception",exc_info=True)
     threading.Thread(target=smoke,daemon=True).start()
+    def social_smoke():
+        try:
+            with app.test_client() as c:
+                with c.session_transaction() as sess:
+                    sess["ok"]=True
+                    sess["csrf"]=secrets.token_urlsafe(32)
+                    csrf=sess["csrf"]
+                resp=c.post("/api/agents/ask",json={"role":"insight","question":"Bài Facebook và TikTok nào của Phê La đang viral?"},headers={"X-CSRF-Token":csrf})
+                body=resp.get_json(silent=True) or {}
+                st=body.get("social_status",{})
+                app.logger.warning("DALGOM SOCIAL SMOKE HTTP=%d fb=%s tt=%s measured=%s videos=%s",resp.status_code,','.join(x.get('state','unknown') for x in st.get('facebook',[])),st.get('tiktok','unknown'),st.get('measured_facebook',0),st.get('tiktok_videos',0))
+        except Exception:
+            app.logger.warning("DALGOM SOCIAL SMOKE failed")
+    threading.Thread(target=social_smoke,daemon=True).start()
+
 
 
 if __name__=='__main__':app.run(host='0.0.0.0',port=int(os.environ.get('PORT',8000)))
