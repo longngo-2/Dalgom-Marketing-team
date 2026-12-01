@@ -16,9 +16,9 @@ const room=document.createElement("dialog");room.className="department-room";roo
 const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
 const btn=(label,fn,cls)=>{const b=make("button",label,cls);b.type="button";b.onclick=fn;return b};
 const tabs=[];
-function openRole(role){room.close();const b=oldButtons[role];if(b)b.click()}
-function open(d){dept=d;tabs.forEach(b=>b.dataset.active=String(b.dataset.department===d.id));if(room.open)room.close();window.dalgomGatherDepartment?.(d.members);render();room.show()}
-room.addEventListener("close",()=>{window.dalgomReleaseDepartment?.();tabs.forEach(b=>b.dataset.active="false")});
+function openRole(role){window.dalgomReleaseDepartment?.();room.close();const b=oldButtons[role];if(b)b.click()}
+function open(d){dept=d;tabs.forEach(b=>b.dataset.active=String(b.dataset.department===d.id));if(d.members.length>1)window.dalgomGatherDepartment?.(d.members);else window.dalgomReleaseDepartment?.();render();if(!room.open)room.show()}
+room.addEventListener("close",()=>{if(room.open)return;window.dalgomReleaseDepartment?.();tabs.forEach(b=>b.dataset.active="false")});
 for(const d of departments){const b=btn("",()=>open(d),"department-tab");b.dataset.department=d.id;b.dataset.bear="dept-"+d.id;const i=make("span",d.icon,"bear-icon"),n=make("span",d.name,"bear-name");b.append(i,n);nav.append(b);tabs.push(b)}
 const board=btn("",()=>open({id:"board",icon:"🗂️",name:"Bàn giao việc",members:[],roles:[],summary:"Một yêu cầu → kết quả các phòng → chủ quán duyệt."}),"department-tab");board.dataset.department="board";board.dataset.bear="dept-board";board.append(make("span","🗂️","bear-icon"),make("span","Bàn giao việc","bear-name"));nav.append(board);tabs.push(board);
 function persist(){return save(jobsKey,jobs.slice(0,20))}
@@ -39,7 +39,7 @@ async function runStep(j,step){
    if(step==="Kiểm duyệt"){
       const errors=codeCheck(j.outputs["Nội dung"]||"");
       j.outputs["Kiểm quy tắc"]=errors.length?"KHÔNG ĐẠT\n"+errors.join("\n"):"ĐẠT kiểm tra cơ bản (không thay thế kiểm AI).";
-      if(errors.length){j.status="Cần sửa";return}
+      if(errors.length){j.status=j.revisions>=2?"Cần người xem":"Cần sửa";return}
       q="Chỉ kiểm bản Nội dung đã bàn giao theo nội quy; không viết lại. Dòng đầu phải đúng một trong: ĐẠT, KHÔNG ĐẠT, CẦN NGƯỜI XEM. Nêu lỗi và cách sửa. Kiểm chứng dữ kiện, không giả vờ kiểm nguồn chưa truy cập.";
    }
    const answer=await window.dalgomAsk(role,q,{context,skill:step==="Nghiên cứu"?"customer-research":step==="Kiểm duyệt"?"copy-editing":"copywriting"});
