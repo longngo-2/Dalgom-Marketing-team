@@ -2704,12 +2704,35 @@ h1 span { color: var(--honey); }
     }catch(e){insightMessages.push({role:"bear",text:"Chưa thực hiện được: "+e.message})}
     finally{insightBusy=false;insightSaveMessages();insightNotify();insightPaint();const chat=document.getElementById("in-live-chat");if(chat)chat.scrollTop=chat.scrollHeight}
   }
+  async function paintFacebookPage(retry=0){
+    const status=document.getElementById("in-fb-status"),posts=document.getElementById("in-fb-posts");
+    if(!status||!posts)return;
+    try{
+      const r=await fetch("/api/facebook/page",{cache:"no-store"});if(!r.ok)throw Error("Chưa đọc được dữ liệu server.");
+      const d=await r.json();if(!status.isConnected)return;
+      if(d.state==="connected"){
+        const known=d.posts.filter(p=>Number.isInteger(p.comments));
+        const sum=known.reduce((v,p)=>v+p.comments,0);
+        status.textContent="Đã kết nối · "+d.posts.length+" bài gần nhất · "+(known.length?sum+" bình luận ("+known.length+"/"+d.posts.length+" bài có số liệu)":"Chưa có số đếm bình luận")+(d.checked_at?" · "+new Date(d.checked_at).toLocaleString("vi-VN"):"");
+        posts.replaceChildren();
+        for(const x of d.posts.slice(0,10)){
+          const e=document.createElement("div");e.className="insight-entry";
+          const t=document.createElement("small");t.textContent=(x.created_time?new Date(x.created_time).toLocaleDateString("vi-VN"):"")+" · "+(Number.isInteger(x.comments)?x.comments+" bình luận":"Chưa có số liệu");
+          const p=document.createElement("p");p.textContent=(x.message||"Bài không có caption").slice(0,180);
+          e.append(t,p);if(x.url){try{const u=new URL(x.url);if(u.protocol==="https:"&&(u.hostname==="facebook.com"||u.hostname.endsWith(".facebook.com"))){const a=document.createElement("a");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Xem bài";e.append(a)}}catch{}}
+          posts.append(e)
+        }
+        const note=document.createElement("p");note.className="fine";note.textContent="Chưa phân loại cảm xúc hoặc tính tỷ lệ trả lời. Gấu dùng số đếm tổng hợp khi phân tích.";posts.append(note);
+      }else{status.textContent=d.busy?"Đang kiểm tra dữ liệu Facebook…":d.error||"Chưa kết nối Facebook.";posts.replaceChildren()}
+      if(d.busy&&retry<10)setTimeout(()=>paintFacebookPage(retry+1),1800);
+    }catch(e){if(status.isConnected)status.textContent=e.message}
+  }
   function renderInsightCard(a,team){
     card.ondragover=card.ondragleave=card.ondrop=null;insightCalled=true;insightNotify();
     card.innerHTML=`
       <div class="ch-head"><div><p class="card-kicker">DALGOM · MARKET RADAR</p><h2 class="card-name">🔎 Gấu Insight</h2><p class="card-role">Hà Nội trước · Châu Á & thế giới</p></div><div class="ch-hbtns"><button class="card-close ch-wide" type="button" title="Mở rộng">⤢</button><button class="card-close" type="button" aria-label="Đóng">×</button></div></div>
       <div class="ch-pane" id="insight-pane">
-        <div id="in-daily" class="brief-history"></div>
+        <div id="in-daily" class="brief-history"></div><details class="blk" open><summary>Facebook · Dalgom Coffee</summary><div id="in-fb-status" role="status" class="fine">Đang kiểm tra kết nối…</div><div id="in-fb-posts"></div><button type="button" id="in-fb-refresh" class="chip-flow">Kiểm tra dữ liệu Facebook</button></details>
         <details class="blk" open><summary>Hỏi Gấu Insight bằng AI</summary>
           <label hidden>Khu vực<select id="in-region"><option value="all">Tất cả · ưu tiên Hà Nội</option><option value="hn">Hà Nội</option><option value="kr">Hàn Quốc</option><option value="cn">Trung Quốc</option><option value="tw">Đài Loan</option><option value="sea">Đông Nam Á</option><option value="world">Thế giới</option></select></label>
           <div id="in-live-chat" role="log" aria-live="polite"></div>
@@ -2721,6 +2744,7 @@ h1 span { color: var(--honey); }
       </div>`;
     const el=id=>document.getElementById(id);
     el("in-region").onchange=insightPaint;
+    el("in-fb-refresh").onclick=()=>paintFacebookPage();paintFacebookPage();
     const saved=localMetrics()||{},keys=["sample","positive","neutral","negative","eligible","replied"];el("m-scope").value=saved.scope||"";for(const k of keys)el("m-"+k).value=saved[k]??"";el("m-state").textContent=commentSummary(saved);
     el("in-metrics").onsubmit=e=>{e.preventDefault();const m={scope:el("m-scope").value.trim()||"Dalgom · kỳ đo chưa ghi",note:"Số liệu do chủ quán nhập."};for(const k of keys){const v=el("m-"+k).value;m[k]=v===""?null:Number(v);if(m[k]!==null&&(!Number.isInteger(m[k])||m[k]<0)){el("m-state").textContent="Chỉ nhập số nguyên không âm.";return;}}if([m.sample,m.positive,m.neutral,m.negative].every(v=>v!==null)&&m.sample!==m.positive+m.neutral+m.negative){el("m-state").textContent="Tổng tích cực, trung tính, tiêu cực phải bằng cỡ mẫu.";return;}if(m.replied!==null&&m.eligible!==null&&m.replied>m.eligible){el("m-state").textContent="Số đã trả lời không thể lớn hơn số cần trả lời.";return;}try{localStorage.setItem(metricsKey,JSON.stringify(m));el("m-state").textContent=commentSummary(m)}catch{el("m-state").textContent="Không lưu được dữ liệu."}};
     el("in-live-form").onsubmit=e=>{e.preventDefault();const q=el("in-question").value;el("in-question").value="";insightAsk(q,el("in-region").value)};
