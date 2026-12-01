@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!nav) return;
   const tab = document.createElement('button');
   tab.type = 'button';
-  tab.textContent = '💬 Hỏi đội gấu';
+  tab.innerHTML = '<span class="bear-icon" aria-hidden="true">💬</span><span class="bear-name">Hỏi đội Gấu</span>';tab.dataset.bear='team';
   nav.prepend(tab);
   const menu = Object.entries({
     'Iced Americano':45,'Peach Americano':50,'Coco Americano':50,'Cu Latte':55,'Caramel Macchiato':65,'Orange Americano':55,'Hazelnut Latte':55,'Coco Ice-Cream Latte':60,'Bạc sỉu':50,'Espresso đen đá':40,'Nâu đá':45,'Cà phê kem béo':55,'Trà quýt':60,'Trà thanh yên':55,'Trà lựu':55,'Nhài kem sữa':55,'Milo kem sữa':55,'Trà vải':55,'Matcha Latte Dâu':65,'Matcha Latte':60,'Matcha Caramel':65,'Soda thanh yên':55,'Soda vải':50,'Soda đào':50,'Smoothie xoài':65,'Smoothie bơ':65,'Smoothie dâu':65,'Original Croffle':55,'Salted Cheese Croffle':60,'Coconut Croffle':65,'Banana Croffle':65
@@ -53,7 +53,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
   const score=(a,b)=>norm(a).split(/\W+/).filter(w=>w.length>2&&norm(b).includes(w)).length;
   const dialog=document.createElement('dialog');
-  dialog.setAttribute('aria-label','Hỏi đội gấu');
+  dialog.setAttribute('aria-label','Hỏi đội gấu');dialog.className='dalgom-team-chat';
+  const style=document.createElement('style');style.textContent=`.dalgom-team-chat[open]{display:grid;gap:13px;font:14px/1.55 system-ui;box-shadow:0 18px 80px #38271d44}.dalgom-team-chat::backdrop{background:#36251c55}.dalgom-team-chat header{padding-bottom:11px;border-bottom:1px solid #e3d3c2}.dalgom-team-chat header strong{font-size:19px;color:#8e3045}.dalgom-team-chat header button{width:34px;height:34px;border-radius:50%;background:#f0e4d5;color:#543b32;border:1px solid #d6bda5;cursor:pointer}.dalgom-team-chat [role=log]{display:grid;align-content:start;gap:10px;padding:3px 4px;min-height:100px}.dalgom-team-chat .team-message{margin:0;padding:11px 13px;background:#f3e8da;border-radius:12px;overflow-wrap:anywhere;white-space:pre-wrap}.dalgom-team-chat .team-message.mine{margin-left:12%;background:#e7d1b9}.dalgom-team-chat .team-message strong{display:block;font-size:11px;color:#8a5b4e;margin-bottom:4px}.dalgom-team-chat select,.dalgom-team-chat textarea{box-sizing:border-box;width:100%;border:1px solid #d1b8a0;border-radius:9px;padding:10px;background:#fffdf9;color:#543b32;font:inherit}.dalgom-team-chat textarea{resize:vertical;min-height:88px}.dalgom-team-chat button[type=submit]{min-height:44px;border:0;border-radius:10px;background:#962e40;color:white;font:650 14px system-ui;cursor:pointer}.dalgom-team-chat button[type=submit]:disabled{opacity:.6}.dalgom-team-chat [role=status]{color:#962e40;font-size:12px;min-height:16px}.dalgom-team-chat details{border-top:1px solid #e3d3c2;padding-top:8px}.dalgom-team-chat summary{cursor:pointer;color:#795f52}.dalgom-team-chat p{margin:0}.dalgom-team-chat [role=log] .failed{color:#8e3045;background:#f5e1dc}@media(max-width:600px){.dalgom-team-chat[open]{width:calc(100vw - 20px)!important;padding:13px!important;max-height:90dvh!important}.dalgom-team-chat [role=log]{max-height:38dvh!important}}`;document.head.append(style);
   dialog.style.cssText='border:1px solid #ccb9a9;border-radius:20px;width:min(94vw,560px);max-height:88dvh;box-sizing:border-box;background:#fffaf3;color:#50392d;padding:16px;overflow:auto';
   dialog.innerHTML='<header style="display:flex;justify-content:space-between;align-items:center"><strong>Hỏi đội gấu</strong><button type="button" aria-label="Đóng">✕</button></header><div role="log" aria-live="polite" style="max-height:43dvh;overflow:auto;white-space:pre-wrap"></div><form style="display:grid;gap:8px"><select aria-label="Chế độ"><option>Hỏi đội gấu</option><option>Lưu ý tưởng</option><option>Lưu thông tin quán</option><option>Lưu bài Facebook đã đăng</option></select><textarea required maxlength="6000" rows="3" aria-label="Tin nhắn" placeholder="Mình muốn viết bài về Matcha Caramel cho khách văn phòng…" style="font:inherit;padding:10px"></textarea><button type="submit">Gửi</button></form><small role="status"></small><p style="font-size:11px">Gemini xử lý trực tiếp. Không gửi thông tin cá nhân, mật khẩu hay dữ liệu nhạy cảm.</p><details><summary>Tư liệu đội gấu</summary><p>Menu và bài cũ của quán · ghi chú mới lưu trên thiết bị này</p><img src="/dalgom-menu.webp" alt="Menu Dalgom Coffee" style="width:100%"><div class="sources"></div></details>';
   document.body.append(dialog);
@@ -61,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let state;
   function paint(){
     log.replaceChildren();
-    for(const [who,msg] of state.chat){const p=document.createElement('p'),b=document.createElement('strong');b.textContent=who;p.append(b,document.createTextNode('\n'+msg));log.append(p)}
+    for(const [who,msg] of state.chat){const p=document.createElement('p'),b=document.createElement('strong');p.className='team-message'+(who==='Bạn'?' mine':'')+(/^Gấu đang bận|^Đã hết hạn mức|^Chưa thực hiện được/.test(msg)?' failed':'');b.textContent=who;p.append(b,document.createTextNode(msg));log.append(p)}
     $('.sources').textContent=[...archive.map(x=>x.join(' · ')),...state.notes.map(n=>n.kind+' · '+n.text)].join('\n\n');
     $('.sources').style.whiteSpace='pre-wrap';log.scrollTop=log.scrollHeight;
   }
@@ -96,20 +97,26 @@ document.addEventListener('DOMContentLoaded', () => {
     return ['Gấu Trưởng','Gấu chưa có đủ dữ liệu để trả lời câu này. Bạn có thể gửi thêm dữ kiện ở mục Lưu thông tin quán, hoặc hỏi cụ thể về món, bài đăng hay số liệu phản hồi.'];
   }
   async function discuss(q){
-    try{
-      const context=JSON.stringify({menu,archive,notes:state.notes.slice(-20)});
-      const history=state.chat.slice(-8).map(([who,msg])=>({role:who==="Bạn"?"user":"assistant",text:msg}));
-      const msg=await window.dalgomAsk("team",q,{context,history});
-      return ["Đội gấu · Gemini",msg];
-    }catch(err){return ["Đội gấu",err.message];}
+    const context=JSON.stringify({menu,archive,notes:state.notes.slice(-20)});
+    const history=state.chat.filter(([who,msg])=>who==="Bạn"||!/^Gấu đang bận|^Đã hết hạn mức|^Chưa thực hiện được|^Gemini đang giới hạn/.test(msg)).slice(-8).map(([who,msg])=>({role:who==="Bạn"?"user":"assistant",text:msg}));
+    const msg=await window.dalgomAsk("team",q,{context,history});
+    return ["Đội Gấu",msg];
   }
   $('form').onsubmit=async e=>{
     e.preventDefault();const q=input.value.trim(),kind=$('select').value;if(!q)return;
-    let answer;
-    if(kind==='Hỏi đội gấu'){const send=$('button[type=submit]');if(send.disabled)return;send.disabled=true;try{answer=await discuss(q)}finally{send.disabled=false}}
-    else{state.notes.push({kind,text:q});answer=['Đội gấu','Đã ghi vào tư liệu chung trên thiết bị này.']}
-    state.chat.push(['Bạn',q],answer);state.chat=state.chat.slice(-80);
-    try{localStorage.setItem(key,JSON.stringify(state));$('[role=status]').textContent=''}catch{$('[role=status]').textContent='Bộ nhớ đầy. Nội dung mới chỉ còn trong phiên này.'}
-    paint();input.value='';$('select').selectedIndex=0;
+    const send=$('button[type=submit]'),status=$('[role=status]');if(send.disabled)return;
+    let answer;send.disabled=true;
+    try{
+      if(kind==='Hỏi đội gấu'){
+        send.textContent='Đội Gấu đang xử lý…';status.textContent='Đang gửi yêu cầu tới Gemini.';
+        answer=await discuss(q);
+      }else{
+        state.notes.push({kind,text:q});answer=['Đội Gấu','Đã ghi vào tư liệu chung trên thiết bị này.'];
+      }
+      state.chat.push(['Bạn',q],answer);state.chat=state.chat.slice(-80);
+      try{localStorage.setItem(key,JSON.stringify(state));status.textContent='Hoàn thành.'}catch{status.textContent='Bộ nhớ đầy. Nội dung mới chỉ còn trong phiên này.'}
+      paint();input.value='';$('select').selectedIndex=0;
+    }catch(err){status.textContent=err.message+' Nội dung vẫn giữ nguyên để bạn gửi lại.';input.focus()}
+    finally{send.disabled=false;send.textContent='Gửi'}
   };
 });
