@@ -77,7 +77,7 @@ def snapshot():
         return dict(_state,mode="rss_rules",interval_minutes=30)
 
 def norm(s):
-    return "".join(c for c in unicodedata.normalize("NFD",s.lower().replace("đ","d")) if unicodedata.category(c)!="Mn")
+    return unicodedata.normalize("NFC","".join(c for c in unicodedata.normalize("NFD",s.lower().replace("đ","d")) if unicodedata.category(c)!="Mn"))
 TOPICS=[
  ("Cà phê sữa ngô",["ngo","bap","corn","옥수수","玉米"],"Thử cà phê sữa ngô","Vị ngô ngọt, béo có thể tạo cảm giác quen thuộc và khác biệt; phù hợp thử như món mùa lạnh hoặc món giới hạn.","Ngô có thể lấn mùi cà phê; cần kiểm tra độ ổn định, tách lớp, thời gian chuẩn bị và bảo quản lạnh.","Bản thử 1 ly: 30 ml espresso, 100 ml sữa, 35 ml sữa ngô đã nấu và lọc, 5–10 ml syrup tùy vị; thử nóng hoặc với đá. Đây là công thức R&D đề xuất, không phải công thức gốc xác minh."),
  ("Matcha",["matcha","抹茶","말차"],"Matcha latte / matcha kem","Màu xanh dễ tạo hình ảnh và vị trà có thể thu hút nhóm khách thích đồ uống ít ngọt.","Giá bột, chất lượng nguyên liệu và cạnh tranh; cần kiểm tra độ đắng, độ hòa tan.","Bản thử 1 ly: 2 g matcha, 40 ml nước 75–80°C, 120 ml sữa, 5–10 ml syrup, đá tùy ly. Điều chỉnh theo cost."),
