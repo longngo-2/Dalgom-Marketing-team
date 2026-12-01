@@ -2453,7 +2453,7 @@ body.island-working #card.live-role{width:var(--work-width)!important;top:12px;r
   const flowsFor = id => FLOWS.filter(f => f.steps.some(([ids]) => [].concat(ids).includes(id)));
   const onFloor = f => AGENTS.filter(a => a.hfloor === f).map(a => a.name).join(", ");
   function renderIntro() {
-    card.classList.remove("chat"); card.ondragover = card.ondragleave = card.ondrop = null;
+    card.classList.remove("chat","live-role"); card.ondragover = card.ondragleave = card.ondrop = null;
     card.classList.add("is-intro");
     card.style.removeProperty("--c");
     card.innerHTML = `
@@ -3404,7 +3404,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
         const d=document.createElement("details");d.innerHTML='<summary>Bản tin 9h · lịch sử</summary><div id="in-daily" class="brief-history"></div>';card.append(d);dailyPaint();d.ontoggle=()=>{if(d.open)insightRefresh()};
         const fb=document.createElement("details");fb.innerHTML='<summary>Facebook · dữ liệu Fanpage</summary><div id="in-fb-status" class="fine">Bấm mở để kiểm tra</div><div id="in-fb-posts"></div>';card.append(fb);fb.ontoggle=()=>{if(fb.open)paintFacebookPage(10)};
       }
-      const extra=document.createElement("details");extra.innerHTML="<summary>Vai trò và quy trình</summary>"+infoBody(a);card.append(extra);extra.append(window.skillButton(id));bindCardCommon();
+      const extra=document.createElement("details");extra.innerHTML="<summary>Vai trò và quy trình</summary>"+infoBody(a);card.append(extra);extra.append(window.skillButton(id));
     }else card.insertAdjacentHTML("beforeend",infoBody(a));
     if(!floorShown(a.floor))setView(a.floor===1?"f1":"f2",true);
     bearCallAlert.textContent=busyRoles.has(role)?"…":"?!";
@@ -3419,6 +3419,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     focusBear(id);
   }
   window.dalgomOpenRole=role=>select(role==="team"?"truong":role,true,role);
+  window.dalgomCloseRole=()=>select(null);
   window.dalgomOpenFrame=openIslandFrame;
   window.dalgomRoleBusy=(role,on)=>{if(on)busyRoles.add(role);else busyRoles.delete(role);if(workingId===(role==="team"?"truong":role))bearCallAlert.textContent=on?"…":"?!"};
   document.getElementById("content-studio-entry")?.addEventListener("click",e=>{e.preventDefault();openIslandFrame("work")});
@@ -3821,6 +3822,15 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
 (() => {
   const card = document.getElementById('card');
   const dialog = document.getElementById('v9studioDialog');
+  // If Three.js cannot initialize, retain the real work interface instead of dead tabs.
+  if(!window.dalgomOpenRole){
+    const fallbackNames={team:"Hỏi đội Gấu",insight:"Gấu Insight",truong:"Gấu Trưởng",viet:"Gấu Viết",hoa:"Gấu Họa",ads:"Gấu Ads",so:"Gấu Số",truc:"Gấu Trực Page",kiem:"Gấu Kiểm Duyệt"};
+    window.dalgomCloseRole=()=>{card.classList.add("is-intro");card.classList.remove("live-role");card.replaceChildren()};
+    function shell(title){card.classList.remove("is-intro","chat");card.classList.add("live-role");card.replaceChildren();const header=document.createElement("div");header.className="card-top";const h=document.createElement("h2");h.className="card-name";h.textContent=title;const b=document.createElement("button");b.className="card-close";b.textContent="×";b.onclick=window.dalgomCloseRole;header.append(h,b);card.append(header)}
+    window.dalgomOpenRole=role=>{shell(fallbackNames[role]||"Hỏi Gấu");window.mountDalgomChat(card,role)};
+    window.dalgomOpenFrame=kind=>{shell(kind==="bulk"?"Ảnh hàng loạt":"Content Studio");const frame=document.createElement("iframe");frame.title=kind;frame.src=kind==="bulk"?"/studio?embed=1&mode=bulk":"/work?embed=1";frame.style.cssText="width:100%;height:65vh;border:0;";card.append(frame)};
+    for(const id of ["go-output","content-studio-entry"])document.getElementById(id)?.addEventListener("click",e=>{e.preventDefault();window.dalgomOpenFrame("work")});
+  }
   function syncPanel() {
     const pane=document.getElementById("islandWorkPane");
     const open = dialog.open || (pane&&!pane.hidden) || !card.classList.contains('is-intro');
