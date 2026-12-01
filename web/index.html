@@ -482,7 +482,24 @@ body.island-working{--work-width:min(520px,43vw)}
 body.island-working #card.live-role{width:var(--work-width)!important;top:12px;right:12px;bottom:12px;max-height:none!important;height:auto!important;overflow:auto;padding:14px;align-content:start;background:#fffaf3}
 @media(min-width:761px){body.island-working #scene,body.island-working #tags{width:calc(100% - var(--work-width) - 24px);height:100%}body.island-working .brand,body.island-working #dock,body.island-working #builder-toggle{display:none!important}body.island-working #agentTabs{left:8px;right:calc(var(--work-width) + 20px);bottom:12px;width:auto;max-width:none;margin:0;justify-content:flex-start}body.island-working #card.live-role .card-name{font-size:20px}}
 @media(max-width:760px){body.island-working{--island-height:calc(var(--visible-height,100dvh) * .32);--bear-row:58px}body.island-working #card.live-role,body.island-working #islandWorkPane{inset:calc(var(--island-height) + var(--bear-row)) 0 0!important;width:100%!important;height:calc(var(--visible-height,100dvh) - var(--island-height) - var(--bear-row))!important;max-height:none!important;border-radius:14px 14px 0 0;padding:8px}body.island-working #islandWorkPane{padding:0}body.island-working #card.live-role .card-name{font-size:19px}body.island-working #agentTabs{inset:var(--island-height) 0 auto!important}}
-body .brand :is(h1,.eyebrow,.sub){text-transform:none!important}</style></head><body><div id="app"><nav id="agentTabs" aria-label="Gọi đội Gấu làm việc"><span class="tab-heading">ĐỘI MARKETING</span><button type="button" id="v9studio" aria-haspopup="dialog" aria-controls="v9studioDialog">🎨 Gấu Họa<small>Chỉnh ảnh Feed</small></button></nav>
+body .brand :is(h1,.eyebrow,.sub){text-transform:none!important}
+body.island-working #card.live-role .card-top{position:sticky;top:0;background:#fffaf3;z-index:2;padding:4px 0 9px;border-bottom:1px solid #e4d3c0;align-items:center}
+body.island-working #card.live-role .card-top .card-name{font-size:19px;line-height:1.2}
+body.island-working #card.live-role .card-top .card-close{background:#f2e5d6;color:#543b32;min-width:36px;min-height:36px}
+@media(max-width:760px){
+ body.island-working{--island-height:calc(var(--visible-height,100dvh)*.29);--bear-row:76px!important}
+ body.island-working #agentTabs{height:var(--bear-row)!important;box-sizing:border-box!important;padding:4px 6px 7px!important;overflow-x:auto;overflow-y:hidden;z-index:12}
+ body.island-working #agentTabs button[data-bear]{height:62px!important;min-height:62px!important;max-height:62px!important;padding:4px 5px!important;display:flex!important;flex-direction:column;justify-content:center;gap:3px}
+ body.island-working #agentTabs .bear-icon{width:26px!important;height:24px!important;flex:none;font-size:17px!important}
+ body.island-working #agentTabs .bear-name{font:600 11px/1.1 system-ui!important;white-space:normal;max-height:25px;overflow:hidden}
+ body.island-working #card.live-role,body.island-working #islandWorkPane{top:calc(var(--island-height) + var(--bear-row))!important;bottom:0!important;height:auto!important;overflow-y:auto}
+ body.island-working #card.live-role{padding:10px!important;display:block;scroll-padding-top:55px}
+ body.island-working #card.live-role>*{margin-bottom:9px}
+ body.island-working #card.live-role .island-work-actions button{font-size:11px;min-height:34px}
+ body.island-working #card.live-role .dalgom-ai-chat .ai-log{max-height:25dvh}
+ body.island-working #card.live-role .dalgom-ai-chat textarea{font-size:16px}
+}
+</style></head><body><div id="app"><nav id="agentTabs" aria-label="Gọi đội Gấu làm việc"><span class="tab-heading">ĐỘI MARKETING</span><button type="button" id="v9studio" aria-haspopup="dialog" aria-controls="v9studioDialog">🎨 Gấu Họa<small>Chỉnh ảnh Feed</small></button></nav>
   <canvas id="scene" aria-label="Mô hình đảo bay một tầng dalgom coffee"></canvas>
   <div id="tags"></div>
 
@@ -3405,6 +3422,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     if(AI[id])callBear(id);tagEls[id]?.classList.add("is-selected");
     const a=BY_ID[id],team=TEAMS[a.team];card.classList.remove("is-intro","chat","wide");card.classList.add("live-role");card.style.setProperty("--c",team.css);
     card.ondragover=card.ondragleave=card.ondrop=null;
+    card.scrollTop=0;
     card.innerHTML='<div class="card-top"><div><p class="card-kicker">'+esc(team.name)+'</p><h2 class="card-name">'+esc(role==="team"?"💬 Hỏi đội Gấu":a.emoji+" "+a.name)+'</h2></div><button class="card-close" type="button" aria-label="Đóng">×</button></div>';
     card.querySelector(".card-close").onclick=()=>{card.classList.remove("live-role");select(null)};
     if(AI[id]){
@@ -3423,6 +3441,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     if(!floorShown(a.floor))setView(a.floor===1?"f1":"f2",true);
     bearCallAlert.textContent=busyRoles.has(role)?"…":"?!";
     focusBear(id);
+    requestAnimationFrame(()=>{if(selected===id)card.scrollTop=0});
   }
   function openIslandFrame(kind){
     const id=kind==="bulk"?"hoa":kind==="library"?"insight":"truong";select(id,true);card.classList.add("is-intro");card.classList.remove("live-role");framePane.hidden=false;
