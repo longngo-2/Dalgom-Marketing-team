@@ -31,7 +31,7 @@ def login():
     return render_template_string('''<!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/png" href="/icon-192.png?v=bear"><link rel="apple-touch-icon" href="/icon-192.png?v=bear">
-<link rel="preload" as="image" href="/dalgom-bear.webp"><meta name="theme-color" content="#ffffff"><title>Đăng nhập · Dalgom Coffee</title>
+<link rel="preload" as="image" href="/dalgom-bear.webp"><meta name="theme-color" content="#ffffff"><title>Đăng nhập · dalgom coffee</title>
 <style>
 *{box-sizing:border-box}body{margin:0;padding:20px;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:#f5e8da;color:#56382c;font:16px/1.45 system-ui}
 main{width:min(100%,360px);border-radius:24px;background:white;padding:22px clamp(18px,6vw,32px);text-align:center}
@@ -336,6 +336,54 @@ def facebook_page():
 
 # Lazy Facebook reads start only after a request in the serving worker.
 
+# Public Page research via the official Meta API. Never scrape gated content or forward tokens.
+from urllib.parse import urlparse, parse_qs
+import re
+
+@app.get('/library')
+def feed_library():
+    return send_from_directory(WEB,'library.html')
+
+@app.post('/api/library/facebook')
+def library_facebook():
+    expected=session.get('csrf') or ''
+    if not expected or not hmac.compare_digest(request.headers.get('X-CSRF-Token',''),expected):
+        return jsonify(error='Phiên đăng nhập không hợp lệ.'),403
+    data=request.get_json(silent=True) or {}
+    url=data.get('url','') if isinstance(data,dict) else ''
+    if not isinstance(url,str) or len(url)>1500:
+        return jsonify(error='Link không hợp lệ.'),400
+    try:
+        u=urlparse(url.strip())
+        if u.scheme!='https' or u.hostname not in ('facebook.com','www.facebook.com','m.facebook.com') or u.username or u.password or u.port:
+            raise ValueError()
+        parts=[p for p in u.path.split('/') if p]
+        page=parts[0] if parts else ''
+        if page=='profile.php': page=parse_qs(u.query).get('id',[''])[0]
+        elif page=='pages' and len(parts)>=3:page=parts[-1]
+        if not re.fullmatch(r'[A-Za-z0-9._-]{1,100}',page) or page.lower() in ('share','watch','reel','reels','groups','login','story.php','permalink.php','photo.php','photos','posts','people','profile.php'):
+            return jsonify(error='Dùng đường dẫn trang chính facebook.com/ten-trang hoặc ID Trang, không dùng link share rút gọn. Bạn cũng có thể gửi ảnh chụp bài đăng.'),400
+    except (ValueError,AttributeError):
+        return jsonify(error='Chỉ nhận URL HTTPS chính thức của Facebook.'),400
+    token=(os.environ.get('FACEBOOK_PUBLIC_CONTENT_TOKEN') or os.environ.get('FACEBOOK_PAGE_ACCESS_TOKEN') or '').strip()
+    if not token:return jsonify(state='unavailable',error='Chưa có mã Meta cho phép đọc Trang.',posts=[]),200
+    h={'Authorization':'Bearer '+token}
+    try:
+        base='https://graph.facebook.com/v27.0/'
+        rr=requests.get(base+page,headers=h,params={'fields':'id,name'},timeout=(5,10),allow_redirects=False)
+        d=rr.json()
+        pid=str(d.get('id',''))
+        if rr.status_code!=200 or not pid.isdigit():
+            return jsonify(state='unavailable',error='Meta chưa cấp quyền đọc Trang này (mã '+str(d.get('error',{}).get('code','?'))[:10]+'). Hãy thêm ảnh chụp hoặc caption công khai.',posts=[]),200
+        rr=requests.get(base+pid+'/published_posts',headers=h,params={'fields':'id,message,created_time,permalink_url','limit':8},timeout=(5,12),allow_redirects=False)
+        d=rr.json()
+        if rr.status_code!=200 or 'error' in d:
+            return jsonify(state='unavailable',page=str(d.get('name',''))[:100],error='Meta chưa cấp Page Public Content Access hoặc mã hết hạn (mã '+str(d.get('error',{}).get('code','?'))[:10]+').',posts=[]),200
+        posts=[{'message':str(p.get('message',''))[:1200],'date':str(p.get('created_time',''))[:30],'url':str(p.get('permalink_url',''))[:500]} for p in d.get('data',[])[:8] if isinstance(p,dict)]
+        return jsonify(state='read' if posts else 'empty',posts=posts,checked_at=datetime.now(timezone.utc).isoformat(),page_id=pid)
+    except (requests.RequestException,ValueError,TypeError,AttributeError):
+        return jsonify(state='unavailable',posts=[],error='Chưa đọc được dữ liệu từ Meta. Lưu link và thêm ảnh/caption để phân tích.'),200
+
 @app.get('/work')
 def content_workspace():
     return send_from_directory(WEB,'work.html')
@@ -363,7 +411,7 @@ def start_work_smoke_once():
                     sess["ok"]=True
                     sess["csrf"]=secrets.token_urlsafe(32)
                     csrf=sess["csrf"]
-                resp=c.post("/api/agents/ask",json={"role":"viet","question":"Viết một caption Facebook hoàn chỉnh (60–90 từ) giới thiệu Matcha Sakura tại Dalgom Coffee, hướng đến khách trẻ. Không tự nêu giá, thành phần, ưu đãi hoặc lịch bán chưa xác nhận. Giao caption và một gợi ý ảnh, không chỉ lập kế hoạch.","context":"Yêu cầu mẫu kiểm tra hệ thống, không chứa dữ liệu cá nhân."},headers={"X-CSRF-Token":csrf})
+                resp=c.post("/api/agents/ask",json={"role":"viet","question":"Viết một caption Facebook hoàn chỉnh (60–90 từ) giới thiệu Matcha Sakura tại dalgom coffee, hướng đến khách trẻ. Không tự nêu giá, thành phần, ưu đãi hoặc lịch bán chưa xác nhận. Giao caption và một gợi ý ảnh, không chỉ lập kế hoạch.","context":"Yêu cầu mẫu kiểm tra hệ thống, không chứa dữ liệu cá nhân."},headers={"X-CSRF-Token":csrf})
                 body=resp.get_json(silent=True) or {}
                 answer=body.get("answer")
                 if resp.status_code==200 and isinstance(answer,str) and len(answer)>60:
