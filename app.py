@@ -2,6 +2,7 @@ import os, secrets, hmac, io, base64, threading, logging
 from flask import Flask, request, session, redirect, send_from_directory, jsonify, render_template_string, abort, url_for, send_file
 from PIL import Image, ImageOps
 import requests
+import zipfile
 app=Flask(__name__,static_folder=None)
 app.secret_key=os.environ.get('SESSION_SECRET') or secrets.token_hex(32)
 app.config.update(MAX_CONTENT_LENGTH=25*1024*1024, SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE='Lax', SESSION_COOKIE_SECURE=bool(os.environ.get('RENDER')))
@@ -58,6 +59,21 @@ def favicon():
 @app.route('/<any("manifest.webmanifest","sw.js","icon-192.png","icon-512.png","bear-maskable.png","dalgom-bear.webp"):asset>')
 def assets(asset):
     return send_from_directory(WEB,asset)
+@app.get('/marketing-work.js')
+def marketing_script():
+    return send_from_directory(WEB, 'marketing-work.js')
+
+@app.get('/api/marketing-skill/<slug>')
+def marketing_skill(slug):
+    if not slug.isascii() or not slug.replace('-', '').isalpha():
+        abort(404)
+    with zipfile.ZipFile(os.path.join(os.path.dirname(WEB), 'marketing-skills.zip')) as guides:
+        try:
+            skill = guides.read(f'skills/{slug}/SKILL.md').decode()
+        except KeyError:
+            abort(404)
+        return jsonify(skill=skill, context=guides.read('product-marketing.md').decode())
+
 @app.route('/api/status')
 def status():
     return jsonify(ready=False, mode='chatgpt_plus', csrf=session.get('csrf'))
