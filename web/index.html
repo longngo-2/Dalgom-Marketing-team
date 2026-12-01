@@ -387,7 +387,17 @@ h1 span { color: var(--honey); }
   body.island-working .ch-pane { flex:1 0 90px; }
 }
 </style>
-</head><body><div id="app"><nav id="agentTabs" aria-label="Gọi đội Gấu làm việc"><span class="tab-heading">ĐỘI MARKETING</span><button type="button" id="v9studio" aria-haspopup="dialog" aria-controls="v9studioDialog">🎨 Gấu Họa<small>Chỉnh ảnh Feed</small></button></nav>
+<style>
+#insight-pane .brief-history {display:grid;gap:12px}
+.brief-history h3 {margin:0;font-size:1.1rem}
+.brief-history details {border-inline-start:2px solid #d6bba4;padding:0 0 0 14px}
+#insight-pane .brief-history summary {min-height:44px;box-sizing:border-box;align-content:center;color:#74364a}
+.brief-history summary small {margin-inline-start:10px;color:#795f52;font-weight:400}
+.brief-history ul {list-style:none;margin:8px 0 0;padding:0}
+.brief-history li {border-top:1px solid #e1d2c3;padding:9px 0}
+#insight-pane .brief-history p {line-height:1.55;margin:4px 0;font-size:1rem}
+#insight-pane .insight-quick {margin-top:8px}
+</style></head><body><div id="app"><nav id="agentTabs" aria-label="Gọi đội Gấu làm việc"><span class="tab-heading">ĐỘI MARKETING</span><button type="button" id="v9studio" aria-haspopup="dialog" aria-controls="v9studioDialog">🎨 Gấu Họa<small>Chỉnh ảnh Feed</small></button></nav>
   <canvas id="scene" aria-label="Mô hình đảo bay một tầng Dalgom Coffee"></canvas>
   <div id="tags"></div>
 
@@ -2302,29 +2312,43 @@ h1 span { color: var(--honey); }
   insightAlert.id="insight-alert";insightAlert.type="button";insightAlert.textContent="!";insightAlert.setAttribute("aria-label","Gấu Insight có thông báo");insightAlert.hidden=true;
   tagsEl.appendChild(insightAlert);
   insightAlert.onclick=()=>{select("insight",false);callBear("insight")};
-  let insightFeed={items:[],updated:null,errors:[],running:false},insightBusy=false,insightCalled=false,insightFetchBusy=false,insightCsrf=null,insightTimer=0,insightError="";
-  let dailyState={report:null,stale:false,checking:true},dailySeen="";try{dailySeen=localStorage.getItem("dalgom-daily-seen")||""}catch{}
+  let insightBusy=false,insightCalled=false,insightFetchBusy=false,insightCsrf=null,insightTimer=0;
+  let dailyState={report:null,stale:false,checking:true},dailySeen="",insightMessages=[];
+  try{
+    dailySeen=localStorage.getItem("dalgom-daily-seen")||"";
+    const saved=JSON.parse(localStorage.getItem("dalgom-insight-chat-v2")||"[]");
+    if(Array.isArray(saved))insightMessages=saved;
+  }catch{}
   const dailyUnread=()=>!!dailyState.report&&dailyState.report.date!==dailySeen;
-  let insightSeen=new Set();let insightMessages=[];
-  try{insightSeen=new Set(JSON.parse(localStorage.getItem("dalgom-insight-seen-v2")||"[]"));insightMessages=JSON.parse(localStorage.getItem("dalgom-insight-chat-v2")||"[]");if(!Array.isArray(insightMessages))insightMessages=[]}catch{}
-  const insightUnread=()=>insightFeed.items.filter(x=>!insightSeen.has(x.id));
   function insightNotify(){
-    const n=insightUnread().length+(dailyUnread()?1:0);insightAlert.hidden=workingId==="insight"||!n;
-    insightAlert.title=insightBusy?"Đang tra cứu":n?n+" tín hiệu mới":"Gấu Insight đang được gọi";
-    insightAlert.dataset.busy=String(insightBusy);
-    if(tabEls.insight){tabEls.insight.dataset.notice=String(!!n);tabEls.insight.title=n?n+" tín hiệu chưa đọc":"Gấu Insight"}
+    const unread=dailyUnread();
+    insightAlert.hidden=workingId==="insight"||!unread;
+    insightAlert.title="Có bản tin mới";
+    if(tabEls.insight) tabEls.insight.dataset.notice=String(unread);
   }
-  function insightReadAll(){insightFeed.items.forEach(x=>insightSeen.add(x.id));if(dailyState.report)dailySeen=dailyState.report.date;try{localStorage.setItem("dalgom-daily-seen",dailySeen);localStorage.setItem("dalgom-insight-seen-v2",JSON.stringify([...insightSeen].slice(-800)))}catch{}insightNotify();insightPaint()}
   function insightSaveMessages(){try{localStorage.setItem("dalgom-insight-chat-v2",JSON.stringify(insightMessages.slice(-30)))}catch{}}
   async function insightRefresh(){
     if(insightFetchBusy)return;insightFetchBusy=true;
-    fetch("/api/insight/daily",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("daily unavailable");return r.json()}).then(d=>{dailyState=d;insightNotify();dailyPaint()}).catch(()=>{dailyState={...dailyState,checking:false,error:"Không tải được bản tin mới."};dailyPaint()});
-    try{const res=await fetch("/api/insight/feed",{cache:"no-store"});if(!res.ok)throw Error("Không tải được nguồn. Kiểm tra đăng nhập và kết nối.");const d=await res.json();if(!Array.isArray(d.items))throw Error("Dữ liệu không hợp lệ.");insightFeed=d;insightError="";insightNotify();insightPaint()}
-    catch(e){insightError=e.message;insightPaint()}
-    finally{insightFetchBusy=false;clearTimeout(insightTimer);insightTimer=setTimeout(insightRefresh,insightFeed.running?5000:60000)}
+    try {
+      const response=await fetch("/api/insight/daily",{cache:"no-store"});
+      if(!response.ok) throw Error();
+      dailyState=await response.json();
+      if(document.getElementById("in-daily") && dailyState.report){
+        dailySeen=dailyState.report.date;
+        try{localStorage.setItem("dalgom-daily-seen",dailySeen)}catch{}
+      }
+      insightNotify();
+    } catch {
+      dailyState={...dailyState,checking:false,error:"Chưa tải được bản tin mới."};
+    } finally {
+      dailyPaint();
+      insightFetchBusy=false;
+      clearTimeout(insightTimer);
+      insightTimer=setTimeout(insightRefresh,dailyState.checking?8000:60000);
+    }
   }
-  function insightRefs(parent,refs){
-    for(const x of refs||[]){const a=document.createElement("a");try{const u=new URL(x.url);if(u.protocol!=="https:")continue;a.href=u.href}catch{continue}a.target="_blank";a.rel="noopener noreferrer";a.textContent=x.title+" — "+x.source+" · "+new Date(x.published).toLocaleDateString("vi-VN");a.className="insight-source";parent.append(a)}
+  function insightText(value){
+    return String(value||"").replace(/\[([^\]]+)\]\((?:https?:\/\/|www\.)[^)]+\)/gi,"$1").replace(/(?:https?:\/\/|www\.)\S+/gi,"").trim();
   }
   function dailyCategory(x){return x.category||(/bánh ngọt|pastry|cake|croissant|tiramisu/i.test(x.title)?"cake":/chiến dịch|mùa lễ|poster/i.test(x.title)?"competitor":"drink")}
   function dailyRows(report){const rows=report?.items||[],picked=[];for(const category of ["drink","cake","competitor","design"]){const item=rows.find(x=>dailyCategory(x)===category);if(item&&picked.length<3)picked.push(item)}for(const x of rows)if(picked.length<3&&!picked.includes(x))picked.push(x);return picked}
@@ -2343,50 +2367,53 @@ h1 span { color: var(--honey); }
     return [m.scope?String(m.scope):"",parts.join("\n")||"Chưa đủ số liệu để tính tỷ lệ.",m.note||""].filter(Boolean).join("\n");
   }
   function dailyPaint(){
-    const root=document.getElementById("in-daily");if(!root)return;
-    const report=dailyState.report,create=(tag,t,cls)=>{const e=document.createElement(tag);e.textContent=t||"";if(cls)e.className=cls;return e};
-    // Preserve expanded details while polling; don't erase an active reading session.
-    const expanded=new Set([...root.querySelectorAll("details[open]")].map(e=>e.id));
+    const root=document.getElementById("in-daily");
+    if(!root)return;
+    const history=dailyState.history?.length?dailyState.history:(dailyState.report?[dailyState.report]:[]);
+    const key=JSON.stringify([history,dailyState.error,dailyState.stale]);
+    if(root._rendered===key)return;
+    const expanded=new Set([...root.querySelectorAll("details[open]")].map(d=>d.dataset.day));
+    const newest=history[0]?.date;
+    if(root.dataset.latest!==newest)expanded.add(newest);
+    root._rendered=key;
+    root.dataset.latest=newest||"";
     root.replaceChildren();
-    if(!report){root.append(create("p",dailyState.error||"Đang tải bản tin 9 giờ sáng…","fine"));return}
-    const head=create("div","","daily-hero");head.append(create("small","GẤU INSIGHT · 60 GIÂY"),create("h2","Hôm nay có gì mới?"),create("p",dailyShort(report.summary,230)),create("small",report.date+" · 09:00 Hà Nội"+(dailyState.stale?" · Đang chờ bản mới":"")));root.append(head);
-    if(dailyState.error)root.append(create("p",dailyState.error,"fine"));
-    const rows=dailyRows(report);
-    for(const x of rows){
-      const article=create("article","","daily-item");article.id="daily-"+x.id;
-      const top=create("div","","daily-kicker");top.append(create("span",x.region),create("span",x.priority));article.append(top,create("h3",x.title),create("p",dailyShort(x.signal,190)));
-      const action=create("div","","daily-action");action.append(create("strong","Nên làm"),create("p",dailyShort(x.short_action||x.action,145)));article.append(action);
-      const details=create("details","","daily-details");details.id="detail-"+x.id;details.open=expanded.has(details.id);details.append(create("summary","Ưu / nhược điểm · công thức · nguồn"));
-      const section=(label,t)=>{if(!t)return;const e=create("div","","daily-section");e.append(create("strong",label),create("p",t));details.append(e)};
-      section("Vì sao đáng chú ý?",x.why);section("Ưu điểm",x.pros);section("Nhược điểm",x.cons);section("Công thức thử",x.recipe);section("Hành động",x.action);section("Poster",x.poster);
-      const source=create("div","","daily-links");for(const v of x.sources||[]){try{const u=new URL(v.url);if(u.protocol!=="https:")continue;const a=create("a",v.name);a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";source.append(a)}catch{}}details.append(source);article.append(details);root.append(article);
+    const make=(tag,value)=>{const el=document.createElement(tag);el.textContent=insightText(value);return el};
+    root.append(make("h3","Lịch sử bản tin"));
+    if(dailyState.error || dailyState.stale)root.append(make("small",dailyState.error||"Đang chờ bản tin mới."));
+    if(!history.length){root.append(make("p",dailyState.checking?"Đang tải bản tin…":"Chưa có bản tin."));return}
+    for(const report of history){
+      const day=make("details");day.dataset.day=report.date;day.open=expanded.has(report.date);
+      const heading=make("summary");
+      const date=report.date.split("-").reverse().join("/");
+      heading.append(make("strong",date));
+      if(report.date===newest)heading.append(make("small","Mới nhất"));
+      day.append(heading,make("p",report.summary));
+      const list=make("ul");
+      for(const item of report.items.slice(0,3)){
+        const li=make("li");
+        li.append(make("strong",item.title),make("p",item.signal));
+        const action=item.short_action||item.action;
+        if(action)li.append(make("p","Dalgom có thể thử: "+action));
+        list.append(li);
+      }
+      day.append(list);root.append(day);
     }
-    if(!rows.some(x=>dailyCategory(x)==="cake"))root.append(create("p","Bánh ngọt: chưa có món cụ thể đủ bằng chứng trong bản tin này.","fine"));
-    const m=report.commentary_metrics;const metric=create("div","","daily-item");metric.append(create("strong","Phản hồi bình luận"),create("p",commentSummary(m)));if(m?.source){try{const u=new URL(m.source);if(u.protocol==="https:"){const a=create("a","Nguồn mẫu bình luận");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";metric.append(a)}}catch{}}
-    root.append(metric);
-    const all=create("details","","daily-details");all.id="daily-more";all.open=expanded.has(all.id);all.append(create("summary","Phạm vi & lưu ý"),create("p",report.coverage),create("p",report.note));for(const p of report.plan||[])all.append(create("p",p));root.append(all);
-    const read=create("button","Đã đọc bản tin");read.className="chip-flow";read.type="button";read.onclick=()=>{dailySeen=report.date;try{localStorage.setItem("dalgom-daily-seen",dailySeen)}catch{}insightNotify();read.textContent="Đã đọc";read.disabled=true};root.append(read);if(dailySeen===report.date){read.disabled=true;read.textContent="Đã đọc"}
   }
   function insightPaint(){
-    const feed=document.getElementById("in-live-feed"),state=document.getElementById("in-live-state"),chat=document.getElementById("in-live-chat"),region=document.getElementById("in-region");
-    if(!feed||!state||!chat||!region)return;
+    const chat=document.getElementById("in-live-chat");
+    if(!chat)return;
     dailyPaint();
-    const unread=insightUnread().length;
-    state.textContent=insightError||((insightFeed.running?"Đang quét nguồn… ":"")+(insightFeed.updated?"Cập nhật: "+new Date(insightFeed.updated).toLocaleString("vi-VN"):"Chưa có lần quét thành công")+(insightFeed.errors?.length?" · Một số vùng chưa lấy được nguồn.":"")+" · "+unread+" tin chưa đọc");
-    feed.replaceChildren();
-    const rows=insightFeed.items.filter(x=>region.value==="all"||x.region===region.value);
-    if(!rows.length){const p=document.createElement("p");p.textContent=insightFeed.running?"Đợi nguồn tin tải…":"Chưa có tiêu đề phù hợp trong vùng này.";feed.append(p)}
-    for(const x of rows.slice(0,12)){
-      const e=document.createElement("article");e.className="insight-entry";
-      const meta=document.createElement("small");meta.textContent=x.region_label+" · "+(insightSeen.has(x.id)?"Đã đọc":"MỚI · Chưa kiểm chứng");e.append(meta);
-      insightRefs(e,[x]);
-      const b=document.createElement("button");b.type="button";b.textContent="Đọc & hỏi về món/tin này";b.className="chip-flow";b.onclick=()=>{insightSeen.add(x.id);try{localStorage.setItem("dalgom-insight-seen-v2",JSON.stringify([...insightSeen].slice(-800)))}catch{}insightNotify();insightAsk(x.title,x.region)};
-      e.append(b);feed.append(e)
-    }
     chat.replaceChildren();
-    if(!insightMessages.length){const p=document.createElement("p");p.textContent="Hôm nay bạn muốn hỏi món gì? Chọn câu hỏi nhanh hoặc nhập câu hỏi.";chat.append(p)}
-    for(const m of insightMessages.slice(-20)){const e=document.createElement("div");e.className="insight-msg "+(m.role==="user"?"mine":"");const p=document.createElement("p");p.textContent=m.text;e.append(p);insightRefs(e,m.refs);chat.append(e)}
-    const btn=document.getElementById("in-send");if(btn)btn.disabled=insightBusy;
+    for(const message of insightMessages.slice(-20)){
+      const row=document.createElement("p");
+      row.className="insight-msg "+(message.role==="user"?"mine":"");
+      row.textContent=insightText(message.text)
+        .replace(/Có tiêu đề nguồn phù hợp bên dưới; chưa đọc toàn văn hoặc xác nhận độ hot\./g,"Có tín hiệu ban đầu, chưa đủ để kết luận món đang hot.")
+        .replace(/Các tiêu đề phù hợp được liệt kê bên dưới\. /g,"");
+      chat.append(row);
+    }
+    document.getElementById("in-send").disabled=insightBusy;
   }
   async function insightAsk(q,region="all"){
     if(insightBusy||!q.trim())return;insightBusy=true;insightCalled=true;insightNotify();
@@ -2404,8 +2431,20 @@ h1 span { color: var(--honey); }
         insightMessages.push({role:"bear",text:cakes.slice(0,3).map(x=>x.title+" — "+x.region+"\n"+dailyShort(x.signal,180)+"\nNên làm: "+dailyShort(x.short_action||x.action,140)).join("\n\n"),refs:cakes.flatMap(x=>(x.sources||[]).map(v=>({title:v.name,source:x.region,url:v.url,published:report.date})))});return;
       }
       if(/promote|đẩy món|đồ uống nào|nước nào/.test(qn)&&report){const drinks=dailyRows(report).filter(x=>dailyCategory(x)==="drink");insightMessages.push({role:"bear",text:drinks.length?drinks.map(x=>x.title+"\nNên làm: "+dailyShort(x.short_action||x.action,170)).join("\n\n"):"Chưa có đề xuất đồ uống đủ nguồn hôm nay.",refs:drinks.flatMap(x=>(x.sources||[]).map(v=>({title:v.name,source:x.region,url:v.url,published:report.date})))});return;}
-      const match=dailyState.report?.items?.find(x=>x.title.toLowerCase()===qn||((qn.includes("khoai lang")&&x.title.toLowerCase().includes("khoai lang"))||(qn.includes("matcha")&&x.title.toLowerCase().includes("matcha"))||(qn.includes("dưa lưới")&&x.title.toLowerCase().includes("dưa lưới"))));
-      if(match){insightMessages.push({role:"bear",text:match.signal+"\n\n"+match.why+"\nƯu điểm: "+match.pros+"\nNhược điểm: "+match.cons+"\nCông thức: "+match.recipe+"\nHành động: "+match.action,refs:(match.sources||[]).map(v=>({title:v.name,source:match.region,url:v.url,published:dailyState.report.date}))});return;}
+      const words=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").match(/[a-z0-9]+/g)||[];
+      const query=new Set(words(q));
+      const ignored=new Set(["banh","nhan","kem","voi","cua","mon","cho","va","co","tai","dung"]);
+      const ranked=(report?.items||[]).map(item=>({
+        item,score:words(item.title).filter(w=>!ignored.has(w)&&query.has(w)).length
+      })).sort((a,b)=>b.score-a.score);
+      if(ranked[0]?.score){
+        const m=ranked[0].item;
+        const lines=[m.signal,m.why];
+        if(/công thức|pha chế|cách làm/i.test(q)&&m.recipe)lines.push(m.recipe);
+        else if(/rủi ro|hạn chế|nhược điểm/i.test(q)&&m.cons)lines.push(m.cons);
+        if(m.short_action||m.action)lines.push("Dalgom có thể thử: "+(m.short_action||m.action));
+        insightMessages.push({role:"bear",text:lines.filter(Boolean).join("\n")});return;
+      }
       if(!insightCsrf){const res=await fetch("/api/status");if(!res.ok)throw Error("Phiên đăng nhập hết hạn.");insightCsrf=(await res.json()).csrf}
       const res=await fetch("/api/insight/ask",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":insightCsrf||""},body:JSON.stringify({question:q.slice(0,1000),region})});const d=await res.json();if(!res.ok)throw Error(d.error||"Không tra cứu được.");
       insightMessages.push({role:"bear",text:d.answer+(d.running?"\n\nNguồn đang cập nhật, có thể hỏi lại sau.":""),refs:d.refs||[]});
@@ -2417,16 +2456,15 @@ h1 span { color: var(--honey); }
     card.innerHTML=`
       <div class="ch-head"><div><p class="card-kicker">DALGOM · MARKET RADAR</p><h2 class="card-name">🔎 Gấu Insight</h2><p class="card-role">Hà Nội trước · Châu Á & thế giới</p></div><div class="ch-hbtns"><button class="card-close ch-wide" type="button" title="Mở rộng">⤢</button><button class="card-close" type="button" aria-label="Đóng">×</button></div></div>
       <div class="ch-pane" id="insight-pane">
-        <div class="blk"><div class="blk-t">Hỏi nhanh Gấu Insight</div><p class="fine">Trả lời từ bản tin và dữ liệu có sẵn; không tự bịa số liệu.</p>
+        <div id="in-daily" class="brief-history"></div>
+        <details class="blk"><summary>Hỏi Gấu về bản tin mới nhất</summary>
           <label hidden>Khu vực<select id="in-region"><option value="all">Tất cả · ưu tiên Hà Nội</option><option value="hn">Hà Nội</option><option value="kr">Hàn Quốc</option><option value="cn">Trung Quốc</option><option value="tw">Đài Loan</option><option value="sea">Đông Nam Á</option><option value="world">Thế giới</option></select></label>
           <div id="in-live-chat" role="log" aria-live="polite"></div>
           <form id="in-live-form"><textarea id="in-question" rows="2" maxlength="1000" placeholder="Ví dụ: Cà phê sữa ngô có hợp Hà Nội không?" required></textarea><button class="chip-flow" type="submit" id="in-send">Gửi Gấu Insight</button></form>
           <div class="insight-quick"><button type="button" data-q="Bánh nào đang hot?">Bánh nào hot?</button><button type="button" data-q="Đồ uống nào nên promote hôm nay?">Đẩy món gì?</button><button type="button" data-q="Tỷ lệ phản hồi bình luận thế nào?">Phản hồi bình luận</button></div>
-        </div>
-        <div id="in-daily" class="daily-wrap"></div>
-        <details class="blk"><summary>Radar nguồn tin (xem thêm)</summary><p class="fine">Tiêu đề nguồn gần 30 ngày, giữ nguyên ngôn ngữ gốc. Vùng là bộ lọc tìm kiếm, không xác nhận xuất xứ. Quét lại mỗi 30 phút khi web hoạt động.</p><p id="in-live-state" role="status"></p><div class="insight-quick"><button id="in-refresh" type="button">Kiểm tra tin</button><button id="in-mark" type="button">Đánh dấu đã đọc tất cả</button></div><div id="in-live-feed"></div></details>
+        </details>
         <details class="blk"><summary>Số liệu bình luận của Dalgom (nhập nếu có)</summary><p class="fine">Chỉ lưu trên trình duyệt; không tự kết nối fanpage. Đếm bình luận của khách trong cùng kỳ, không tính reply của quán vào mẫu cảm nhận.</p><form id="in-metrics"><label>Phạm vi / kỳ đo<input id="m-scope" placeholder="VD: Facebook 7 ngày qua" maxlength="200"></label><label>Tổng bình luận khách đã phân loại<input id="m-sample" type="number" min="0" step="1"></label><label>Tích cực<input id="m-positive" type="number" min="0" step="1"></label><label>Trung tính<input id="m-neutral" type="number" min="0" step="1"></label><label>Tiêu cực<input id="m-negative" type="number" min="0" step="1"></label><label>Bình luận cần trả lời<input id="m-eligible" type="number" min="0" step="1"></label><label>Đã được quán trả lời<input id="m-replied" type="number" min="0" step="1"></label><button type="submit" class="chip-flow">Lưu & tính tỷ lệ</button></form><p id="m-state" role="status"></p></details>
-        <details class="blk"><summary>Lưu báo cáo & brief poster</summary><textarea id="in-report" rows="8" maxlength="150000" placeholder="Ghi chú nghiên cứu, link poster, công thức và dữ liệu thử món..."></textarea><button id="in-save" class="chip-flow" type="button">Lưu ghi chú</button><button id="in-download" class="chip-flow" type="button">Tải báo cáo</button><p id="in-state" role="status"></p></details>
+        <details class="blk"><summary>Lưu báo cáo & brief poster</summary><textarea id="in-report" rows="8" maxlength="150000" placeholder="Ghi chú món thử, công thức và kết quả…"></textarea><button id="in-save" class="chip-flow" type="button">Lưu ghi chú</button><button id="in-download" class="chip-flow" type="button">Tải báo cáo</button><p id="in-state" role="status"></p></details>
       </div>`;
     const el=id=>document.getElementById(id);
     el("in-region").onchange=insightPaint;
@@ -2434,10 +2472,10 @@ h1 span { color: var(--honey); }
     el("in-metrics").onsubmit=e=>{e.preventDefault();const m={scope:el("m-scope").value.trim()||"Dalgom · kỳ đo chưa ghi",note:"Số liệu do chủ quán nhập."};for(const k of keys){const v=el("m-"+k).value;m[k]=v===""?null:Number(v);if(m[k]!==null&&(!Number.isInteger(m[k])||m[k]<0)){el("m-state").textContent="Chỉ nhập số nguyên không âm.";return;}}if([m.sample,m.positive,m.neutral,m.negative].every(v=>v!==null)&&m.sample!==m.positive+m.neutral+m.negative){el("m-state").textContent="Tổng tích cực, trung tính, tiêu cực phải bằng cỡ mẫu.";return;}if(m.replied!==null&&m.eligible!==null&&m.replied>m.eligible){el("m-state").textContent="Số đã trả lời không thể lớn hơn số cần trả lời.";return;}try{localStorage.setItem(metricsKey,JSON.stringify(m));el("m-state").textContent=commentSummary(m)}catch{el("m-state").textContent="Không lưu được dữ liệu."}};
     el("in-live-form").onsubmit=e=>{e.preventDefault();const q=el("in-question").value;el("in-question").value="";insightAsk(q,el("in-region").value)};
     card.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>insightAsk(b.dataset.q,el("in-region").value));
-    el("in-refresh").onclick=insightRefresh;el("in-mark").onclick=()=>{insightCalled=false;insightReadAll()};
+
     el("in-report").value=insightRead().report||"";
     el("in-save").onclick=()=>{try{localStorage.setItem(INSIGHT_KEY,JSON.stringify({...insightRead(),report:el("in-report").value}));el("in-state").textContent="Đã lưu trên thiết bị."}catch{el("in-state").textContent="Không lưu được."}};
-    el("in-download").onclick=()=>{const report=el("in-report").value+"\n\n"+insightMessages.map(m=>m.text+"\n"+(m.refs||[]).map(x=>x.title+" — "+x.url).join("\n")).join("\n\n");const u=URL.createObjectURL(new Blob([report],{type:"text/markdown;charset=utf-8"}));const a=document.createElement("a");a.href=u;a.download="Dalgom-Insight.md";a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)};
+    el("in-download").onclick=()=>{const report=el("in-report").value+"\n\n"+insightMessages.map(m=>insightText(m.text)).join("\n\n");const u=URL.createObjectURL(new Blob([report],{type:"text/markdown;charset=utf-8"}));const a=document.createElement("a");a.href=u;a.download="Dalgom-Insight.md";a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)};
     card.querySelector(".ch-wide").onclick=()=>card.classList.toggle("wide");
     bindCardCommon();insightPaint();insightRefresh();
   }
