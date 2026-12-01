@@ -597,7 +597,7 @@ body.island-working #card.live-role .card-top .card-close{background:#f2e5d6;col
 .barista-lab .lab-layer{transition:opacity .55s ease,transform .55s ease;transform-box:fill-box;transform-origin:center bottom}.barista-lab .lab-layer.is-off{opacity:0;transform:scaleY(.03)}.barista-lab .lab-stream{opacity:0;transition:opacity .15s}.barista-lab .lab-stream.on{opacity:1;animation:labPour .7s ease infinite}@keyframes labPour{0%{stroke-dashoffset:20}100%{stroke-dashoffset:0}}
 @media(max-width:420px){.barista-lab .lab-collection{grid-template-columns:repeat(2,minmax(0,1fr))}.barista-lab .lab-card{min-height:112px}.barista-lab .lab-card svg{max-height:105px}.barista-lab .lab-detail,.barista-lab .lab-chat{padding:9px}.barista-lab .lab-hero{grid-template-columns:minmax(80px,36%) minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.barista-lab .lab-layer,.barista-lab .lab-stream{transition:none;animation:none}}
- .barista-lab .lab-progress{height:6px;background:#e9dfd0;border-radius:5px;overflow:hidden}.barista-lab .lab-progress span{display:block;height:100%;background:#628550;width:0;transition:width .22s}.barista-lab .lab-danger{color:#9b3042;border-color:#d6a6ad;background:#fff6f5}.barista-lab .lab-editor{display:grid;gap:10px}.barista-lab .lab-editor h4{margin:4px 0}.barista-lab .lab-edit-field{display:grid;gap:4px;font-weight:600}.barista-lab .lab-edit-field input,.barista-lab .lab-edit-field textarea{width:100%;font-weight:400}.barista-lab .lab-edit-row{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(50px,.7fr) minmax(40px,.55fr) 37px;gap:4px;margin:6px 0}.barista-lab .lab-edit-row input{width:100%;font-size:14px;padding:7px 4px}.barista-lab .lab-edit-row button{padding:4px;min-height:36px;font-size:18px}.barista-lab [data-archive] .lab-controls{justify-content:space-between;margin-top:5px}.barista-lab .lab-card:hover{transform:translateY(-1px)}@media(max-width:760px){body.island-working.rd-brewing{--island-height:calc(var(--visible-height,100dvh)*.47)!important}}
+ .barista-lab .lab-training-meta{font-size:12px;color:#725b4a;background:#f4ebdc;padding:8px;border-radius:8px}.barista-lab select{font:inherit;padding:6px;border:1px solid #c8b8a4;border-radius:7px;background:#fffaf2;color:#493629}.barista-lab .lab-progress{height:6px;background:#e9dfd0;border-radius:5px;overflow:hidden}.barista-lab .lab-progress span{display:block;height:100%;background:#628550;width:0;transition:width .22s}.barista-lab .lab-danger{color:#9b3042;border-color:#d6a6ad;background:#fff6f5}.barista-lab .lab-editor{display:grid;gap:10px}.barista-lab .lab-editor h4{margin:4px 0}.barista-lab .lab-edit-field{display:grid;gap:4px;font-weight:600}.barista-lab .lab-edit-field input,.barista-lab .lab-edit-field textarea{width:100%;font-weight:400}.barista-lab .lab-edit-row{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(50px,.7fr) minmax(40px,.55fr) 37px;gap:4px;margin:6px 0}.barista-lab .lab-edit-row input{width:100%;font-size:14px;padding:7px 4px}.barista-lab .lab-edit-row button{padding:4px;min-height:36px;font-size:18px}.barista-lab [data-archive] .lab-controls{justify-content:space-between;margin-top:5px}.barista-lab .lab-card:hover{transform:translateY(-1px)}@media(max-width:760px){body.island-working.rd-brewing{--island-height:calc(var(--visible-height,100dvh)*.47)!important}}
 </style>
 <script id="barista-lab-script">
 (()=>{
@@ -653,6 +653,43 @@ function cup(r,hero=false){
  const layers=r.colors.map((color,i)=>{const h=175*r.weights[i]/sum;bottom-=h;return '<g class="lab-layer" data-layer="'+i+'"><rect x="35" y="'+bottom+'" width="130" height="'+(h+.5)+'" fill="'+color+'"/><ellipse cx="100" cy="'+bottom+'" rx="64" ry="6" fill="'+color+'"/>'+(i===r.colors.length-1&&r.id.startsWith("sesame")&&r.id!=="sesame-matcha"?Array.from({length:25},(_,j)=>'<circle cx="'+(42+j*37%116)+'" cy="'+(bottom+2+j*13%13)+'" r="1.2" fill="#3e3734" opacity=".55"/>').join(""):"")+'</g>'}).join("");
  return '<svg viewBox="0 0 200 248" role="img" aria-label="'+safe(r.name)+' – minh họa cấu trúc đồ uống"><defs><clipPath id="'+id+'"><path d="M35 28 L48 208 Q100 223 152 208 L165 28Z"/></clipPath><linearGradient id="'+id+'g"><stop stop-color="#fff" stop-opacity=".34"/><stop offset=".28" stop-color="#fff" stop-opacity="0"/><stop offset=".85" stop-color="#412d27" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient></defs><rect width="200" height="248" rx="20" fill="#f1e7d7"/><ellipse cx="100" cy="222" rx="61" ry="9" fill="#c9b5a1" opacity=".42"/><g clip-path="url(#'+id+')"><rect x="35" y="28" width="130" height="190" fill="#fff" opacity=".1"/>'+layers+'<g opacity=".46" fill="#fff" stroke="#fff" stroke-width="1.2"><rect x="53" y="103" width="29" height="32" rx="5" transform="rotate(-14 67 119)"/><rect x="115" y="114" width="28" height="30" rx="5" transform="rotate(12 129 129)"/><rect x="77" y="153" width="25" height="26" rx="5" transform="rotate(12 89 166)"/></g><rect x="35" y="28" width="130" height="190" fill="url(#'+id+'g)"/><path d="M45 42L58 201" stroke="#fff" stroke-width="5" opacity=".38"/></g><path d="M35 28 L48 208 Q100 223 152 208 L165 28" fill="none" stroke="#776f66" stroke-width="2.4"/><ellipse cx="100" cy="28" rx="65" ry="8" fill="none" stroke="#776f66" stroke-width="2.1"/>'+(hero?'<path class="lab-stream" d="M100 3V65" fill="none" stroke="#8b694c" stroke-width="8" stroke-linecap="round" stroke-dasharray="12 8"/>':"")+'<text x="100" y="239" text-anchor="middle" font-size="9" fill="#8a7262">R&amp;D · 350 ml</text></svg>';
 }
+// Expand authored recipe steps into a reusable training action vocabulary. Durations are simulated, not actual machine timers.
+const actionMeta={rinse:["Vệ sinh dụng cụ","Khăn sạch · nước",3],grind:["Xay cà phê","Máy xay · portafilter · cân",5],weighCoffee:["Kiểm tra dose","Cân điện tử · portafilter",4],distribute:["Dàn bột","WDT · portafilter",4],tamp:["Nén cà phê","Tamper · thảm nén",4],flush:["Xả group","Máy espresso",3],lock:["Lắp tay pha","Portafilter · group head",4],extract:["Chiết xuất","Máy espresso · cân · cốc shot",8],knock:["Vệ sinh sau chiết","Knock box · khăn · group",4],weigh:["Cân matcha","Cân · thìa · rây · chawan",5],water:["Thêm nước","Ấm cổ ngỗng · cân",5],whisk:["Đánh matcha","Chasen tre · chawan",7],paste:["Cân paste mè","Hũ paste · thìa · cân",5],creamPrep:["Định lượng kem","Ca inox · cân · nguyên liệu",5],creamWhisk:["Đánh kem lạnh","Máy đánh kem · ca inox",7],blend:["Xay nền chuối","Máy xay sinh tố · ca xay",6],milk:["Pha nền sữa","Ca đong · sữa · cốc",5],ice:["Cho đá","Xẻng đá · cốc",4],tea:["Rót matcha","Chawan · cốc",5],coffee:["Rót espresso","Cốc shot · cốc",5],cream:["Phủ kem","Ca kem · cốc",5],fruit:["Thêm sốt dâu","Thìa định lượng · cốc",4],serve:["Kiểm tra thành phẩm","Cốc hoàn chỉnh",5],addIngredient:["Cân nguyên liệu","Cân · thìa · ca",4],mix:["Khuấy hỗn hợp","Thìa khuấy · cốc",4]};
+function trainingTimeline(r){
+ const arr=choreographies[r.id],out=[],put=(a,l,t,extra={})=>out.push([a,l,t,actionMeta[a]?.[2]||4,extra]);
+ let layer=-1;
+ const formatRow=x=>x[1]+" "+x[2]+" "+x[0];
+ const addRows=(list,where)=>list.forEach(x=>put("addIngredient",layer,"Cân "+formatRow(x)+" vào "+where+".",{ingredient:x[0],amount:x[1],unit:x[2],where}));
+ put("rinse",-1,"Rửa tay trước ca, chuẩn bị dụng cụ sạch và khô; lau quầy. Dụng cụ đánh kem giữ lạnh.");
+ for(const item of arr){
+  const [a,l,t]=item;
+  if(a==="espresso"){
+   const yieldRow=r.ingredients.find(x=>/espresso/i.test(x[0]));const grams=yieldRow?yieldRow[1]:38;
+   put("grind",-1,"Đặt portafilter khô vào máy xay; xay dose thử 18g (chỉnh theo basket và hạt).",{amount:18,unit:"g",ingredient:"Cà phê xay"});
+   put("weighCoffee",-1,"Cân lại dose, điều chỉnh theo công thức espresso đã dial-in của quán.",{amount:18,unit:"g",ingredient:"Cà phê xay"});
+   put("distribute",-1,"Dàn bột đều bằng WDT; giữ tay pha trên thảm.");
+   put("tamp",-1,"Nén thẳng và đều; lau sạch mép basket.");
+   put("flush",-1,"Xả nhanh group head trước khi lắp tay pha.");
+   put("lock",-1,"Lắp và khóa portafilter đúng khớp group.");
+   put("extract",-1,"Đặt cốc shot trên cân, tare, chiết đến "+grams+"g espresso; thời gian thực tùy dial-in.",{amount:grams,unit:"g",ingredient:"Espresso"});
+   put("knock",-1,"Sau chiết: tháo tay pha, bỏ bã vào knock box, xả và lau sạch group/basket.");
+   continue;
+  }
+  if(a==="creamPrep"){addRows(r.prep,"ca kem lạnh");put(a,l,t);continue}
+  if(a==="blend"){addRows(r.ingredients.filter(x=>/chuối|sữa|muối/i.test(x[0])),"cối xay");put(a,l,t);continue}
+  if(a==="milk"&&r.id!=="banana"){
+   const rows=r.ingredients.filter(x=>/sữa|syrup|nước lọc|muối/i.test(x[0])&&!/kem/i.test(x[0]));
+   addRows(rows,"ca nền sữa");put("mix",layer,"Khuấy nền sữa đến khi đồng nhất.",{where:"ca nền sữa"});
+  }
+  const extra={};
+  if(a==="weigh"){const row=r.ingredients.find(x=>/^matcha$/i.test(x[0]));if(row)Object.assign(extra,{ingredient:row[0],amount:row[1],unit:row[2]})}
+  if(a==="water"){const waters=r.ingredients.filter(x=>/^nước/i.test(x[0])&&!/lọc/i.test(x[0]));const index=out.filter(x=>x[0]==="water").length;const row=waters[index];if(row)Object.assign(extra,{ingredient:row[0],amount:row[1],unit:row[2]})}
+  if(a==="ice"||a==="cream"||a==="fruit"||a==="paste"){const re=a==="ice"?/đá viên/i:a==="cream"?/^kem/i:a==="fruit"?/sốt dâu/i:/paste mè đen/i;const row=r.ingredients.find(x=>re.test(x[0]));if(row)Object.assign(extra,{ingredient:row[0],amount:row[1],unit:row[2]})}
+  if(a==="serve"&&r.id==="strawberry"){extra.garnish="dau"}if(a==="serve"&&r.id.startsWith("sesame")&&r.id!=="sesame-matcha"){extra.garnish="me"}
+  put(a,l,t,extra);layer=l;
+ }
+ return out;
+}
 function answer(question,r){
  const q=norm(question);if(!r)return "Chưa có món trong kho. Khôi phục món từ mục Đã bỏ để tiếp tục.";let found=findRecipe(q);if(found)r=found;
  const nmatch=q.match(/(\d+)\s*(?:ly|coc|phan|suat)/),n=nmatch?Number(nmatch[1]):1;
@@ -665,7 +702,7 @@ function answer(question,r){
  if(/bien the|mau [abc]\b|binggrae|syrup chuoi|si ro chuoi|so sanh|thu vi|rd/.test(q))return r.name+" — mẫu thử:\n"+r.variants;
  if(r.id==="strawberry"&&/sot dau|compote/.test(q))return "Mẻ sốt dâu: 500g dâu + 150g đường + 8ml chanh + 0,5g muối. Ướp lạnh 20–30 phút, đun nhỏ lửa 8–12 phút, nghiền nhẹ 60–70%, làm nguội nhanh. Dùng 30g/ly; cân sản lượng mẻ trước khi quy đổi chính xác.";
  if(/kem|foam|whipping|sua chuoi/.test(q)&&!found&&!/ca ly|toan bo/.test(q))return r.prepName+" — "+n+" phần:\n"+format(r.prep,n)+"\n"+r.prepHow;
- if(found||nmatch||/cong thuc|cach lam|dinh luong|pha che|nguyen lieu|lam sao|bat dau|huong dan/.test(q))return r.name+" — "+n+" ly (350ml):\n"+format(r.ingredients,n)+"\n\nPha từng ly:\n"+choreographies[r.id].map((x,i)=>(i+1)+". "+x[2]).join("\n")+"\n\n"+r.prepName+" (công thức phụ cho "+n+" phần):\n"+format(r.prep,n)+"\n"+r.prepHow+"\nĐây là công thức R&D, chưa chốt sau thử vị.";
+ if(found||nmatch||/cong thuc|cach lam|dinh luong|pha che|nguyen lieu|lam sao|bat dau|huong dan/.test(q))return r.name+" — "+n+" ly (350ml):\n"+format(r.ingredients,n)+"\n\nPha từng ly:\n"+trainingTimeline(r).map((x,i)=>(i+1)+". "+x[2]).join("\n")+"\n\n"+r.prepName+" (công thức phụ cho "+n+" phần):\n"+format(r.prep,n)+"\n"+r.prepHow+"\nĐây là công thức R&D, chưa chốt sau thử vị.";
  return "Gấu đang dùng kho công thức R&D nội bộ, chưa có AI mở rộng trong app. Hãy hỏi về công thức, số ly, kem/sốt, mẫu A/B/C, giá bán đề xuất, bảo quản hoặc lỗi pha chế. Với yêu cầu khác, dùng nút Hỏi sâu bằng ChatGPT Plus để mang cả công thức sang ChatGPT.";
 }
 window.mountDalgomBarista=function(host){
@@ -674,25 +711,30 @@ window.mountDalgomBarista=function(host){
  root.innerHTML='<div class="lab-main"><small>R&amp;D · winter in seoul · 02.12.2026</small><strong>🐻‍❄️ Quầy thử món của Gấu</strong><p>Bấm vào cốc để Gấu tự pha từ đầu tới thành phẩm. Công thức 350ml · chưa chốt bán.</p></div><div class="lab-collection" aria-label="Chọn món"></div><details class="lab-archive"><summary>Món đã bỏ / khôi phục</summary><div data-archive></div></details><div class="lab-detail"></div><div class="lab-chat"><h3>Hỏi Gấu Pha Chế</h3><small>Tra cứu công thức nội bộ · không cần API trả phí.</small><div class="lab-log" role="log" aria-live="polite"></div><div class="lab-quick"></div><form><textarea aria-label="Câu hỏi cho Gấu Pha Chế" placeholder="Ví dụ: làm 10 ly, kem quá đặc thì sửa sao?" required maxlength="500"></textarea><div class="lab-controls"><button type="submit" class="lab-primary">Hỏi Gấu</button><button type="button" data-deep>Hỏi sâu bằng ChatGPT Plus</button></div></form><small class="lab-note" data-status></small></div>';
  const collection=root.querySelector(".lab-collection"),detail=root.querySelector(".lab-detail"),log=root.querySelector(".lab-log"),form=root.querySelector("form"),question=root.querySelector("textarea"),quick=root.querySelector(".lab-quick"),status=root.querySelector("[data-status]");
  let playing=0,step=-1;
- function stop(){if(playing)clearInterval(playing);playing=0;window.dalgomBrewPause?.()}
+ function stop(){if(playing)clearTimeout(playing);playing=0;window.dalgomBrewPause?.()}
  window.dalgomBaristaUnmount=()=>{stop();window.dalgomBrewReset?.()};
  function paintLog(){log.replaceChildren();const entries=history.length?history:[{role:"bear",t:"Chọn một món rồi hỏi Gấu về định lượng, kem, sốt hoặc cách khắc phục lỗi."}];for(const x of entries){const e=document.createElement("div");e.className="lab-msg "+x.role;e.textContent=x.t;log.append(e)}log.scrollTop=log.scrollHeight}
  function ask(q){if(!q.trim())return;const matched=recipes.indexOf(findRecipe(norm(q)));if(matched>=0&&matched!==selected)choose(matched);history.push({role:"user",t:q},{role:"bear",t:answer(q,recipes[selected])});history=history.slice(-24);try{localStorage.setItem("dalgom-barista-chat",JSON.stringify(history))}catch(_){}paintLog();question.value="";status.textContent=""}
  function rows(items,n){return items.map(([name,value,unit])=>"<dt>"+safe(name)+"</dt><dd>"+num(value*n)+" "+safe(unit)+"</dd>").join("")}
- function choose(i,auto=false){stop();selected=Math.max(0,Math.min(i,recipes.length-1));const r=recipes[selected];if(!r){window.dalgomBrewReset?.();detail.innerHTML="<p>Không còn món nào. Mở Món đã bỏ để khôi phục.</p>";quick.replaceChildren();return}i=selected;try{localStorage.setItem("dalgom-barista-selected",String(i));localStorage.setItem("dalgom-barista-selected-id",r.id)}catch(_){};const timeline=choreographies[r.id];window.dalgomBrewReset?.();[...collection.children].forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
- detail.innerHTML='<div class="lab-hero">'+cup(r,true)+'<div><small>'+safe(r.kr)+'</small><h3>'+safe(r.name)+'</h3><p>'+safe(r.sub)+'</p><small>'+num(r.price)+'đ · giá đề xuất</small><p class="lab-note">Ảnh minh họa R&amp;D, không phải ảnh thành phẩm của quán.</p></div></div><div class="lab-controls"><button type="button" class="lab-primary" data-play>▶ Gấu pha ly này</button><button type="button" data-next>Bước tiếp</button><button type="button" data-pause>Tạm dừng</button><button type="button" data-reframe>Góc quầy</button></div><div class="lab-controls"><button type="button" data-edit>✎ Sửa công thức</button><button type="button" data-remove class="lab-danger">Bỏ món</button></div><div class="lab-step" aria-live="polite">Bấm vào cốc hoặc Gấu pha ly này để bắt đầu.</div><div class="lab-progress"><span></span></div><h3>Công thức</h3><label class="lab-controls">Số ly <input type="number" min="1" max="100" value="1" inputmode="numeric" aria-label="Số ly"> · 350ml/ly</label><dl data-ingredients></dl><details open><summary>'+safe(r.prepName)+' · công thức phụ</summary><dl data-prep></dl><p>'+safe(r.prepHow)+'</p></details><details open><summary>Quy trình pha chế</summary><ol>'+timeline.map(t=>"<li>"+safe(t[2])+"</li>").join("")+'</ol></details><details><summary>Thử vị A/B/C và sửa lỗi</summary><p>'+safe(r.variants)+'</p><p>'+safe(r.fix)+'</p></details><details><summary>Video / nguồn tham khảo</summary><div class="lab-quick">'+r.video.map(([label,url])=>'<a class="lab-link" target="_blank" rel="noopener noreferrer" href="'+safe(url)+'">'+safe(label)+'</a>').join("")+'<a class="lab-link" target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/search?q='+encodeURIComponent(r.search)+'">TikTok · từ khóa Hàn</a><a class="lab-link" target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/search?q='+encodeURIComponent(r.searchEn)+'">TikTok · từ khóa Anh</a></div><p class="lab-note">Link tham khảo từ nghiên cứu, chưa xác minh phát lại; hai link tìm kiếm không phải video cụ thể.</p></details><button type="button" data-copy>Sao chép công thức</button><small class="lab-note">Bảo quản ≤4°C, mẻ nhỏ dùng trong ngày; sữa chuối xay khi order. Lưu ý dị ứng mè và sữa.</small>';
+ function choose(i,auto=false){stop();selected=Math.max(0,Math.min(i,recipes.length-1));const r=recipes[selected];if(!r){window.dalgomBrewReset?.();detail.innerHTML="<p>Không còn món nào. Mở Món đã bỏ để khôi phục.</p>";quick.replaceChildren();return}i=selected;try{localStorage.setItem("dalgom-barista-selected",String(i));localStorage.setItem("dalgom-barista-selected-id",r.id)}catch(_){};const timeline=trainingTimeline(r);window.dalgomBrewReset?.();[...collection.children].forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
+ detail.innerHTML='<div class="lab-hero">'+cup(r,true)+'<div><small>'+safe(r.kr)+'</small><h3>'+safe(r.name)+'</h3><p>'+safe(r.sub)+'</p><small>'+num(r.price)+'đ · giá đề xuất</small><p class="lab-note">Ảnh minh họa R&amp;D, không phải ảnh thành phẩm của quán.</p></div></div><div class="lab-controls"><button type="button" class="lab-primary" data-play>▶ Gấu pha ly này</button><button type="button" data-next>Bước tiếp</button><button type="button" data-pause>Tạm dừng</button><button type="button" data-reframe>Góc quầy</button><button type="button" data-pov>POV / Nhìn Gấu</button></div><div class="lab-controls"><button type="button" data-edit>✎ Sửa công thức</button><button type="button" data-remove class="lab-danger">Bỏ món</button></div><div class="lab-step" aria-live="polite">Bấm vào cốc hoặc Gấu pha ly này để bắt đầu.</div><div class="lab-progress"><span></span></div><div class="lab-controls"><button type="button" data-prev>Bước trước</button><label>Tốc độ <select data-speed><option value="1">1×</option><option value=".5">0,5×</option><option value="2">2×</option></select></label></div><div class="lab-training-meta" data-training-meta>Chế độ đào tạo · thời gian mô phỏng, không phải thời gian pha thực tế.</div><h3>Công thức</h3><label class="lab-controls">Số ly <input type="number" min="1" max="100" value="1" inputmode="numeric" aria-label="Số ly"> · 350ml/ly</label><dl data-ingredients></dl><details open><summary>'+safe(r.prepName)+' · công thức phụ</summary><dl data-prep></dl><p>'+safe(r.prepHow)+'</p></details><details open><summary>Quy trình pha chế</summary><ol>'+timeline.map(t=>"<li>"+safe(t[2])+"</li>").join("")+'</ol></details><details><summary>Thử vị A/B/C và sửa lỗi</summary><p>'+safe(r.variants)+'</p><p>'+safe(r.fix)+'</p></details><details><summary>Video / nguồn tham khảo</summary><div class="lab-quick">'+r.video.map(([label,url])=>'<a class="lab-link" target="_blank" rel="noopener noreferrer" href="'+safe(url)+'">'+safe(label)+'</a>').join("")+'<a class="lab-link" target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/search?q='+encodeURIComponent(r.search)+'">TikTok · từ khóa Hàn</a><a class="lab-link" target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/search?q='+encodeURIComponent(r.searchEn)+'">TikTok · từ khóa Anh</a></div><p class="lab-note">Link tham khảo từ nghiên cứu, chưa xác minh phát lại; hai link tìm kiếm không phải video cụ thể.</p></details><button type="button" data-copy>Sao chép công thức</button><small class="lab-note">Bảo quản ≤4°C, mẻ nhỏ dùng trong ngày; sữa chuối xay khi order. Lưu ý dị ứng mè và sữa.</small>';
  const input=detail.querySelector("input");function count(){return Math.min(100,Math.max(1,Math.floor(Number(input.value)||1)))}function scale(){const n=count();detail.querySelector("[data-ingredients]").innerHTML=rows(r.ingredients,n);detail.querySelector("[data-prep]").innerHTML=rows(r.prep,n)}input.oninput=scale;input.onchange=()=>{input.value=count();scale()};scale();
  const layers=[...detail.querySelectorAll(".lab-layer")],stream=detail.querySelector(".lab-stream"),caption=detail.querySelector(".lab-step");
- const progress=detail.querySelector(".lab-progress span");
- function show(j){step=j;const item=timeline[j],layer=item?item[1]:-1;layers.forEach((e,k)=>e.classList.toggle("is-off",k>layer));caption.textContent=item?(j+1)+"/"+timeline.length+" · "+item[2]:"Chuẩn bị nguyên liệu và cốc.";progress.style.width=(Math.max(0,j+1)/timeline.length*100)+"%";stream.classList.toggle("on",!!item&&["milk","tea","coffee","cream","fruit"].includes(item[0]));if(layer>=0)stream.setAttribute("stroke",r.colors[layer]);if(item)window.dalgomBrewStep?.(r,item,j,timeline.length);else window.dalgomBrewStart?.(r);}
+ const progress=detail.querySelector(".lab-progress span"),speed=detail.querySelector("[data-speed]"),meta=detail.querySelector("[data-training-meta]");let started=0,elapsed=0,done=false;
+ function duration(){return (timeline[step]?.[3]||4)*1000/Number(speed.value)}
+ function show(j){step=j;elapsed=0;done=false;const item=timeline[j],layer=item?item[1]:-1;layers.forEach((e,k)=>e.classList.toggle("is-off",k>layer));caption.textContent=item?(j+1)+"/"+timeline.length+" · "+item[2]:"Chuẩn bị nguyên liệu và cốc.";progress.style.width=(Math.max(0,j+1)/timeline.length*100)+"%";stream.classList.toggle("on",!!item&&["milk","tea","coffee","cream","fruit"].includes(item[0]));if(layer>=0)stream.setAttribute("stroke",r.colors[layer]);if(item){meta.textContent=(actionMeta[item[0]]?.[0]||item[0])+" · "+(actionMeta[item[0]]?.[1]||"Dụng cụ")+" · mô phỏng "+item[3]+" giây";window.dalgomBrewStep?.(r,item,j,timeline.length,duration());}else window.dalgomBrewStart?.(r);}
  step=-1;
- function complete(){if(playing)clearInterval(playing);playing=0;stream.classList.remove("on");caption.textContent="✓ Hoàn thành · "+r.name;progress.style.width="100%";window.dalgomBrewFinish?.();detail.querySelector("[data-pause]").textContent="Tạm dừng";}
- function schedule(){if(playing)clearInterval(playing);playing=setInterval(()=>{if(!root.isConnected){stop();return}if(step>=timeline.length-1){complete();return}show(step+1)},2900)}
- function play(){stop();show(-1);window.dalgomBrewFrame?.();show(0);detail.querySelector("[data-pause]").textContent="Tạm dừng";schedule()}
+ function complete(){if(playing)clearTimeout(playing);playing=0;done=true;stream.classList.remove("on");caption.textContent="✓ Hoàn thành · "+r.name;progress.style.width="100%";window.dalgomBrewFinish?.();detail.querySelector("[data-pause]").textContent="Pha lại";}
+ function schedule(){if(playing)clearTimeout(playing);started=performance.now();playing=setTimeout(()=>{playing=0;if(!root.isConnected){stop();return}if(step>=timeline.length-1){complete();return}show(step+1);schedule()},Math.max(30,duration()-elapsed))}
+ function play(){stop();show(-1);window.dalgomBrewFrame?.();window.dalgomPOV?.(true);show(0);detail.querySelector("[data-pause]").textContent="Tạm dừng";schedule()}
+ function jump(j){stop();window.dalgomBrewStart?.(r);window.dalgomBrewReplay?.(r,timeline.slice(0,j));show(j);detail.querySelector("[data-pause]").textContent="Tạm dừng";schedule()}
  detail.querySelector("[data-play]").onclick=play;
- detail.querySelector("[data-next]").onclick=()=>{stop();if(step<0||step>=timeline.length-1){show(-1);show(0)}else show(step+1);detail.querySelector("[data-pause]").textContent="Tiếp tục"};
- detail.querySelector("[data-pause]").onclick=e=>{if(step<0)return;if(playing){stop();stream.classList.remove("on");caption.textContent+=" · Đã tạm dừng";e.currentTarget.textContent="Tiếp tục"}else if(step>=timeline.length-1){complete()}else{window.dalgomBrewResume?.();e.currentTarget.textContent="Tạm dừng";schedule()}};
- detail.querySelector("[data-reframe]").onclick=()=>window.dalgomBrewFrame?.();
+ detail.querySelector("[data-next]").onclick=()=>jump(step>=timeline.length-1?0:step+1);
+ detail.querySelector("[data-prev]").onclick=()=>jump(Math.max(0,step-1));
+ detail.querySelector("[data-pause]").onclick=e=>{if(step<0||done){play();return}if(playing){elapsed+=performance.now()-started;stop();stream.classList.remove("on");caption.textContent+=" · Đã tạm dừng";e.currentTarget.textContent="Tiếp tục"}else{window.dalgomBrewResume?.(duration());e.currentTarget.textContent="Tạm dừng";schedule()}};
+ speed.onchange=()=>{if(step<0||done)return;const active=!!playing;stop();show(step);if(active)schedule();else window.dalgomBrewPause?.()};
+ detail.querySelector("[data-reframe]").onclick=()=>{window.dalgomPOV?.(false);window.dalgomBrewFrame?.()};
+ detail.querySelector("[data-pov]").onclick=()=>window.dalgomPOV?.();
  detail.querySelector("[data-edit]").onclick=()=>{stop();openEditor(r)};
  detail.querySelector("[data-remove]").onclick=()=>{if(!window.confirm("Bỏ "+r.name+" khỏi kho? Có thể khôi phục ở mục Món đã bỏ."))return;stop();if(!saveStore(changes,[...new Set([...archived,r.id])])){status.textContent="Không lưu được. Dữ liệu chưa thay đổi.";return}refreshCards();choose(Math.min(i,recipes.length-1));status.textContent="Đã bỏ món. Có thể khôi phục bất kỳ lúc nào."};
  detail.querySelector("[data-copy]").onclick=async()=>{const t=answer("công thức "+count()+" ly",r);try{await navigator.clipboard.writeText(t);status.textContent="Đã sao chép công thức."}catch(_){question.value=t;question.select();status.textContent="Hãy sao chép nội dung đã chọn."}};
@@ -733,6 +775,7 @@ window.mountDalgomBarista=function(host){
  root.querySelector("[data-deep]").onclick=()=>{const r=recipes[selected];if(!r){status.textContent="Hãy khôi phục một món trước.";return}const q=question.value.trim()||"Hãy đánh giá và tối ưu công thức này cho quán.";const context="Bạn là Gấu Pha Chế của dalgom coffee. Đây là công thức R&D 350ml chưa chốt bán.\n"+r.name+"\n"+format(r.ingredients,1)+"\n"+r.prepName+"\n"+format(r.prep,1)+"\n"+r.prepHow+"\n"+r.variants+"\nCâu hỏi: "+q;try{navigator.clipboard.writeText(context).then(()=>status.textContent="Đã sao chép câu hỏi và công thức; dán vào ChatGPT Plus.").catch(()=>{question.value=context;question.select();status.textContent="Sao chép nội dung đã chọn rồi dán vào ChatGPT Plus."})}catch(_){question.value=context;question.select()}window.open("https://chatgpt.com/","_blank","noopener,noreferrer")};
 };
 window.dalgomBaristaStoreTest=()=>{const r=defaults[0],original=changes,oldArchived=archived;try{changes={[r.id]:{name:"Test",ingredients:[["Test",5,"g"]],prep:[],timeline:defaultSteps[r.id].map(x=>x[2])}};archived=[];rebuildRecipes();if(recipes[0].name!=="Test"||recipes[0].ingredients[0][1]!==5||recipes[0].prep.length!==0)return false;archived=[r.id];rebuildRecipes();return !recipes.some(x=>x.id===r.id)}finally{changes=original;archived=oldArchived;rebuildRecipes()}};
+window.dalgomTrainingTest=()=>defaults.every(r=>{const a=trainingTimeline(r);return a[0][0]==="rinse"&&a.at(-1)[0]==="serve"&&a.every(x=>actionMeta[x[0]]&&Number.isFinite(x[3]))&&(!r.ingredients.some(x=>/espresso/i.test(x[0]))||["grind","weighCoffee","distribute","tamp","flush","lock","extract","knock"].every(k=>a.some(x=>x[0]===k)))});
 window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe("black sesame cream top matcha").id==="sesame-top"&&findRecipe("matcha me den").id==="sesame-matcha"&&findRecipe("cafe me den").id==="sesame-coffee"&&answer("cách làm paste mè đen",recipes[0]).includes("150g")&&recipes.every(r=>choreographies[r.id].length>=7&&choreographies[r.id].at(-1)[1]===r.colors.length-1&&answer("công thức 10 ly",r).includes("10 ly")&&answer("bảo quản",r).includes("4°C")&&answer("video",r).includes("https://"));
 })();
 </script>
@@ -1708,7 +1751,7 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
   const serviceCameos=[{name:"Gấu Quét Dọn",acc:"sweep",x:-3.0,y:-.30,z:8.8,rot:.28},{name:"Gấu Lau Kính",acc:"wipe",x:-6.0,y:-.30,z:7.45,rot:Math.PI}].map(a=>{
     const act=makeBear({...a,cameo:true});act.group.position.set(a.x,a.y,a.z);act.group.scale.setScalar(.72);act.group.rotation.y=a.rot;act.group.name=a.name;FLOOR_GROUP[1].add(act.group);return {a,act};
   });
-  const brew={recipe:null,item:null,at:0,paused:false,layer:-1,ice:false,active:false,progress:0,finished:false};
+  const brew={recipe:null,item:null,at:0,paused:false,layer:-1,ice:false,active:false,progress:0,finished:false,duration:4000,j:0,total:0};
   const station=new THREE.Group();actors.owner.group.add(station);station.position.set(0,1.34,.94);station.visible=false;
   const cer=mat(0xe9dfcb),steel=mat(0xc3cac8,{metalness:.28,roughness:.24}),greenTea=mat(0x66823b),powder=mat(0x708b3e),wood=mat(0xb99060);
   mesh(box(1.92,.08,1.15),mat(0xb69a78),0,-.055,0,station);
@@ -1751,13 +1794,14 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
   function drawStream(from,to,color){station.updateWorldMatrix(true,true);from.getWorldPosition(vA);station.worldToLocal(vA);vB.copy(to);vD.copy(vB).sub(vA);stream.position.copy(vA).addScaledVector(vD,.5);stream.scale.y=Math.max(.01,vD.length());stream.quaternion.setFromUnitVectors(up,vD.normalize());stream.material.color.set(color);stream.material.emissive.set(color);stream.visible=true;}
   function clearTools(){[spoon,whiskTool,pourTool,iceTool,sieve].forEach(o=>{o.visible=false;o.rotation.set(0,0,0)});stream.visible=false}
   window.dalgomBrewStart=r=>{brew.recipe=r;brew.item=null;brew.layer=-1;brew.ice=false;brew.active=true;brew.finished=false;brew.paused=false;brew.progress=0;station.visible=true;cupG.position.set(0,.02,.25);cupG.scale.setScalar(1);bowlTea.visible=false;setLayers(-1);document.body.classList.add("rd-brewing");};
-  window.dalgomBrewStep=(r,item,j,total)=>{if(!brew.active||brew.recipe?.id!==r.id)window.dalgomBrewStart(r);brew.item=item;brew.at=performance.now();brew.paused=false;brew.progress=0;brew.layer=item[1];brew.finished=false;document.body.classList.add("rd-brewing");if(item[0]==="ice")brew.ice=true;setLayers(brew.layer,["milk","tea","coffee","cream","fruit"].includes(item[0])?.02:1);};
+  window.dalgomBrewStep=(r,item,j,total,duration=4000)=>{brew.duration=duration;brew.j=j;brew.total=total;if(!brew.active||brew.recipe?.id!==r.id)window.dalgomBrewStart(r);brew.item=item;brew.at=performance.now();brew.paused=false;brew.progress=0;brew.layer=item[1];brew.finished=false;document.body.classList.add("rd-brewing");if(item[0]==="ice")brew.ice=true;setLayers(brew.layer,["milk","tea","coffee","cream","fruit"].includes(item[0])?.02:1);};
   window.dalgomBrewPause=()=>{brew.paused=true;stream.visible=false};
-  window.dalgomBrewResume=()=>{brew.at=performance.now()-brew.progress*2450;brew.paused=false};
+  window.dalgomBrewResume=(duration=brew.duration)=>{brew.duration=duration;brew.at=performance.now()-brew.progress*duration;brew.paused=false};
+  window.dalgomBrewReplay=(r,items)=>{brew.ice=items.some(x=>x[0]==="ice");brew.layer=items.at(-1)?.[1]??-1;setLayers(brew.layer,1);};
   window.dalgomBrewFinish=()=>{brew.finished=true;brew.paused=true;brew.progress=1;clearTools();setLayers(brew.recipe.colors.length-1,1);cupG.position.set(0,.02,.44);cupG.scale.setScalar(1.08);};
-  window.dalgomBrewReset=()=>{brew.active=false;brew.finished=false;brew.item=null;station.visible=false;clearTools();actors.owner.armR.scale.setScalar(1);actors.owner.armL.scale.setScalar(1);originalHandTools.concat(originalLeftTools).forEach(o=>o.visible=true);document.body.classList.remove("rd-brewing")};
+  window.dalgomBrewReset=()=>{window.dalgomPOV?.(false);brew.active=false;brew.finished=false;brew.item=null;station.visible=false;clearTools();actors.owner.armR.scale.setScalar(1);actors.owner.armL.scale.setScalar(1);originalHandTools.concat(originalLeftTools).forEach(o=>o.visible=true);document.body.classList.remove("rd-brewing")};
   window.dalgomBrewFrame=()=>{const a=actors.owner;a.group.updateWorldMatrix(true,true);const t=a.group.localToWorld(new THREE.Vector3(0,1.38,.78));const yaw=BY_ID.owner.hrot;focusOn(t,3.15,new THREE.Vector3(Math.sin(yaw+.30),.42,Math.cos(yaw+.30)).normalize());};
-  function animateBrew(t,paused){if(!brew.active||!brew.item)return false;const b=actors.owner,kind=brew.item[0],u=brew.paused?brew.progress:Math.min(1,(performance.now()-brew.at)/2450);brew.progress=u;
+  function animateBrew(t,paused){if(!brew.active||!brew.item)return false;const b=actors.owner,kind=({grind:"espresso",weighCoffee:"weigh",distribute:"whisk",tamp:"weigh",flush:"water",lock:"espresso",extract:"espresso",knock:"espresso",addIngredient:"creamPrep",mix:"creamWhisk",rinse:"serve"})[brew.item[0]]||brew.item[0],u=brew.paused?brew.progress:Math.min(1,(performance.now()-brew.at)/brew.duration);brew.progress=u;
     const moving=!paused&&!brew.paused&&!brew.finished,wiggle=moving&&!reduceMotion?Math.sin(t*11):0;
     b.head.rotation.x=.19;b.head.rotation.y=0;b.body.rotation.z=0;b.armL.rotation.set(-1.18,0,.27);b.armR.rotation.set(-1.18,0,-.28);
     clearTools();originalHandTools.concat(originalLeftTools).forEach(o=>o.visible=false);
@@ -1770,6 +1814,137 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
     else if(kind==="espresso"){pos.set(-.54,.43,-.16);pourTool.visible=true;toolRoot.rotation.set(0,0,.18*wiggle);}
     aimArm(b.armR,1,pos);if(kind!=="whisk"&&kind!=="creamWhisk"&&kind!=="blend")aimArm(b.armL,-1,new THREE.Vector3(-.24,.23,.24));
     const fillProgress=["milk","tea","coffee","cream","fruit"].includes(kind)?Math.min(1,Math.max(.02,(u-.12)/.78)):1;setLayers(brew.layer,fillProgress);if(kind==="ice")iceG.visible=u>.18;return true;
+  }
+  // Dedicated training view. Reuses the existing renderer, never changes the island geometry.
+  let povOn=false,povLab=null;
+  const povHud=document.createElement("div");povHud.id="pov-hud";povHud.hidden=true;povHud.innerHTML='<div><b>POV · quầy pha chế</b><span data-pov-step></span><small data-pov-tool></small></div><button type="button">Về đảo</button>';document.getElementById("app").append(povHud);povHud.querySelector("button").onclick=()=>window.dalgomPOV(false);
+  const povStyle=document.createElement("style");povStyle.textContent='#pov-hud{position:absolute;z-index:22;top:8px;left:8px;max-width:min(520px,calc(100% - var(--work-width, 0px) - 32px));display:flex;gap:8px;align-items:flex-start;color:#392f24;background:#fffcf4ed;padding:9px 11px;border:1px solid #c9b8a2;border-radius:11px;box-shadow:0 3px 10px #0002;font:13px/1.4 system-ui}#pov-hud[hidden]{display:none!important}#pov-hud div{display:grid;gap:2px}#pov-hud span{font-weight:650}#pov-hud small{color:#705b49}#pov-hud button{flex:none;border:1px solid #b7a68e;border-radius:7px;background:#fffdf8;padding:8px;color:#493629;cursor:pointer}body.rd-pov #tags,body.rd-pov #rd-camera-help{display:none!important}@media(max-width:760px){#pov-hud{max-width:calc(100% - 16px);font-size:11px;padding:5px 8px}#pov-hud button{font-size:11px;padding:5px}body.island-working.rd-pov{--island-height:calc(var(--visible-height,100dvh)*.54)!important}}';document.head.append(povStyle);
+  window.dalgomPOV=on=>{if(on===undefined)on=!povOn;if(on&&!brew.active)return;try{if(on&&!povLab)povLab=createPOVLab();povOn=!!on;controls.enabled=!povOn;document.body.classList.toggle("rd-pov",povOn);povHud.hidden=!povOn;if(!povOn)controls.enablePan=true;}catch(e){povOn=false;controls.enabled=true;console.error("POV",e);povHud.hidden=true;document.body.classList.remove("rd-pov")}};
+  function createPOVLab(){
+    const sc=new THREE.Scene();sc.background=new THREE.Color(0xe7ded0);
+    const cam=new THREE.PerspectiveCamera(49,1,.04,40);
+    sc.add(new THREE.HemisphereLight(0xfff4df,0xada8a0,1.15));const l=new THREE.DirectionalLight(0xffffff,1.2);l.position.set(2,6,4);sc.add(l);const fl=new THREE.DirectionalLight(0xfff3dc,.55);fl.position.set(-5,3,2);sc.add(fl);
+    const M=(c,r=.52,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});const inox=M(0xc3c9ca,.29,.62),black=M(0x282b2c),white=M(0xf6f1e6),green=M(0x64834a),walnut=M(0x9c7551),red=M(0xaa3938),bean=M(0x523120),foam=M(0x88827c),teaMat=M(0x507c2b);
+    const B=(w,h,d,m,x,y,z,g=sc)=>mesh(box(w,h,d),m,x,y,z,g);
+    const C=(rt,rb,h,m,x,y,z,g=sc)=>mesh(cyl(rt,rb,h,32),m,x,y,z,g);
+    const G=(x,y,z,g=sc)=>{const o=new THREE.Group();o.position.set(x,y,z);g.add(o);return o};
+    const S=(r,m,x,y,z,g=sc)=>mesh(sph(r,16,12),m,x,y,z,g);
+    function tor(r,t,m,x,y,z,g=sc,rot=true){const o=mesh(new THREE.TorusGeometry(r,t,10,40),m,x,y,z,g);if(rot)o.rotation.x=Math.PI/2;return o}
+    const labels={};
+    function label(str,w,h,x,y,z,g=sc,up=false){const c=document.createElement("canvas");c.width=512;c.height=128;const ctx=c.getContext("2d");ctx.fillStyle="#f7efe1";ctx.fillRect(0,0,512,128);ctx.fillStyle="#332a24";ctx.font="bold 44px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(str,256,64,490);const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;const o=mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx}),x,y,z,g);if(up)o.rotation.x=-Math.PI/2;return o}
+    function display(w,h,x,y,z,g=sc){const c=document.createElement("canvas");c.width=256;c.height=96;const ctx=c.getContext("2d"),tx=new THREE.CanvasTexture(c);const o=mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx}),x,y,z,g);return {o,set(v){ctx.fillStyle="#172725";ctx.fillRect(0,0,256,96);ctx.fillStyle="#b3ffd0";ctx.font="bold 46px monospace";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(v,128,48);tx.needsUpdate=true}}}
+    function rod(a,b,r,m,g=sc){const v=new THREE.Vector3(...b).sub(new THREE.Vector3(...a));const o=C(r,r,v.length(),m,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,g);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());return o}
+    function vessel(rt,rb,h,m,g){const pts=[[0,0],[rb,0],[rb,.018],[rt,h],[rt-.018,h],[rb-.018,.027],[0,.027]].map(x=>new THREE.Vector2(...x));return mesh(new THREE.LatheGeometry(pts,48),m,0,0,0,g)}
+    const counter=M(0xcdbfa8,.72),tile=M(0xf3e9d8,.9);B(8.6,.12,2.7,counter,0,-.06,0);B(8.6,1.8,.1,tile,0,.9,-1.38);for(let i=-8;i<=8;i++)B(.012,1.8,.014,M(0xd9cbbb),i*.5,.9,-1.319);
+    // Espresso station, two groups, drip tray, buttons, gauge and wands.
+    const ex=-2.65,gr=-3.9;
+    const machine=G(ex,0,-.83);B(1.66,.12,.88,black,0,.08,0,machine);B(1.66,.10,.90,inox,0,.2,.04,machine);for(let i=-7;i<=7;i++)B(.022,.008,.70,black,i*.105,.255,.07,machine);B(1.67,.64,.73,inox,0,.87,-.03,machine);B(.10,.63,.78,white,-.81,.87,-.03,machine);B(.10,.63,.78,white,.81,.87,-.03,machine);B(1.70,.09,.81,black,0,1.21,-.02,machine);B(1.52,.22,.025,inox,0,.99,.35,machine);label("LA MARZOCCO",.56,.10,0,1.09,.369,machine);
+    const groupX=[-.43,.43];for(const x of groupX){C(.16,.16,.12,inox,x,.61,.31,machine);C(.12,.12,.065,black,x,.535,.31,machine);for(let j=0;j<4;j++)B(.065,.05,.025,black,x-.12+j*.08,.91,.376,machine);}
+    const gauge=C(.075,.075,.028,black,0,.83,.38,machine);gauge.rotation.x=Math.PI/2;const gd=C(.060,.060,.030,white,0,.83,.4,machine);gd.rotation.x=Math.PI/2;rod([0,.83,.419],[.029,.856,.419],.007,red,machine);
+    for(const side of [-1,1]){S(.055,black,side*.70,.75,.40,machine);rod([side*.70,.70,.40],[side*.78,.43,.53],.025,inox,machine);rod([side*.78,.43,.53],[side*.69,.31,.56],.025,inox,machine)}
+    const grinder=G(gr,0,-.68);B(.56,.10,.65,black,0,.05,0,grinder);C(.24,.24,.60,black,0,.39,0,grinder);const hopper=new THREE.MeshPhysicalMaterial({color:0xc8b39a,transparent:true,opacity:.32,roughness:.16,depthWrite:false});vessel(.25,.14,.37,hopper,G(0,.70,0,grinder));C(.22,.22,.04,black,0,1.08,0,grinder);for(let i=0;i<24;i++){let a=i*2.4,r=.05+(i%5)*.035;const o=S(.039,bean,Math.sin(a)*r,.77+(i%3)*.048,Math.cos(a)*r,grinder);o.scale.set(1,.65,.82)}B(.20,.15,.10,inox,0,.53,.25,grinder);B(.28,.12,.07,black,0,.70,.25,grinder);label("GRINDER",.27,.075,0,.70,.296,grinder);
+    const tampMat=B(.55,.025,.42,black,-1.85,.015,.54);label("TAMP",.30,.08,-1.85,.032,.70,sc,true);
+    const knockBox=G(-3.75,0,.61);vessel(.23,.20,.27,black,knockBox);rod([-.20,.22,0],[.20,.22,0],.035,walnut,knockBox);label("KNOCK BOX",.4,.075,-3.75,.005,.94,sc,true);
+    const scale=G(-1.85,.01,-.23);B(.54,.065,.47,black,0,.03,0,scale);B(.48,.016,.37,inox,0,.073,-.018,scale);const sd=display(.34,.09,0,.049,.242,scale);sd.set("0.0 g");const machineScale=G(ex-.43,.24,-.40);B(.39,.05,.30,black,0,.025,0,machineScale);const md=display(.28,.07,0,.035,.155,machineScale);md.set("0.0 g");
+    const port=G(-1.85,.13,.32);vessel(.135,.112,.10,inox,port);rod([0,.05,.11],[0,.05,.38],.039,black,port);const grounds=C(.112,.112,.02,bean,0,.087,0,port);grounds.visible=false;
+    const shot=G(ex-.43,.30,-.43);vessel(.095,.074,.19,white,shot);tor(.055,.012,white,.107,.095,0,shot,false);const shotFill=C(.073,.071,.12,M(0x6c3720),0,.065,0,shot);shotFill.visible=false;
+    // Matcha station on the right: scale, sieve, chawan, kettle, chasen.
+    const tx=2.45, mx=0;
+    const teaScale=G(tx,0,.15);B(.64,.06,.58,black,0,.03,0,teaScale);B(.58,.014,.49,inox,0,.07,-.025,teaScale);const td=display(.40,.1,0,.042,.295,teaScale);td.set("0.0 g");
+    const chawan=G(tx,.08,.12);vessel(.24,.14,.19,white,chawan);tor(.24,.011,white,0,.19,0,chawan);const tea=C(.187,.142,.035,teaMat,0,.042,0,chawan);tea.visible=false;
+    const kettle=G(3.32,0,-.51);vessel(.20,.17,.31,inox,kettle);C(.19,.19,.02,black,0,.32,0,kettle);S(.033,black,0,.36,0,kettle);rod([-.15,.12,0],[-.31,.21,.02],.028,inox,kettle);rod([-.31,.21,.02],[-.38,.38,.03],.022,inox,kettle);tor(.12,.021,black,.23,.17,0,kettle,false);
+    const kettleLip=new THREE.Object3D();kettleLip.position.set(-.38,.38,.03);kettle.add(kettleLip);
+    const creamJar=G(.92,0,-.52);vessel(.16,.12,.30,inox,creamJar);tor(.085,.016,inox,.19,.18,0,creamJar,false);const creamSurface=C(.145,.128,.02,foam,0,.06,0,creamJar);creamSurface.visible=false;
+    const blender=G(1.65,0,-.75);B(.40,.19,.40,black,0,.095,0,blender);const jugMat=new THREE.MeshPhysicalMaterial({color:0xe9f4ee,transparent:true,opacity:.26,roughness:.14,depthWrite:false});vessel(.20,.14,.48,jugMat,G(0,.19,0,blender));C(.19,.19,.045,black,0,.68,0,blender);tor(.11,.016,black,.21,.47,0,blender,false);B(.11,.05,.018,red,0,.10,.208,blender);const blendFill=C(.16,.13,.20,M(0xe7d28a),0,.31,0,blender);blendFill.visible=false;
+    const tins=[];for(let i=0;i<4;i++){const x=-.94+i*.40,g=G(x,0,-.96);C(.15,.15,.32,i===0?green:i===1?foam:i===2?white:bean,0,.16,0,g);C(.158,.158,.035,inox,0,.34,0,g);label(["MATCHA","MÈ ĐEN","SỮA ĐẶC","SỐT"][i],.27,.078,0,.18,.151,g);tins.push(g)}
+    const milkCarton=G(-.89,0,-.42);B(.21,.43,.20,white,0,.215,0,milkCarton);B(.16,.05,.16,green,0,.455,0,milkCarton);label("MILK",.18,.08,0,.25,.103,milkCarton);
+    const iceBin=G(-.88,0,.58);B(.48,.12,.42,inox,0,.06,0,iceBin);for(let i=0;i<9;i++)B(.105,.10,.11,M(0xdceff1,.15),-.15+(i%3)*.14,.16+Math.floor(i/6)*.07,-.13+Math.floor(i/3)%3*.13,iceBin);
+    // Assembly cup: real rim, transparent wall, solid colored liquids.
+    const cup=G(0,.02,.31);const glass=new THREE.MeshPhysicalMaterial({color:0xf7ffff,transparent:true,opacity:.09,roughness:.10,depthWrite:false,side:THREE.FrontSide});
+    vessel(.24,.19,.62,glass,cup);tor(.24,.010,new THREE.MeshBasicMaterial({color:0xf5ffff}),0,.62,0,cup);tor(.19,.008,inox,0,.02,0,cup);
+    const layers=[];for(let i=0;i<4;i++){const o=C(.214,.195,1,M(0xffffff,.56),0,0,0,cup);o.visible=false;layers.push(o)}
+    const cubes=[];for(let i=0;i<6;i++){const o=B(.105,.09,.10,new THREE.MeshStandardMaterial({color:0xdceff4,transparent:true,opacity:.73,roughness:.16,depthWrite:false}),Math.sin(i*2.4)*.11,.13+i*.065,Math.cos(i*2.4)*.10,cup);o.rotation.set(i*.17,i*.48,i*.28);o.visible=false;cubes.push(o)}
+    const garnish=G(0,.56,0,cup);for(let i=0;i<18;i++){const a=i*2.4,r=.02+(i%5)*.039;S(.009,bean,Math.cos(a)*r,0,Math.sin(a)*r,garnish)}garnish.visible=false;
+    const berry=S(.073,M(0xc9414a),.11,.58,.03,cup);berry.scale.set(1,.70,1);berry.visible=false;
+    const cloth=B(.32,.035,.24,M(0xe6d1b2),-1.28,.02,.68);
+    // Distinct hand-held tools. Model paws and sleeves as connected segments, not floating utensils.
+    const tools={};for(const k of ["sieve","spoon","chasen","frother","tamper","wdt","scoop","jug","cloth","pitcher"]){tools[k]=G(0,0,0);tools[k].visible=false}
+    const t=tools;tor(.14,.016,inox,0,0,0,t.sieve);C(.128,.128,.012,M(0xb0b8ac),0,-.008,0,t.sieve);rod([.13,0,0],[.35,0,0],.023,black,t.sieve);
+    rod([0,0,0],[.22,0,0],.022,inox,t.spoon);const sp=S(.085,inox,-.05,0,0,t.spoon);sp.scale.set(1,.24,.67);
+    C(.036,.036,.21,walnut,0,.12,0,t.chasen);for(let i=0;i<18;i++){const a=i*Math.PI/9;rod([Math.cos(a)*.025,.035,Math.sin(a)*.025],[Math.cos(a)*.077,-.18,Math.sin(a)*.077],.0055,walnut,t.chasen)}
+    C(.045,.045,.22,black,0,.15,0,t.frother);rod([0,.04,0],[0,-.18,0],.009,inox,t.frother);tor(.045,.009,inox,0,-.19,0,t.frother);
+    C(.09,.09,.035,inox,0,0,0,t.tamper);C(.039,.063,.125,walnut,0,.08,0,t.tamper);
+    C(.035,.035,.14,walnut,0,.13,0,t.wdt);for(let i=0;i<6;i++){const a=i*Math.PI/3;rod([0,.06,0],[Math.cos(a)*.045,-.15,Math.sin(a)*.045],.004,inox,t.wdt)}
+    B(.19,.09,.22,inox,0,0,0,t.scoop);rod([0,0,.08],[0,0,.29],.026,black,t.scoop);vessel(.14,.10,.26,white,t.jug);tor(.075,.014,white,.17,.15,0,t.jug,false);vessel(.15,.115,.31,inox,t.pitcher);tor(.08,.015,inox,.18,.16,0,t.pitcher,false);B(.22,.038,.18,M(0xe5d0b0),0,0,0,t.cloth);
+    const stream=C(.019,.015,1,M(0xffffff,.42),0,0,0);stream.visible=false;
+    const particles=[];for(let i=0;i<8;i++){const o=S(.014,bean,0,0,0);o.visible=false;particles.push(o)}
+    const pawMat=M(0xb58152,.92),pawLight=M(0xe1b48d,.9),sleeveMat=M(0x557a49,.9);
+    function hand(side){const arm=C(.093,.115,1,sleeveMat,0,0,0);const cuff=C(.098,.098,1,white,0,0,0);const paw=G(0,0,0);const q=S(.115,pawMat,0,0,0,paw);q.scale.set(1,.69,1.12);const thumb=S(.061,pawMat,-side*.084,.015,-.046,paw);const pad=S(.061,pawLight,0,-.065,0,paw);pad.scale.y=.25;return{arm,cuff,paw,side}}
+    const hands=[hand(-1),hand(1)];
+    const va=new THREE.Vector3(),vb=new THREE.Vector3(),vv=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),look=new THREE.Vector3(),eye=new THREE.Vector3(),target=new THREE.Vector3();
+    function line(o,a,b){vv.copy(b).sub(a);o.position.copy(a).addScaledVector(vv,.5);o.scale.y=Math.max(.001,vv.length());o.quaternion.setFromUnitVectors(up,vv.normalize())}
+    function pose(h,p,cx){const a=new THREE.Vector3(cx+h.side*.61,.67,1.63),b=new THREE.Vector3(...p),c=a.clone().lerp(b,.83);line(h.arm,a,c);line(h.cuff,c,b);h.paw.position.copy(b);h.paw.rotation.set(-.16,0,h.side*.15)}
+    function move(o,x,y,z,rx=0,ry=0,rz=0){o.visible=true;o.position.set(x,y,z);o.rotation.set(rx,ry,rz)}
+    const pour=(a,b,color)=>{va.set(...a);vb.set(...b);line(stream,va,vb);stream.material.color.set(color);stream.visible=true};
+    let lastRecipe="",lastStep=-999,lastStamp=0,iceDone=false,coffeeDone=false,teaDone=false,creamDone=false,blendDone=false,groundsDone=false,baseHeight=-1,prevFocus=0,focusX=0;
+    function render(){
+      const r=brew.recipe,it=brew.item;if(!r||!it)return false;
+      const [kind,layer,desc,secs,extra={}]=it;
+      const u=brew.finished?1:brew.paused?brew.progress:Math.min(1,(performance.now()-brew.at)/brew.duration);
+      const active=!brew.paused&&!brew.finished,osc=active?Math.sin(u*Math.PI*10):0;
+      const newRecipe=r.id!==lastRecipe||brew.at<lastStamp||brew.j===0&&lastStep!==0;
+      if(newRecipe){iceDone=coffeeDone=teaDone=creamDone=blendDone=groundsDone=false;lastRecipe=r.id;lastStep=-999;}
+      if(lastStep!==brew.j||newRecipe){lastStep=brew.j;lastStamp=brew.at;const previous=kind;
+        if(kind==="ice")iceDone=true;if(kind==="extract")coffeeDone=true;if(kind==="whisk")teaDone=true;if(kind==="creamWhisk")creamDone=true;if(kind==="blend")blendDone=true;if(kind==="grind")groundsDone=true;if(kind==="knock")groundsDone=false;
+        const h=povHud.querySelector("[data-pov-step]");h.textContent=(brew.j+1)+"/"+brew.total+" · "+r.name;povHud.querySelector("[data-pov-tool]").textContent=desc;
+      }
+      Object.values(tools).forEach(o=>o.visible=false);stream.visible=false;particles.forEach(o=>o.visible=false);
+      grounds.visible=groundsDone;shotFill.visible=coffeeDone;tea.visible=teaDone||kind==="weigh"||kind==="water";creamSurface.visible=creamDone||kind==="creamPrep"||kind==="addIngredient"&&extra.where==="ca kem lạnh";blendFill.visible=blendDone||kind==="blend";
+      move(kettle,3.32,0,-.51);move(port,-1.85,.12,.32);move(shot,ex-.43,.30,-.43);move(chawan,tx,.08,.12);move(creamJar,.92,0,-.52);move(cup,0,.02,.31);
+      const isCoffee=["grind","weighCoffee","distribute","tamp","flush","lock","extract","knock"].includes(kind),isTea=["weigh","water","whisk"].includes(kind);
+      let cx=isCoffee?(kind==="grind"?gr:kind==="tamp"||kind==="distribute"||kind==="weighCoffee"?-1.85:kind==="knock"?-3.75:ex-.43):isTea?tx:kind==="creamWhisk"||kind==="creamPrep"? .90:kind==="blend"?1.65:0;
+      let lp=[cx-.38,.32,.70],rp=[cx+.38,.36,.55];const reach=Math.sin(Math.PI*u);
+      sd.set("0.0 g");md.set("0.0 g");td.set("0.0 g");
+      const value=extra.amount?Math.round(extra.amount*Math.min(1,u*1.6)*10)/10:0;
+      if(kind==="rinse"){move(t.cloth,-.1+.38*osc,.07,.38);rp=[-.1+.38*osc,.13,.38];}
+      else if(kind==="grind"){move(port,gr,.39,.29);grounds.visible=u>.28;lp=[gr,.47,.62];rp=[gr+.20,.71,.30];for(let i=0;i<particles.length;i++){const q=particles[i];q.visible=u>.12&&u<.90;q.position.set(gr+.037*Math.sin(i*2),.51-((u*4+i*.13)%1)*.08,-.0+.29);}}
+      else if(kind==="weighCoffee"){move(port,-1.85,.095,-.23);lp=[-1.85,.17,.06];rp=[-1.58,.10,.01];sd.set(value.toFixed(1)+" g");}
+      else if(kind==="distribute"){move(port,-1.85,.03,.54);move(t.wdt,-1.85+.045*osc,.26,.54,0,0,.13*osc);lp=[-1.85,.12,.84];rp=[-1.85+.045*osc,.40,.54]}
+      else if(kind==="tamp"){move(port,-1.85,.03,.54);move(t.tamper,-1.85,.18-.05*reach,.54);lp=[-1.85,.11,.84];rp=[-1.85,.33-.05*reach,.54]}
+      else if(kind==="flush"){move(port,-1.85,.03,.54);rp=[ex-.43,.93,-.45];if(u>.16&&u<.82)pour([ex-.43,.53,-.52],[ex-.43,.26,-.40],0xcfe6ee)}
+      else if(kind==="lock"){move(port,ex-.43,.47,-.52,0,-.7*(1-u),0);rp=[ex-.43+Math.sin(-.7*(1-u))*.28,.54,-.23];lp=[ex-.62,.32,-.18]}
+      else if(kind==="extract"){move(port,ex-.43,.47,-.52);rp=[ex-.43,.89,-.44];lp=[ex-.68,.30,-.22];shotFill.scale.y=Math.max(.02,u);shotFill.position.y=.02+.06*u;md.set(value.toFixed(1)+" g");if(u>.10&&u<.96)pour([ex-.43,.47,-.52],[ex-.43,.42,-.43],0x794222)}
+      else if(kind==="knock"){move(port,-3.75,.31,.61,0,0,Math.PI*.8*reach);grounds.visible=u<.45;rp=[-3.49,.37,.61];lp=[-3.95,.19,.61]}
+      else if(kind==="weigh"){move(t.sieve,tx,.31,.12);move(t.spoon,tx+.12,.42,.12,0,0,.25*osc);lp=[tx-.20,.32,.12];rp=[tx+.33,.45,.12];td.set(value.toFixed(1)+" g");tea.scale.y=Math.max(.15,u);for(let i=0;i<particles.length;i++){const q=particles[i];q.material=teaMat;q.visible=u>.12&&u<.90;q.position.set(tx+.06*Math.sin(i),.30-((u*3+i*.12)%1)*.14,.12+.06*Math.cos(i))}}
+      else if(kind==="water"){move(kettle,tx+.37,.38,.06,0,0,.64*reach);rp=[tx+.58,.55,.06];lp=[tx-.24,.13,.12];td.set(value.toFixed(1)+" g");kettle.updateWorldMatrix(true,true);kettleLip.getWorldPosition(va);if(u>.16&&u<.91)pour(va.toArray(),[tx,.24,.12],0xd0e9eb);tea.scale.y=1+u*.65}
+      else if(kind==="whisk"){move(t.chasen,tx+.065*osc,.35,.12+.065*Math.cos(u*Math.PI*10),.12*osc,0,.14*osc);rp=[t.chasen.position.x,.52,t.chasen.position.z];lp=[tx-.21,.18,.12];tea.scale.y=1.8}
+      else if(kind==="paste"||kind==="addIngredient"){const dest=extra.where==="ca kem lạnh"?.92:extra.where==="cối xay"?1.65:0;cx=dest;move(t.spoon,dest+.04,.42+.10*reach,.02,0,0,.40*reach);rp=[dest+.26,.45,.02];lp=[dest-.20,.17,.15];if(/sữa|agave|nước|syrup/i.test(extra.ingredient||"")){t.spoon.visible=false;move(t.jug,dest+.2,.45,.03,0,0,.95*reach);if(u>.18&&u<.90)pour([dest+.06,.46,.03],[dest,.23,.12],0xf0e4ce)}sd.set(value.toFixed(1)+" "+(extra.unit||"g"));}
+      else if(kind==="creamPrep"){lp=[.70,.19,-.52];rp=[1.12,.21,-.52]}
+      else if(kind==="creamWhisk"){move(t.frother,.92+.035*osc,.41,-.52,0,0,.11*osc);rp=[.92+.035*osc,.57,-.52];lp=[.72,.19,-.52];creamSurface.scale.y=1+u*1.4;creamSurface.position.y=.06+.12*u}
+      else if(kind==="blend"){rp=[1.85,.12,-.50];lp=[1.65,.76,-.75];blendFill.scale.y=1+.08*osc;blendFill.rotation.y=u*6}
+      else if(kind==="mix"){move(t.spoon,0+.06*osc,.47,.29,0,0,.25*osc);rp=[.23,.51,.29];lp=[-.22,.23,.31]}
+      else if(kind==="ice"){move(t.scoop,.22,.66,.28,Math.PI*.7*reach,0,0);rp=[.22,.69,.54];lp=[-.23,.30,.31]}
+      else if(kind==="milk"||kind==="tea"||kind==="coffee"||kind==="cream"||kind==="fruit"){
+        const col=r.colors[Math.max(0,layer)];let source=t.jug;let from=[.16,.79,.27];
+        if(kind==="tea"){source=chawan;move(chawan,.23,.72,.28,0,0,.84*reach);from=[.07,.80,.28]}
+        else if(kind==="coffee"){source=shot;move(shot,.23,.70,.28,0,0,.94*reach);from=[.15,.76,.28]}
+        else if(kind==="cream"){source=creamJar;move(creamJar,.24,.73,.28,0,0,.94*reach);from=[.13,.83,.28]}
+        else if(kind==="fruit"){source=t.spoon;move(source,.10,.73,.28,0,0,.65*reach);from=[.02,.69,.28]}
+        else {move(source,.25,.70,.28,0,0,.94*reach)}
+        rp=[.39,.82,.28];lp=[-.23,.30,.31];if(u>.14&&u<.94)pour(from,[0,.57,.31],col);
+      }
+      else if(kind==="serve"){move(cup,0,.02,.61);lp=[-.23,.28,.61];rp=[.23,.28,.61];garnish.visible=extra.garnish==="me";berry.visible=extra.garnish==="dau";}
+      // Progressive liquid levels. Ice and toppings are visible only after their step.
+      const sum=r.weights.reduce((a,b)=>a+b,0);let y=.025;const isPour=["milk","tea","coffee","cream","fruit"].includes(kind);
+      layers.forEach((o,i)=>{o.visible=i<=layer&&i<r.colors.length;if(!o.visible)return;const h=.50*r.weights[i]/sum*(i===layer&&isPour?Math.max(.015,Math.min(1,(u-.12)/.8)):1);o.scale.set(1,h,1);o.material.color.set(r.colors[i]);o.position.y=y+h/2;y+=h});
+      cubes.forEach((o,i)=>{o.visible=(iceDone||brew.ice)&&(!isPour||layer>=0);o.position.y=.12+i*.069+(kind==="ice"&&u<.5?(.5-u)*.70:0)});
+      garnish.position.y=y+.005;garnish.visible=(kind==="serve"||brew.finished)&&extra.garnish==="me";berry.visible=(kind==="serve"||brew.finished)&&extra.garnish==="dau";berry.position.y=y+.025;
+      pose(hands[0],lp,cx);pose(hands[1],rp,cx);
+      focusX+= (cx-focusX)*.14;const mobile=W/H<1.15;cam.aspect=W/Math.max(1,H);cam.fov=mobile?58:49;cam.updateProjectionMatrix();
+      eye.set(focusX,2.18,mobile?2.30:1.95);look.set(focusX,.28,isCoffee?-.24:.08);cam.position.copy(eye);cam.lookAt(look);
+      renderer.render(sc,cam);return true;
+    }
+    return {render};
   }
   function animateServiceStaff(t,paused){
     const b=actors.owner;
@@ -3745,7 +3920,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     if (!down) return;
     const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
     down = null;
-    if (moved > 6 || e.button!==0 || !e.isPrimary) return;
+    if (povOn || moved > 6 || e.button!==0 || !e.isPrimary) return;
     const id = pick(e);
     if (id && !document.body.classList.contains("ui-off") && !document.body.classList.contains("builder-on")) {select(id,id!=="insight");if(id==="insight")callBear(id);}
   });
@@ -3988,7 +4163,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     const bearFocus=false; // Natural depth, no artificial second render or forced occlusion.
     const concealed=bearFocus?blockersFor(selected,time).filter(o=>o.visible):[];
     for(const o of concealed)o.visible=false;
-    try{renderer.render(scene,camera)}finally{for(const o of concealed)o.visible=true}
+    try{if(!povOn||!povLab?.render())renderer.render(scene,camera)}finally{for(const o of concealed)o.visible=true}
     if(bearFocus){
       const root=actors[selected].group,changed=[],originalMask=camera.layers.mask,bg=scene.background,clear=renderer.autoClear,shadow=renderer.shadowMap.autoUpdate;
       root.traverse(o=>{if(o.isMesh||o.isSprite){changed.push([o,o.layers.mask]);o.layers.enable(1)}});
@@ -3996,7 +4171,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
       try{camera.layers.set(1);scene.background=null;renderer.autoClear=false;renderer.shadowMap.autoUpdate=false;renderer.clearDepth();renderer.render(scene,camera)}
       finally{camera.layers.mask=originalMask;scene.background=bg;renderer.autoClear=clear;renderer.shadowMap.autoUpdate=shadow;for(const [o,mask] of changed)o.layers.mask=mask}
     }
-    if (!document.body.classList.contains("ui-off")) placeTags(W, H);
+    if (!povOn&&!document.body.classList.contains("ui-off")) placeTags(W, H);
     requestAnimationFrame(tick);
   }
 
