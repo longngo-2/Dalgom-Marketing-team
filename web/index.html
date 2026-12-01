@@ -743,7 +743,7 @@ window.mountDalgomBarista=function(host){
  }
  function refreshCards(){
   collection.replaceChildren();
-  recipes.forEach((r,i)=>{const b=document.createElement("button");b.type="button";b.className="lab-card";b.innerHTML=cup(r)+"<strong>"+safe(r.name)+"</strong>";b.onclick=()=>choose(i,true);collection.append(b)});
+  recipes.forEach((r,i)=>{const b=document.createElement("button");b.type="button";b.className="lab-card";b.innerHTML=cup(r)+"<strong>"+safe(r.name)+"</strong><small>"+trainingTimeline(r).length+" bước · POV</small>";b.onclick=()=>choose(i,true);collection.append(b)});
   const box=root.querySelector("[data-archive]");box.replaceChildren();root.querySelector(".lab-archive summary").textContent="Món đã bỏ / khôi phục ("+archived.length+")";
   if(!archived.length)box.textContent="Chưa bỏ món nào.";
   for(const id of archived){const r=defaults.find(x=>x.id===id);const line=document.createElement("div");line.className="lab-controls";const t=document.createElement("span");t.textContent=changes[id]?.name||r.name;const b=document.createElement("button");b.type="button";b.textContent="Khôi phục";b.onclick=()=>{if(!saveStore(changes,archived.filter(x=>x!==id))){status.textContent="Không lưu được.";return}refreshCards();choose(recipes.findIndex(x=>x.id===id));status.textContent="Đã khôi phục món."};line.append(t,b);box.append(line)}
@@ -1751,7 +1751,7 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
   const serviceCameos=[{name:"Gấu Quét Dọn",acc:"sweep",x:-3.0,y:-.30,z:8.8,rot:.28},{name:"Gấu Lau Kính",acc:"wipe",x:-6.0,y:-.30,z:7.45,rot:Math.PI}].map(a=>{
     const act=makeBear({...a,cameo:true});act.group.position.set(a.x,a.y,a.z);act.group.scale.setScalar(.72);act.group.rotation.y=a.rot;act.group.name=a.name;FLOOR_GROUP[1].add(act.group);return {a,act};
   });
-  const brew={recipe:null,item:null,at:0,paused:false,layer:-1,ice:false,active:false,progress:0,finished:false,duration:4000,j:0,total:0};
+  const brew={recipe:null,item:null,at:0,paused:false,layer:-1,ice:false,active:false,progress:0,finished:false,duration:4000,j:0,total:0,generation:0,prior:[]};
   const station=new THREE.Group();actors.owner.group.add(station);station.position.set(0,1.34,.94);station.visible=false;
   const cer=mat(0xe9dfcb),steel=mat(0xc3cac8,{metalness:.28,roughness:.24}),greenTea=mat(0x66823b),powder=mat(0x708b3e),wood=mat(0xb99060);
   mesh(box(1.92,.08,1.15),mat(0xb69a78),0,-.055,0,station);
@@ -1793,11 +1793,11 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
   function setLayers(layer,progress=1){const r=brew.recipe;if(!r)return;const sum=r.weights.reduce((a,b)=>a+b,0);let y=.023;fill.forEach((o,i)=>{if(i>layer||i>=r.colors.length){o.visible=false;return}const h=.51*r.weights[i]/sum*(i===layer?Math.max(.02,progress):1);o.visible=true;o.material.color.set(r.colors[i]);o.material.emissive.set(r.colors[i]);o.scale.set(.91+Math.min(.10,y*.18),h,.91+Math.min(.10,y*.18));o.position.y=y+h/2;y+=h;});iceG.visible=brew.ice;specks.position.y=y+.007;specks.visible=layer===r.colors.length-1&&progress>.95&&r.id.startsWith("sesame")&&r.id!=="sesame-matcha";}
   function drawStream(from,to,color){station.updateWorldMatrix(true,true);from.getWorldPosition(vA);station.worldToLocal(vA);vB.copy(to);vD.copy(vB).sub(vA);stream.position.copy(vA).addScaledVector(vD,.5);stream.scale.y=Math.max(.01,vD.length());stream.quaternion.setFromUnitVectors(up,vD.normalize());stream.material.color.set(color);stream.material.emissive.set(color);stream.visible=true;}
   function clearTools(){[spoon,whiskTool,pourTool,iceTool,sieve].forEach(o=>{o.visible=false;o.rotation.set(0,0,0)});stream.visible=false}
-  window.dalgomBrewStart=r=>{brew.recipe=r;brew.item=null;brew.layer=-1;brew.ice=false;brew.active=true;brew.finished=false;brew.paused=false;brew.progress=0;station.visible=true;cupG.position.set(0,.02,.25);cupG.scale.setScalar(1);bowlTea.visible=false;setLayers(-1);document.body.classList.add("rd-brewing");};
+  window.dalgomBrewStart=r=>{brew.generation++;brew.prior=[];brew.recipe=r;brew.item=null;brew.layer=-1;brew.ice=false;brew.active=true;brew.finished=false;brew.paused=false;brew.progress=0;station.visible=true;cupG.position.set(0,.02,.25);cupG.scale.setScalar(1);bowlTea.visible=false;setLayers(-1);document.body.classList.add("rd-brewing");};
   window.dalgomBrewStep=(r,item,j,total,duration=4000)=>{brew.duration=duration;brew.j=j;brew.total=total;if(!brew.active||brew.recipe?.id!==r.id)window.dalgomBrewStart(r);brew.item=item;brew.at=performance.now();brew.paused=false;brew.progress=0;brew.layer=item[1];brew.finished=false;document.body.classList.add("rd-brewing");if(item[0]==="ice")brew.ice=true;setLayers(brew.layer,["milk","tea","coffee","cream","fruit"].includes(item[0])?.02:1);};
   window.dalgomBrewPause=()=>{brew.paused=true;stream.visible=false};
   window.dalgomBrewResume=(duration=brew.duration)=>{brew.duration=duration;brew.at=performance.now()-brew.progress*duration;brew.paused=false};
-  window.dalgomBrewReplay=(r,items)=>{brew.ice=items.some(x=>x[0]==="ice");brew.layer=items.at(-1)?.[1]??-1;setLayers(brew.layer,1);};
+  window.dalgomBrewReplay=(r,items)=>{brew.prior=items;brew.ice=items.some(x=>x[0]==="ice");brew.layer=items.at(-1)?.[1]??-1;setLayers(brew.layer,1);};
   window.dalgomBrewFinish=()=>{brew.finished=true;brew.paused=true;brew.progress=1;clearTools();setLayers(brew.recipe.colors.length-1,1);cupG.position.set(0,.02,.44);cupG.scale.setScalar(1.08);};
   window.dalgomBrewReset=()=>{window.dalgomPOV?.(false);brew.active=false;brew.finished=false;brew.item=null;station.visible=false;clearTools();actors.owner.armR.scale.setScalar(1);actors.owner.armL.scale.setScalar(1);originalHandTools.concat(originalLeftTools).forEach(o=>o.visible=true);document.body.classList.remove("rd-brewing")};
   window.dalgomBrewFrame=()=>{const a=actors.owner;a.group.updateWorldMatrix(true,true);const t=a.group.localToWorld(new THREE.Vector3(0,1.38,.78));const yaw=BY_ID.owner.hrot;focusOn(t,3.15,new THREE.Vector3(Math.sin(yaw+.30),.42,Math.cos(yaw+.30)).normalize());};
@@ -1832,7 +1832,7 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
     function tor(r,t,m,x,y,z,g=sc,rot=true){const o=mesh(new THREE.TorusGeometry(r,t,10,40),m,x,y,z,g);if(rot)o.rotation.x=Math.PI/2;return o}
     const labels={};
     function label(str,w,h,x,y,z,g=sc,up=false){const c=document.createElement("canvas");c.width=512;c.height=128;const ctx=c.getContext("2d");ctx.fillStyle="#f7efe1";ctx.fillRect(0,0,512,128);ctx.fillStyle="#332a24";ctx.font="bold 44px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(str,256,64,490);const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;const o=mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx}),x,y,z,g);if(up)o.rotation.x=-Math.PI/2;return o}
-    function display(w,h,x,y,z,g=sc){const c=document.createElement("canvas");c.width=256;c.height=96;const ctx=c.getContext("2d"),tx=new THREE.CanvasTexture(c);const o=mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx}),x,y,z,g);return {o,set(v){ctx.fillStyle="#172725";ctx.fillRect(0,0,256,96);ctx.fillStyle="#b3ffd0";ctx.font="bold 46px monospace";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(v,128,48);tx.needsUpdate=true}}}
+    function display(w,h,x,y,z,g=sc){const c=document.createElement("canvas");c.width=256;c.height=96;const ctx=c.getContext("2d"),tx=new THREE.CanvasTexture(c);const o=mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx}),x,y,z,g);let prev="";return {o,set(v){if(prev===v)return;prev=v;ctx.fillStyle="#172725";ctx.fillRect(0,0,256,96);ctx.fillStyle="#b3ffd0";ctx.font="bold 46px monospace";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(v,128,48);tx.needsUpdate=true}}}
     function rod(a,b,r,m,g=sc){const v=new THREE.Vector3(...b).sub(new THREE.Vector3(...a));const o=C(r,r,v.length(),m,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,g);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());return o}
     function vessel(rt,rb,h,m,g){const pts=[[0,0],[rb,0],[rb,.018],[rt,h],[rt-.018,h],[rb-.018,.027],[0,.027]].map(x=>new THREE.Vector2(...x));return mesh(new THREE.LatheGeometry(pts,48),m,0,0,0,g)}
     const counter=M(0xcdbfa8,.72),tile=M(0xf3e9d8,.9);B(8.6,.12,2.7,counter,0,-.06,0);B(8.6,1.8,.1,tile,0,.9,-1.38);for(let i=-8;i<=8;i++)B(.012,1.8,.014,M(0xd9cbbb),i*.5,.9,-1.319);
@@ -1856,7 +1856,10 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
     const kettleLip=new THREE.Object3D();kettleLip.position.set(-.38,.38,.03);kettle.add(kettleLip);
     const creamJar=G(.92,0,-.52);vessel(.16,.12,.30,inox,creamJar);tor(.085,.016,inox,.19,.18,0,creamJar,false);const creamSurface=C(.145,.128,.02,foam,0,.06,0,creamJar);creamSurface.visible=false;
     const blender=G(1.65,0,-.75);B(.40,.19,.40,black,0,.095,0,blender);const jugMat=new THREE.MeshPhysicalMaterial({color:0xe9f4ee,transparent:true,opacity:.26,roughness:.14,depthWrite:false});vessel(.20,.14,.48,jugMat,G(0,.19,0,blender));C(.19,.19,.045,black,0,.68,0,blender);tor(.11,.016,black,.21,.47,0,blender,false);B(.11,.05,.018,red,0,.10,.208,blender);const blendFill=C(.16,.13,.20,M(0xe7d28a),0,.31,0,blender);blendFill.visible=false;
+    const blendJug=G(1.65,.19,-.75);vessel(.20,.14,.48,jugMat,blendJug);tor(.11,.016,black,.21,.28,0,blendJug,false);const jugFill=C(.16,.13,.25,M(0xe7d28a),0,.15,0,blendJug);jugFill.visible=false;blendJug.visible=false;
     const tins=[];for(let i=0;i<4;i++){const x=-.94+i*.40,g=G(x,0,-.96);C(.15,.15,.32,i===0?green:i===1?foam:i===2?white:bean,0,.16,0,g);C(.158,.158,.035,inox,0,.34,0,g);label(["MATCHA","MÈ ĐEN","SỮA ĐẶC","SỐT"][i],.27,.078,0,.18,.151,g);tins.push(g)}
+    const milkBase=G(-.32,.02,-.32);vessel(.15,.12,.31,white,milkBase);tor(.09,.015,white,.18,.17,0,milkBase,false);const baseSurface=C(.132,.118,.022,M(0xeaddc0),0,.065,0,milkBase);baseSurface.visible=false;
+    const assemblyScale=G(0,0,-.32);B(.46,.05,.40,black,0,.025,0,assemblyScale);B(.40,.012,.32,inox,0,.056,-.02,assemblyScale);const ad=display(.29,.07,0,.038,.205,assemblyScale);ad.set("0.0 g");
     const milkCarton=G(-.89,0,-.42);B(.21,.43,.20,white,0,.215,0,milkCarton);B(.16,.05,.16,green,0,.455,0,milkCarton);label("MILK",.18,.08,0,.25,.103,milkCarton);
     const iceBin=G(-.88,0,.58);B(.48,.12,.42,inox,0,.06,0,iceBin);for(let i=0;i<9;i++)B(.105,.10,.11,M(0xdceff1,.15),-.15+(i%3)*.14,.16+Math.floor(i/6)*.07,-.13+Math.floor(i/3)%3*.13,iceBin);
     // Assembly cup: real rim, transparent wall, solid colored liquids.
@@ -1886,28 +1889,28 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
     function pose(h,p,cx){const a=new THREE.Vector3(cx+h.side*.61,.67,1.63),b=new THREE.Vector3(...p),c=a.clone().lerp(b,.83);line(h.arm,a,c);line(h.cuff,c,b);h.paw.position.copy(b);h.paw.rotation.set(-.16,0,h.side*.15)}
     function move(o,x,y,z,rx=0,ry=0,rz=0){o.visible=true;o.position.set(x,y,z);o.rotation.set(rx,ry,rz)}
     const pour=(a,b,color)=>{va.set(...a);vb.set(...b);line(stream,va,vb);stream.material.color.set(color);stream.visible=true};
-    let lastRecipe="",lastStep=-999,lastStamp=0,iceDone=false,coffeeDone=false,teaDone=false,creamDone=false,blendDone=false,groundsDone=false,baseHeight=-1,prevFocus=0,focusX=0;
+    let lastRecipe="",lastStep=-999,lastStamp=0,lastGeneration=-1,iceDone=false,coffeeDone=false,teaDone=false,creamDone=false,blendDone=false,groundsDone=false,baseHeight=-1,prevFocus=0,focusX=0;
     function render(){
       const r=brew.recipe,it=brew.item;if(!r||!it)return false;
       const [kind,layer,desc,secs,extra={}]=it;
       const u=brew.finished?1:brew.paused?brew.progress:Math.min(1,(performance.now()-brew.at)/brew.duration);
       const active=!brew.paused&&!brew.finished,osc=active?Math.sin(u*Math.PI*10):0;
-      const newRecipe=r.id!==lastRecipe||brew.at<lastStamp||brew.j===0&&lastStep!==0;
-      if(newRecipe){iceDone=coffeeDone=teaDone=creamDone=blendDone=groundsDone=false;lastRecipe=r.id;lastStep=-999;}
+      const newRecipe=r.id!==lastRecipe||brew.generation!==lastGeneration;
+      if(newRecipe){const had=k=>brew.prior.some(x=>x[0]===k);iceDone=had("ice");coffeeDone=had("extract");teaDone=had("whisk");creamDone=had("creamWhisk");blendDone=had("blend");groundsDone=had("grind")&&!had("knock");lastGeneration=brew.generation;lastRecipe=r.id;lastStep=-999;shotFill.scale.y=1;shotFill.position.y=.065;tea.scale.y=1;creamSurface.scale.y=1;creamSurface.position.y=.06;}
       if(lastStep!==brew.j||newRecipe){lastStep=brew.j;lastStamp=brew.at;const previous=kind;
         if(kind==="ice")iceDone=true;if(kind==="extract")coffeeDone=true;if(kind==="whisk")teaDone=true;if(kind==="creamWhisk")creamDone=true;if(kind==="blend")blendDone=true;if(kind==="grind")groundsDone=true;if(kind==="knock")groundsDone=false;
         const h=povHud.querySelector("[data-pov-step]");h.textContent=(brew.j+1)+"/"+brew.total+" · "+r.name;povHud.querySelector("[data-pov-tool]").textContent=desc;
       }
       Object.values(tools).forEach(o=>o.visible=false);stream.visible=false;particles.forEach(o=>o.visible=false);
-      grounds.visible=groundsDone;shotFill.visible=coffeeDone;tea.visible=teaDone||kind==="weigh"||kind==="water";creamSurface.visible=creamDone||kind==="creamPrep"||kind==="addIngredient"&&extra.where==="ca kem lạnh";blendFill.visible=blendDone||kind==="blend";
-      move(kettle,3.32,0,-.51);move(port,-1.85,.12,.32);move(shot,ex-.43,.30,-.43);move(chawan,tx,.08,.12);move(creamJar,.92,0,-.52);move(cup,0,.02,.31);
+      grounds.visible=groundsDone;shotFill.visible=coffeeDone&&!(kind==="extract"&&u<.10);tea.visible=teaDone||kind==="weigh"||kind==="water";creamSurface.visible=creamDone||kind==="creamPrep"||kind==="addIngredient"&&extra.where==="ca kem lạnh";blendFill.visible=blendDone||kind==="blend";
+      move(kettle,3.32,0,-.51);move(port,-1.85,.12,.32);move(shot,ex-.43,.30,-.43);move(chawan,tx,.08,.12);move(creamJar,.92,0,-.52);move(cup,0,.02,.31);move(milkBase,-.32,.02,-.32);move(milkCarton,-.89,0,-.42);blendJug.visible=false;blender.visible=true;baseSurface.visible=layer>=0||kind==="mix"||kind==="addIngredient"&&extra.where==="ca nền sữa";
       const isCoffee=["grind","weighCoffee","distribute","tamp","flush","lock","extract","knock"].includes(kind),isTea=["weigh","water","whisk"].includes(kind);
       let cx=isCoffee?(kind==="grind"?gr:kind==="tamp"||kind==="distribute"||kind==="weighCoffee"?-1.85:kind==="knock"?-3.75:ex-.43):isTea?tx:kind==="creamWhisk"||kind==="creamPrep"? .90:kind==="blend"?1.65:0;
       let lp=[cx-.38,.32,.70],rp=[cx+.38,.36,.55];const reach=Math.sin(Math.PI*u);
-      sd.set("0.0 g");md.set("0.0 g");td.set("0.0 g");
+      sd.set("0.0 g");md.set("0.0 g");td.set("0.0 g");ad.set("0.0 g");
       const value=extra.amount?Math.round(extra.amount*Math.min(1,u*1.6)*10)/10:0;
       if(kind==="rinse"){move(t.cloth,-.1+.38*osc,.07,.38);rp=[-.1+.38*osc,.13,.38];}
-      else if(kind==="grind"){move(port,gr,.39,.29);grounds.visible=u>.28;lp=[gr,.47,.62];rp=[gr+.20,.71,.30];for(let i=0;i<particles.length;i++){const q=particles[i];q.visible=u>.12&&u<.90;q.position.set(gr+.037*Math.sin(i*2),.51-((u*4+i*.13)%1)*.08,-.0+.29);}}
+      else if(kind==="grind"){move(port,gr,.39,.29);grounds.visible=u>.28;lp=[gr,.47,.62];rp=[gr+.20,.71,.30];for(let i=0;i<particles.length;i++){const q=particles[i];q.material=bean;q.visible=u>.12&&u<.90;q.position.set(gr+.037*Math.sin(i*2),.51-((u*4+i*.13)%1)*.08,-.0+.29);}}
       else if(kind==="weighCoffee"){move(port,-1.85,.095,-.23);lp=[-1.85,.17,.06];rp=[-1.58,.10,.01];sd.set(value.toFixed(1)+" g");}
       else if(kind==="distribute"){move(port,-1.85,.03,.54);move(t.wdt,-1.85+.045*osc,.26,.54,0,0,.13*osc);lp=[-1.85,.12,.84];rp=[-1.85+.045*osc,.40,.54]}
       else if(kind==="tamp"){move(port,-1.85,.03,.54);move(t.tamper,-1.85,.18-.05*reach,.54);lp=[-1.85,.11,.84];rp=[-1.85,.33-.05*reach,.54]}
@@ -1918,19 +1921,26 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
       else if(kind==="weigh"){move(t.sieve,tx,.31,.12);move(t.spoon,tx+.12,.42,.12,0,0,.25*osc);lp=[tx-.20,.32,.12];rp=[tx+.33,.45,.12];td.set(value.toFixed(1)+" g");tea.scale.y=Math.max(.15,u);for(let i=0;i<particles.length;i++){const q=particles[i];q.material=teaMat;q.visible=u>.12&&u<.90;q.position.set(tx+.06*Math.sin(i),.30-((u*3+i*.12)%1)*.14,.12+.06*Math.cos(i))}}
       else if(kind==="water"){move(kettle,tx+.37,.38,.06,0,0,.64*reach);rp=[tx+.58,.55,.06];lp=[tx-.24,.13,.12];td.set(value.toFixed(1)+" g");kettle.updateWorldMatrix(true,true);kettleLip.getWorldPosition(va);if(u>.16&&u<.91)pour(va.toArray(),[tx,.24,.12],0xd0e9eb);tea.scale.y=1+u*.65}
       else if(kind==="whisk"){move(t.chasen,tx+.065*osc,.35,.12+.065*Math.cos(u*Math.PI*10),.12*osc,0,.14*osc);rp=[t.chasen.position.x,.52,t.chasen.position.z];lp=[tx-.21,.18,.12];tea.scale.y=1.8}
-      else if(kind==="paste"||kind==="addIngredient"){const dest=extra.where==="ca kem lạnh"?.92:extra.where==="cối xay"?1.65:0;cx=dest;move(t.spoon,dest+.04,.42+.10*reach,.02,0,0,.40*reach);rp=[dest+.26,.45,.02];lp=[dest-.20,.17,.15];if(/sữa|agave|nước|syrup/i.test(extra.ingredient||"")){t.spoon.visible=false;move(t.jug,dest+.2,.45,.03,0,0,.95*reach);if(u>.18&&u<.90)pour([dest+.06,.46,.03],[dest,.23,.12],0xf0e4ce)}sd.set(value.toFixed(1)+" "+(extra.unit||"g"));}
+      else if(kind==="paste"||kind==="addIngredient"){
+        const dest=extra.where==="ca kem lạnh"?.92:extra.where==="cối xay"?1.65:-.32,z=extra.where==="ca kem lạnh"?-.52:extra.where==="cối xay"?-.75:-.32,top=extra.where==="cối xay"?.60:.29;
+        cx=dest;const liquid=/sữa|agave|nước|syrup/i.test(extra.ingredient||"");
+        if(liquid){const source=/sữa tươi/i.test(extra.ingredient||"")?milkCarton:t.jug;move(source,dest+.23,top+.30,z,0,0,.98*reach);rp=[dest+.37,top+.36,z];if(u>.16&&u<.92)pour([dest+.06,top+.19,z],[dest,top,z],/sữa đặc/i.test(extra.ingredient||"")?0xf5dba7:0xece6d8)}
+        else{move(t.spoon,dest+.04,top+.17+.07*reach,z,0,0,.6*reach);rp=[dest+.26,top+.22,z];for(let i=0;i<particles.length;i++){const q=particles[i];q.material=/mè|paste/i.test(extra.ingredient||"")?foam:/muối|đường/i.test(extra.ingredient||"")?white:bean;q.visible=u>.20&&u<.76;q.position.set(dest+.06*Math.sin(i),top+.18-((u*3+i*.13)%1)*.16,z+.04*Math.cos(i))}}
+        lp=[dest-.17,top-.04,z+.12];ad.set(value.toFixed(1)+" "+(extra.unit||"g"));
+      }
       else if(kind==="creamPrep"){lp=[.70,.19,-.52];rp=[1.12,.21,-.52]}
       else if(kind==="creamWhisk"){move(t.frother,.92+.035*osc,.41,-.52,0,0,.11*osc);rp=[.92+.035*osc,.57,-.52];lp=[.72,.19,-.52];creamSurface.scale.y=1+u*1.4;creamSurface.position.y=.06+.12*u}
       else if(kind==="blend"){rp=[1.85,.12,-.50];lp=[1.65,.76,-.75];blendFill.scale.y=1+.08*osc;blendFill.rotation.y=u*6}
-      else if(kind==="mix"){move(t.spoon,0+.06*osc,.47,.29,0,0,.25*osc);rp=[.23,.51,.29];lp=[-.22,.23,.31]}
-      else if(kind==="ice"){move(t.scoop,.22,.66,.28,Math.PI*.7*reach,0,0);rp=[.22,.69,.54];lp=[-.23,.30,.31]}
+      else if(kind==="mix"){cx=-.32;move(t.spoon,-.32+.06*osc,.43,-.32,0,0,.25*osc);rp=[-.09,.47,-.32];lp=[-.51,.19,-.32]}
+      else if(kind==="ice"){const x=-.88+(1.10*Math.min(1,u*2.8));move(t.scoop,x,.44+.27*Math.sin(Math.PI*Math.min(1,u*1.3)),.42,Math.PI*.7*reach,0,0);rp=[x,.52+.23*Math.sin(Math.PI*Math.min(1,u*1.3)),.66];lp=[-.23,.30,.31]}
       else if(kind==="milk"||kind==="tea"||kind==="coffee"||kind==="cream"||kind==="fruit"){
         const col=r.colors[Math.max(0,layer)];let source=t.jug;let from=[.16,.79,.27];
         if(kind==="tea"){source=chawan;move(chawan,.23,.72,.28,0,0,.84*reach);from=[.07,.80,.28]}
         else if(kind==="coffee"){source=shot;move(shot,.23,.70,.28,0,0,.94*reach);from=[.15,.76,.28]}
         else if(kind==="cream"){source=creamJar;move(creamJar,.24,.73,.28,0,0,.94*reach);from=[.13,.83,.28]}
         else if(kind==="fruit"){source=t.spoon;move(source,.10,.73,.28,0,0,.65*reach);from=[.02,.69,.28]}
-        else {move(source,.25,.70,.28,0,0,.94*reach)}
+        else if(r.id==="banana"){source=blendJug;blendJug.visible=true;move(blendJug,.26,.69,.28,0,0,.94*reach);jugFill.visible=true;from=[.10,.79,.28]}
+        else {source=milkBase;move(milkBase,.25,.70,.28,0,0,.94*reach);from=[.13,.79,.28]}
         rp=[.39,.82,.28];lp=[-.23,.30,.31];if(u>.14&&u<.94)pour(from,[0,.57,.31],col);
       }
       else if(kind==="serve"){move(cup,0,.02,.61);lp=[-.23,.28,.61];rp=[.23,.28,.61];garnish.visible=extra.garnish==="me";berry.visible=extra.garnish==="dau";}
