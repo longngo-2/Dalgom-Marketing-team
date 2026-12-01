@@ -3369,6 +3369,20 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
 
   let selected = null;
   const busyRoles=new Set();
+  const focusRay=new THREE.Raycaster();let occlusionId=null,occlusionTime=-Infinity,occlusionMeshes=[];
+  function blockersFor(id,time){
+    if(occlusionId===id&&time-occlusionTime<.16)return occlusionMeshes;
+    occlusionId=id;occlusionTime=time;occlusionMeshes=[];
+    const actor=actors[id];if(!actor)return occlusionMeshes;
+    scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
+    const root=actor.group,inside=o=>{for(let p=o;p;p=p.parent)if(p===root)return true;return false};
+    const candidates=[];scene.traverseVisible(o=>{if(!o.isMesh||inside(o)||o.userData.agent)return;const mats=Array.isArray(o.material)?o.material:[o.material];if(mats.some(m=>m&&m.visible!==false&&(!m.transparent||m.opacity>.12)))candidates.push(o)});
+    const eye=actor.head.getWorldPosition(new THREE.Vector3()),right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion),up=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion),origin=camera.getWorldPosition(new THREE.Vector3()),scale=actor.group.getWorldScale(new THREE.Vector3()).y;
+    const targets=[eye,eye.clone().addScaledVector(right,.45*scale),eye.clone().addScaledVector(right,-.45*scale),eye.clone().addScaledVector(up,.45*scale),eye.clone().addScaledVector(up,-.85*scale)];
+    const hits=new Set();for(const t of targets){const dir=t.clone().sub(origin),dist=dir.length();if(dist<=.15)continue;focusRay.set(origin,dir.normalize());focusRay.near=.05;focusRay.far=dist-.10;for(const hit of focusRay.intersectObjects(candidates,false).slice(0,8))hits.add(hit.object)}
+    occlusionMeshes=[...hits];return occlusionMeshes;
+  }
+
   const roleGroups=[["insight","truong"],["viet","hoa"],["ads","so","truc"],["kiem"]];
   const framePane=document.createElement("aside");framePane.id="islandWorkPane";framePane.hidden=true;
   const frameHead=document.createElement("header"),frameTitle=document.createElement("strong"),frameClose=document.createElement("button");frameClose.type="button";frameClose.textContent="× Đóng";frameHead.append(frameTitle,frameClose);framePane.append(frameHead);document.getElementById("app").append(framePane);
@@ -3386,7 +3400,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     if(selected&&tagEls[selected])tagEls[selected].classList.remove("is-selected");
     framePane.hidden=true;
     if(workingId&&workingId!==id)releaseBear(workingId);
-    selected=id;
+    selected=id;occlusionId=null;
     if(!id){if(workingId)releaseBear(workingId);controls.enablePan=true;renderIntro();const h=viewHome(view);focusOn(h.target,h.dist);return}
     if(AI[id])callBear(id);tagEls[id]?.classList.add("is-selected");
     const a=BY_ID[id],team=TEAMS[a.team];card.classList.remove("is-intro","chat","wide");card.classList.add("live-role");card.style.setProperty("--c",team.css);
@@ -3686,8 +3700,11 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     if(window.dalgomBuilder)window.dalgomBuilder.updateOutline();
     // Render the selected bear with its own depth pass. No permanent geometry/material or layout changes.
     // Other scenery remains visible around the bear but cannot cover its face or body.
-    renderer.render(scene, camera);
-    if(selected&&actors[selected]&&!inBuilder&&!document.body.classList.contains("ui-off")){
+    const bearFocus=selected&&actors[selected]&&!inBuilder&&!document.body.classList.contains("ui-off");
+    const concealed=bearFocus?blockersFor(selected,time).filter(o=>o.visible):[];
+    for(const o of concealed)o.visible=false;
+    try{renderer.render(scene,camera)}finally{for(const o of concealed)o.visible=true}
+    if(bearFocus){
       const root=actors[selected].group,changed=[],originalMask=camera.layers.mask,bg=scene.background,clear=renderer.autoClear,shadow=renderer.shadowMap.autoUpdate;
       root.traverse(o=>{if(o.isMesh||o.isSprite){changed.push([o,o.layers.mask]);o.layers.enable(1)}});
       scene.traverse(o=>{if(o.isLight){changed.push([o,o.layers.mask]);o.layers.enable(1)}});
