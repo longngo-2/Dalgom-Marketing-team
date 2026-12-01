@@ -695,7 +695,7 @@ h1 span { color: var(--honey); }
   scene.fog = null;
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 300);
-  const VIEW_DIR = new THREE.Vector3(16, 39, 28).normalize();
+  const VIEW_DIR = new THREE.Vector3(17, 24, 33).normalize();
   let homeDist = 34;
 
   const controls = new THREE.OrbitControls(camera, canvas);
@@ -1967,19 +1967,109 @@ h1 span { color: var(--honey); }
     const exteriorMat=(c,opts)=>new THREE.MeshLambertMaterial({color:c,toneMapped:false,side:opts&&opts.side||THREE.FrontSide});
     const base=new THREE.Group();base.position.set(0,0,1.2);scene.add(base);arch(base,"island","Nền đảo","landscape");
     function disk(rt,rb,h,y,c){const o=mesh(new THREE.LatheGeometry([new THREE.Vector2(0,-h/2),new THREE.Vector2(rb*.975,-h/2),new THREE.Vector2(rb,-h*.32),new THREE.Vector2(rt,h*.32),new THREE.Vector2(rt*.975,h/2),new THREE.Vector2(0,h/2)],96),exteriorMat(c,{roughness:0.86}),0,y,0,base);o.scale.z=0.82;return o;}
-    disk(25.0,22.6,1.1,-5.0,0xb7835d);disk(26.0,25.0,1.2,-3.85,0xd6a47a);disk(26.5,26.0,1.05,-2.72,0xecc49a);disk(26.6,26.5,0.95,-1.68,0xf6d5aa);const grass=disk(26.1,26.6,0.68,-0.82,0x89b95f);grass.material=exteriorMat(0x8fc45d);const turf=mesh(cyl(25.45,25.45,.035,96),new THREE.MeshBasicMaterial({color:0x9fd36c,toneMapped:false}),0,-.472,0,base);turf.scale.z=.82;turf.castShadow=false;
+    // Continuous rings share a silhouette; triangular faces expose layers of weathered stone.
+    const levels = [[-1.15,26.5],[-2.5,26.3],[-5.5,25],[-9.8,22.5],[-14.3,18.3],[-19.8,13.4],[-25,8.3],[-29.6,4.6],[-33.3,1.8]];
+    const stone = [0xae8a72,0xa47d69,0x9b7468,0x896765,0x856761,0x755c61,0x735c62,0x695760,0x65545c];
+    const count = 57;
+    const rings = levels.map(([y,r], layer) => Array.from({length:count}, (_,i) => {
+      const angle = i * 2*Math.PI/count;
+      const ridge = .052*Math.sin(7*angle+.3)+.032*Math.sin(13*angle+1.1)+.026*Math.cos(19*angle);
+      const taper = layer/(levels.length-1);
+      const radius = r*(1+(layer===0?0:ridge)+.015*taper*Math.sin(i*17+layer));
+      return [radius*Math.cos(angle)+2.8*taper,y+(layer ? .78*Math.sin(5*angle+layer*.34)+.46*Math.cos(11*angle):0),.82*radius*Math.sin(angle)-1.4*taper];
+    }));
+    const positions=[],colors=[];
+    function facet(a,b,c,color,shade){
+      const tint=new THREE.Color(color).multiplyScalar(shade);
+      positions.push(...a,...b,...c);
+      for(let v=0;v<3;v++) colors.push(tint.r,tint.g,tint.b);
+    }
+    rings.forEach((ring,layer)=>{
+      for(let i=0;i<count;i++){
+        const j=(i+1)%count, shade=.96+.07*Math.sin(i*3.1+layer*.5);
+        if(layer===rings.length-1){facet(ring[i],ring[j],[3.5,-35,-1.6],stone[layer],shade);continue}
+        const next=rings[layer+1];
+        facet(ring[i],ring[j],next[i],stone[layer],shade);
+        facet(ring[j],next[j],next[i],stone[layer],shade*.98);
+      }
+    });
+    const cliff=new THREE.BufferGeometry();
+    cliff.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+    cliff.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
+    cliff.computeVertexNormals();
+    mesh(cliff,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}),0,0,0,base);
+    const grass=disk(26.1,26.6,0.68,-0.82,0x89b95f);grass.material=exteriorMat(0x8fc45d);const turf=mesh(cyl(25.45,25.45,.035,96),new THREE.MeshBasicMaterial({color:0x9fd36c,toneMapped:false}),0,-.472,0,base);turf.scale.z=.82;turf.castShadow=false;
     const ring=mesh(new THREE.RingGeometry(14.8,17.6,120),exteriorMat(0xf2d49b),0,-0.442,1.2,scene);ring.rotation.x=-Math.PI/2;ring.scale.y=0.82;ring.castShadow=false;ring.material.side=THREE.DoubleSide;
     const pathM=exteriorMat(0xe8c68e);[[0,10.8,8.6,2.5],[0,-10.4,8.4,2.2],[-11.3,0,2.5,8.2],[11.3,0,2.5,8.2],[8.0,12.8,3.1,4.3],[-8.0,12.8,3.1,4.3],[-8.0,-10.9,3.1,4.2],[8.0,-10.9,3.1,4.2]].forEach(([x,z,w,d])=>{mesh(box(w,0.04,d),pathM,x,-0.436,z,scene).castShadow=false;});
     const tilePalette=[0xe4a4b6,0xf1cf85,0x94c6d9,0xb5a0d4,0x98c99c];
     for(let i=0;i<72;i++){const a=i*Math.PI*2/72;const tile=mesh(box(1.0,.055,.86),new THREE.MeshBasicMaterial({color:tilePalette[i%5],toneMapped:false}),Math.cos(a)*16.1,-.395,1.2+Math.sin(a)*16.1*.82,scene);tile.rotation.y=-a+Math.PI/2;tile.castShadow=false;}
-    function tree(x,z,s,c){const t=new THREE.Group();t.position.set(x,-0.51,z);t.scale.setScalar(s);scene.add(t);arch(t,"structure","Cây ngoài đảo","landscape");mesh(cyl(.13,.19,1.5,12),exteriorMat(0xa88062),0,.76,0,t);[[0,1.56,0,.95],[-.44,1.32,.1,.68],[.45,1.4,0,.65],[0,2.05,0,.66]].forEach(([x,y,z,r])=>mesh(sph(r,18,12),exteriorMat(c),x,y,z,t));}
-    [[-18,-1,1.1,0x65a968],[-14,11,0.95,0x88bd60],[-17,6,.85,0xe88fb2],[17,-2,1.1,0x78b96d],[18,10,.9,0x62b7a1],[13,14,.76,0xf3aa84],[-10,-13,.82,0x91b5db],[10,-13,.9,0xa6c86e],[-14,15,.72,0xd990c9],[15,15,.74,0x75bd9d],[-20,8,.7,0xf1bc70],[20,7,.7,0x929edb]].forEach(a=>tree(...a));
+    function ancientOak(t){
+      const bark=exteriorMat(0x795741);
+      function limb(start,end,lower,upper){
+        const a=new THREE.Vector3(...start),b=new THREE.Vector3(...end),dir=b.clone().sub(a);
+        const branch=mesh(cyl(upper,lower,dir.length(),9),bark,0,0,0,t);
+        branch.position.copy(a).lerp(b,.5);
+        branch.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
+      }
+      limb([0,0,0],[-.4,2.5,.25],1.15,.83);
+      limb([-.4,2.45,.25],[.35,4.9,0],.87,.64);
+      for(let i=0;i<8;i++){
+        const a=i*Math.PI/4, x=Math.cos(a),z=Math.sin(a);
+        limb([-.15,.65,.1],[2.2*x,.03,1.8*z],.58,.07);
+        const tip=[3.15*x,6.8+1.1*Math.sin(2*a+.4),2.6*z];
+        const bend=[1.6*x,4.8+.55*Math.cos(a),1.3*z];
+        limb([.15,3.8,.1],bend,.63,.43);
+        limb(bend,tip,.47,.18);
+        const crown=mesh(new THREE.IcosahedronGeometry(1,1),exteriorMat([0x759451,0x8dac61,0x9ab467,0x6d8d59][i%4]),...tip,t);
+        crown.scale.set(2.35,1.5,2.05);
+      }
+      const crown=mesh(new THREE.IcosahedronGeometry(1,1),exteriorMat(0xa6bc72),-.15,8.3,0,t);
+      crown.scale.set(3.1,1.75,2.7);
+    }
+    function tree(x,z,s,c,ancient=false){const t=new THREE.Group();t.position.set(x,-0.51,z);t.scale.setScalar(s);scene.add(t);arch(t,"structure",ancient?"Cây cổ thụ":"Cây ngoài đảo","landscape");if(ancient){ancientOak(t);return}mesh(cyl(.13,.19,1.5,12),exteriorMat(0xa88062),0,.76,0,t);[[0,1.56,0,.95],[-.44,1.32,.1,.68],[.45,1.4,0,.65],[0,2.05,0,.66]].forEach(([x,y,z,r])=>mesh(sph(r,18,12),exteriorMat(c),x,y,z,t));}
+    [[-18,-1,1.1,0x65a968,true],[-14,11,0.95,0x88bd60],[-17,6,.85,0xe88fb2],[17,-2,1.1,0x78b96d],[18,10,.9,0x62b7a1],[13,14,.76,0xf3aa84],[-10,-13,.82,0x91b5db],[10,-13,.9,0xa6c86e],[-14,15,.72,0xd990c9],[15,15,.74,0x75bd9d],[-20,8,.7,0xf1bc70],[20,7,.7,0x929edb]].forEach(a=>tree(...a));
     function flowerPatch(cx,cz,rx,rz,colors,count){for(let i=0;i<count;i++){const a=rand()*Math.PI*2, rr=Math.sqrt(rand());const x=cx+Math.cos(a)*rx*rr, z=cz+Math.sin(a)*rz*rr;const r=.09+rand()*.08;mesh(sph(r,8,6),exteriorMat(colors[i%colors.length]),x,-.39,z,scene);}}
     flowerPatch(-16,1,2.3,1.4,[0xffc8d1,0xffeea9,0xf8f2dc,0xc7b3df],34);flowerPatch(16,1,2.2,1.5,[0xffd0da,0xfde69e,0xb9dcb2,0xc3d4f4],34);flowerPatch(0,-14.3,5.2,1.7,[0xffd9c0,0xffe9ab,0xcfe6be,0xd6c2ea],48);
-    function cottage(x,z,wall,roof,rot,scale){const g=new THREE.Group();g.position.set(x,-.51,z);g.rotation.y=rot;g.scale.setScalar(scale||1);scene.add(g);arch(g,"structure","Nhà trang trí","landscape");mesh(box(3.0,2.5,2.65),exteriorMat(wall),0,1.25,0,g);const shape=new THREE.Shape();shape.moveTo(-1.8,0);shape.lineTo(1.8,0);shape.lineTo(0,1.55);shape.closePath();mesh(new THREE.ExtrudeGeometry(shape,{depth:3.12,bevelEnabled:true,bevelSize:.10,bevelThickness:.08,bevelSegments:2,steps:1}),exteriorMat(roof),0,2.5,-1.56,g);mesh(box(.7,1.25,.08),exteriorMat(0xc39577),0,.625,1.35,g);[-.95,.95].forEach(xx=>{mesh(box(.62,.62,.07),exteriorMat(0xfff4e3),xx,1.65,1.37,g);mesh(box(.45,.45,.09),exteriorMat(0x82b7cc),xx,1.65,1.42,g);mesh(box(.045,.45,.1),exteriorMat(0xfff8eb),xx,1.65,1.48,g);mesh(box(.45,.045,.1),exteriorMat(0xfff8eb),xx,1.65,1.48,g);});mesh(box(.72,.12,.42),exteriorMat(0xf0d2b4),0,.06,1.55,g);const trim=exteriorMat(0xf9edd8);mesh(box(3.22,.13,2.95),trim,0,.12,0,g);mesh(box(3.3,.13,2.92),trim,0,2.47,0,g);mesh(box(.35,.85,.36),exteriorMat(0xad795e),.89,3.2,-.48,g);mesh(box(.47,.13,.48),trim,.89,3.65,-.48,g);[-.95,.95].forEach(xx=>{mesh(box(.77,.16,.32),exteriorMat(0xa87659),xx,1.28,1.51,g);for(let k=0;k<4;k++){mesh(sph(.105,10,8),exteriorMat([0xe36e96,0xf5bd52,0x91c264,0xf4dbad][k]),xx-.24+k*.16,1.43,1.55,g);}});mesh(box(.15,1.36,.11),trim,-.43,.68,1.38,g);mesh(box(.15,1.36,.11),trim,.43,.68,1.38,g);mesh(box(.99,.12,.16),trim,0,1.36,1.4,g);mesh(sph(.055,10,8),exteriorMat(0xe9bd62),.22,.66,1.42,g);for(let j=0;j<5;j++){const e=mesh(box(3.2,.045,.035),exteriorMat(roof===0x9977cf?0x7957a9:0xb9756b),0,2.55+j*.24,-1.57+j*.015,g);e.visible=false;} }
-    cottage(-18,1.5,0xf4cb9f,0x9977cf,.15,1.08);cottage(17.5,2.4,0xf4b6b8,0x58aa98,-.25,1.08);cottage(-12.2,-10.2,0xffd28a,0xd66a88,.35,1.0);cottage(12.8,-10.2,0xc1d994,0xd99c60,-.35,1.0);cottage(-4.5,16.1,0xf5c6a0,0x75a9d8,.18,.92);cottage(5.1,16.4,0xffd09b,0xe18197,-.2,.92);
+    function hobbitHouse(g,doorColor,grassColor){
+      const cream=exteriorMat(0xecd9ac),wood=exteriorMat(0x75553e);
+      const mound=mesh(sph(1,24,14),exteriorMat(grassColor),0,.02,-.52,g);
+      mound.scale.set(2.38,2.17,1.88);
+      const front=mesh(new THREE.CircleGeometry(1,40,0,Math.PI),cream,0,.01,1.05,g);
+      front.scale.set(1.92,1.81,1);
+      // The front half of the grass roof overhangs the plaster arch like a planted eave.
+      const roof=mesh(new THREE.TorusGeometry(1,.14,8,36,Math.PI),exteriorMat(grassColor),0,.02,1.06,g);
+      roof.scale.set(1.93,1.84,1.6);
+      function roundInset(x,y,r,material){
+        mesh(new THREE.CircleGeometry(r,28),material,x,y,1.54,g);
+        mesh(new THREE.TorusGeometry(r,.07,8,28),wood,x,y,1.56,g);
+      }
+      // Recessed porch façade connects the doorway and windows to the grassy hill.
+      const porch=mesh(new THREE.CylinderGeometry(1,1,1,36,1,false,0,Math.PI*2),cream,0,.05,1.23,g);
+      porch.rotation.x=Math.PI/2;porch.scale.set(1.73,.57,1.52);
+      // Keep the lower half of the cylindrical front underground.
+      roundInset(0,.76,.69,exteriorMat(doorColor));
+      mesh(sph(.085,10,8),exteriorMat(0xe9bc65),.23,.76,1.63,g);
+      for(const x of [-1.14,1.14]){
+        roundInset(x,.68,.28,exteriorMat(0xffda94));
+        mesh(box(.045,.53,.055),wood,x,.68,1.59,g);
+        mesh(box(.53,.045,.055),wood,x,.68,1.59,g);
+      }
+      const step=mesh(cyl(.82,.93,.12,20),exteriorMat(0xc5aa89),0,.06,1.72,g);step.scale.z=.57;
+      mesh(box(.4,1.02,.46),exteriorMat(0xaa826d),-.88,1.96,-.45,g);
+      mesh(box(.54,.16,.58),wood,-.88,2.52,-.45,g);
+    }
+    function cottage(x,z,door,roof,rot,scale){
+      const g=new THREE.Group();g.position.set(x,-.51,z);g.rotation.y=rot;g.scale.setScalar(scale);
+      scene.add(g);arch(g,"structure","Nhà Hobbit","landscape");hobbitHouse(g,door,roof);
+    }
+    cottage(-18,1.5,0x907599,0x97af69,.15,1.08);
+    cottage(17.5,2.4,0x508675,0x93ac67,-.25,1.08);
+    cottage(-12.2,-10.2,0xad6e79,0xa8b978,.35,1);
+    cottage(12.8,-10.2,0xb88750,0x859f69,-.35,1);
+    cottage(-4.5,16.1,0x7391a3,0x9eaf6d,.18,.92);
+    cottage(5.1,16.4,0xb47969,0x92ae79,-.2,.92);
     const pond=mesh(cyl(2.7,2.7,.05,52),exteriorMat(0x55b7d3,{roughness:.2}),-13.8,-.42,9.9,scene);pond.scale.z=.74;pond.castShadow=false;arch(pond,"structure","Hồ nước","landscape");halo(scene,-13.8,-0.35,9.9,2.6,1.1,0xe9ffff,0.18);
-    const gazebo=new THREE.Group();gazebo.position.set(15.4,-0.5,10.8);scene.add(gazebo);arch(gazebo,"structure","Nhà chòi","landscape");mesh(cyl(1.65,1.65,0.14,32),exteriorMat(0xf7ead6),0,1.92,0,gazebo);mesh(cyl(1.25,1.55,0.28,6),exteriorMat(0xd77c98),0,2.28,0,gazebo);for(let i=0;i<6;i++){const a=i*Math.PI/3;mesh(cyl(0.05,0.05,1.85,8),exteriorMat(0xfffaf1),Math.cos(a)*1.15,0.93,Math.sin(a)*1.15,gazebo);}mesh(cyl(1.35,1.45,0.12,24),exteriorMat(0xf6efe2),0,0.06,0,gazebo);
+    cottage(15.4,10.8,0x9990ab,0xa1b677,.24,1);
     // Miniature garden: stone pond rim, little curved bridge, stepping stones and lanterns.
     for(let i=0;i<30;i++){const a=i*Math.PI*2/30;const o=mesh(sph(.25,12,8),exteriorMat([0xe6c59e,0xf1dfc3,0xd4b48b][i%3]),-13.8+Math.cos(a)*2.65,-.28,9.9+Math.sin(a)*2.0,scene);o.scale.set(1.4,.6,1);}
     const bridge=new THREE.Group();bridge.position.set(-13.8,-.44,9.9);bridge.rotation.y=.26;scene.add(bridge);arch(bridge,"structure","Cầu gỗ","landscape");for(let i=0;i<11;i++){const x=(i-5)*.48;const y=.10+.62*(1-Math.pow(x/2.7,2));const pl=mesh(box(.46,.12,1.35),exteriorMat(i%2?0xc59468:0xe0b486),x,y,0,bridge);pl.rotation.z=-x*.15;}for(const side of [-1,1]){const pts=[];for(let i=0;i<=12;i++){const x=(i-6)*.43;const y=.72+.62*(1-Math.pow(x/2.7,2));pts.push(new THREE.Vector3(x,y,side*.72));if(i%3===0)mesh(cyl(.055,.065,.7,10),exteriorMat(0x9b7354),x,y-.35,side*.72,bridge);}mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),32,.055,8,false),exteriorMat(0xb0815d),0,0,0,bridge);}
@@ -2190,7 +2280,7 @@ h1 span { color: var(--honey); }
   /* ================= VIEWS ================= */
   let view = "all";
   let f2Target = F2_Y.all;
-  const viewHome = v => ({target:new THREE.Vector3(0,-0.2,1.4),dist:homeDist});
+  const viewHome = v => ({target:new THREE.Vector3(0,-9.5,1.4),dist:homeDist});
   const floorShown = f => f===1;
   function setView(v,keepCamera){view="all";F2.visible=false;f2Target=F2_Y.all;refreshLines();aimSun(0);if(!keepCamera){const h=viewHome(v);focusOn(h.target,h.dist);}}
   document.querySelectorAll(".floor-btn").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
