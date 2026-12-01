@@ -225,6 +225,130 @@ import concurrent.futures
 from insight import get_feed as _market_feed, REGIONS as _market_regions, norm as _market_norm
 _promotion_lock=threading.Lock()
 _promotion_cache={}
+# Named competitor discovery: fixed public sources, no arbitrary URL fetching.
+from html.parser import HTMLParser
+_COMPETITORS=[
+    ('Phê La',('phe la','phela'),[('https://phela.vn/','Website chính thức'),('https://www.kimphu.com.vn/blogs/uong-gi-o-phe-la','Bài tổng hợp menu bên thứ ba')]),
+    ('MONO Coffee Lab',('mono coffee lab','monolab','mono lab','monocoffeelab'),[('https://mia.vn/cam-nang-du-lich/mono-coffee-lab-ha-noi-21710','Bài giới thiệu bên thứ ba')]),
+    ('SOLUS brew & tea',('solus',),[('https://solushanoi.vn/menu/','Menu chính thức'),('https://solushanoi.vn/','Website chính thức')]),
+    ('The Running Bean',('running bean',),[('https://food.be.com.vn/ha-noi/the-running-bean-coffee-brunch-ngo-thi-nham-128065','Menu trên beFood')]),
+]
+_competitor_lock=threading.Lock()
+_competitor_cache={}
+class _PublicText(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True);self.skip=0;self.parts=[]
+    def handle_starttag(self,tag,attrs):
+        if tag in ('script','style','noscript','svg','template'):self.skip+=1
+        if not self.skip and tag in ('h1','h2','h3','h4','p','li','section','article','div','br','tr'):self.parts.append('\n')
+    def handle_endtag(self,tag):
+        if tag in ('script','style','noscript','svg','template'):
+            self.skip=max(0,self.skip-1)
+        if not self.skip and tag in ('h1','h2','h3','h4','p','li','section','article','div','tr'):self.parts.append('\n')
+    def handle_data(self,data):
+        if not self.skip:self.parts.append(data+' ')
+def _read_competitor_page(url,label):
+    # Fixed allowlist above; do not follow redirects to unknown hosts.
+    with requests.get(url,timeout=(4,8),stream=True,allow_redirects=False,headers={'User-Agent':'DalgomInsight/1.0 public menu reader','Accept':'text/html'}) as res:
+        res.raise_for_status()
+        if res.status_code!=200:raise ValueError('redirect or unexpected status')
+        raw=bytearray()
+        for chunk in res.iter_content(16384):
+            raw.extend(chunk)
+            if len(raw)>2000000:raise ValueError('page too large')
+        parser=_PublicText();parser.feed(raw.decode('utf-8',errors='replace'))
+    lines=[' '.join(x.split()) for x in ''.join(parser.parts).splitlines()]
+    lines=[x for x in lines if x]
+    if len(' '.join(lines))<120 or any(x in _market_norm(' '.join(lines[:8])) for x in ('access denied','verify you are human','just a moment','captcha')):raise ValueError('no accessible text')
+    return {'url':url,'label':label,'lines':lines[:2500]}
+def _competitor_names(q):
+    n=_market_norm(q)
+    chosen=[c for c in _COMPETITORS if any(a in n for a in c[1])]
+    if chosen:return chosen
+    if any(a in n for a in ('doi thu','thuong hieu dang theo doi','cac hang','cac quan tuong tu','bao cao thi truong','thi truong')):return _COMPETITORS
+    return []
+def _competitor_intent(q):
+    n=_market_norm(q)
+    if any(a in n for a in ('viet caption','viet content','soan bai','kich ban','tao poster','chinh anh')):return False
+    chosen=_competitor_names(q)
+    if not any(a in n for c in _COMPETITORS for a in c[1]) and not any(a in n for a in ('doi thu','thuong hieu dang theo doi','cac hang','cac quan tuong tu')):return False
+    return bool(chosen and (any(a in n for a in ('tim hieu','nghien cuu','phan tich','so sanh','theo doi','doi thu','promote','quang ba','mon moi','dang day','menu','gia ban','chien dich','bao cao','thi truong')) or any(a in n for c in _COMPETITORS for a in c[1])))
+def _competitor_scan_one(c):
+    name,aliases,pages=c
+    with _competitor_lock:
+        old=_competitor_cache.get(name)
+        if old and time.monotonic()-old[0]<600:return old[1]
+    result={'name':name,'pages':[],'news':[],'errors':[]}
+    region=_market_regions[0]
+    query='"'+('MONO Coffee Lab' if name.startswith('MONO') else 'SOLUS' if name.startswith('SOLUS') else name)+'" Hà Nội menu món mới ra mắt ưu đãi'
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        tasks={pool.submit(_read_competitor_page,u,l):('page',l) for u,l in pages}
+        tasks[pool.submit(_market_feed,region,query)]=('news','Tin công khai 30 ngày')
+        for job in concurrent.futures.as_completed(tasks):
+            kind,label=tasks[job]
+            try:
+                value=job.result()
+                if kind=='page':result['pages'].append(value)
+                else:result['news']=[x for x in value if any(a in _market_norm(x['title']) for a in aliases)]
+            except Exception:result['errors'].append(label)
+    # Extract explicit new-season sections and price evidence; no claim that a listing is a promotion.
+    evidence=[]
+    for page in result['pages']:
+        lines=page['lines'];picked=[]
+        for i,line in enumerate(lines):
+            n=_market_norm(line)
+            if any(x in n for x in ('mon moi mua lanh','mon moi','new drink','seasonal','signature theo mua','menu moi','thuc don moi','ra mat','khuyen mai','uu dai')) or n=='new':
+                if len(line)>260:continue
+                excerpt=' · '.join(lines[max(0,i-1):i+5])[:420]
+                if excerpt not in picked:picked.append(excerpt)
+            if len(picked)>=6:break
+        if not picked:
+            for i,line in enumerate(lines):
+                n=_market_norm(line)
+                if len(line)<110 and any(x in n for x in ('matcha','cold brew','tra sua','ca phe kem','espresso','croffle','signature','tra trai cay')):
+                    excerpt=' · '.join(lines[i:i+3])[:280]
+                    if excerpt not in picked:picked.append(excerpt)
+                if len(picked)>=4:break
+        if picked:evidence.append({'label':page['label'],'url':page['url'],'excerpts':picked})
+    result['evidence']=evidence
+    result['checked']=datetime.now(timezone(timedelta(hours=7))).strftime('%d/%m/%Y %H:%M')
+    # Store extracted text only in short-lived worker memory; no cookies or private pages.
+    result.pop('pages',None)
+    with _competitor_lock:_competitor_cache[name]=(time.monotonic(),result)
+    return result
+def _competitor_research(q):
+    chosen=_competitor_names(q)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        results=list(pool.map(_competitor_scan_one,chosen))
+    lines=['GẤU INSIGHT · THEO DÕI THƯƠNG HIỆU','Đọc nguồn công khai theo yêu cầu (cache tối đa 10 phút). Phân biệt menu hiện có và chiến dịch mới.']
+    refs=[]
+    for row in results:
+        lines.append('\n'+row['name']+' · kiểm tra '+row['checked'])
+        if row['evidence']:
+            for item in row['evidence']:
+                lines.append(item['label']+' — nội dung hiển thị:')
+                for excerpt in item['excerpts'][:5]:lines.append('• '+excerpt)
+                refs.append({'title':item['label'],'url':item['url']})
+        else:lines.append('Chưa đọc được menu hoặc nội dung sản phẩm đủ rõ.')
+        if row['news']:
+            lines.append('Tin có tên thương hiệu trong 30 ngày gần nhất:')
+            for news in row['news'][:4]:
+                lines.append('• '+news['title']+' ('+news['published'][:10]+', '+news['source']+').')
+                refs.append({'title':news['title'],'url':news['url']})
+        else:lines.append('Chưa tìm được tin gần đây khớp tên thương hiệu.')
+        if row['errors']:lines.append('Nguồn chưa đọc được: '+', '.join(row['errors'])+'.')
+    lines.append('\nGợi ý cho dalgom coffee: đối chiếu món có nhãn mới hoặc theo mùa với nguyên liệu đang có; thử 1–2 biến thể trước khi triển khai rộng. Chưa đủ bằng chứng để khẳng định doanh số hay món đang viral. Chưa đọc bài đăng Facebook/TikTok trực tiếp.')
+    raw='\n'.join(lines)
+    # Optional synthesis uses the existing free text provider; failure returns real extracted evidence.
+    try:
+        brief={'date':datetime.now(timezone(timedelta(hours=7))).date().isoformat(),'source_type':'live public pages and indexed news','competitors':results}
+        prompt='Tổng hợp báo cáo đối thủ từ dữ liệu vừa truy xuất. '+q+' . Trả lời theo từng hãng: món được đánh dấu mới, món chỉ có trong menu, tin chiến dịch có ngày, giá nếu nguồn nêu rõ, bài học cụ thể cho dalgom coffee. Không gọi một món là đang promote nếu chỉ có tên trong menu. Không bịa dữ liệu, không liệt kê đường link trong nội dung chính.'
+        answer=agent_generate('insight',prompt,raw[:10000],[], 'competitor-profiling',None,brief)
+        if answer and answer.strip():raw=answer+'\n\nPhạm vi: nguồn công khai vừa truy xuất; chưa đọc trực tiếp Facebook/TikTok. '+('; '.join(r['name']+': '+', '.join(r['errors']) for r in results if r['errors']) or 'Không ghi nhận lỗi truy xuất.') 
+    except Exception:
+        pass
+    return {'answer':raw,'model':'competitor_public_research','sources':refs[:20],'remaining':max(0,30-agent_status()['used'])}
+
 def _promotion_intent(q):
     n=_market_norm(q)
     if any(x in n for x in ('viet caption','viet content','soan bai','kich ban','lap ke hoach','tao poster','chinh anh')):
@@ -332,6 +456,14 @@ def agents_ask():
                 buf=io.BytesIO();im.save(buf,'JPEG',quality=85)
                 img64=base64.b64encode(buf.getvalue()).decode()
         except Exception:return jsonify(error='Ảnh không hợp lệ hoặc quá lớn.'),400
+    if role in ('insight','team','truong') and not img64 and _competitor_intent(q):
+        try:
+            research=_competitor_research(q)
+            app.logger.warning('DALGOM COMPETITOR RESEARCH: sources=%d',len(research['sources']))
+            return jsonify(**research)
+        except Exception:
+            app.logger.warning('DALGOM COMPETITOR RESEARCH: failed',exc_info=True)
+            return jsonify(error='Chưa hoàn thành nghiên cứu đối thủ trong app.'),503
     if role in ('insight','team','truong') and not img64 and _promotion_intent(q):
         try:
             research=_promotion_research(q)
