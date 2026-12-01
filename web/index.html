@@ -397,6 +397,56 @@ h1 span { color: var(--honey); }
 .brief-history li {border-top:1px solid #e1d2c3;padding:9px 0}
 #insight-pane .brief-history p {line-height:1.55;margin:4px 0;font-size:1rem}
 #insight-pane .insight-quick {margin-top:8px}
+</style>
+<style id="bear-card-dock">
+#agentTabs, body.island-working #agentTabs {
+  --tab-height:70px; --accent:#e8caa6;
+  box-sizing:border-box; inset:auto 8px calc(var(--dock-h, 120px) + max(14px, env(safe-area-inset-bottom)) + 6px);
+  width:max-content; max-width:calc(100% - 16px); height:auto; max-height:none; margin-inline:auto;
+  display:flex; flex-flow:row nowrap; align-items:stretch; gap:6px; padding:5px 7px 9px;
+  overflow:auto hidden; overscroll-behavior-x:contain; scroll-snap-type:x proximity; scrollbar-width:thin;
+  border-radius:17px; background:#ebdccbdc;
+}
+#agentTabs .tab-heading {display:none}
+#agentTabs button[data-bear], body.island-working #agentTabs button[data-bear] {
+  position:relative; flex:0 0 87px; display:grid; grid-template-rows:1fr auto;
+  justify-items:center; align-items:center; align-content:center; gap:2px; min-width:0;
+  height:var(--tab-height); min-height:44px; box-sizing:border-box; padding:5px 3px;
+  border:1px solid #c9ad90; border-radius:12px; color:#493629; text-align:center;
+  background:linear-gradient(#fff6e8,#efdfc9);
+  box-shadow:inset 0 1px 0 #fffaf2,0 3px 0 #b39778,0 4px 5px #61412928!important;
+  scroll-snap-align:center;
+}
+#agentTabs button[data-bear="hoa"] {--accent:#f3c5ac}
+#agentTabs button[data-bear="insight"] {--accent:#d4c3eb}
+#agentTabs button[data-bear="truc"],#agentTabs button[data-bear="so"] {--accent:#bcd9e8}
+#agentTabs button[data-bear="viet"],#agentTabs button[data-bear="ads"] {--accent:#cbdbae}
+#agentTabs button[data-bear="truong"] {--accent:#efd18e}
+#agentTabs button[data-bear="kiem"] {--accent:#e8c3cb}
+#agentTabs button[data-bear][data-active="true"], body.island-working #agentTabs button[data-bear][data-active="true"] {
+  background:var(--accent); border:2px solid #774b77; color:#392937;
+  box-shadow:inset 0 1px 0 #ffffff99,0 2px 0 #816081!important;
+}
+#agentTabs button[data-bear]:focus-visible {outline:2px solid #614473;outline-offset:1px}
+#agentTabs button[data-notice="true"]::before {position:absolute;right:3px;top:2px;float:none}
+#agentTabs .bear-icon {display:grid;place-items:center;border-radius:9px;background:var(--accent);width:30px;height:29px;font:20px/1 system-ui}
+#agentTabs .bear-name {font:650 12px/1.2 var(--body)}
+#agentTabs button[data-bear] small {display:none}
+@media (min-width:761px) and (min-height:521px) {
+  body.island-working #card:not(.is-intro) {max-height:calc(100% - var(--dock-h,120px) - 131px);box-sizing:border-box}
+  body.island-working #v9studioDialog[open] {height:calc(100dvh - var(--dock-h,120px) - 124px)!important}
+}
+@media (max-width:760px), (max-width:950px) and (max-height:520px) and (pointer:coarse) {
+  body.island-working {--bear-row:76px}
+  #agentTabs, body.island-working #agentTabs {--tab-height:62px;scrollbar-width:none}
+  body.island-working #agentTabs {inset:var(--island-height) 0 auto;height:var(--bear-row);width:100%;max-width:none;border-radius:0}
+  #agentTabs button[data-bear], body.island-working #agentTabs button[data-bear] {flex-basis:83px}
+}
+@media (max-width:950px) and (max-height:520px) {
+  body.island-working {--bear-row:58px}
+  body.island-working #agentTabs {--tab-height:46px;padding:3px 6px 8px}
+  body.island-working #agentTabs .bear-icon {height:18px;width:24px;font-size:16px}
+}
 </style></head><body><div id="app"><nav id="agentTabs" aria-label="Gọi đội Gấu làm việc"><span class="tab-heading">ĐỘI MARKETING</span><button type="button" id="v9studio" aria-haspopup="dialog" aria-controls="v9studioDialog">🎨 Gấu Họa<small>Chỉnh ảnh Feed</small></button></nav>
   <canvas id="scene" aria-label="Mô hình đảo bay một tầng Dalgom Coffee"></canvas>
   <div id="tags"></div>
@@ -1695,13 +1745,17 @@ h1 span { color: var(--honey); }
     dropMeet(a);workingId=id;
     if(ai.pop&&ai.pop.scale)act.group.scale.copy(ai.pop.scale);
     ai.pop=null;ai.seg=null;ai.route=[];ai.ri=0;ai.partner=null;ai.state="hold";ai.task={kind:"hold"};ai.timer=0;act.walk=0;act.talk=0;act.speech.visible=false;act.jump=0;act.surprise=.65;
-    for(const [key,b] of Object.entries(tabEls))b.dataset.active=String(key===id);
+    for(const [key,b] of Object.entries(tabEls)){
+      b.dataset.active=String(key===id);
+      b.setAttribute("aria-pressed",String(key===id));
+      if(key===id)b.scrollIntoView({block:"nearest",inline:"nearest"});
+    }
     bearCallAlert.hidden=false;
     if(id==="insight")insightNotify();
   }
   function releaseBear(id){
     if(workingId!==id)return;workingId=null;const a=BY_ID[id],act=actors[id];if(a){dropMeet(a);rest(a);AI[id].timer=2;act.surprise=0;act.body.rotation.set(0,0,0);}
-    if(tabEls[id])tabEls[id].dataset.active="false";
+    if(tabEls[id]){tabEls[id].dataset.active="false";tabEls[id].setAttribute("aria-pressed","false")}
     bearCallAlert.hidden=true;if(id==="insight"){insightCalled=false;insightNotify()}
   }
   window.dalgomCallBear=id=>{if(selected)select(null);callBear(id);};window.dalgomReleaseBear=releaseBear;window.dalgomPhotoBusy=v=>{photoBusy=!!v;if(!photoBusy&&!document.getElementById("v9studioDialog")?.open&&workingId==="hoa")releaseBear("hoa");};
@@ -2154,7 +2208,32 @@ h1 span { color: var(--honey); }
   });
   const tabEls = {hoa:document.getElementById("v9studio")};
   const tabNav = document.getElementById("agentTabs");
-  BEARS.filter(a=>a.id!=="hoa").forEach(a=>{const b=document.createElement("button");b.type="button";b.textContent=a.emoji+" "+a.name;const st=document.createElement("small");st.textContent="Sẵn sàng";b.append(st);b.addEventListener("click",()=>{const d=document.getElementById("v9studioDialog");if(d?.open)d.close();select(a.id,false);callBear(a.id);});tabNav.append(b);tabEls[a.id]=b;});
+  for (const bear of BEARS) {
+    const button = tabEls[bear.id] || document.createElement("button");
+    button.type = "button";
+    button.dataset.bear = bear.id;
+    button.setAttribute("aria-label", bear.name);
+    button.setAttribute("aria-pressed", "false");
+    const icon = document.createElement("span");
+    icon.className = "bear-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = bear.emoji;
+    const name = document.createElement("span");
+    name.className = "bear-name";
+    name.textContent = bear.name;
+    const status = document.createElement("small");
+    status.textContent = "Sẵn sàng";
+    button.replaceChildren(icon, name, status);
+    if (bear.id === "hoa") continue;
+    button.addEventListener("click", () => {
+      const studio = document.getElementById("v9studioDialog");
+      if (studio?.open) studio.close();
+      select(bear.id, false);
+      callBear(bear.id);
+    });
+    tabNav.append(button);
+    tabEls[bear.id] = button;
+  }
   const PROP_TAGS = [
     [1, "Màn hình xem chung", 10.6, 4.75, 5.3],
     [1, "Quầy bar", 8.45, 1.6, 7.6],
