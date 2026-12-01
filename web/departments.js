@@ -18,10 +18,11 @@ const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefi
 const btn=(label,fn,cls)=>{const b=make("button",label,cls);b.type="button";b.onclick=fn;return b};
 const tabs=[];
 function openRole(role){window.dalgomReleaseDepartment?.();if(room.open)room.close();if(window.dalgomOpenRole)window.dalgomOpenRole(role);else oldButtons[role]?.click()}
-function open(d){if(d.id!=="board"&&window.dalgomOpenRole){if(room.open)room.close();window.dalgomOpenRole(d.members[0]);tabs.forEach(b=>b.dataset.active=String(b.dataset.department===d.id));return}dept=d;tabs.forEach(b=>b.dataset.active=String(b.dataset.department===d.id));if(d.members.length>1)window.dalgomGatherDepartment?.(d.members);else window.dalgomReleaseDepartment?.();render();if(!room.open)room.show()}
+function open(d){if(d.id!=="board"&&window.dalgomOpenRole){if(room.open)room.close();window.dalgomOpenRole(d.members[0]);tabs.forEach(b=>b.dataset.active=String(b.dataset.department===d.id));return}window.dalgomCloseRole?.();dept=d;tabs.forEach(b=>b.dataset.active=String(b.dataset.department===d.id));if(d.members.length>1)window.dalgomGatherDepartment?.(d.members);else window.dalgomReleaseDepartment?.();render();if(!room.open)room.show()}
 room.addEventListener("close",()=>{if(room.open)return;window.dalgomReleaseDepartment?.();tabs.forEach(b=>b.dataset.active="false")});
 for(const d of departments){const b=btn("",()=>open(d),"department-tab");b.dataset.department=d.id;b.dataset.bear="dept-"+d.id;const i=make("span",d.icon,"bear-icon"),n=make("span",d.name,"bear-name");b.append(i,n);nav.append(b);tabs.push(b)}
 const board=btn("",()=>open({id:"board",icon:"🗂️",name:"Bàn giao việc",members:[],roles:[],summary:"Một yêu cầu → kết quả các phòng → chủ quán duyệt."}),"department-tab");board.dataset.department="board";board.dataset.bear="dept-board";board.append(make("span","🗂️","bear-icon"),make("span","Bàn giao việc","bear-name"));nav.append(board);tabs.push(board);
+const bulk=btn("",()=>{if(room.open)room.close();window.dalgomOpenFrame?.("bulk")},"department-tab");bulk.dataset.bear="bulk";bulk.append(make("span","🖼️","bear-icon"),make("span","Ảnh hàng loạt","bear-name"));nav.append(bulk);
 function persist(){return save(jobsKey,jobs.slice(0,20))}
 function current(){return jobs.find(j=>j.id===active)}
 function fileFor(j){return "# "+j.title+"\nNgày: "+j.date+"\nTrạng thái: "+j.status+"\n\n## Yêu cầu\n"+j.question+"\n\n"+Object.entries(j.outputs).map(([k,v])=>"## "+k+"\n"+v).join("\n\n")}
