@@ -447,6 +447,13 @@ h1 span { color: var(--honey); }
   body.island-working #agentTabs {--tab-height:46px;padding:3px 6px 8px}
   body.island-working #agentTabs .bear-icon {height:18px;width:24px;font-size:16px}
 }
+</style><style>
+#dock[hidden],body.ui-off #toggle-dock,body.builder-on #toggle-dock{display:none!important}
+.bear-work,.bear-work form,.work-fields,.bear-work label{display:grid;gap:8px;min-width:0}
+.bear-work label{font-size:14px;font-weight:600}
+.bear-work :is(select,input,textarea){width:100%;box-sizing:border-box;border-radius:9px;border:1px solid #cdb49b;padding:9px;background:#fffdfa;color:#493629;font:16px var(--body)}
+.work-go{border:0;border-radius:10px;min-height:44px;background:#852e44;color:white;font:600 15px var(--body);cursor:pointer}
+.bear-work output:not(:empty){white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;border-left:3px solid #a77966;padding:10px 12px;background:#fff6e8;user-select:text}
 </style></head><body><div id="app"><nav id="agentTabs" aria-label="Gọi đội Gấu làm việc"><span class="tab-heading">ĐỘI MARKETING</span><button type="button" id="v9studio" aria-haspopup="dialog" aria-controls="v9studioDialog">🎨 Gấu Họa<small>Chỉnh ảnh Feed</small></button></nav>
   <canvas id="scene" aria-label="Mô hình đảo bay một tầng Dalgom Coffee"></canvas>
   <div id="tags"></div>
@@ -457,6 +464,7 @@ h1 span { color: var(--honey); }
         <a href="#" aria-current="page">Văn phòng</a>
         <a id="go-output" href="../output/index.html" target="_blank" rel="noopener noreferrer">Output <small>↗</small></a>
       </nav>
+      <button class="btn-ghost" type="button" id="toggle-dock" aria-expanded="false" aria-controls="dock">Quy trình</button>
       <button class="hide-btn" id="hide-ui" type="button" aria-pressed="false" title="Ẩn hoặc hiện toàn bộ chữ (phím H)">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path><circle cx="12" cy="12" r="3"></circle><path class="slash" d="M3 3l18 18"></path></svg>
         <span class="lbl">Ẩn chữ</span>
@@ -488,7 +496,7 @@ h1 span { color: var(--honey); }
 #builder-panel{width:292px;bottom:auto;max-height:calc(100% - 112px);padding:12px;display:block}#builder-panel[hidden]{display:none!important}#builder-panel .simple-head{display:flex;align-items:center;justify-content:space-between;gap:8px}#builder-panel .simple-head h2{font-size:19px}#builder-panel #b-close{flex:none;min-height:30px;width:30px;padding:0;font-size:19px}#builder-panel #b-lock{width:100%;background:#a52c35;color:white;border-color:#a52c35;font-size:13px;min-height:42px;margin-top:7px}#builder-panel #b-lock[aria-pressed=true]{background:#356a55;border-color:#356a55}#builder-panel #b-mode-hint{line-height:1.45;margin:7px 0}#builder-panel #b-selected{margin-top:8px}#builder-panel .simple-details{border-top:1px solid #e7d8c5;margin-top:8px;padding-top:6px}#builder-panel .simple-details summary{font-size:12px;font-weight:700;cursor:pointer;padding:5px 0}#builder-panel .simple-color{display:flex;align-items:center;gap:5px;justify-content:center;font-size:12px}#builder-panel .simple-footer{border-top:1px solid #e7d8c5;margin-top:8px;padding-top:4px}#builder-panel #b-status:empty{display:none}body.builder-on:not(.camera-locked) #scene{cursor:grab}body.builder-on.camera-locked #scene{cursor:crosshair}body.camera-locked #reset{visibility:hidden}body.builder-on:not(.camera-locked) #builder-panel{opacity:.97}#builder-panel button:focus-visible{outline:2px solid #a52c35;outline-offset:2px}@media(max-width:700px){#builder-panel{width:auto;max-height:41dvh;bottom:6px;top:auto;left:6px;right:6px;padding:9px}#builder-panel .simple-head h2{font-size:16px}#builder-panel #b-lock{min-height:36px}body.builder-on:not(.camera-locked) #builder-panel{max-height:32dvh}#builder-panel .brow{margin:4px 0}}
 </style>
 
-  <section id="dock" aria-label="Chạy quy trình">
+  <section id="dock" aria-label="Chạy quy trình" hidden>
     <div class="dock-head">
       <span class="dock-label">Chạy quy trình</span>
       <div class="flows" id="flows" role="toolbar" aria-label="Các quy trình"></div>
@@ -677,6 +685,13 @@ h1 span { color: var(--honey); }
     legend.appendChild(li);
   });
 
+  const dockToggle=document.getElementById("toggle-dock");
+  function showDock(open){
+    dock.hidden=!open;
+    dockToggle.setAttribute("aria-expanded",String(open));
+    setDockH();
+  }
+  dockToggle.onclick=()=>showDock(dock.hidden);
   const setDockH = () => document.documentElement.style.setProperty("--dock-h", dock.offsetHeight + "px");
   if (window.ResizeObserver) new ResizeObserver(setDockH).observe(dock);
   setDockH();
@@ -2431,6 +2446,85 @@ h1 span { color: var(--honey); }
   }
   function canDeliver() { return !!(CAP.db && CAP.assets && CAP.canWrite); }
 
+
+  const workTasks = {
+    viet: [
+      {name:"Viết caption Facebook", fields:["Tên món","Chi tiết thật về món","Lời mời khách"], run:([dish,detail,cta])=>dish+" ở Dalgom ☕\n\n"+detail+"\n\n"+cta},
+      {name:"Lên kịch bản TikTok 15 giây",fields:["Tên món","Chi tiết muốn quay cận","Lời mời cuối video"],run:([dish,detail,cta])=>["0–3 giây · Cận thành phẩm. Chữ trên hình: “Một ly "+dish+" ở Dalgom có gì?”","3–10 giây · Quay thao tác thực tế: "+detail+". Giữ tiếng pha chế.","10–15 giây · Đưa ly về phía máy quay, xoay mặt logo ra trước. Chữ cuối: "+cta].join("\n\n")}
+    ],
+    truong: [
+      {name:"Lập kế hoạch 3 ngày",fields:["Mục tiêu cụ thể","Món hoặc chương trình"],run:([goal,item])=>["Mục tiêu: "+goal,"Ngày 1 · Gấu Họa chụp "+item+" tại quầy. Gấu Viết soạn caption, Gấu Kiểm Duyệt đối chiếu menu.","Ngày 2 · Chủ quán duyệt và đăng. Gấu Trực Page gom câu hỏi về "+item+" để trả lời.","Ngày 3 · Gấu Số tổng hợp lượt hỏi và số đơn của "+item+". Đối chiếu với mục tiêu “"+goal+"” trước khi quyết định tiếp tục."].join("\n\n")}
+    ],
+    truc: [
+      {name:"Phân loại và soạn phản hồi",fields:["Bình luận của khách","Thông tin quán đã xác nhận để trả lời"],run:([comment,facts])=>{
+        const complaint=/thất vọng|tệ|khiếu nại|quá lâu|sai món|không hài lòng|khó chịu/i.test(comment);
+        const group=complaint?"Cần chủ quán theo dõi":/bao nhiêu|giá|nhiêu tiền/i.test(comment)?"Hỏi giá":/ở đâu|địa chỉ|mở cửa|mấy giờ/i.test(comment)?"Hỏi thông tin quán":"Trao đổi với khách";
+        return "Nhóm: "+group+"\n\nBản nháp trả lời:\n"+(complaint?"Dalgom cảm ơn bạn đã góp ý. Quán đã ghi nhận phản ánh của bạn. ":"Dalgom chào bạn! ")+facts+(complaint?" Bạn nhắn riêng cho quán thời điểm ghé để tụi mình kiểm tra kỹ hơn nhé.":"");}}
+    ],
+    kiem: [
+      {name:"Soát bài trước khi đăng",fields:["Bản nháp cần kiểm tra","Tên món đúng theo menu","Giá đã duyệt (đồng, có thể bỏ trống)"],optional:[2],numbers:[2],run:([copy,dish,price])=>{
+        const findings=[],norm=t=>t.normalize("NFC").toLocaleLowerCase("vi").replace(/\s+/g," ").trim();
+        if(!norm(copy).includes(norm(dish))) findings.push("Tên món chưa khớp menu. Tên đã duyệt: "+dish+".");
+        if(price!==""){
+          const prices=Array.from(copy.matchAll(/(\d+(?:[.,]\d+)*)\s*(k|nghìn|ngàn|đồng|vnđ|vnd|₫|đ)(?![\p{L}])/giu),m=>/^(k|nghìn|ngàn)$/i.test(m[2])?Number(m[1].replace(",","."))*1000:Number(m[1].replace(/[.,]/g,"")));
+          if(!prices.length)findings.push("Chưa thấy giá có đơn vị trong bài.");
+          else if(!prices.includes(Number(price)))findings.push("Giá trong bài chưa khớp giá đã duyệt: "+Number(price).toLocaleString("vi-VN")+"đ.");
+          if(new Set(prices).size>1)findings.push("Có nhiều mức giá. Kiểm tra giá tương ứng với từng món.");
+        }
+        if(/\[(.*?)\]|\bXXX\b|TODO|điền giá/i.test(copy))findings.push("Còn chỗ giữ chỗ trong nội dung.");
+        if(/mua\s*2\s*tặng\s*1/i.test(copy)&&!/(tặng|miễn phí)\s+(ly|cốc|món)\s+/i.test(copy))findings.push("Nêu rõ ly nào được tặng trong chương trình Mua 2 tặng 1.");
+        return findings.length?findings.map(x=>"• "+x).join("\n"):"Đã kiểm tra tên món"+(price!==""?", giá":"")+" và chỗ giữ chỗ. Chưa thấy lỗi trong các mục này.";}}
+    ],
+    ads: [
+      {name:"So sánh hai mẫu quảng cáo",fields:["Chi tiêu mẫu A (đồng)","Tin nhắn mẫu A","Chi tiêu mẫu B (đồng)","Tin nhắn mẫu B"],numbers:[0,1,2,3],run:values=>{
+        const [a,x,b,y]=values.map(Number),fmt=n=>Math.round(n).toLocaleString("vi-VN")+"đ";
+        const cost=(spend,count)=>count&&spend?fmt(spend/count)+"/tin nhắn":"chưa đủ dữ liệu";
+        const verdict=a&&x&&b&&y?(a/x===b/y?"Hai mẫu có cùng chi phí mỗi tin nhắn.":"Mẫu "+(a/x<b/y?"A":"B")+" có chi phí mỗi tin nhắn thấp hơn trong số liệu đã nhập."):"Cần có chi tiêu và tin nhắn ở cả hai mẫu để so sánh.";
+        return "Mẫu A: "+cost(a,x)+"\nMẫu B: "+cost(b,y)+"\n\n"+verdict;}}
+    ],
+    so: [
+      {name:"Tính tỷ lệ phản hồi",fields:["Số bình luận cần trả lời","Số bình luận đã trả lời"],numbers:[0,1],run:values=>{
+        const [all,replied]=values.map(Number);
+        if(replied>all)throw Error("Số đã trả lời vượt tổng số bình luận cần trả lời.");
+        return all?"Đã trả lời "+replied+"/"+all+" bình luận ("+(100*replied/all).toLocaleString("vi-VN",{maximumFractionDigits:1})+"%).\nCòn "+(all-replied)+" bình luận cần xử lý.":"Kỳ này chưa có bình luận cần trả lời.";}},
+      {name:"Tính lãi gộp theo món",fields:["Tên món","Giá bán một phần (đồng)","Giá vốn một phần (đồng)","Số phần đã bán"],numbers:[1,2,3],run:([dish,p,c,q])=>{
+        const money=n=>n.toLocaleString("vi-VN")+"đ",margin=Number(p)-Number(c);
+        return dish+" · "+q+" phần\nDoanh thu: "+money(p*q)+"\nGiá vốn: "+money(c*q)+"\nLãi gộp: "+money(margin*q)+" ("+money(margin)+"/phần).";}}
+    ]
+  };
+  function renderWork(id){
+    const tasks=workTasks[id],host=qc(".bear-work");
+    const picker=host.querySelector("select"),form=host.querySelector("form"),fields=host.querySelector(".work-fields"),result=host.querySelector("output");
+    tasks.forEach((task,i)=>picker.add(new Option(task.name,String(i))));
+    const key=()=>"dalgom-work-v1-"+id+"-"+picker.value;
+    const inputs=()=>Array.from(fields.querySelectorAll("input,textarea"));
+    function save(){
+      try{localStorage.setItem(key(),JSON.stringify({values:inputs().map(e=>e.value),output:result.textContent}))}catch{}
+    }
+    function show(){
+      const task=tasks[Number(picker.value)];
+      let saved={};try{saved=JSON.parse(localStorage.getItem(key()))||{}}catch{}
+      fields.replaceChildren();
+      task.fields.forEach((label,i)=>{
+        const wrap=document.createElement("label"),numeric=task.numbers?.includes(i),el=document.createElement(numeric?"input":"textarea");
+        if(numeric){el.type="number";el.min="0";el.step="1"}else{el.rows=2;el.maxLength=8000}
+        el.required=!task.optional?.includes(i);el.value=saved.values?.[i]||"";
+        wrap.textContent=label;wrap.append(el);fields.append(wrap);
+      });
+      result.textContent=saved.output||"";
+    }
+    picker.onchange=show;show();
+    fields.oninput=()=>{result.textContent="";save()};
+    form.onsubmit=e=>{
+      e.preventDefault();const task=tasks[Number(picker.value)],values=inputs().map(el=>el.value.trim());
+      try{
+        if(values.some((v,i)=>!v&&!task.optional?.includes(i)))throw Error("Điền đủ thông tin để gấu thực hiện.");
+        if(task.numbers?.some(i=>values[i]!==""&&(!Number.isSafeInteger(Number(values[i]))||Number(values[i])<0)))throw Error("Nhập số nguyên từ 0 trở lên.");
+        result.textContent=task.run(values);save();
+      }catch(err){result.textContent=err.message}
+    };
+  }
+
   function infoBody(a) {
     const fl = flowsFor(a.id);
     return `<div class="meta"><span class="slug">${esc(a.slug)}</span><span class="where">${esc(FLOOR_NAMES[a.hfloor])}</span></div>
@@ -2440,7 +2534,7 @@ h1 span { color: var(--honey); }
   }
   function bindCardCommon() {
     const c = qc(".card-close:not(.ch-wide)"); if (c) c.addEventListener("click", () => select(null));
-    card.querySelectorAll(".chip-flow").forEach(b => b.addEventListener("click", () => {if(b.dataset.flow==="nghien-cuu-thi-truong"){select("insight",false);callBear("insight");}else startFlow(b.dataset.flow);}));
+    card.querySelectorAll("[data-flow]").forEach(b => b.addEventListener("click", () => {if(b.dataset.flow==="nghien-cuu-thi-truong"){select("insight",false);callBear("insight");}else startFlow(b.dataset.flow);}));
   }
 
   const INSIGHT_KEY="dalgom-insight-workspace-v1";
@@ -3227,7 +3321,8 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
         <div><p class="card-kicker">${esc(team.name)}</p><h2 class="card-name">${esc(a.emoji + " " + a.name)}</h2><p class="card-role">${esc(a.role)}</p></div>
         <button class="card-close" type="button" aria-label="Đóng">×</button>
       </div>
-      ${infoBody(a)}`;
+      ${workTasks[id] ? '<section class="bear-work"><label>Tác vụ<select></select></label><form><div class="work-fields"></div><button class="work-go" type="submit">Thực hiện</button></form><output aria-live="polite"></output></section><details><summary>Vai trò và quy trình</summary>'+infoBody(a)+'</details>' : infoBody(a)}`;
+      if(workTasks[id])renderWork(id);
       bindCardCommon();
     }
     if (focus) {
@@ -3328,6 +3423,8 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
   }
   function startFlow(key) {
     const f = FLOWS.find(x => x.key === key);
+    if(!f)return;
+    showDock(true);
     clearPackets();
     run = { flow: f, i: 0, phase: "dwell", t: 0 };
     flowsEl.querySelectorAll(".flow").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.flow === key)));
