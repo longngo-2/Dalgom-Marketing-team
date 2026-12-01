@@ -219,6 +219,84 @@ def insight_daily():
 
 
 from gemini_agents import generate as agent_generate, status as agent_status, test_connection, AgentError, ROLE
+# Fresh, on-demand promotion discovery. No paid search or generation API.
+# Only publicly indexed news headlines are evidence; never claim social posts were read.
+import concurrent.futures
+from insight import get_feed as _market_feed, REGIONS as _market_regions, norm as _market_norm
+_promotion_lock=threading.Lock()
+_promotion_cache={}
+def _promotion_intent(q):
+    n=_market_norm(q)
+    if any(x in n for x in ('viet caption','viet content','soan bai','kich ban','lap ke hoach','tao poster','chinh anh')):
+        return False
+    return any(x in n for x in ('promote','dang day mon','dang quang ba','dang khuyen mai','dang ra mat','dang ban mon gi','mon gi dang hot','mon nao dang hot','mon gi dang trend','xu huong do uong','xu huong mon')) and any(x in n for x in ('mon','do uong','ca phe','banh','thi truong','doi thu','quan'))
+
+def _promotion_research(q):
+    n=_market_norm(q)
+    region=next((r for r in _market_regions if r[0]!='hn' and _market_norm(r[1]) in n),_market_regions[0])
+    queries={
+        'hn':['Hà Nội cà phê đồ uống menu mới ra mắt','Hà Nội quán cà phê đồ uống khuyến mãi','Việt Nam chuỗi cà phê trà thức uống ra mắt menu mới','Việt Nam cà phê đồ uống ưu đãi mùa lễ hội'],
+        'kr':['카페 신메뉴 음료 출시','커피 프랜차이즈 시즌 음료 프로모션'],
+        'cn':['咖啡 茶饮 新品 上市','咖啡 奶茶 优惠 季节新品'],
+        'tw':['咖啡 手搖飲 新品 優惠','咖啡 季節限定 飲品'],
+        'sea':['Southeast Asia coffee chain new drinks seasonal menu promotion','Singapore Thailand Malaysia cafe new beverage launch'],
+        'world':['coffee chains new seasonal drinks promotion menu launch','coffee shop dessert beverage new menu']
+    }[region[0]]
+    key=region[0]
+    with _promotion_lock:
+        old=_promotion_cache.get(key)
+        if old and time.monotonic()-old[0]<300:
+            rows,errors,checked=old[1:]
+        else: rows=None
+    if rows is None:
+        rows=[];errors=0
+        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+            jobs=[pool.submit(_market_feed,region,x) for x in queries]
+            for job in concurrent.futures.as_completed(jobs):
+                try: rows.extend(job.result())
+                except Exception: errors+=1
+        rows=list({x['id']:x for x in rows}.values())
+        rows.sort(key=lambda x:x['published'],reverse=True)
+        checked=datetime.now(timezone(timedelta(hours=7))).strftime('%d/%m/%Y %H:%M')
+        with _promotion_lock:_promotion_cache[key]=(time.monotonic(),rows,errors,checked)
+    # Explicit launch/offer wording required. A headline about a drink alone is not a promotion.
+    signals=('ra mat','menu moi','thuc don moi','mon moi','san pham moi','khuyen mai','uu dai','gioi thieu','phien ban gioi han','limited','launch','new menu','new drink','seasonal','promotion','discount','offer','신메뉴','출시','프로모션','新品','上市','優惠','优惠','限定')
+    topics=[
+        ('Matcha / trà xanh',('matcha','抹茶','말차')),
+        ('Cà phê hạt dẻ / hazelnut',('hat de','hazelnut','chestnut')),
+        ('Chocolate / cacao',('chocolate','socola','so co la','cacao','cocoa','hot chocolate')),
+        ('Trà trái cây',('tra trai cay','fruit tea','tra dao','tra vai','tra dau','水果茶')),
+        ('Cà phê kem / latte',('latte','ca phe kem','cream coffee','咖啡拿铁','라떼')),
+        ('Croffle / croissant',('croffle','croissant')),
+        ('Bánh / dessert',('banh ngot','banh kem','dessert','cake','pastry')),
+        ('Trà sữa',('tra sua','milk tea','奶茶')),
+        ('Cà phê / espresso',('ca phe','coffee','espresso','커피','咖啡')),
+    ]
+    hits=[];groups={}
+    for row in rows:
+        title=_market_norm(row['title'])
+        if not any(x in title for x in signals):continue
+        if not any(x in title for _,terms in topics for x in terms) and not any(x in title for x in ('do uong','thuc uong','cafe','quan tra','drink','beverage','饮品','음료')):continue
+        label=next((label for label,terms in topics if any(x in title for x in terms)),'Món chưa xác định từ tiêu đề')
+        groups.setdefault(label,[]).append(row);hits.append(row)
+    lines=['GẤU INSIGHT · MÓN ĐANG ĐƯỢC QUẢNG BÁ',
+           'Phạm vi: '+('Hà Nội ưu tiên, bổ sung chuỗi tại Việt Nam' if key=='hn' else region[1])+'. Rà soát tin công khai trong 30 ngày gần nhất lúc '+checked+' (giờ Việt Nam).']
+    if hits:
+        lines.append('Tín hiệu tìm được: '+str(len(hits))+' tiêu đề có dấu hiệu ra mắt hoặc ưu đãi. Đây không phải thống kê doanh số hay độ viral.')
+        for label,entries in sorted(groups.items(),key=lambda p:len(p[1]),reverse=True)[:5]:
+            lines.append('\n'+label+' — '+str(len(entries))+' tiêu đề')
+            for x in entries[:2]:
+                lines.append('• '+x['title']+' ('+x['published'][:10]+', '+x['source']+').')
+        lines.append('\nÁp dụng cho dalgom coffee: ưu tiên thử truyền thông món đã có trong menu thuộc nhóm trên; đo số khách hỏi và số ly bán trước khi nhập nguyên liệu mới. Chưa đủ dữ liệu để khẳng định món nào bán chạy nhất.')
+    else:
+        lines.append('Chưa tìm được tin công khai đủ rõ để xác nhận món nào đang được quảng bá. Không tự gán matcha, cacao hay món mùa lễ hội là xu hướng đã kiểm chứng.')
+        lines.append('Gợi ý thử nghiệm riêng cho dalgom coffee (không phải kết quả nghiên cứu): thử truyền thông Matcha Caramel, Orange Americano hoặc combo Original Croffle với đồ uống đã có trong menu.')
+    if errors:lines.append('Có '+str(errors)+'/'+str(len(queries))+' truy vấn nguồn tin không phản hồi; độ bao phủ bị hạn chế.')
+    lines.append('Giới hạn: chỉ đọc tiêu đề tin được lập chỉ mục; chưa kiểm tra trực tiếp Facebook/TikTok hoặc toàn bộ đối thủ quanh quán.')
+    refs=[{'title':x['title'],'source':x['source'],'date':x['published'][:10],'url':x['url']} for x in hits[:10]]
+    return {'answer':'\n'.join(lines),'model':'live_public_rss','sources':refs,'checked_at':checked,'fallback':False,'remaining':max(0,30-agent_status()['used'])}
+
+
 @app.route('/api/agents/status')
 def agents_status():
     return jsonify(**agent_status(), csrf=session.get('csrf'))
@@ -254,6 +332,14 @@ def agents_ask():
                 buf=io.BytesIO();im.save(buf,'JPEG',quality=85)
                 img64=base64.b64encode(buf.getvalue()).decode()
         except Exception:return jsonify(error='Ảnh không hợp lệ hoặc quá lớn.'),400
+    if role in ('insight','team','truong') and not img64 and _promotion_intent(q):
+        try:
+            research=_promotion_research(q)
+            app.logger.warning('DALGOM LIVE PROMOTION: sources=%d',len(research['sources']))
+            return jsonify(**research)
+        except Exception:
+            app.logger.warning('DALGOM LIVE PROMOTION: failed',exc_info=True)
+            return jsonify(error='Chưa truy vấn được nguồn tin công khai. Không chuyển sang tab khác.'),503
     try:
         with _daily_lock:report=_daily_cache.get('report')
         if role in ("insight","so","truc","truong","team","viet"):
