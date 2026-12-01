@@ -454,6 +454,23 @@ h1 span { color: var(--honey); }
 .bear-work :is(select,input,textarea){width:100%;box-sizing:border-box;border-radius:9px;border:1px solid #cdb49b;padding:9px;background:#fffdfa;color:#493629;font:16px var(--body)}
 .work-go{border:0;border-radius:10px;min-height:44px;background:#852e44;color:white;font:600 15px var(--body);cursor:pointer}
 .bear-work output:not(:empty){white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;border-left:3px solid #a77966;padding:10px 12px;background:#fff6e8;user-select:text}
+</style><style id="dalgom-hud-cleanup">
+/* HUD only; no changes to the island or actors. */
+.brand{width:min(360px,calc(100% - 32px));max-width:calc(100% - 32px);gap:9px}
+.brand .island-demo{display:none!important}
+.brand .toprow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%}
+.brand .toprow .switch{padding:0;border:0;background:transparent}
+.brand .toprow .switch a,.brand .toprow button{box-sizing:border-box;min-height:34px;padding:7px 11px;border:1px solid #c5a98d!important;border-radius:10px;font:600 12px/1.2 var(--body);color:#543b32!important;background:#fff8ed!important;white-space:nowrap}
+.brand .toprow .switch a[aria-current="page"]{background:#e9b76d!important;border-color:#b28d68!important}
+.brand .toprow .roam-btn{display:inline-flex!important;gap:5px}
+.brand .eyebrow{margin-top:3px;font-size:10px;letter-spacing:.1em}
+.brand h1{font-size:clamp(27px,3.6vw,39px)}
+.brand .sub{font-size:12px;line-height:1.45;max-width:290px}
+.brand .legend{display:none!important}
+.brand .row{gap:6px}
+.ui-off .brand .toprow .roam-btn{display:none!important}
+@media(max-width:760px){.brand{left:10px;top:10px;width:min(340px,calc(100% - 120px));max-width:none;gap:7px}.brand .toprow{gap:5px}.brand .toprow .switch a,.brand .toprow button{min-height:32px;padding:6px 8px;font-size:11px}.brand .toprow button svg{width:13px;height:13px}.brand .eyebrow{font-size:9px}.brand h1{font-size:28px}.brand .sub{display:none}.brand .row{margin-top:2px}}
+@media(max-width:380px){.brand{width:calc(100% - 105px)}.brand .toprow .switch a,.brand .toprow button{font-size:10px;padding:6px}}
 </style></head><body><div id="app"><nav id="agentTabs" aria-label="Gọi đội Gấu làm việc"><span class="tab-heading">ĐỘI MARKETING</span><button type="button" id="v9studio" aria-haspopup="dialog" aria-controls="v9studioDialog">🎨 Gấu Họa<small>Chỉnh ảnh Feed</small></button></nav>
   <canvas id="scene" aria-label="Mô hình đảo bay một tầng Dalgom Coffee"></canvas>
   <div id="tags"></div>
@@ -476,7 +493,7 @@ h1 span { color: var(--honey); }
     </div>
     <p class="eyebrow"><span class="hangul">달곰</span> dalgom coffee · Phòng Marketing AI</p>
     <h1>Dalgom <span>Island</span></h1><span class="island-demo">● V10 · LIVING ISLAND</span>
-    <p class="sub">8 Gấu AI · Một quán cà phê trên đảo bay. Chọn Chỉnh thiết kế để kéo thả nội thất.</p>
+    <p class="sub">8 Gấu AI · Văn phòng marketing Dalgom Coffee.</p>
     <div class="floors" role="group" aria-label="Chọn tầng">
       <button class="floor-btn" type="button" data-view="all" aria-pressed="true">Cả tòa<small>2 tầng</small></button>
       <button class="floor-btn" type="button" data-view="f1" aria-pressed="false">Tầng 1<small>Sảnh và Sự kiện</small></button>
