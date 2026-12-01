@@ -579,7 +579,7 @@ body.island-working #card.live-role .card-top .card-close{background:#f2e5d6;col
 </script>
 <script src="/agent-chat.js"></script>
 <style id="barista-lab-style">
-#agentTabs button[data-bear="barista"]{--accent:#b9d6b2}
+#agentTabs button[data-bear="barista"],#agentTabs button[data-bear="owner"]{--accent:#b9d6b2}
 .barista-lab{color:#493629;display:grid;gap:12px;font:13px/1.5 system-ui,sans-serif;min-width:0}
 .barista-lab *{box-sizing:border-box}.barista-lab h3,.barista-lab p{margin:0}.barista-lab h3{font-size:17px;color:#493629}.barista-lab small{color:#776256}
 .barista-lab button,.barista-lab a.lab-link{font:600 13px/1.3 system-ui;border:1px solid #d3c1ac;background:#fffaf2;color:#493629;border-radius:10px;padding:10px;min-height:42px;cursor:pointer;text-decoration:none}
@@ -594,6 +594,7 @@ body.island-working #card.live-role .card-top .card-close{background:#f2e5d6;col
 .barista-lab .lab-log{max-height:260px;overflow:auto;display:grid;gap:8px}.barista-lab .lab-msg{padding:9px;border-radius:10px;background:#eaf0e1;white-space:pre-wrap;overflow-wrap:anywhere}.barista-lab .lab-msg.user{background:#f1e4d6;text-align:right;margin-left:12px}.barista-lab .lab-note{font-size:11px;color:#785c50}.barista-lab .lab-step{min-height:42px;font-weight:650;color:#56754b}
 .barista-lab .lab-quick{display:flex;flex-wrap:wrap;gap:5px}.barista-lab .lab-quick button{font-size:11px;padding:6px 8px;min-height:34px}
 .barista-lab .lab-layer{transition:opacity .55s ease,transform .55s ease;transform-box:fill-box;transform-origin:center bottom}.barista-lab .lab-layer.is-off{opacity:0;transform:scaleY(.03)}.barista-lab .lab-stream{opacity:0;transition:opacity .15s}.barista-lab .lab-stream.on{opacity:1;animation:labPour .7s ease infinite}@keyframes labPour{0%{stroke-dashoffset:20}100%{stroke-dashoffset:0}}
+@media(max-width:420px){.barista-lab .lab-collection{grid-template-columns:repeat(2,minmax(0,1fr))}.barista-lab .lab-card{min-height:112px}.barista-lab .lab-card svg{max-height:105px}.barista-lab .lab-detail,.barista-lab .lab-chat{padding:9px}.barista-lab .lab-hero{grid-template-columns:minmax(80px,36%) minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.barista-lab .lab-layer,.barista-lab .lab-stream{transition:none;animation:none}}
 </style>
 <script id="barista-lab-script">
@@ -603,7 +604,12 @@ const recipes=[
 {id:"sesame",name:"Black Sesame Cloud",kr:"흑임자 크림 라떼",sub:"Cà phê kem mè đen · thơm bùi, mặn nhẹ",price:59000,colors:["#e6cdb0","#65422c","#8c8582"],weights:[100,48,35],aliases:/black sesame|sesame|me den|cloud|흑임자/,ingredients:[["Espresso",38,"g"],["Sữa tươi không đường",110,"ml"],["Syrup đường",6,"ml"],["Kem mè đen",49.15,"g"],["Đá viên",110,"g"],["Mè rang trang trí",0.5,"g"]],prepName:"Kem mè đen",prep:[["Whipping cream 35%",30,"g"],["Sữa tươi",6,"g"],["Mè đen paste 100%",8,"g"],["Sữa đặc",5,"g"],["Muối",0.15,"g"]],prepHow:"Khuấy paste với sữa cho mịn. Thêm whipping lạnh, sữa đặc và muối. Đánh đến sánh mềm, vẫn rót được.",steps:["Cho syrup, sữa tươi và đá vào cốc.","Rót 38g espresso chậm lên đá.","Phủ kem mè đen, rắc mè rang."],variants:"A: 6g paste; B: 8g paste (mẫu chuẩn); C: 10g paste. Giữ các nguyên liệu còn lại cố định để thử vị.",fix:"Kem quá đặc: đánh ít hơn, thêm 2–3g sữa khi thử. Kem lỏng: làm lạnh dụng cụ và đánh thêm từng 5 giây. Mè lợn cợn: dùng paste 100% và trộn với sữa trước. Quá đắng: giảm paste xuống 6g hoặc kiểm tra espresso.",video:[["YouTube · Black Sesame Einspänner","https://www.youtube.com/watch?v=Qe1Q75SViVM"],["YouTube · Salted Black Sesame Einspänner","https://www.youtube.com/watch?v=_Jo3CyFZiY0"]],search:"흑임자 크림 라떼 레시피",searchEn:"black sesame cream latte recipe"},
 {id:"banana",name:"Seoul Banana Matcha",kr:"바나나 말차 라떼",sub:"Matcha sữa chuối Hàn Quốc · hậu trà rõ",price:59000,colors:["#f0dfa0","#4d772f"],weights:[125,57],aliases:/banana|chuoi|바나나/,ingredients:[["Matcha",3.5,"g"],["Nước 75–80°C",40,"ml"],["Chuối chín",40,"g"],["Sữa tươi không đường",120,"ml"],["Sữa đặc",8,"g"],["Muối",0.1,"g"],["Đá viên",110,"g"]],prepName:"Sữa chuối tươi",prep:[["Chuối chín",40,"g"],["Sữa tươi",120,"ml"],["Sữa đặc",8,"g"],["Muối",0.1,"g"]],prepHow:"Xay 15–20 giây khi có order, lọc nếu còn xơ. Rây matcha, đánh với nước 75–80°C. Không dùng quá nhiều chuối.",steps:["Rót nền sữa chuối tươi, thêm đá.","Rót matcha đã đánh từ từ lên trên."],variants:"A — Binggrae: 100ml sữa chuối + 40ml sữa tươi + 3g matcha + 40ml nước + 110g đá. B — chuối tươi theo công thức chuẩn. C — syrup chuối: nấu 200g chuối + 100g đường trắng + 40g đường nâu + 120ml nước + 0,5g muối trong 8–12 phút, lọc; dùng 20–25g syrup + 130ml sữa + 3–3,5g matcha + 40ml nước + đá.",fix:"Chuối lấn vị trà: giảm chuối xuống 25–30g hoặc tăng matcha tối đa 4g khi thử. Vị quá đặc: giảm chuối, không tăng nước tùy tiện. Đổi màu: xay khi có order, phục vụ ngay. Matcha vón: rây bột và đánh riêng trước.",video:[["TikTok · Copina Co. (link tham khảo)","https://www.tiktok.com/@copinaco/video/6986719836466384134"],["YouTube · Binggrae Banana Matcha","https://www.youtube.com/watch?v=UhlIqvuFh6o"],["Cách làm sữa chuối · Hungry Huy","https://www.hungryhuy.com/korean-banana-milk/"]],search:"바나나 말차 라떼",searchEn:"banana milk matcha latte recipe"},
 {id:"strawberry",name:"Strawberry Snow Matcha",kr:"딸기 크림 말차 라떼",sub:"Matcha dâu kem tuyết vanilla · 4 tầng",price:65000,colors:["#c64d62","#f5e8d7","#4e7938","#fffaf0"],weights:[30,72,48,33],aliases:/strawberry|snow|dau|딸기/,ingredients:[["Sốt dâu homemade",30,"g"],["Sữa tươi không đường",100,"ml"],["Matcha",3.5,"g"],["Nước 75–80°C",40,"ml"],["Kem tuyết vanilla",39.1,"g"],["Đá viên",105,"g"],["Dâu trang trí",0.5,"quả"]],prepName:"Kem tuyết vanilla",prep:[["Whipping cream 35%",25,"g"],["Sữa tươi",7,"g"],["Sữa đặc",5,"g"],["Syrup vanilla",2,"ml"],["Muối",0.1,"g"]],prepHow:"Đánh lạnh đến sánh mềm, màu trắng ngà. 2ml syrup là định lượng thể tích; khối lượng kem thực tế cần cân sau pha. Sốt dâu: 500g dâu + 150g đường + 8ml nước cốt chanh + 0,5g muối. Cắt dâu, ướp lạnh 20–30 phút; đun nhỏ lửa 8–12 phút, nghiền một phần, thêm chanh và muối, làm nguội nhanh.",steps:["Cho 30g sốt dâu vào đáy cốc.","Thêm sữa tươi và đá nhẹ nhàng.","Rót matcha đã đánh lên đá.","Phủ 35–40g kem tuyết, trang trí nửa quả dâu."],variants:"A: kem vanilla chuẩn; B: kem mặn nhẹ (tăng muối từng 0,05g); C: thêm 1–2g bột dâu đông khô vào mỗi phần kem để thử phiên bản hồng.",fix:"Tách tầng không rõ: để sốt dưới đáy, thêm đá rồi rót sữa và matcha chậm lên đá; kem đánh mềm nhưng đủ sánh. Dâu quá chua: kiểm tra vị sốt trước khi điều chỉnh đường. Kem chìm: đánh lạnh thêm vài giây, rót nhẹ.",video:[["YouTube · Strawberry Matcha Cold Foam","https://www.youtube.com/watch?v=AEbwn-zRJmA"],["JENKI · Strawberry Cold Foam","https://www.jenki.co.uk/blogs/recipes/strawberry-cold-foam-matcha-latte"],["Ispill ice · Strawberry Cold Foam","https://ispillice.com/matcha-with-strawberry-cold-foam/"]],search:"딸기 말차 크림 라떼",searchEn:"strawberry shortcake matcha latte recipe"}
+,
+{"id":"sesame-coffee","name":"Cafe mè đen","kr":"흑임자 크림 커피","sub":"Cà phê nâu phủ kem mè đen handmade · kiểu cafe muối","price":59000,"colors":["#b18b65","#573624","#77716e"],"weights":[110,38,43],"aliases":/cafe me den|coffee me den|ca phe me den|black sesame coffee|흑임자 커피/,"ingredients":[["Espresso",38,"g"],["Sữa đặc",18,"g"],["Sữa tươi không đường",70,"ml"],["Nước lọc (chỉnh độ đậm)",25,"ml"],["Đá viên",105,"g"],["Kem mè đen",42,"g"]],"prepName":"Kem mè đen · mẻ thử một ly","prep":[["Whipping cream 35%",28,"g"],["Sữa tươi",8,"g"],["Paste mè đen handmade",10,"g"],["Sữa đặc",5,"g"],["Muối",0.25,"g"]],"prepHow":"Mẻ kem khoảng 51,25g trước hao hụt; cân 42g phủ ly. Khuấy paste với sữa cho mịn rồi thêm whipping lạnh, sữa đặc và muối; đánh mềm, sánh rót được. Paste mè đen handmade: rang nhẹ 150g mè đen nguyên chất ở lửa nhỏ, để nguội, xay từng đợt đến khi mè tiết dầu; thêm 5–10g dầu trung tính nếu cần. Không thêm nước hoặc sữa. Cân sản lượng thực tế. Hũ sạch khô, bảo quản ≤4°C, làm mẻ nhỏ và ưu tiên dùng trong ngày khi R&D. Khuấy lại nếu tách dầu. Chỉ thêm sữa lúc pha. Cảnh báo dị ứng mè.","steps":["Trộn sữa đặc, sữa tươi và nước, thêm đá.","Rót espresso, khuấy nhẹ nếu muốn nền cà phê nâu đồng nhất.","Phủ 42g kem mè đen, rắc vài hạt mè rang."],"variants":"A: 8g paste; B: 10g paste (chuẩn); C: 12g paste. Giữ lượng kem phủ 42g; chỉnh độ ngọt sau thử vị.","fix":"Kem lỏng: làm lạnh dụng cụ, đánh thêm từng 5 giây. Kem đặc: thêm 2–3g sữa. Mè đắng: rang nhẹ hơn, giảm paste. Cà phê bị lấn: giảm kem hoặc tăng độ đậm espresso sau thử vị.","video":[["YouTube · Salted Black Sesame Einspänner","https://www.youtube.com/watch?v=_Jo3CyFZiY0"]],"search":"흑임자 크림 커피 레시피","searchEn":"black sesame cream coffee recipe"},
+{"id":"sesame-matcha","name":"Matcha mè đen","kr":"흑임자 말차 라떼","sub":"Nền sữa tự pha bằng paste mè đen · không dùng sữa mè mua sẵn","price":62000,"colors":["#8a8580","#527a36"],"weights":[138,42],"aliases":/matcha me den|me den matcha|black sesame matcha|흑임자 말차/,"ingredients":[["Paste mè đen handmade",12,"g"],["Sữa tươi không đường",120,"ml"],["Sữa đặc",8,"g"],["Muối",0.15,"g"],["Matcha",3.5,"g"],["Nước 75–80°C",40,"ml"],["Đá viên",105,"g"]],"prepName":"Kem mè đen tùy chọn (premium)","prep":[["Whipping cream 35%",15,"g"],["Sữa tươi",5,"g"],["Paste mè đen handmade",4,"g"],["Sữa đặc",2,"g"]],"prepHow":"Bản chuẩn không có kem. Bản premium: đánh mềm hỗn hợp, phủ 25g kem, giảm khoảng 25ml sữa nền để không tràn cốc. Paste mè đen handmade: rang nhẹ 150g mè đen nguyên chất ở lửa nhỏ, để nguội, xay từng đợt đến khi mè tiết dầu; thêm 5–10g dầu trung tính nếu cần. Không thêm nước hoặc sữa. Cân sản lượng thực tế. Hũ sạch khô, bảo quản ≤4°C, làm mẻ nhỏ và ưu tiên dùng trong ngày khi R&D. Khuấy lại nếu tách dầu. Chỉ thêm sữa lúc pha. Cảnh báo dị ứng mè.","steps":["Khuấy paste với một phần sữa, thêm phần sữa còn lại, sữa đặc, muối và đá.","Rây matcha, đánh với nước 75–80°C rồi rót lên đá."],"variants":"A: 12g paste, 3,5g matcha, không kem. B: thêm 25g kem mè đen, giảm 25ml sữa nền. C: tăng matcha lên 4g nếu cần hậu trà rõ hơn.","fix":"Mè lợn cợn: xay paste mịn, khuấy với ít sữa trước. Mè át trà: giảm paste còn 8–10g. Matcha vón: rây và đánh riêng. Rót chậm lên đá để tạo tầng.","video":[["YouTube · tìm công thức matcha mè đen","https://www.youtube.com/results?search_query=black+sesame+matcha+latte+recipe"]],"search":"흑임자 말차 라떼 레시피","searchEn":"homemade black sesame paste matcha latte"}
 ];
+const handmadePaste="Paste mè đen handmade: rang nhẹ 150g mè đen nguyên chất ở lửa nhỏ, để nguội, xay từng đợt đến khi mè tiết dầu; thêm 5–10g dầu trung tính nếu cần. Không thêm nước hoặc sữa. Cân sản lượng thực tế. Hũ sạch khô, bảo quản ≤4°C, làm mẻ nhỏ và ưu tiên dùng trong ngày khi R&D. Khuấy lại nếu tách dầu. Chỉ thêm sữa lúc pha. Cảnh báo dị ứng mè.";
+function findRecipe(q){return recipes.find(r=>r.id==="sesame-matcha"&&r.aliases.test(q))||recipes.find(r=>r.id==="sesame-coffee"&&r.aliases.test(q))||recipes.find(r=>r.id!=="sesame"&&r.aliases.test(q))||recipes.find(r=>r.id==="sesame"&&/black sesame cloud|\bcloud\b|흑임자 크림 라떼/.test(q));}
 let selected=0, serial=0, history=[];try{const i=Number(localStorage.getItem("dalgom-barista-selected"));if(Number.isInteger(i)&&i>=0&&i<recipes.length)selected=i;const h=JSON.parse(localStorage.getItem("dalgom-barista-chat")||"[]");if(Array.isArray(h))history=h.filter(x=>x&&typeof x.t==="string"&&["user","bear"].includes(x.role)).slice(-24)}catch(_){}
 const num=n=>Number(n.toFixed(2)).toLocaleString("vi-VN");
 const format=(items,n)=>items.map(([name,value,unit])=>name+": "+num(value*n)+" "+unit).join("\n");
@@ -611,31 +617,32 @@ const norm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").re
 const safe=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 function cup(r,hero=false){
  const id="bl"+(++serial),sum=r.weights.reduce((a,b)=>a+b,0);let bottom=208;
- const layers=r.colors.map((color,i)=>{const h=175*r.weights[i]/sum;bottom-=h;return '<g class="lab-layer" data-layer="'+i+'"><rect x="35" y="'+bottom+'" width="130" height="'+(h+.5)+'" fill="'+color+'"/><ellipse cx="100" cy="'+bottom+'" rx="64" ry="6" fill="'+color+'"/>'+(i===r.colors.length-1&&r.id==="sesame"?Array.from({length:25},(_,j)=>'<circle cx="'+(42+j*37%116)+'" cy="'+(bottom+2+j*13%13)+'" r="1.2" fill="#3e3734" opacity=".55"/>').join(""):"")+'</g>'}).join("");
+ const layers=r.colors.map((color,i)=>{const h=175*r.weights[i]/sum;bottom-=h;return '<g class="lab-layer" data-layer="'+i+'"><rect x="35" y="'+bottom+'" width="130" height="'+(h+.5)+'" fill="'+color+'"/><ellipse cx="100" cy="'+bottom+'" rx="64" ry="6" fill="'+color+'"/>'+(i===r.colors.length-1&&r.id.startsWith("sesame")&&r.id!=="sesame-matcha"?Array.from({length:25},(_,j)=>'<circle cx="'+(42+j*37%116)+'" cy="'+(bottom+2+j*13%13)+'" r="1.2" fill="#3e3734" opacity=".55"/>').join(""):"")+'</g>'}).join("");
  return '<svg viewBox="0 0 200 248" role="img" aria-label="'+safe(r.name)+' – minh họa cấu trúc đồ uống"><defs><clipPath id="'+id+'"><path d="M35 28 L48 208 Q100 223 152 208 L165 28Z"/></clipPath><linearGradient id="'+id+'g"><stop stop-color="#fff" stop-opacity=".34"/><stop offset=".28" stop-color="#fff" stop-opacity="0"/><stop offset=".85" stop-color="#412d27" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient></defs><rect width="200" height="248" rx="20" fill="#f1e7d7"/><ellipse cx="100" cy="222" rx="61" ry="9" fill="#c9b5a1" opacity=".42"/><g clip-path="url(#'+id+')"><rect x="35" y="28" width="130" height="190" fill="#fff" opacity=".3"/>'+layers+'<g opacity=".25" fill="#fff" stroke="#fff" stroke-width="1.2"><rect x="53" y="103" width="29" height="32" rx="5" transform="rotate(-14 67 119)"/><rect x="115" y="114" width="28" height="30" rx="5" transform="rotate(12 129 129)"/><rect x="77" y="153" width="25" height="26" rx="5" transform="rotate(12 89 166)"/></g><rect x="35" y="28" width="130" height="190" fill="url(#'+id+'g)"/><path d="M45 42L58 201" stroke="#fff" stroke-width="5" opacity=".38"/></g><path d="M35 28 L48 208 Q100 223 152 208 L165 28" fill="none" stroke="#b2a79a" stroke-width="1.7"/><ellipse cx="100" cy="28" rx="65" ry="8" fill="none" stroke="#b2a79a" stroke-width="1.6"/>'+(hero?'<path class="lab-stream" d="M100 3V65" fill="none" stroke="#8b694c" stroke-width="8" stroke-linecap="round" stroke-dasharray="12 8"/>':"")+'<text x="100" y="239" text-anchor="middle" font-size="9" fill="#8a7262">R&amp;D · 350 ml</text></svg>';
 }
 function answer(question,r){
- const q=norm(question);let found=recipes.find(x=>x.aliases.test(q));if(found)r=found;
+ const q=norm(question);let found=findRecipe(q);if(found)r=found;
  const nmatch=q.match(/(\d+)\s*(?:ly|coc|phan|suat)/),n=nmatch?Number(nmatch[1]):1;
  if(n<1||n>100)return "Gấu hỗ trợ định lượng từ 1 đến 100 ly mỗi lần. Hãy chia thành mẻ nhỏ để đảm bảo chất lượng.";
+ if(/paste|handmade|tu lam|xay me/.test(q)&&/me den|sesame|paste/.test(q)&&!found&&!/ly|coc/.test(q)&&!/bao quan|han dung/.test(q))return handmadePaste;
  if(/tiktok|video|link|nguon/.test(q))return r.name+":\n"+r.video.map(x=>x[0]+": "+x[1]).join("\n")+"\nTìm TikTok: "+r.searchEn+"\nLưu ý: link tham khảo, chưa xác minh phát lại.";
- if(/bao quan|han dung|de qua dem|tu lanh|di ung|an toan/.test(q))return "Bảo quản ở ≤4°C; mẻ kem và sốt R&D ưu tiên dùng trong ngày, làm nguội nhanh, đựng hộp sạch, ghi giờ. Sữa chuối xay khi có order. Không dùng nguyên liệu đã để ngoài lạnh quá lâu. Lưu ý dị ứng sữa, và mè đối với Black Sesame Cloud.";
+ if(/bao quan|han dung|de qua dem|tu lanh|di ung|an toan/.test(q))return "Bảo quản ở ≤4°C; mẻ kem và sốt R&D ưu tiên dùng trong ngày, làm nguội nhanh, đựng hộp sạch, ghi giờ. Sữa chuối xay khi có order. Không dùng nguyên liệu đã để ngoài lạnh quá lâu. Lưu ý dị ứng sữa và mè đối với các món mè đen. Paste tự làm không thêm nước/sữa; làm mẻ nhỏ và ưu tiên dùng trong ngày khi thử nghiệm.";
  if(/loi|tach lop|qua ngot|qua beo|qua dang|kem long|kem dac|kem chim|von|chua|lan at|nhat|giam ngot/.test(q))return r.name+" — xử lý khi thử vị:\n"+r.fix+"\nThử ngay sau pha và sau 10–15 phút; chỉ đổi một thông số mỗi mẫu.";
  if(/gia von|chi phi|gia ban|loi nhuan/.test(q))return r.name+": giá bán R&D đề xuất "+num(r.price)+"đ, chưa chốt. Tính giá vốn = tổng (định lượng × đơn giá) + đá + bao bì + hao hụt. Gửi giá mua thực tế để tính chi tiết trong ChatGPT; không tự đoán giá vốn.";
  if(/bien the|mau [abc]\b|binggrae|syrup chuoi|si ro chuoi|so sanh|thu vi|rd/.test(q))return r.name+" — mẫu thử:\n"+r.variants;
  if(r.id==="strawberry"&&/sot dau|compote/.test(q))return "Mẻ sốt dâu: 500g dâu + 150g đường + 8ml chanh + 0,5g muối. Ướp lạnh 20–30 phút, đun nhỏ lửa 8–12 phút, nghiền nhẹ 60–70%, làm nguội nhanh. Dùng 30g/ly; cân sản lượng mẻ trước khi quy đổi chính xác.";
- if(/kem|foam|whipping|sua chuoi/.test(q)&&!(/cong thuc|nguyen lieu|pha che/.test(q)&&!nmatch&&q.includes("ca ly")))return r.prepName+" — "+n+" phần:\n"+format(r.prep,n)+"\n"+r.prepHow;
+ if(/kem|foam|whipping|sua chuoi/.test(q)&&!found&&!/ca ly|toan bo/.test(q))return r.prepName+" — "+n+" phần:\n"+format(r.prep,n)+"\n"+r.prepHow;
  if(found||nmatch||/cong thuc|cach lam|dinh luong|pha che|nguyen lieu|lam sao|bat dau|huong dan/.test(q))return r.name+" — "+n+" ly (350ml):\n"+format(r.ingredients,n)+"\n\nPha từng ly:\n"+r.steps.map((x,i)=>(i+1)+". "+x).join("\n")+"\n\n"+r.prepName+" (công thức phụ cho "+n+" phần):\n"+format(r.prep,n)+"\n"+r.prepHow+"\nĐây là công thức R&D, chưa chốt sau thử vị.";
- return "Gấu đang dùng kho R&D nội bộ của 3 món, chưa có AI mở rộng trong app. Hãy hỏi về công thức, số ly, kem/sốt, mẫu A/B/C, giá bán đề xuất, bảo quản hoặc lỗi pha chế. Với yêu cầu khác, dùng nút Hỏi sâu bằng ChatGPT Plus để mang cả công thức sang ChatGPT.";
+ return "Gấu đang dùng kho R&D nội bộ của 5 món, chưa có AI mở rộng trong app. Hãy hỏi về công thức, số ly, kem/sốt, mẫu A/B/C, giá bán đề xuất, bảo quản hoặc lỗi pha chế. Với yêu cầu khác, dùng nút Hỏi sâu bằng ChatGPT Plus để mang cả công thức sang ChatGPT.";
 }
 window.mountDalgomBarista=function(host){
  const root=document.createElement("section");root.className="barista-lab";host.append(root);
- root.innerHTML='<div class="lab-main"><small>R&amp;D · winter in seoul · 02.12.2026</small><strong>🐻‍❄️ Quầy thử món của Gấu</strong><p>Chọn món, xem cách làm, hỏi Gấu. Công thức 350ml · chưa chốt bán.</p></div><div class="lab-collection" aria-label="Chọn món"></div><div class="lab-detail"></div><div class="lab-chat"><h3>Hỏi Gấu Pha Chế</h3><small>Tra cứu nội bộ 3 món · không cần API trả phí.</small><div class="lab-log" role="log" aria-live="polite"></div><div class="lab-quick"></div><form><textarea aria-label="Câu hỏi cho Gấu Pha Chế" placeholder="Ví dụ: làm 10 ly, kem quá đặc thì sửa sao?" required maxlength="500"></textarea><div class="lab-controls"><button type="submit" class="lab-primary">Hỏi Gấu</button><button type="button" data-deep>Hỏi sâu bằng ChatGPT Plus</button></div></form><small class="lab-note" data-status></small></div>';
+ root.innerHTML='<div class="lab-main"><small>R&amp;D · winter in seoul · 02.12.2026</small><strong>🐻‍❄️ Quầy thử món của Gấu</strong><p>Chọn món, xem cách làm, hỏi Gấu. Công thức 350ml · chưa chốt bán.</p></div><div class="lab-collection" aria-label="Chọn món"></div><div class="lab-detail"></div><div class="lab-chat"><h3>Hỏi Gấu Pha Chế</h3><small>Tra cứu nội bộ 5 món · không cần API trả phí.</small><div class="lab-log" role="log" aria-live="polite"></div><div class="lab-quick"></div><form><textarea aria-label="Câu hỏi cho Gấu Pha Chế" placeholder="Ví dụ: làm 10 ly, kem quá đặc thì sửa sao?" required maxlength="500"></textarea><div class="lab-controls"><button type="submit" class="lab-primary">Hỏi Gấu</button><button type="button" data-deep>Hỏi sâu bằng ChatGPT Plus</button></div></form><small class="lab-note" data-status></small></div>';
  const collection=root.querySelector(".lab-collection"),detail=root.querySelector(".lab-detail"),log=root.querySelector(".lab-log"),form=root.querySelector("form"),question=root.querySelector("textarea"),quick=root.querySelector(".lab-quick"),status=root.querySelector("[data-status]");
  let playing=0,step=-1;
  function stop(){if(playing)clearInterval(playing);playing=0}
- function paintLog(){log.replaceChildren();const entries=history.length?history:[{role:"bear",t:"Gấu đã lưu đủ 3 món! Chọn một món rồi hỏi Gấu về định lượng, kem, sốt hoặc cách khắc phục lỗi."}];for(const x of entries){const e=document.createElement("div");e.className="lab-msg "+x.role;e.textContent=x.t;log.append(e)}log.scrollTop=log.scrollHeight}
- function ask(q){if(!q.trim())return;const matched=recipes.findIndex(r=>r.aliases.test(norm(q)));if(matched>=0&&matched!==selected)choose(matched);history.push({role:"user",t:q},{role:"bear",t:answer(q,recipes[selected])});history=history.slice(-24);try{localStorage.setItem("dalgom-barista-chat",JSON.stringify(history))}catch(_){}paintLog();question.value="";status.textContent=""}
+ function paintLog(){log.replaceChildren();const entries=history.length?history:[{role:"bear",t:"Gấu đã lưu đủ 5 món! Chọn một món rồi hỏi Gấu về định lượng, kem, sốt hoặc cách khắc phục lỗi."}];for(const x of entries){const e=document.createElement("div");e.className="lab-msg "+x.role;e.textContent=x.t;log.append(e)}log.scrollTop=log.scrollHeight}
+ function ask(q){if(!q.trim())return;const matched=recipes.indexOf(findRecipe(norm(q)));if(matched>=0&&matched!==selected)choose(matched);history.push({role:"user",t:q},{role:"bear",t:answer(q,recipes[selected])});history=history.slice(-24);try{localStorage.setItem("dalgom-barista-chat",JSON.stringify(history))}catch(_){}paintLog();question.value="";status.textContent=""}
  function rows(items,n){return items.map(([name,value,unit])=>"<dt>"+safe(name)+"</dt><dd>"+num(value*n)+" "+safe(unit)+"</dd>").join("")}
  function choose(i){stop();selected=i;try{localStorage.setItem("dalgom-barista-selected",String(i))}catch(_){};const r=recipes[i];[...collection.children].forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
  detail.innerHTML='<div class="lab-hero">'+cup(r,true)+'<div><small>'+safe(r.kr)+'</small><h3>'+safe(r.name)+'</h3><p>'+safe(r.sub)+'</p><small>'+num(r.price)+'đ · giá đề xuất</small><p class="lab-note">Ảnh minh họa R&amp;D, không phải ảnh thành phẩm của quán.</p></div></div><div class="lab-controls"><button type="button" class="lab-primary" data-play>▶ Xem pha chế</button><button type="button" data-next>Bước tiếp</button></div><div class="lab-step" aria-live="polite">Bấm xem từng tầng đồ uống.</div><h3>Công thức</h3><label class="lab-controls">Số ly <input type="number" min="1" max="100" value="1" inputmode="numeric" aria-label="Số ly"> · 350ml/ly</label><dl data-ingredients></dl><details open><summary>'+safe(r.prepName)+' · công thức phụ</summary><dl data-prep></dl><p>'+safe(r.prepHow)+'</p></details><details open><summary>Quy trình pha chế</summary><ol>'+r.steps.map(t=>"<li>"+safe(t)+"</li>").join("")+'</ol></details><details><summary>Thử vị A/B/C và sửa lỗi</summary><p>'+safe(r.variants)+'</p><p>'+safe(r.fix)+'</p></details><details><summary>Video / nguồn tham khảo</summary><div class="lab-quick">'+r.video.map(([label,url])=>'<a class="lab-link" target="_blank" rel="noopener noreferrer" href="'+safe(url)+'">'+safe(label)+'</a>').join("")+'<a class="lab-link" target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/search?q='+encodeURIComponent(r.search)+'">TikTok · từ khóa Hàn</a><a class="lab-link" target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/search?q='+encodeURIComponent(r.searchEn)+'">TikTok · từ khóa Anh</a></div><p class="lab-note">Link tham khảo từ nghiên cứu, chưa xác minh phát lại; hai link tìm kiếm không phải video cụ thể.</p></details><button type="button" data-copy>Sao chép công thức</button><small class="lab-note">Bảo quản ≤4°C, mẻ nhỏ dùng trong ngày; sữa chuối xay khi order. Lưu ý dị ứng mè và sữa.</small>';
@@ -646,13 +653,13 @@ window.mountDalgomBarista=function(host){
  detail.querySelector("[data-play]").onclick=()=>{stop();show(-1);if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){show(0);return}playing=setInterval(()=>{if(!root.isConnected||step>=r.steps.length-1){stop();stream.classList.remove("on");return}show(step+1)},950)};
  detail.querySelector("[data-next]").onclick=()=>{stop();show(step>=r.steps.length-1?0:step+1);stream.classList.remove("on")};
  detail.querySelector("[data-copy]").onclick=async()=>{const t=answer("công thức "+count()+" ly",r);try{await navigator.clipboard.writeText(t);status.textContent="Đã sao chép công thức."}catch(_){question.value=t;question.select();status.textContent="Hãy sao chép nội dung đã chọn."}};
- quick.replaceChildren();for(const t of ["Công thức 1 ly","Làm 10 ly","Công thức kem / sữa chuối","Mẫu thử A/B/C","Sửa lỗi tách lớp","Bảo quản","Video TikTok"]){const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>ask(t);quick.append(b)}
+ quick.replaceChildren();for(const t of ["Công thức 1 ly","Làm 10 ly","Công thức kem / sữa chuối","Cách làm paste mè đen","Mẫu thử A/B/C","Sửa lỗi tách lớp","Bảo quản","Video TikTok"]){const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>ask(t);quick.append(b)}
  }
  recipes.forEach((r,i)=>{const b=document.createElement("button");b.type="button";b.className="lab-card";b.innerHTML=cup(r)+"<strong>"+safe(r.name)+"</strong>";b.onclick=()=>choose(i);collection.append(b)});choose(selected);paintLog();
  form.onsubmit=e=>{e.preventDefault();ask(question.value)};
  root.querySelector("[data-deep]").onclick=()=>{const r=recipes[selected],q=question.value.trim()||"Hãy đánh giá và tối ưu công thức này cho quán.";const context="Bạn là Gấu Pha Chế của dalgom coffee. Đây là công thức R&D 350ml chưa chốt bán.\n"+r.name+"\n"+format(r.ingredients,1)+"\n"+r.prepName+"\n"+format(r.prep,1)+"\n"+r.prepHow+"\n"+r.variants+"\nCâu hỏi: "+q;try{navigator.clipboard.writeText(context).then(()=>status.textContent="Đã sao chép câu hỏi và công thức; dán vào ChatGPT Plus.").catch(()=>{question.value=context;question.select();status.textContent="Sao chép nội dung đã chọn rồi dán vào ChatGPT Plus."})}catch(_){question.value=context;question.select()}window.open("https://chatgpt.com/","_blank","noopener,noreferrer")};
 };
-window.dalgomBaristaTest=()=>recipes.every(r=>r.steps.length===r.colors.length&&answer("công thức 10 ly",r).includes("10 ly")&&answer("bảo quản",r).includes("4°C")&&answer("video",r).includes("https://"));
+window.dalgomBaristaTest=()=>recipes.length===5&&findRecipe("matcha me den").id==="sesame-matcha"&&findRecipe("cafe me den").id==="sesame-coffee"&&answer("cách làm paste mè đen",recipes[0]).includes("150g")&&recipes.every(r=>r.steps.length===r.colors.length&&answer("công thức 10 ly",r).includes("10 ly")&&answer("bảo quản",r).includes("4°C")&&answer("video",r).includes("https://"));
 })();
 </script>
 <script src="/marketing-work.js"></script>
@@ -691,10 +698,7 @@ window.dalgomBaristaTest=()=>recipes.every(r=>r.steps.length===r.colors.length&&
       role: "Giữ thương hiệu, kiểm tra bản quyền", x: 2.1, z: 8.2, fur: 0x7c4c32, scarf: 0xc39af0, acc: "shield",
       duties: ["Chấm checklist 8 mục trước khi đăng", "Chặn thông tin bịa, lỗi bản quyền T1, Riot, idol", "Trả về ĐẠT, CẦN SỬA hoặc KHÔNG ĐĂNG"],
       output: "Kết luận kiểm duyệt" },
-    { id: "owner", floor: 1, name: "Chủ quán", emoji: "☕", slug: "người thật, không phải AI", team: "owner",
-      role: "Người duyệt cuối và đăng bài", x: 9.45, z: 5.6, rot: -Math.PI / 2, human: true,
-      duties: ["Cung cấp menu, giá, số liệu thật", "Duyệt cuối mọi nội dung", "Tự tay đăng bài: AI chỉ soạn thảo"],
-      output: "Bài đăng lên Facebook, Instagram, Threads" },
+    { id: "owner", floor: 1, name: "Gấu Pha Chế", emoji: "☕", slug: "gau-pha-che", team: "barista", role: "Nhân viên pha chế · R&D đồ uống", x: 9.45, z: 5.6, rot: -Math.PI / 2, stationary: true, homeY:0, fur: 0xb77d4b, scarf: 0x91b879, acc: "barista", duties: ["Lưu công thức thử nghiệm", "Tính định lượng và sửa lỗi pha chế", "Hướng dẫn từng bước"], output: "Kho công thức và hỏi đáp 5 món" },
     // ---- Tầng 2: điều phối, nội dung, tăng trưởng ----
     { id: "truong", floor: 2, name: "Gấu Trưởng", emoji: "👑", slug: "phiên Claude chính · CLAUDE.md", team: "lead",
       role: "Trưởng phòng Marketing", x: -1.2, z: -0.6, fur: 0x8c5a3a, scarf: 0xf4b740, acc: "crown",
@@ -715,12 +719,11 @@ window.dalgomBaristaTest=()=>recipes.every(r=>r.steps.length===r.colors.length&&
     { id: "so", floor: 2, name: "Gấu Số", emoji: "📊", slug: "gau-so", team: "growth",
       role: "Phân tích dữ liệu", x: 6.2, z: 6.6, fur: 0x8f5d3f, scarf: 0x6f9a3a, acc: "glasses",
       duties: ["Đặt KPI: nhận diện, tương tác, chuyển đổi, doanh thu", "Đọc số liệu Meta Insights và POS", "Báo cáo tuần: top bài, bài kém, 3 việc tới"],
-      output: "Báo cáo tuần, tháng" },
-    { id: "barista", floor: 1, name: "Gấu Pha Chế", emoji: "☕", slug: "gau-pha-che", team: "barista", role: "R&D đồ uống", x: 6.3, z: 6.6, rot: Math.PI / 2, fur: 0xb77d4b, scarf: 0x91b879, acc: "barista", duties: ["Lưu công thức thử nghiệm", "Tính định lượng và sửa lỗi pha chế", "Hướng dẫn từng bước"], output: "Kho công thức và hỏi đáp 3 món winter in seoul" }
+      output: "Báo cáo tuần, tháng" }
   ];
   // x, z, floor là vị trí hiện tại (đổi khi Gấu đi lại); hx, hz, hfloor, hrot là chỗ ngồi của Gấu
   const islandSeats = [[-10.45,-4.59],[-10.45,-3.41],[-10.45,-1.79],[-10.45,-0.61],[-10.45,1.01],[-10.45,2.19],[-10.45,4.61],[-10.45,5.53],[-8.30,5.2]];
-  let seatIndex=0; AGENTS.forEach(a=>{a.floor=1;if(!a.human&&a.id!=="barista"){[a.x,a.z]=islandSeats[seatIndex++];a.rot=seatIndex===9?-Math.PI/2:Math.PI/2;if(a.id==="insight")seatIndex++;}});
+  let seatIndex=0; AGENTS.forEach(a=>{a.floor=1;if(!a.human&&!a.stationary){[a.x,a.z]=islandSeats[seatIndex++];a.rot=seatIndex===9?-Math.PI/2:Math.PI/2;if(a.id==="insight")seatIndex++;}});
   AGENTS.forEach(a => { a.hx = a.x; a.hz = a.z; a.hfloor = a.floor; a.hrot = a.rot || 0; });
   const BY_ID = Object.fromEntries(AGENTS.map(a => [a.id, a]));
 
@@ -1496,30 +1499,48 @@ window.dalgomBaristaTest=()=>recipes.every(r=>r.steps.length===r.colors.length&&
     stroke([[-.025,-.228,.584],[.025,-.228,.584]],.010);
     for(const side of [-1,1])stroke([[side*.035,.145,.612],[side*.030,.103,.625]],.012);
     oval(body,fur,0,.40,0,.40,.31,.35);
+    const staff=!!a.stationary||!!a.cameo;
     const name=T1_MARKINGS[Math.floor(Math.random()*T1_MARKINGS.length)];
     a.marking=name;
-    mesh(t1ShirtGeo,mat(0xffffff,{map:t1Jersey(name),roughness:.84,metalness:0,side:THREE.DoubleSide}),0,0,0,body);
-    const collar=mesh(new THREE.TorusGeometry(.245,.031,10,36),red,0,1.235,0,body);collar.rotation.x=Math.PI/2;collar.scale.y=.94;
+    mesh(t1ShirtGeo,staff?mat(0xf1e3cd,{roughness:.88,side:THREE.DoubleSide}):mat(0xffffff,{map:t1Jersey(name),roughness:.84,metalness:0,side:THREE.DoubleSide}),0,0,0,body);
+    const collar=mesh(new THREE.TorusGeometry(.245,.031,10,36),staff?mat(0x8e7056):red,0,1.235,0,body);collar.rotation.x=Math.PI/2;collar.scale.y=.94;
     if (a.acc) accessory(a.acc, head, body);
     function arm(side){const p=new THREE.Group();p.position.set(side*.455,.99,0);body.add(p);
-      const sleeve=oval(p,black,side*.075,-.045,0,.201,.214,.219);sleeve.rotation.z=side*.25;
-      const cuff=oval(p,red,side*.114,-.165,.005,.177,.064,.195);cuff.rotation.z=side*.25;
+      const sleeve=oval(p,staff?mat(0xf1e3cd):black,side*.075,-.045,0,.201,.214,.219);sleeve.rotation.z=side*.25;
+      const cuff=oval(p,staff?mat(0xd3bda0):red,side*.114,-.165,.005,.177,.064,.195);cuff.rotation.z=side*.25;
       const paw=oval(p,fur,side*.135,-.304,.039,.171,.215,.194);paw.rotation.z=side*.15;
-      for(let i=0;i<2;i++){const stripe=oval(p,white,side*(.08+i*.035),.02,.202,.014,.052,.009);stripe.rotation.z=-side*.6;}
+      for(let i=0;i<(staff?0:2);i++){const stripe=oval(p,white,side*(.08+i*.035),.02,.202,.014,.052,.009);stripe.rotation.z=-side*.6;}
       return p;
     }
     function leg(side){const p=new THREE.Group();p.position.set(side*.228,.16,0);body.add(p);oval(p,fur,0,.075,-.02,.208,.225,.237);oval(p,fur,0,-.035,.06,.221,.133,.275);return p;}
-    return{group,body,head,armL:arm(-1),armR:arm(1),footL:leg(-1),footR:leg(1),mascot:true};
+    const act={group,body,head,armL:arm(-1),armR:arm(1),footL:leg(-1),footR:leg(1),mascot:true};if(staff)staffTools(act,a.acc);return act;
   }
 
+  function staffTools(act,kind){
+    const metal=mat(0xb9c1c2,{metalness:.55,roughness:.35}),wood=mat(0xad8155),cream=mat(0xf4e5cf);
+    if(kind==="barista"){
+      mesh(cyl(.115,.085,.23,16),metal,-.12,-.31,.16,act.armL);mesh(cyl(.09,.09,.018,12),mat(0x76533a),-.12,-.19,.16,act.armL);
+      const whisk=mesh(cyl(.022,.022,.35,10),wood,.12,-.26,.15,act.armR);whisk.rotation.x=.4;
+      mesh(sph(.085,12,10),cream,.12,-.46,.07,act.armR).scale.set(.7,1.3,.7);
+    }else if(kind==="sweep"){
+      const tool=new THREE.Group();tool.position.set(.13,-.30,.08);act.armR.add(tool);
+      mesh(cyl(.028,.028,1.15,9),wood,0,-.18,.06,tool);
+      mesh(box(.39,.15,.19),mat(0xb98e58),0,-.82,.06,tool);
+      for(let j=0;j<5;j++)mesh(box(.055,.17,.18),mat(0xe0bf83),-.15+j*.075,-.92,.06,tool);
+      mesh(box(.26,.035,.22),mat(0x6a9d91),-.12,-.42,.09,act.armL);mesh(cyl(.024,.024,.32,8),wood,-.12,-.25,.01,act.armL);
+    }else if(kind==="wipe"){
+      mesh(box(.25,.19,.09),mat(0xf4e2a3),.12,-.32,.15,act.armR);
+      mesh(cyl(.075,.09,.24,12),mat(0x9acbc8),-.12,-.32,.13,act.armL);mesh(box(.14,.07,.095),cream,-.12,-.16,.15,act.armL);
+    }
+  }
   function accessory(kind, head, body) {
     const gold = mat(0xf0c048, { metalness: 0.7, roughness: 0.3, emissive: 0x3a2400 });
-    if (kind === "barista") {
-      const cream=mat(0xf1e3cd),green=mat(0x557a49),metal=mat(0xbfc4c0,{metalness:.65,roughness:.35});
-      mesh(cyl(.33,.34,.14,24),cream,0,.48,0,head);mesh(sph(.34,24,16),cream,0,.57,0,head).scale.y=.48;
-      mesh(box(.51,.53,.055),green,0,.77,.425,body);mesh(box(.38,.14,.065),cream,0,.68,.465,body);
-      const wand=mesh(cyl(.025,.025,.52,10),metal,.62,1.05,.28,body);wand.rotation.z=-.34;
-      mesh(sph(.115,12,10),cream,.70,1.29,.28,body).scale.set(.7,1.3,.7);
+    if (["barista","sweep","wipe"].includes(kind)) {
+      const cream=mat(0xf1e3cd),apron=mat(kind==="barista"?0x557a49:kind==="sweep"?0x9e6272:0x7195a4),pocket=mat(0xe7d4b8);
+      if(kind==="barista"){mesh(cyl(.33,.34,.14,24),cream,0,.48,0,head);mesh(sph(.34,24,16),cream,0,.57,0,head).scale.y=.48}
+      else{const bow=mat(kind==="sweep"?0xb95b79:0x77a9b2);for(const d of [-1,1]){const b=mesh(sph(.14,12,8),bow,.41+d*.11,.58,.12,head);b.scale.set(1.3,.7,.55);b.rotation.z=d*.45}mesh(sph(.065,10,8),cream,.41,.58,.20,head)}
+      mesh(box(.51,.58,.055),apron,0,.73,.425,body);mesh(box(.36,.16,.065),pocket,0,.63,.465,body);
+      for(const d of [-1,1]){const strap=mesh(box(.065,.37,.04),apron,d*.15,1.08,.36,body);strap.rotation.z=d*.18}
     }
     if (kind === "crown") {
       mesh(cyl(0.24, 0.27, 0.16, 8), gold, 0, 0.5, 0, head);
@@ -1596,7 +1617,7 @@ window.dalgomBaristaTest=()=>recipes.every(r=>r.steps.length===r.colors.length&&
   AGENTS.forEach(a => {
     const P = FLOOR_GROUP[a.floor];
     const actor = a.human ? makeHuman() : makeBear(a);
-    actor.group.position.set(a.x, a.human?0:0.43, a.z); if(!a.human) {actor.group.scale.setScalar(0.65);actor.body.scale.setScalar(1);}
+    actor.group.position.set(a.x, a.human||a.stationary?0:0.43, a.z); if(!a.human) {actor.group.scale.setScalar(0.65);actor.body.scale.setScalar(1);}
     actor.group.rotation.y = a.rot || 0;
     actor.phase = rand() * Math.PI * 2;
     actor.active = 0; actor.jump = 0;
@@ -1609,6 +1630,21 @@ window.dalgomBaristaTest=()=>recipes.every(r=>r.steps.length===r.colors.length&&
     actors[a.id] = actor;
   });
 
+  // Two ambient staff mascots, not extra chat roles or editable architecture.
+  const serviceCameos=[{name:"Gấu Quét Dọn",acc:"sweep",x:-3.0,y:-.30,z:8.8,rot:.28},{name:"Gấu Lau Kính",acc:"wipe",x:-6.0,y:-.30,z:7.45,rot:Math.PI}].map(a=>{
+    const act=makeBear({...a,cameo:true});act.group.position.set(a.x,a.y,a.z);act.group.scale.setScalar(.72);act.group.rotation.y=a.rot;act.group.name=a.name;FLOOR_GROUP[1].add(act.group);return {a,act};
+  });
+  function animateServiceStaff(t,paused){
+    const b=actors.owner;
+    if(!paused&&workingId!=="owner"){b.armL.rotation.set(-1.06,0,.30);b.armR.rotation.set(-1.12+.16*Math.sin(t*4),0,-.36+.13*Math.sin(t*4));b.head.rotation.x=.08;}
+    for(const {a,act} of serviceCameos){
+      const u=paused?0:Math.sin(t*(a.acc==="sweep"?2.7:3.2));
+      act.body.position.y=paused?0:.025*Math.sin(t*2);
+      act.head.rotation.z=u*.05;
+      if(a.acc==="sweep"){act.group.position.x=a.x+(paused?0:.40*Math.sin(t*.48));act.armR.rotation.set(-.10+.13*u,0,.14+.30*u);act.armL.rotation.set(-.45,0,.15);act.body.rotation.z=.045*u}
+      else{act.armR.rotation.set(-1.85+.23*u,0,-.32+.26*Math.sin(t*2.4));act.armL.rotation.set(-.45,0,.15);act.body.rotation.y=.08*u}
+    }
+  }
   /* ---------- stations ---------- */
   (function stations(){
     // Use the original banquette tables. The nine bears share four existing tables.
@@ -1616,7 +1652,7 @@ window.dalgomBaristaTest=()=>recipes.every(r=>r.steps.length===r.colors.length&&
     const roundGroups=tableZ.map(z=>editItems.find(e=>e.kind==='round'&&Math.abs(e.obj.position.x+9.15)<.01&&Math.abs(e.obj.position.z-z)<.01));
     function miniLaptop(parent,x,z,yaw){const g=new THREE.Group();g.position.set(x,.802,z);g.rotation.y=yaw;parent.add(g);const c=mat(0x514b53,{roughness:.43,metalness:.2});mesh(box(.38,.025,.25),c,0,.015,0,g);const screen=new THREE.Group();screen.position.set(0,.025,.115);screen.rotation.x=.12;g.add(screen);mesh(box(.38,.26,.032),c,0,.13,0,screen);mesh(box(.335,.215,.008),new THREE.MeshBasicMaterial({color:0x91c8de,toneMapped:false}),0,.13,-.02,screen);for(let j=0;j<3;j++)mesh(box(.23-j*.03,.012,.008),new THREE.MeshBasicMaterial({color:0xf6fbef,toneMapped:false}),0,.19-j*.055,-.025,screen);for(let r=0;r<3;r++)for(let k=0;k<5;k++)mesh(box(.046,.009,.026),mat(0x99939a),-.12+k*.058,.035,-.075+r*.038,g);}
     roundGroups.forEach((e,i)=>{if(!e)return;const g=e.obj;g.scale.set(1.13,1,1.13);miniLaptop(g,-.12,-.22,Math.PI/2);miniLaptop(g,-.12,.22,Math.PI/2);if(i===3)miniLaptop(g,.25,0,-Math.PI/2);});
-    AGENTS.forEach(a=>{markEdit(actors[a.id].group,'agent',a.name,a.id);if(a.id==="insight")editSerial++;});
+    AGENTS.forEach(a=>{markEdit(actors[a.id].group,'agent',a.name,a.id);if(a.id==="insight")editSerial++;});editSerial++; // preserve legacy removed barista slot in saved layouts
     // Add a pastel Christmas tree in the wall-side corner from the user's note.
     const xmas=new THREE.Group();xmas.position.set(2.2,0,2.6);xmas.scale.setScalar(1.24);F1.add(xmas);markEdit(xmas,'tree','Cây thông Noel');
     mesh(cyl(0.16,0.2,0.42,10),mat(0x8c6547),0,0.21,0,xmas);
@@ -1996,7 +2032,7 @@ window.dalgomBaristaTest=()=>recipes.every(r=>r.steps.length===r.colors.length&&
     return false;
   };
   function startActivity() {
-    const free = BEARS.filter(a => { const ai = AI[a.id]; return ai.state === "idle" && ai.task.kind === "rest" && ai.timer <= 0 && selected !== a.id; });
+    const free = BEARS.filter(a => { const ai = AI[a.id]; return !a.stationary&&ai.state === "idle" && ai.task.kind === "rest" && ai.timer <= 0 && selected !== a.id; });
     if (!free.length) return;
     const A = pickOne(free), others = free.filter(b => b !== A);
     if (others.length && Math.random() < 0.65) {
@@ -2007,6 +2043,7 @@ window.dalgomBaristaTest=()=>recipes.every(r=>r.steps.length===r.colors.length&&
 
   function stepAI(a, dt) {
     const ai = AI[a.id], act = actors[a.id], g = act.group.position;
+    if(a.stationary&&workingId!==a.id){act.walk=0;act.talk=0;turnTo(act,a.hrot,dt,5);return;}
     if(workingId===a.id){act.walk=0;act.talk=0;ai.state="hold";ai.task={kind:"hold"};turnTo(act,Math.atan2(camera.position.x-g.x,camera.position.z-g.z),dt,7);return;}
     const stair = onStairs(a, ai), assigned=workingId===a.id, pinned = selected === a.id && !assigned, calm = (!roam || !!run) && !assigned && !departmentGroup.includes(a.id);
     if (!stair) {
@@ -2502,7 +2539,7 @@ window.dalgomBaristaTest=()=>recipes.every(r=>r.steps.length===r.colors.length&&
       select(bear.id, false);
       callBear(bear.id);
     });
-    tabNav.append(button);
+    if(bear.id==="owner")tabNav.prepend(button);else tabNav.append(button);
     tabEls[bear.id] = button;
   }
   const PROP_TAGS = [
@@ -3511,7 +3548,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     card.scrollTop=0;
     card.innerHTML='<div class="card-top"><div><p class="card-kicker">'+esc(team.name)+'</p><h2 class="card-name">'+esc(role==="team"?"💬 Hỏi đội Gấu":a.emoji+" "+a.name)+'</h2></div><button class="card-close" type="button" aria-label="Đóng">×</button></div>';
     card.querySelector(".card-close").onclick=()=>{card.classList.remove("live-role");select(null)};
-    if(id==="barista"){window.mountDalgomBarista(card)}else if(AI[id]){
+    if(id==="owner"){window.mountDalgomBarista(card)}else if(AI[id]){
       const tools=document.createElement("div");tools.className="island-work-actions";
       if(role!=="team")for(const member of roleGroups.find(g=>g.includes(id))||[]){if(member!==id)tools.append(cardButton(BY_ID[member].name,()=>select(member,true)))}
       tools.append(cardButton("Content Studio",()=>openIslandFrame("work")),cardButton("Ảnh hàng loạt",()=>openIslandFrame("bulk")),cardButton("Kho tư liệu",()=>openIslandFrame("library")));
@@ -3537,7 +3574,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     document.body.classList.add("island-working");
     focusBear(id);
   }
-  window.dalgomOpenRole=role=>select(role==="team"?"truong":role,true,role);
+  window.dalgomOpenRole=role=>select(role==="team"?"truong":role==="barista"?"owner":role,true,role);
   window.dalgomCloseRole=()=>select(null);
   window.dalgomOpenFrame=openIslandFrame;
   window.dalgomRoleBusy=(role,on)=>{if(on)busyRoles.add(role);else busyRoles.delete(role);if(workingId===(role==="team"?"truong":role))bearCallAlert.textContent=on?"…":"?!"};
@@ -3612,7 +3649,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     AGENTS.forEach(a => { actors[a.id].active = 0; tagEls[a.id].classList.remove("is-active"); });
     ids.forEach(id => { actors[id].active = 1; actors[id].jump = 1; tagEls[id].classList.add("is-active"); });
   }
-  const names = ids => ids.map(id => BY_ID[id].name).join(", ");
+  const names = ids => ids.map(id => id==="owner"?"Chủ quán (duyệt thật)":BY_ID[id].name).join(", ");
   function renderSteps() {
     const f = run.flow;
     stepsEl.innerHTML = f.steps.map((s, i) => {
@@ -3796,6 +3833,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
       act.ring.material.opacity += (targetOp - act.ring.material.opacity) * 0.15;
     });
 
+    animateServiceStaff(time,reduceMotion||inBuilder);
     if (!reduceMotion) {
       actors.truc.bubbles.forEach((s, i) => { s.position.y = s.userData.y + actors.truc.group.position.y + Math.sin(time * 1.4 + i * 1.7) * 0.12; });
       actors.so.bars.forEach((b, i) => { const hgt = b.userData.h * (0.85 + 0.15 * Math.sin(time * 1.2 + i)); b.scale.y = hgt; b.position.y = 0.87 + hgt / 2; });
@@ -3950,7 +3988,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     window.dalgomCloseRole=()=>{card.classList.add("is-intro");card.classList.remove("live-role");card.replaceChildren()};
     function shell(title){card.classList.remove("is-intro","chat");card.classList.add("live-role");card.replaceChildren();const header=document.createElement("div");header.className="card-top";const h=document.createElement("h2");h.className="card-name";h.textContent=title;const b=document.createElement("button");b.className="card-close";b.textContent="×";b.onclick=window.dalgomCloseRole;header.append(h,b);card.append(header)}
     window.dalgomOpenRole=role=>{shell(role==="barista"?"☕ Gấu Pha Chế":fallbackNames[role]||"Hỏi Gấu");if(role==="barista")window.mountDalgomBarista(card);else window.mountDalgomChat(card,role)};
-    if(!document.querySelector('#agentTabs [data-bear="barista"]')){const b=document.createElement("button");b.type="button";b.dataset.bear="barista";b.textContent="☕ Gấu Pha Chế";b.onclick=()=>window.dalgomOpenRole("barista");document.getElementById("agentTabs").append(b)}
+    if(!document.querySelector('#agentTabs [data-bear="barista"]')){const b=document.createElement("button");b.type="button";b.dataset.bear="barista";b.textContent="☕ Gấu Pha Chế";b.onclick=()=>window.dalgomOpenRole("barista");document.getElementById("agentTabs").prepend(b)}
     window.dalgomOpenFrame=kind=>{shell(kind==="bulk"?"Ảnh hàng loạt":kind==="library"?"Kho tư liệu":"Content Studio");const frame=document.createElement("iframe");frame.title=kind;frame.src=kind==="bulk"?"/studio?embed=1&mode=bulk":kind==="library"?"/library?embed=1":"/work?embed=1";frame.style.cssText="width:100%;height:65vh;border:0;";card.append(frame)};
     for(const id of ["go-output","content-studio-entry"])document.getElementById(id)?.addEventListener("click",e=>{e.preventDefault();window.dalgomOpenFrame("work")});
   }
