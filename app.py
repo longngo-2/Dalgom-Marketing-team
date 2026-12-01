@@ -256,6 +256,15 @@ def agents_ask():
         except Exception:return jsonify(error='Ảnh không hợp lệ hoặc quá lớn.'),400
     try:
         with _daily_lock:report=_daily_cache.get('report')
+        if role in ("insight","so","truc","truong","team","viet"):
+            with _fb_lock:
+                fb=dict(_fb_state)
+            if fb.get("state")=="connected":
+                # Only aggregate public post metrics, never commenter identities or text.
+                metrics={"scope":"Tối đa 10 bài đăng gần nhất của Fanpage Dalgom, không đại diện cho đối thủ","checked_at":fb["checked_at"],"posts":[{"created_time":p["created_time"],"comments":p["comments"]} for p in fb["posts"]],"note":"Tổng bình luận theo Meta; chưa đọc nội dung, chưa đo tỷ lệ phản hồi hay cảm xúc."}
+                ctx=("Số liệu Facebook đã kiểm tra: "+json.dumps(metrics,ensure_ascii=False)+"\n"+ctx)[:12000]
+            else:
+                ctx=("Facebook chưa có dữ liệu đã kiểm tra. Không tự bịa số liệu.\n"+ctx)[:12000]
         result=agent_generate(role,q.strip(),ctx,hist,skill,img64,report)
         return jsonify(answer=result,model=agent_status()['model'],remaining=max(0,30-agent_status()['used']))
     except AgentError as e:return jsonify(error=str(e)),e.code
@@ -269,5 +278,60 @@ def agent_chat_script():
 
 # One short connectivity test per worker start; no user data transmitted.
 threading.Thread(target=test_connection,daemon=True).start()
+
+
+# Facebook Page read-only integration. Token is kept server-side; no private comment text is sent to Gemini.
+_FB_PAGE="431024853426463"
+_fb_lock=threading.Lock()
+_fb_state={"state":"not_checked","posts":[],"checked_at":None,"busy":False,"error":None}
+_fb_last=0
+
+def _fb_read():
+    global _fb_last
+    token=os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN","").strip()
+    result={"state":"missing_token","posts":[],"checked_at":None,"error":"Chưa có FACEBOOK_PAGE_ACCESS_TOKEN trên Render."}
+    try:
+        if token:
+            headers={"Authorization":"Bearer "+token}
+            base="https://graph.facebook.com/v27.0/"
+            # Verify the token is a Page token for this specific Page.
+            identity=requests.get(base+"me",headers=headers,params={"fields":"id,name"},timeout=(5,12))
+            obj=identity.json()
+            if identity.status_code!=200 or obj.get("id")!=_FB_PAGE:
+                result.update(state="invalid_token",error="Token hết hạn, không hợp lệ hoặc không phải mã Trang Dalgom.")
+            else:
+                resp=requests.get(base+_FB_PAGE+"/posts",headers=headers,params={"fields":"id,message,created_time,permalink_url,comments.limit(1).summary(true){id}","limit":10},timeout=(5,15))
+                body=resp.json()
+                if resp.status_code!=200 or "error" in body:
+                    err=body.get("error",{})
+                    result.update(state="read_denied",error="Meta chưa cho đọc bài đăng/bình luận (mã "+str(err.get("code","?"))[:12]+").")
+                else:
+                    posts=[]
+                    for item in body.get("data",[])[:10]:
+                        n=item.get("comments",{}).get("summary",{}).get("total_count")
+                        posts.append({"id":str(item.get("id","")),"message":str(item.get("message",""))[:900],"created_time":item.get("created_time"),"url":item.get("permalink_url"),"comments":n if isinstance(n,int) and n>=0 else None})
+                    result.update(state="connected",page=obj.get("name","dalgom coffee"),posts=posts,error=None)
+    except (requests.RequestException,ValueError,TypeError,AttributeError):
+        result.update(state="network_error",error="Chưa đọc được Facebook. Kiểm tra lại kết nối hoặc token.")
+    finally:
+        result["checked_at"]=datetime.now(timezone.utc).isoformat()
+        with _fb_lock:
+            _fb_state.update(result,busy=False)
+            _fb_last=time.monotonic()
+        app.logger.warning("DALGOM FACEBOOK: %s; posts=%d; comment_counts=%d",result["state"],len(result["posts"]),sum(p["comments"] is not None for p in result["posts"]))
+
+def _fb_snapshot():
+    with _fb_lock:
+        if not _fb_state["busy"] and (not _fb_last or time.monotonic()-_fb_last>=180):
+            _fb_state["busy"]=True
+            threading.Thread(target=_fb_read,daemon=True).start()
+        return dict(_fb_state)
+
+@app.get("/api/facebook/page")
+def facebook_page():
+    return jsonify(_fb_snapshot())
+
+# Read-only probe at boot; never log credentials or post/comment content.
+_fb_snapshot()
 
 if __name__=='__main__':app.run(host='0.0.0.0',port=int(os.environ.get('PORT',8000)))
