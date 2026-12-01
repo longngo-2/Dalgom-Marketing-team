@@ -99,11 +99,12 @@ def answer(question,region="all"):
     if not refs and not selected: refs=rows[:6]
     if selected:
         name,_,idea,pros,cons,recipe=selected
-        body=f"{name} — đánh giá thử nghiệm cho Dalgom\n\n"
-        body+=("Có tiêu đề nguồn phù hợp bên dưới; chưa đọc toàn văn hoặc xác nhận độ hot." if refs else "Chưa tìm thấy tín hiệu phù hợp trong bản tin hiện có. Không thể kết luận món đang hot.")
-        body+=f"\n\nĐề xuất: {idea}.\nLý do có thể hợp Hà Nội: {pros}\nHạn chế: {cons}\nCông thức: {recipe}\n\nThử lô nhỏ, đo tỷ lệ khách chọn mua lại, phản hồi và cost trước khi promote."
+        evidence = (f"Có {len(refs)} tiêu đề liên quan trong lượt rà soát. Chưa có số liệu sức bán."
+                    if refs else "Chưa có tín hiệu thị trường phù hợp trong lượt rà soát.")
+        if any(term in q for term in ("cong thuc", "pha che", "cach lam")):
+            body = f"{name} · {recipe}"
+        else:
+            body = f"{evidence}\n\nDalgom có thể thử: {idea}. {pros}\nCần để ý: {cons}"
     else:
-        body="Gấu Insight — kết quả rà soát nguồn công khai\n\n"
-        body+=("Các tiêu đề phù hợp được liệt kê bên dưới. Đây là tín hiệu để đọc và kiểm chứng, chưa phải kết luận về độ phổ biến." if refs else "Chưa có nguồn phù hợp. Hãy đợi lần cập nhật hoặc chọn vùng khác.")
-        body+="\n\nƯu tiên kiểm tra Hà Nội trước; đối chiếu menu/giá thực tế, ít nhất hai nguồn độc lập và khả năng vận hành. Nếu muốn công thức, hãy hỏi tên món cụ thể (ví dụ cà phê sữa ngô, matcha, trà trái cây). Phân tích poster cần xem ảnh gốc; hệ thống RSS không đọc được hình."
+        body = "Bản tin hiện chưa có kết luận cụ thể cho câu hỏi này. Bạn có thể hỏi về một món trong bản tin để xem gợi ý cho Dalgom."
     return dict(answer=body,refs=refs,updated=state["updated"],running=state["running"],mode="rules",disclaimer="Phân tích theo quy tắc, không phải ChatGPT; công thức chỉ là thử nghiệm.")
