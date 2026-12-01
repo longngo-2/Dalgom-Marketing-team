@@ -217,4 +217,57 @@ def insight_daily():
             history[report["date"]] = _compact_report(report)
         return jsonify(history=[history[d] for d in sorted(history, reverse=True)[:30]],report=report,expected=expected,stale=not report or report["date"]<expected,checking=_daily_cache["busy"],error=_daily_cache["error"])
 
+
+from gemini_agents import generate as agent_generate, status as agent_status, test_connection, AgentError, ROLE
+@app.route('/api/agents/status')
+def agents_status():
+    return jsonify(**agent_status(), csrf=session.get('csrf'))
+
+@app.route('/api/agents/ask', methods=['POST'])
+def agents_ask():
+    expected=session.get('csrf') or ''
+    if not expected or not hmac.compare_digest(request.headers.get('X-CSRF-Token',''),expected):
+        return jsonify(error='Phiên đăng nhập không hợp lệ. Hãy tải lại trang.'),403
+    d=request.get_json(silent=True)
+    if not isinstance(d,dict):return jsonify(error='Yêu cầu không hợp lệ.'),400
+    role=d.get('role')
+    q=d.get('question')
+    if not isinstance(role,str) or role not in ROLE or not isinstance(q,str) or not q.strip() or len(q)>6000:
+        return jsonify(error='Chọn Gấu và nhập câu hỏi từ 1 đến 6000 ký tự.'),400
+    ctx=d.get('context','')
+    if not isinstance(ctx,str):ctx=''
+    hist=d.get('history',[])
+    if not isinstance(hist,list):hist=[]
+    hist=[{'role':str(x.get('role',''))[:20],'text':str(x.get('text',''))[:2000]} for x in hist[-8:] if isinstance(x,dict)]
+    skill=d.get('skill','')
+    if not isinstance(skill,str):skill=''
+    image=d.get('image')
+    img64=None
+    if image:
+        try:
+            if not isinstance(image,str) or len(image)>4000000:raise ValueError()
+            raw=base64.b64decode(image.split(',',1)[-1],validate=True)
+            with Image.open(io.BytesIO(raw)) as im:
+                if im.width*im.height>16000000:raise ValueError()
+                im=ImageOps.exif_transpose(im).convert('RGB')
+                im.thumbnail((1280,1280))
+                buf=io.BytesIO();im.save(buf,'JPEG',quality=85)
+                img64=base64.b64encode(buf.getvalue()).decode()
+        except Exception:return jsonify(error='Ảnh không hợp lệ hoặc quá lớn.'),400
+    try:
+        with _daily_lock:report=_daily_cache.get('report')
+        result=agent_generate(role,q.strip(),ctx,hist,skill,img64,report)
+        return jsonify(answer=result,model=agent_status()['model'],remaining=max(0,30-agent_status()['used']))
+    except AgentError as e:return jsonify(error=str(e)),e.code
+    except Exception:
+        app.logger.warning('Agent request failed')
+        return jsonify(error='Chưa xử lý được yêu cầu.'),502
+
+@app.get('/agent-chat.js')
+def agent_chat_script():
+    return send_from_directory(WEB,'agent-chat.js')
+
+# One short connectivity test per worker start; no user data transmitted.
+threading.Thread(target=test_connection,daemon=True).start()
+
 if __name__=='__main__':app.run(host='0.0.0.0',port=int(os.environ.get('PORT',8000)))
