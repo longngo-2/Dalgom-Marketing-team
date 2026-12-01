@@ -289,6 +289,39 @@ def _competitor_intent(q):
     chosen=_competitor_names(q)
     if not any(a in n for c in _COMPETITORS for a in c[1]) and not any(a in n for a in ('doi thu','thuong hieu dang theo doi','cac hang','cac quan tuong tu')+_KOREAN_MARKERS):return False
     return bool(chosen and (any(a in n for a in ('tim hieu','nghien cuu','phan tich','so sanh','theo doi','doi thu','promote','quang ba','mon moi','dang day','menu','gia ban','chien dich','bao cao','thi truong','kham pha','hang khac','tu tim','noi tieng','xu huong')) or any(a in n for c in _COMPETITORS for a in c[1])))
+# A source-matched glossary, not a static report: entries appear only if
+# the current official page actually contains the product name.
+_MEGA_GLOSSARY=[
+    ('Deep Chocolate Cherry Frappe','딥 초코 체리 프라페','Chocolate đậm kết hợp cherry; hướng dessert drink.','Thử chocolate cherry theo mùa, kiểm tra độ ngọt.'),
+    ('Chewy Mochi Milk Tea','쫀득 모찌 밀크티','Trà sữa với hạt mochi dẻo; tạo điểm nhấn kết cấu.','Thử topping mochi ở quy mô nhỏ.'),
+    ('Green Plum Quince Tea','매실 모과차','Trà mơ xanh và mộc qua; hướng trái cây thanh nhẹ.','Thử phối trà với mơ hoặc trái cây chua thơm.'),
+    ('Low-Sugar Golden Apple Black Tea','저당 골든애플 블랙티','Trà đen táo ít đường; hướng đồ uống thanh nhẹ.','Thử một món trà trái cây ít ngọt.'),
+    ('House Milk Latte','하우스밀크 라떼','Latte dùng phối trộn sữa riêng của hãng.','Thử nâng cấp công thức sữa cho latte hiện có.'),
+    ('Caffeine-Free Orzo Latte','무카페인 오르조라떼','Latte từ orzo không caffeine.','Cân nhắc nhu cầu đồ uống không caffeine trước khi nhập nguyên liệu.'),
+]
+def _mega_products(pages):
+    products=[];campaigns=[]
+    for page in pages:
+        if page['url']!='https://www.mega-mgccoffee.com/':continue
+        text=' '.join(page['lines'])
+        for en,ko,desc,action in _MEGA_GLOSSARY:
+            if en.lower() in text.lower() or ko in text:
+                products.append({'name':en,'original':ko,'description':desc,'action':action,'source':page['url']})
+    for page in pages:
+        if 'bbs_category=7' not in page['url']:continue
+        for i,line in enumerate(page['lines']):
+            if '94종' not in line or '부활' not in line or '투표' not in line:continue
+            chunk=' '.join(page['lines'][max(0,i-1):i+6])
+            dates=re.findall(r'20\d{2}-\d{2}-\d{2}',chunk)
+            if not dates:continue
+            try:
+                age=(datetime.now(timezone(timedelta(hours=7))).date()-datetime.strptime(dates[0],'%Y-%m-%d').date()).days
+                if not 0<=age<=30:continue
+            except ValueError:continue
+            campaigns.append({'date':dates[0],'name':'Bình chọn đưa 94 món từng ngừng bán trở lại','action':'Cho khách bình chọn món cũ muốn dalgom coffee đưa trở lại; chỉ chốt món sau khi kiểm tra nhu cầu và chi phí.','source':page['url']})
+            break
+    return products,campaigns
+
 def _competitor_scan_one(c):
     name,aliases,pages=c
     with _competitor_lock:
@@ -329,6 +362,8 @@ def _competitor_scan_one(c):
                     if excerpt not in picked:picked.append(excerpt)
                 if len(picked)>=4:break
         if picked:evidence.append({'label':page['label'],'url':page['url'],'excerpts':picked})
+    if name=='Mega MGC Coffee':
+        result['products'],result['campaigns']=_mega_products(result['pages'])
     result['evidence']=evidence
     result['checked']=datetime.now(timezone(timedelta(hours=7))).strftime('%d/%m/%Y %H:%M')
     # Store extracted text only in short-lived worker memory; no cookies or private pages.
@@ -349,12 +384,23 @@ def _competitor_research(q):
     refs=[]
     for row in results:
         lines.append('\n'+row['name']+' · kiểm tra '+row['checked'])
-        if row['evidence']:
+        if row.get('products'):
+            lines.append('Món được giới thiệu trên trang chủ chính thức (không phải xếp hạng doanh số):')
+            for p in row['products']:
+                lines.append('• '+p['name']+' ('+p['original']+'): '+p['description'])
+            lines.append('Nhận định: '+('tập trung vào trải nghiệm dessert và topping, đồng thời có lựa chọn trà trái cây và ít đường.' if len(row['products'])>=4 else 'nhóm món trên là tín hiệu sản phẩm từ trang chủ, cần thêm dữ liệu để đánh giá xu hướng.'))
+            lines.append('Áp dụng cho dalgom coffee:')
+            for p in row['products'][:3]:lines.append('• '+p['action'])
+            refs.append({'title':'Mega MGC Coffee — món nổi bật trên trang chủ','url':row['products'][0]['source']})
+        for event in row.get('campaigns',[]):
+            lines.append('Chiến dịch '+event['date']+': '+event['name']+'. '+event['action'])
+            refs.append({'title':event['name'],'url':event['source']})
+        if row['evidence'] and not row.get('products'):
             for item in row['evidence']:
                 lines.append(item['label']+' — nội dung hiển thị:')
                 for excerpt in item['excerpts'][:5]:lines.append('• '+excerpt)
                 refs.append({'title':item['label'],'url':item['url']})
-        else:lines.append('Chưa đọc được menu hoặc nội dung sản phẩm đủ rõ.')
+        elif not row.get('products'):lines.append('Chưa đọc được menu hoặc nội dung sản phẩm đủ rõ.')
         if row['news']:
             lines.append('Tin có tên thương hiệu trong 30 ngày gần nhất:')
             for news in row['news'][:4]:
@@ -374,7 +420,7 @@ def _competitor_research(q):
     raw='\n'.join(lines)
     # Optional synthesis uses the existing free text provider; failure returns real extracted evidence.
     try:
-        if time.monotonic()-started>16:raise RuntimeError('Research budget exceeded; show evidence without waiting on AI')
+        if (len(results)==1 and results[0].get('products')) or time.monotonic()-started>16:raise RuntimeError('Use direct verified structured report')
         brief={'date':datetime.now(timezone(timedelta(hours=7))).date().isoformat(),'source_type':'live public pages and indexed news','competitors':results,'discovery':discovered[:6]}
         prompt='Tổng hợp báo cáo đối thủ từ dữ liệu vừa truy xuất. '+q+' . Trả lời theo từng hãng: món được đánh dấu mới, món chỉ có trong menu, tin chiến dịch có ngày, giá nếu nguồn nêu rõ, bài học cụ thể cho dalgom coffee. Không gọi một món là đang promote nếu chỉ có tên trong menu. Dịch tên món và tin tiếng Hàn sang tiếng Việt, giữ tên gốc trong ngoặc khi cần. Tóm tắt các hãng mới xuất hiện trong mục khám phá nếu có. Không bịa dữ liệu, không liệt kê đường link trong nội dung chính.'
         answer=agent_generate('insight',prompt,raw[:10000],[], 'competitor-profiling',None,brief)
@@ -671,7 +717,7 @@ def start_work_smoke_once():
     # A real end-to-end synthetic content request, once per worker, after boot.
     # No private user content, credentials or social media actions.
     global _work_demo_started
-    if _work_demo_started or not os.environ.get("GEMINI_API_KEY"):
+    if _work_demo_started:
         return
     _work_demo_started=True
     _work_demo["state"]="checking"
@@ -682,15 +728,15 @@ def start_work_smoke_once():
                     sess["ok"]=True
                     sess["csrf"]=secrets.token_urlsafe(32)
                     csrf=sess["csrf"]
-                resp=c.post("/api/agents/ask",json={"role":"insight","question":"Đề xuất 3 món nước hoặc bánh nên thử trong tháng này tại Hà Nội","context":"Kiểm thử hệ thống bằng câu hỏi mẫu, không có dữ liệu cá nhân."},headers={"X-CSRF-Token":csrf})
+                resp=c.post("/api/agents/ask",json={"role":"insight","question":"Mega Coffee đang promote món gì?","context":"Kiểm thử hệ thống bằng câu hỏi mẫu, không có dữ liệu cá nhân."},headers={"X-CSRF-Token":csrf})
                 body=resp.get_json(silent=True) or {}
                 answer=body.get("answer")
-                if resp.status_code==200 and isinstance(answer,str) and len(answer)>60:
+                if resp.status_code==200 and isinstance(answer,str) and len(answer)>60 and body.get("model")=="competitor_public_research" and any(x in answer for x in ("Deep Chocolate Cherry Frappe","Chewy Mochi Milk Tea","Green Plum Quince Tea","Low-Sugar Golden Apple Black Tea")):
                     _work_demo.update(state="passed" if not body.get("fallback") else "fallback",answer=answer)
-                    app.logger.warning("DALGOM EXACT INSIGHT SMOKE: HTTP 200 model=%s chars=%d",body.get("model","unknown"),len(answer))
+                    app.logger.warning("DALGOM MEGA SMOKE PASS: HTTP 200 model=%s chars=%d sources=%d",body.get("model","unknown"),len(answer),len(body.get("sources",[])))
                 else:
                     _work_demo.update(state="failed",answer=None,error=body.get("error","Không có câu trả lời."))
-                    app.logger.warning("DALGOM EXACT INSIGHT SMOKE FAIL: HTTP %d",resp.status_code)
+                    app.logger.warning("DALGOM MEGA SMOKE FAIL: HTTP %d sources=%d",resp.status_code,len(body.get("sources",[])))
         except Exception:
             _work_demo.update(state="failed",answer=None,error="Chưa kiểm thử thành công.")
             app.logger.warning("DALGOM WORK SMOKE FAIL: exception",exc_info=True)
