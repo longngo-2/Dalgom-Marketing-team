@@ -471,6 +471,17 @@ h1 span { color: var(--honey); }
 .ui-off .brand .toprow .roam-btn{display:none!important}
 @media(max-width:760px){.brand{left:10px;top:10px;width:min(340px,calc(100% - 120px));max-width:none;gap:7px}.brand .toprow{gap:5px}.brand .toprow .switch a,.brand .toprow button{min-height:32px;padding:6px 8px;font-size:11px}.brand .toprow button svg{width:13px;height:13px}.brand .eyebrow{font-size:9px}.brand h1{font-size:28px}.brand .sub{display:none}.brand .row{margin-top:2px}}
 @media(max-width:380px){.brand{width:calc(100% - 105px)}.brand .toprow .switch a,.brand .toprow button{font-size:10px;padding:6px}}
+</style><style id="island-work-v12">
+#islandWorkPane[hidden],#islandWorkPane iframe[hidden]{display:none!important}
+#islandWorkPane{position:absolute;z-index:15;top:12px;right:12px;bottom:12px;width:var(--work-width);display:flex;flex-direction:column;overflow:hidden;border:1px solid #ccb298;border-radius:16px;background:#fffaf3;box-shadow:0 14px 40px #3e2b2540}
+#islandWorkPane header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:#962e40;color:white;font:650 14px system-ui}
+#islandWorkPane header button{border:1px solid #fff8;border-radius:8px;padding:7px 11px;background:#fff2;color:white;cursor:pointer}
+#islandWorkPane iframe{display:block;width:100%;height:100%;flex:1;min-height:0;border:0}
+.island-work-actions{display:flex;flex-wrap:wrap;gap:5px}.island-work-action{border:1px solid #cfb59b;border-radius:8px;padding:8px 10px;background:#fff5e8;color:#543b32;font:600 12px system-ui;cursor:pointer}
+body.island-working{--work-width:min(520px,43vw)}
+body.island-working #card.live-role{width:var(--work-width)!important;top:12px;right:12px;bottom:12px;max-height:none!important;height:auto!important;overflow:auto;padding:14px;align-content:start;background:#fffaf3}
+@media(min-width:761px){body.island-working #scene,body.island-working #tags{width:calc(100% - var(--work-width) - 24px);height:100%}body.island-working .brand,body.island-working #dock,body.island-working #builder-toggle{display:none!important}body.island-working #agentTabs{left:8px;right:calc(var(--work-width) + 20px);bottom:12px;width:auto;max-width:none;margin:0;justify-content:flex-start}body.island-working #card.live-role .card-name{font-size:20px}}
+@media(max-width:760px){body.island-working{--island-height:calc(var(--visible-height,100dvh) * .32);--bear-row:58px}body.island-working #card.live-role,body.island-working #islandWorkPane{inset:calc(var(--island-height) + var(--bear-row)) 0 0!important;width:100%!important;height:calc(var(--visible-height,100dvh) - var(--island-height) - var(--bear-row))!important;max-height:none!important;border-radius:14px 14px 0 0;padding:8px}body.island-working #islandWorkPane{padding:0}body.island-working #card.live-role .card-name{font-size:19px}body.island-working #agentTabs{inset:var(--island-height) 0 auto!important}}
 </style></head><body><div id="app"><nav id="agentTabs" aria-label="Gọi đội Gấu làm việc"><span class="tab-heading">ĐỘI MARKETING</span><button type="button" id="v9studio" aria-haspopup="dialog" aria-controls="v9studioDialog">🎨 Gấu Họa<small>Chỉnh ảnh Feed</small></button></nav>
   <canvas id="scene" aria-label="Mô hình đảo bay một tầng Dalgom Coffee"></canvas>
   <div id="tags"></div>
@@ -479,7 +490,7 @@ h1 span { color: var(--honey); }
     <div class="toprow">
       <nav class="switch" aria-label="Chuyển giữa văn phòng và output">
         <a href="#" aria-current="page">Văn phòng</a>
-        <a id="go-output" href="../output/index.html" target="_blank" rel="noopener noreferrer">Output <small>↗</small></a>
+        <a id="go-output" href="/work">Kho content</a>
       </nav>
       <button class="btn-ghost" type="button" id="toggle-dock" aria-expanded="false" aria-controls="dock">Quy trình</button>
       <button class="hide-btn" id="hide-ui" type="button" aria-pressed="false" title="Ẩn hoặc hiện toàn bộ chữ (phím H)">
@@ -492,7 +503,7 @@ h1 span { color: var(--honey); }
       </button>
     </div>
     <p class="eyebrow"><span class="hangul">달곰</span> dalgom coffee · Phòng Marketing AI</p>
-    <h1>Dalgom <span>Island</span></h1><span class="island-demo">● V10 · LIVING ISLAND</span><a href="/work" style="display:inline-block;align-self:flex-start;padding:10px 16px;background:#962e40;color:#fff!important;border-radius:10px;text-decoration:none;font:650 13px/1.2 system-ui;pointer-events:auto">✍ Content Studio · Làm việc ngay</a>
+    <h1>Dalgom <span>Island</span></h1><span class="island-demo">● V10 · LIVING ISLAND</span><a id="content-studio-entry" href="/work" style="display:inline-block;align-self:flex-start;padding:10px 16px;background:#962e40;color:#fff!important;border-radius:10px;text-decoration:none;font:650 13px/1.2 system-ui;pointer-events:auto">✍ Content Studio · Làm việc ngay</a>
     <p class="sub">Các phòng Marketing AI · Dalgom Coffee.</p>
     <div class="floors" role="group" aria-label="Chọn tầng">
       <button class="floor-btn" type="button" data-view="all" aria-pressed="true">Cả tòa<small>2 tầng</small></button>
@@ -2432,9 +2443,9 @@ h1 span { color: var(--honey); }
       placeEl(tagEls[a.id], wp, w, h, shown(a.floor));
     });
     if(!bearCallAlert.hidden&&workingId&&actors[workingId]){const act=actors[workingId];act.group.updateWorldMatrix(true,false);wp.set(0,2.85+act.body.position.y,0);act.group.localToWorld(wp);placeEl(bearCallAlert,wp,w,h,shown(BY_ID[workingId].floor)&&!document.body.classList.contains("builder-on"));}
-    if(!insightAlert.hidden){const act=actors.insight;act.group.updateWorldMatrix(true,false);wp.set(0,2.7+act.body.position.y,0);act.group.localToWorld(wp);placeEl(insightAlert,wp,w,h,shown(BY_ID.insight.floor)&&!document.body.classList.contains("builder-on"));}
-    PROP_TAGS.forEach(p => { wp.copy(p.pos); wp.y += floorY(p.floor); placeEl(p.el, wp, w, h, view !== "all" && shown(p.floor)); });
-    FLOOR_TAGS.forEach(p => { wp.copy(p.pos); wp.y += floorY(p.floor); placeEl(p.el, wp, w, h, shown(p.floor)); });
+    if(!insightAlert.hidden){const act=actors.insight;act.group.updateWorldMatrix(true,false);wp.set(0,2.7+act.body.position.y,0);act.group.localToWorld(wp);placeEl(insightAlert,wp,w,h,!selected&&shown(BY_ID.insight.floor)&&!document.body.classList.contains("builder-on"));}
+    PROP_TAGS.forEach(p => { wp.copy(p.pos); wp.y += floorY(p.floor); placeEl(p.el, wp, w, h, !selected && view !== "all" && shown(p.floor)); });
+    FLOOR_TAGS.forEach(p => { wp.copy(p.pos); wp.y += floorY(p.floor); placeEl(p.el, wp, w, h, !selected && shown(p.floor)); });
   }
 
   /* ================= CARD ================= */
@@ -2630,7 +2641,7 @@ h1 span { color: var(--honey); }
   }
   // Insight notification is attached to the bear's world position, not a fixed toolbar.
   const bearCallAlert=document.createElement("button");bearCallAlert.id="bear-call-alert";bearCallAlert.type="button";bearCallAlert.textContent="?!";bearCallAlert.hidden=true;bearCallAlert.title="Gấu đang nghe bạn";tagsEl.appendChild(bearCallAlert);
-  bearCallAlert.onclick=()=>{if(workingId==="hoa"){document.getElementById("v9studio").click()}else if(workingId)select(workingId,false)};
+  bearCallAlert.onclick=()=>{if(workingId)select(workingId,true)};
   const insightAlert=document.createElement("button");
   insightAlert.id="insight-alert";insightAlert.type="button";insightAlert.textContent="!";insightAlert.setAttribute("aria-label","Gấu Insight có thông báo");insightAlert.hidden=true;
   tagsEl.appendChild(insightAlert);
@@ -3357,45 +3368,61 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
   }
 
   let selected = null;
-  function select(id, focus) {
-    if(selected==="insight"&&id!=="insight"){insightCalled=false;insightNotify();}
-    if (selected && tagEls[selected]) tagEls[selected].classList.remove("is-selected");
-    if(workingId&&workingId!==id&&!(id===null&&photoBusy))releaseBear(workingId);
-    selected = id;
-    if (!id) { if(workingId&&!photoBusy)releaseBear(workingId); renderIntro(); return; }
-    if(AI[id])callBear(id);
-    tagEls[id].classList.add("is-selected");
-    const a = BY_ID[id], team = TEAMS[a.team];
-    card.classList.remove("is-intro");
-    card.style.setProperty("--c", team.css);
-    card.classList.toggle("chat", id === "hoa" || id === "insight");
-    if (id === "hoa") {renderChatCard(a, team);}
-    else if (id === "insight") {renderInsightCard(a, team);}
-    else {
-      card.ondragover = card.ondragleave = card.ondrop = null;
-      card.innerHTML = `
-      <div class="card-top">
-        <div><p class="card-kicker">${esc(team.name)}</p><h2 class="card-name">${esc(a.emoji + " " + a.name)}</h2><p class="card-role">${esc(a.role)}</p></div>
-        <button class="card-close" type="button" aria-label="Đóng">×</button>
-      </div>
-      ${workTasks[id] ? '<section class="bear-work"><label>Tác vụ<select></select></label><form><div class="work-fields"></div><button class="work-go" type="submit">Thực hiện</button></form><output aria-live="polite"></output><button type="button" class="work-copy" hidden>Sao chép kết quả</button></section><details><summary>Vai trò và quy trình</summary>'+infoBody(a)+'</details>' : infoBody(a)}`;
-      if(workTasks[id])renderWork(id);
-      bindCardCommon();
-    }
-    if (AI[id]) {
-      if(id!=="insight"){const host=document.createElement("div");host.style.minWidth="0";const top=card.querySelector(".card-top,.ch-head");if(top)top.after(host);else card.prepend(host);window.mountDalgomChat(host,id);}
-      card.append(window.skillButton(id));
-    }
-    if (focus || id) {
-      if (!floorShown(a.floor)) setView(a.floor === 1 ? "f1" : "f2", true);
-      const act = actors[id], floor = floorY(a.floor), yaw = act.group.rotation.y;
-      const face = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
-      const target = new THREE.Vector3(a.x, floor + act.group.position.y + 1.67 * 0.65, a.z).addScaledVector(face, 0.34);
-      // Approach the bear from the front, centered on its eyes. OrbitControls keeps this
-      // target as the pivot, so the owner can still orbit and zoom freely after arrival.
-      focusOn(target, 4.2, face.clone().add(new THREE.Vector3(0, 0.08, 0)).normalize());
-    }
+  const busyRoles=new Set();
+  const roleGroups=[["insight","truong"],["viet","hoa"],["ads","so","truc"],["kiem"]];
+  const framePane=document.createElement("aside");framePane.id="islandWorkPane";framePane.hidden=true;
+  const frameHead=document.createElement("header"),frameTitle=document.createElement("strong"),frameClose=document.createElement("button");frameClose.type="button";frameClose.textContent="× Đóng";frameHead.append(frameTitle,frameClose);framePane.append(frameHead);document.getElementById("app").append(framePane);
+  const frames={};frameClose.onclick=()=>select(null);
+  function focusBear(id){
+    const act=actors[id];if(!act)return;
+    act.group.updateWorldMatrix(true,true);
+    const target=act.head.getWorldPosition(new THREE.Vector3());target.y-=.12;
+    const yaw=act.group.rotation.y,dir=new THREE.Vector3(Math.sin(yaw),.30,Math.cos(yaw)).normalize();
+    controls.enablePan=false;focusOn(target,3.9,dir);
   }
+  function cardButton(label,fn){const button=document.createElement("button");button.type="button";button.textContent=label;button.className="island-work-action";button.onclick=fn;return button}
+  function select(id,zoom,role=id){
+    if(selected==="insight"&&id!=="insight"){insightCalled=false;insightNotify()}
+    if(selected&&tagEls[selected])tagEls[selected].classList.remove("is-selected");
+    framePane.hidden=true;
+    if(workingId&&workingId!==id)releaseBear(workingId);
+    selected=id;
+    if(!id){if(workingId)releaseBear(workingId);controls.enablePan=true;renderIntro();const h=viewHome(view);focusOn(h.target,h.dist);return}
+    if(AI[id])callBear(id);tagEls[id]?.classList.add("is-selected");
+    const a=BY_ID[id],team=TEAMS[a.team];card.classList.remove("is-intro","chat","wide");card.classList.add("live-role");card.style.setProperty("--c",team.css);
+    card.ondragover=card.ondragleave=card.ondrop=null;
+    card.innerHTML='<div class="card-top"><div><p class="card-kicker">'+esc(team.name)+'</p><h2 class="card-name">'+esc(role==="team"?"💬 Hỏi đội Gấu":a.emoji+" "+a.name)+'</h2></div><button class="card-close" type="button" aria-label="Đóng">×</button></div>';
+    card.querySelector(".card-close").onclick=()=>{card.classList.remove("live-role");select(null)};
+    if(AI[id]){
+      const tools=document.createElement("div");tools.className="island-work-actions";
+      if(role!=="team")for(const member of roleGroups.find(g=>g.includes(id))||[]){if(member!==id)tools.append(cardButton(BY_ID[member].name,()=>select(member,true)))}
+      tools.append(cardButton("Content Studio",()=>openIslandFrame("work")),cardButton("Ảnh hàng loạt",()=>openIslandFrame("bulk")));
+      card.append(tools);
+      const host=document.createElement("div");host.style.minWidth="0";card.append(host);
+      window.mountDalgomChat(host,role,{context:()=>id==="insight"?JSON.stringify({report:dailyState.report,commentary:localMetrics()||null}).slice(0,9000):""});
+      if(id==="insight"&&role!=="team"){
+        const d=document.createElement("details");d.innerHTML='<summary>Bản tin 9h · lịch sử</summary><div id="in-daily" class="brief-history"></div>';card.append(d);dailyPaint();d.ontoggle=()=>{if(d.open)insightRefresh()};
+        const fb=document.createElement("details");fb.innerHTML='<summary>Facebook · dữ liệu Fanpage</summary><div id="in-fb-status" class="fine">Bấm mở để kiểm tra</div><div id="in-fb-posts"></div>';card.append(fb);fb.ontoggle=()=>{if(fb.open)paintFacebookPage(10)};
+      }
+      const extra=document.createElement("details");extra.innerHTML="<summary>Vai trò và quy trình</summary>"+infoBody(a);card.append(extra);extra.append(window.skillButton(id));bindCardCommon();
+    }else card.insertAdjacentHTML("beforeend",infoBody(a));
+    if(!floorShown(a.floor))setView(a.floor===1?"f1":"f2",true);
+    bearCallAlert.textContent=busyRoles.has(role)?"…":"?!";
+    focusBear(id);
+  }
+  function openIslandFrame(kind){
+    const id=kind==="bulk"?"hoa":"truong";select(id,true);card.classList.add("is-intro");card.classList.remove("live-role");framePane.hidden=false;
+    frameTitle.textContent=kind==="bulk"?"🎨 Gấu Họa · Ảnh hàng loạt":"✍ Content Studio";
+    if(!frames[kind]){const f=document.createElement("iframe");f.title=frameTitle.textContent;f.src=kind==="bulk"?"/studio?embed=1&mode=bulk":"/work?embed=1";frames[kind]=f;framePane.append(f)}
+    for(const [key,f] of Object.entries(frames))f.hidden=key!==kind;
+    document.body.classList.add("island-working");
+    focusBear(id);
+  }
+  window.dalgomOpenRole=role=>select(role==="team"?"truong":role,true,role);
+  window.dalgomOpenFrame=openIslandFrame;
+  window.dalgomRoleBusy=(role,on)=>{if(on)busyRoles.add(role);else busyRoles.delete(role);if(workingId===(role==="team"?"truong":role))bearCallAlert.textContent=on?"…":"?!"};
+  document.getElementById("content-studio-entry")?.addEventListener("click",e=>{e.preventDefault();openIslandFrame("work")});
+  document.getElementById("go-output")?.addEventListener("click",e=>{e.preventDefault();openIslandFrame("work")});
   renderIntro();
 
   /* ================= CAMERA FOCUS ================= */
@@ -3552,11 +3579,10 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     homeDist = camera.aspect < 0.8 ? 165 : camera.aspect < 1.2 ? 122 : 91;
     camera.fov = camera.aspect < 0.8 ? 41 : 36;
     camera.updateProjectionMatrix();
-    const split = document.body.classList.contains("island-working") && H < canvas.parentElement.clientHeight;
+    const split = document.body.classList.contains("island-working");
     if (split !== splitView) {
       splitView = split;
-      const home = viewHome(view);
-      focusOn(home.target, home.dist);
+      if(selected)focusBear(selected);else{const home=viewHome(view);focusOn(home.target,home.dist)}
     }
   }
   window.addEventListener("resize", resize);
@@ -3608,7 +3634,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     // Walk, chat, sip and work animations
     AGENTS.forEach(a => {
       const act = actors[a.id];
-      const ai=AI[a.id], working=!!ai&&ai.task.kind==="work"&&ai.state==="idle", drinking=!!ai&&ai.task.kind==="drink"&&ai.state==="idle";
+      const ai=AI[a.id], working=!!ai&&((ai.task.kind==="work"&&ai.state==="idle")||busyRoles.has(a.id)||(a.id==="truong"&&busyRoles.has("team"))), drinking=!!ai&&ai.task.kind==="drink"&&ai.state==="idle";
       const wk = act.walk || 0, tk = act.talk || 0;
       const idle = Math.sin(time * 1.6 + act.phase) * 0.03;
       if (act.jump > 0) act.jump = Math.max(0, act.jump - dt * 1.8);
@@ -3657,7 +3683,16 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     }
 
     if(window.dalgomBuilder)window.dalgomBuilder.updateOutline();
+    // Render the selected bear with its own depth pass. No permanent geometry/material or layout changes.
+    // Other scenery remains visible around the bear but cannot cover its face or body.
     renderer.render(scene, camera);
+    if(selected&&actors[selected]&&!inBuilder&&!document.body.classList.contains("ui-off")){
+      const root=actors[selected].group,changed=[],originalMask=camera.layers.mask,bg=scene.background,clear=renderer.autoClear,shadow=renderer.shadowMap.autoUpdate;
+      root.traverse(o=>{if(o.isMesh||o.isSprite){changed.push([o,o.layers.mask]);o.layers.enable(1)}});
+      scene.traverse(o=>{if(o.isLight){changed.push([o,o.layers.mask]);o.layers.enable(1)}});
+      try{camera.layers.set(1);scene.background=null;renderer.autoClear=false;renderer.shadowMap.autoUpdate=false;renderer.clearDepth();renderer.render(scene,camera)}
+      finally{camera.layers.mask=originalMask;scene.background=bg;renderer.autoClear=clear;renderer.shadowMap.autoUpdate=shadow;for(const [o,mask] of changed)o.layers.mask=mask}
+    }
     if (!document.body.classList.contains("ui-off")) placeTags(W, H);
     requestAnimationFrame(tick);
   }
@@ -3781,19 +3816,21 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     ]).then(() => texDrawers.forEach(fn => fn())).catch(() => {});
   }
 })();
-</script><dialog id="v9studioDialog" aria-labelledby="v9studioTitle"><div class="v9modalhead"><span id="v9studioTitle">🎨 Gấu Họa · Chỉnh ảnh Feed</span><button type="button" class="v9modalclose" id="v9studioClose" aria-label="Đóng studio và quay lại đảo" autofocus>✕ Đóng</button></div><iframe id="v9studioFrame" title="Gấu Họa Photo Studio" loading="eager"></iframe></dialog><script id="v9-popup-script">(()=>{const trigger=document.getElementById('v9studio'),dialog=document.getElementById('v9studioDialog'),frame=document.getElementById('v9studioFrame'),close=document.getElementById('v9studioClose');close.before(window.skillButton("hoa"));let loaded=false;function open(e){if(e)e.preventDefault();if(!dialog.open){window.dalgomCallBear?.("hoa");dialog.show();if(!loaded){frame.src='/studio?embed=1';loaded=true}close.focus()}}trigger.addEventListener('click',open);close.addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{const busy=frame.contentDocument?.getElementById('message')?.textContent.includes('đang xử lý');if(!busy)window.dalgomReleaseBear?.('hoa');trigger.focus({preventScroll:true})});frame.addEventListener('load',()=>{try{const d=frame.contentDocument;if(!d||!d.querySelector('#form'))return;const st=d.createElement('style');st.textContent='nav.nav{display:none!important}main{padding-bottom:24px!important}header>a[href="/"]{display:none!important}';d.head.appendChild(st);const status=d.getElementById('message');if(status){const sync=()=>window.dalgomPhotoBusy?.(status.textContent.includes('đang xử lý'));new MutationObserver(sync).observe(status,{childList:true,subtree:true,characterData:true});}d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();dialog.close()}})}catch(e){}});window.dalgomOpenPhotoStudio=open})();</script>
+</script><dialog id="v9studioDialog" aria-labelledby="v9studioTitle"><div class="v9modalhead"><span id="v9studioTitle">🎨 Gấu Họa · Chỉnh ảnh Feed</span><button type="button" class="v9modalclose" id="v9studioClose" aria-label="Đóng studio và quay lại đảo" autofocus>✕ Đóng</button></div><iframe id="v9studioFrame" title="Gấu Họa Photo Studio" loading="eager"></iframe></dialog><script id="v9-popup-script">(()=>{const trigger=document.getElementById('v9studio'),dialog=document.getElementById('v9studioDialog'),frame=document.getElementById('v9studioFrame'),close=document.getElementById('v9studioClose');close.before(window.skillButton("hoa"));let loaded=false;function open(e){if(e)e.preventDefault();if(!dialog.open){window.dalgomCallBear?.("hoa");dialog.show();if(!loaded){frame.src='/studio?embed=1';loaded=true}close.focus()}}trigger.addEventListener('click',e=>{if(window.dalgomOpenRole){e.preventDefault();window.dalgomOpenRole("hoa")}else open(e)});close.addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{const busy=frame.contentDocument?.getElementById('message')?.textContent.includes('đang xử lý');if(!busy)window.dalgomReleaseBear?.('hoa');trigger.focus({preventScroll:true})});frame.addEventListener('load',()=>{try{const d=frame.contentDocument;if(!d||!d.querySelector('#form'))return;const st=d.createElement('style');st.textContent='nav.nav{display:none!important}main{padding-bottom:24px!important}header>a[href="/"]{display:none!important}';d.head.appendChild(st);const status=d.getElementById('message');if(status){const sync=()=>window.dalgomPhotoBusy?.(status.textContent.includes('đang xử lý'));new MutationObserver(sync).observe(status,{childList:true,subtree:true,characterData:true});}d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();dialog.close()}})}catch(e){}});window.dalgomOpenPhotoStudio=()=>window.dalgomOpenFrame?window.dalgomOpenFrame("bulk"):open()})();</script>
 <script>
 (() => {
   const card = document.getElementById('card');
   const dialog = document.getElementById('v9studioDialog');
   function syncPanel() {
-    const open = dialog.open || !card.classList.contains('is-intro');
+    const pane=document.getElementById("islandWorkPane");
+    const open = dialog.open || (pane&&!pane.hidden) || !card.classList.contains('is-intro');
     document.body.classList.toggle('island-working', open &&
       !document.body.classList.contains('ui-off') && !document.body.classList.contains('builder-on'));
   }
   const observer = new MutationObserver(syncPanel);
   observer.observe(card, {attributes:true, attributeFilter:['class']});
   observer.observe(dialog, {attributes:true, attributeFilter:['open']});
+  const pane=document.getElementById('islandWorkPane');if(pane)observer.observe(pane,{attributes:true,attributeFilter:['hidden']});
   observer.observe(document.body, {attributes:true, attributeFilter:['class']});
   syncPanel();
   const viewport = window.visualViewport;
