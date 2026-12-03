@@ -163,7 +163,7 @@
     if (active === commands && !chat.childElementCount) mountChat();
     if (active === market) loadMarket();
     else clearTimeout(retry);
-    if (active === poster && !poster.hasAttribute("src")) poster.src = "/studio?embed=1&mode=poster";
+    if (active === poster && !poster.hasAttribute("src")) poster.src = "/studio?embed=1";
     scroll.scrollTop = 0;
     if (moveFocus && active) title.focus({ preventScroll: true });
     if (moveFocus && !active && wasOpen) homeLink.focus();

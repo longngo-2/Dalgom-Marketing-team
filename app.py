@@ -810,7 +810,7 @@ def department_script():
 def agent_chat_script():
     return send_from_directory(WEB,'agent-chat.js')
 
-@app.get('/<any("workspace.js","workspace.css","weekly-content.js"):asset>')
+@app.get('/<any("workspace.js","workspace.css","weekly-content.js","studio.css"):asset>')
 def workspace_asset(asset):
     return send_from_directory(WEB, asset)
 

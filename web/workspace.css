@@ -109,7 +109,7 @@ body:not(.ui-off) #recipe-entry { bottom: var(--workspace-bottom); }
 #workspace-chat .dalgom-ai-chat { font-size: 1rem; }
 #workspace-chat .ai-log { max-height: 45dvh; }
 #workspace-chat .ai-status { font-size: .875rem; }
-#workspace-poster { display: block; width: 100%; height: 100%; border: 0; background: #171512; }
+#workspace-poster { display: block; width: 100%; height: 100%; border: 0; background: inherit; }
 .market-controls {
   display: flex;
   align-items: center;
