@@ -112,3 +112,16 @@ input:not([type=checkbox], [type=range], [type=file]), textarea, select {
   #presets button { padding-inline: 8px; }
   #compareActions button, #compareActions .download { padding-inline: 8px; }
 }
+.studio-modes { margin-bottom: 12px; }
+.series-setup.panel { margin: 8px 0 0; padding: 12px; }
+.series-setup h3 { margin: 0; font-size: 1rem; }
+#seriesHint { margin-block: 4px 9px; }
+#seriesItems .metadata { display: grid; gap: 6px; }
+#seriesItems .metadata label { font-size: .875rem; }
+#seriesItems .metadata input { font-size: .875rem; }
+#seriesItems .photo-name { font-weight: 650; }
+#seriesResult .studio-head { flex-wrap: wrap; }
+#seriesGallery .item img { height: auto; aspect-ratio: 4/5; }
+@media (max-width: 400px) {
+  #seriesItems .cards { grid-template-columns: minmax(0, 1fr); }
+}

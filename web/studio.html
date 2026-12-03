@@ -23,8 +23,12 @@
     <h2>Gấu Họa</h2>
     <button id="pickPhoto" class="secondary" type="button">+ Chọn ảnh</button>
   </header>
+  <nav class="actions studio-modes" aria-label="Cách làm việc với Gấu Họa">
+    <button type="button" class="secondary" data-tab="edit" aria-pressed="true">Chỉnh ảnh AI</button>
+    <button type="button" class="secondary" data-tab="series" aria-pressed="false">Poster theo mẫu</button>
+  </nav>
   <form id="form">
-    <section class="conversation" aria-label="Trò chuyện chỉnh ảnh">
+    <section id="conversation" class="conversation" aria-label="Trò chuyện chỉnh ảnh">
       <p id="requestText" class="request" hidden></p>
       <div class="answer">
         <span class="avatar" aria-hidden="true">🐻</span>
@@ -51,6 +55,11 @@
       </div>
     </section>
 
+    <section id="seriesSetup" class="panel series-setup" aria-labelledby="seriesTitle" hidden>
+      <h3 id="seriesTitle">Poster chữ dọc · 4:5</h3>
+      <p id="seriesHint" class="fine">Chọn ảnh gốc. Ảnh tham chiếu chỉ dùng để lấy màu cho cả bộ.</p>
+      <div id="seriesItems"></div>
+    </section>
     <section class="composer" aria-label="Nhắn Gấu Họa">
       <div id="presets" class="actions" hidden>
         <button type="button" class="secondary" data-preset="warm">Ấm nhẹ</button>
@@ -79,13 +88,12 @@
       <summary>Công cụ và cài đặt</summary>
       <div class="settings-body">
         <div class="actions" id="tabs" aria-label="Chế độ chỉnh ảnh">
-          <button type="button" class="secondary" data-tab="edit" aria-pressed="true">Chỉnh ảnh AI</button>
           <button type="button" class="secondary" data-tab="local" aria-pressed="false">Chỉnh màu</button>
           <button type="button" class="secondary" data-tab="poster" aria-pressed="false">Poster chữ</button>
           <button type="button" class="secondary" data-tab="batch" aria-pressed="false">Poster hàng loạt</button>
         </div>
         <p id="status" class="fine" role="status">Đang kiểm tra kết nối Studio…</p>
-        <div id="items" class="cards"></div>
+        <div id="optionsItems"><div id="items" class="cards"></div></div>
         <label id="aiPosterOption" hidden><input id="aiPoster" type="checkbox"> Dàn poster với tên món và giá sau khi chỉnh</label>
         <div id="posterOptions" class="settings" hidden>
           <label>Bố cục
@@ -127,6 +135,13 @@
       </div>
     </details>
   </form>
+  <section id="seriesResult" class="panel series-setup" aria-labelledby="seriesResultTitle" hidden>
+    <div class="studio-head">
+      <h3 id="seriesResultTitle">Bộ poster gần nhất</h3>
+      <button type="button" class="secondary" id="zipSeries">Tải ZIP cả bộ</button>
+    </div>
+    <div id="seriesGallery" class="cards"></div>
+  </section>
   <details id="result" class="panel" hidden>
     <summary>Lịch sử thành phẩm</summary>
     <div class="history-top actions">
@@ -161,24 +176,33 @@ function setBusy(value) {
 function update() {
  const ai = tab === 'edit';
  const local = tab === 'local';
- const poster = tab === 'poster' || tab === 'batch' || (ai && $('aiPoster').checked);
- $('original').multiple = tab === 'batch' || local;
- $('pickPhoto').textContent = items.length ? 'Đổi ảnh' : '+ Chọn ảnh';
+ const series = tab === 'series';
+ const poster = series || tab === 'poster' || tab === 'batch' || (ai && $('aiPoster').checked);
+ $('original').multiple = series || tab === 'batch' || local;
+ $('pickPhoto').textContent = series ? (items.length ? 'Đổi ảnh gốc' : '+ Chọn ảnh gốc') : (items.length ? 'Đổi ảnh' : '+ Chọn ảnh');
+ $('pickReference').textContent = series ? (ref ? 'Đổi ảnh mẫu' : '+ Ảnh mẫu') : (ref ? 'Đổi ảnh tham chiếu' : '+ Ảnh tham chiếu');
+ $('seriesSetup').hidden = !series;
+ const itemSlot = series ? $('seriesItems') : $('optionsItems');
+ if ($('items').parentElement !== itemSlot) itemSlot.append($('items'));
+ $('conversation').hidden = series && !selectedOutput?.cfg?.seriesId;
+ $('seriesResult').hidden = !series || !$('seriesGallery').childElementCount;
  $('aiPosterOption').hidden = !ai;
- $('posterOptions').hidden = !poster;
- $('tone').hidden = ai;
+ $('posterOptions').hidden = !poster || series;
+ $('tone').hidden = ai || series;
  $('bulkFrameRow').hidden = !local;
- $('aiOptions').hidden = local;
+ $('aiOptions').hidden = local || series;
  $('promptField').hidden = !ai;
  $('presets').hidden = !ai;
  $('stop').hidden = !busy || ai || items.length < 2;
- $('go').textContent = ai ? 'Gửi yêu cầu' : local ? 'Chỉnh màu' : 'Tạo poster';
+ $('go').textContent = ai ? 'Gửi yêu cầu' : series ? 'Dàn bộ poster' : local ? 'Chỉnh màu' : 'Tạo poster';
  $('go').disabled = busy || !items.length || (ai && (!ready || items.length !== 1));
  $('cost').textContent = ai
   ? 'Cloudflare xử lý ảnh khi bạn gửi yêu cầu. Xem lại logo và chi tiết sản phẩm trước khi đăng.'
+  : series ? '1600 × 2000 px. Giữ nguyên từng ảnh gốc khi dàn poster.'
   : local ? 'Chỉnh màu và ánh sáng trên thiết bị.' : 'Sửa tên món, mô tả và giá trên thẻ ảnh.';
  document.querySelectorAll('[data-tab]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.tab === tab)));
  document.querySelectorAll('.item .metadata').forEach(field => field.hidden = !poster);
+ document.querySelectorAll('#items .photo-name').forEach(label => label.hidden = !series);
 }
 document.querySelectorAll('[data-tab]').forEach(button => button.onclick = () => {
  if (busy) return;
@@ -221,6 +245,9 @@ function renderItems() {
   const img = document.createElement('img');
   img.src = URL.createObjectURL(it.file);
   img.alt = 'Ảnh món ' + (index + 1);
+  const filename = document.createElement('p');
+  filename.className = 'fine photo-name';
+  filename.textContent = it.file.name;
   const meta = document.createElement('div');
   meta.className = 'metadata';
   for (const [key, label] of [['title', 'Tên món'], ['description', 'Mô tả'], ['price', 'Giá (tùy chọn)']]) {
@@ -243,7 +270,7 @@ function renderItems() {
    renderItems();
    queueSave();
   };
-  card.append(img, meta, remove);
+  card.append(img, filename, meta, remove);
   wrap.append(card);
  });
  update();
@@ -275,6 +302,7 @@ function setRef(file) {
   $('r').removeAttribute('src');
   $('referenceName').textContent = '';
  }
+ update();
  queueSave();
 }
 $('reference').onchange = () => {
@@ -337,6 +365,7 @@ function refreshComparison(output) {
  document.querySelector('[data-compare="before"]').hidden = !comparisonURL;
  $('savePreview').hidden = !match;
  $('answerLabel').textContent = match ? 'Gấu Họa · Thành phẩm' : input ? 'Gấu Họa · Ảnh đã chọn' : 'Gấu Họa';
+ $('conversation').hidden = tab === 'series' && !match?.cfg?.seriesId;
  if (match) {
   $('afterImg').src = match.url;
   $('savePreview').href = match.url;
@@ -430,6 +459,116 @@ async function makeLocalPoster(it, blob) {
   blob => blob ? resolve(blob) : reject(Error('Không xuất được poster.')), 'image/png'
  ));
 }
+async function seriesPalette(reference) {
+ const fallback = {bright: '#ffa623', main: '#ec7310', dark: '#751727', deepest: '#350813'};
+ if (!reference) return fallback;
+ const sample = await loadCanvas(reference, 72);
+ const pixels = sample.getContext('2d').getImageData(0, 0, sample.width, sample.height).data;
+ const buckets = Array.from({length: 24}, () => ({light: 0, dark: 0}));
+ for (let i = 0; i < pixels.length; i += 4) {
+  if (pixels[i + 3] < 200) continue;
+  const [r, g, b] = [pixels[i], pixels[i + 1], pixels[i + 2]];
+  const hi = Math.max(r, g, b), lo = Math.min(r, g, b), delta = hi - lo;
+  if (delta < 40 || hi < 74) continue;
+  const rawHue = hi === r ? (g - b) / delta : hi === g ? 2 + (b - r) / delta : 4 + (r - g) / delta;
+  const hue = ((rawHue * 60) + 360) % 360;
+  const bucket = buckets[Math.floor(hue / 15)];
+  const luma = .213 * r + .715 * g + .072 * b;
+  bucket[luma >= 116 ? 'light' : 'dark'] += delta;
+ }
+ const dominant = kind => buckets.reduce((best, row, i) =>
+  row[kind] > (best < 0 ? 0 : buckets[best][kind]) ? i : best, -1);
+ const light = dominant('light'), dark = dominant('dark');
+ if (light < 0 && dark < 0) return fallback;
+ const hue = i => (i * 15 + 7) % 360;
+ const base = hue(light >= 0 ? light : dark);
+ const shadow = dark >= 0 ? hue(dark) : (base + 340) % 360;
+ return {
+  bright: `hsl(${base} 91% 64%)`, main: `hsl(${base} 87% 42%)`,
+  dark: `hsl(${shadow} 72% 26%)`, deepest: `hsl(${shadow} 61% 11%)`,
+ };
+}
+
+async function makeSeriesPoster(it, colors) {
+ const photo = await loadCanvas(it.file, 3072);
+ const canvas = document.createElement('canvas');
+ canvas.width = 1600;
+ canvas.height = 2000;
+ const ctx = canvas.getContext('2d');
+
+ const background = ctx.createLinearGradient(40, 0, 1370, 1370);
+ background.addColorStop(0, colors.bright);
+ background.addColorStop(1, colors.main);
+ ctx.fillStyle = background;
+ ctx.fillRect(0, 0, 1600, 2000);
+
+ const base = ctx.createLinearGradient(250, 1000, 1470, 2000);
+ base.addColorStop(0, colors.dark);
+ base.addColorStop(1, colors.deepest);
+ ctx.fillStyle = base;
+ ctx.beginPath();
+ ctx.moveTo(0, 1270);
+ ctx.lineTo(1240, 930);
+ ctx.lineTo(1600, 1120);
+ ctx.lineTo(1600, 2000);
+ ctx.lineTo(0, 2000);
+ ctx.closePath();
+ ctx.fill();
+
+ // Each poster draws its own original into a reserved area. Reference colors only affect the background.
+ const frame = {x: 302, y: 126, width: 1226, height: 1570};
+ const scale = Math.min(frame.width / photo.width, frame.height / photo.height);
+ const width = photo.width * scale, height = photo.height * scale;
+ const x = frame.x + (frame.width - width) / 2, y = frame.y + (frame.height - height) / 2;
+ ctx.save();
+ ctx.shadowColor = '#29061780';
+ ctx.shadowBlur = 54;
+ ctx.shadowOffsetY = 32;
+ ctx.fillStyle = '#17070f';
+ ctx.fillRect(x, y, width, height);
+ ctx.restore();
+ ctx.imageSmoothingQuality = 'high';
+ ctx.drawImage(photo, x, y, width, height);
+ ctx.strokeStyle = '#fff1d968';
+ ctx.lineWidth = 3;
+ ctx.strokeRect(x, y, width, height);
+
+ const title = it.title.trim().toLocaleUpperCase('vi');
+ ctx.save();
+ ctx.translate(146, 1695);
+ ctx.rotate(-Math.PI / 2);
+ ctx.textBaseline = 'middle';
+ ctx.textAlign = 'left';
+ ctx.font = '900 142px system-ui, sans-serif';
+ const titleSize = Math.min(142, 142 * 1495 / ctx.measureText(title).width);
+ ctx.font = `900 ${Math.max(48, titleSize)}px system-ui, sans-serif`;
+ ctx.shadowColor = '#2f10159a';
+ ctx.shadowOffsetX = 4;
+ ctx.shadowOffsetY = 6;
+ ctx.fillStyle = '#fff2d7';
+ ctx.fillText(title, 0, 0, 1495);
+ ctx.restore();
+
+ ctx.fillStyle = '#fff2d7';
+ ctx.fillRect(105, 1777, 4, 119);
+ ctx.font = 'italic 700 48px Georgia, serif';
+ ctx.fillText('dalgom coffee', 145, 1832);
+ ctx.font = '550 25px system-ui, sans-serif';
+ ctx.fillText('61 NGUYỄN HY QUANG', 147, 1884);
+ ctx.textAlign = 'right';
+ if (it.description?.trim()) {
+  ctx.font = '550 29px system-ui, sans-serif';
+  ctx.fillText(it.description.trim(), 1515, 1834, 710);
+ }
+ if (it.price?.trim()) {
+  ctx.font = '750 42px system-ui, sans-serif';
+  ctx.fillText(it.price.trim(), 1515, 1891, 520);
+ }
+ return new Promise((resolve, reject) => canvas.toBlob(
+  blob => blob ? resolve(blob) : reject(Error('Không xuất được poster.')), 'image/png'
+ ));
+}
+
 function safeName(s){return (s||'Dalgom').replace(/[\\/:*?"<>|]/g,'-').slice(0,100)}
 function continueEditing(output) {
  if (busy || !output) return;
@@ -447,9 +586,8 @@ function continueEditing(output) {
 }
 $('revisePreview').onclick = () => continueEditing(selectedOutput);
 
-function addResult(it, blob, cfg, local = false) {
- const output = {it, blob, cfg, local, url: URL.createObjectURL(blob), id: results.length + 1};
- results.push(output);
+function resultCard(output, series = false) {
+ const {it, cfg} = output;
  const card = document.createElement('article');
  card.className = 'item result';
  const title = document.createElement('h3');
@@ -463,7 +601,7 @@ function addResult(it, blob, cfg, local = false) {
  const view = document.createElement('button');
  view.type = 'button';
  view.className = 'secondary';
- view.textContent = 'Xem trong chat';
+ view.textContent = series ? 'Xem poster' : 'Xem trong chat';
  view.onclick = () => {
   if (busy) return;
   refreshComparison(output);
@@ -474,17 +612,31 @@ function addResult(it, blob, cfg, local = false) {
  download.className = 'download';
  download.textContent = 'Tải PNG';
  download.href = output.url;
- download.download = safeName(title.textContent) + '-' + output.id + '.png';
+ download.download = series ? seriesFilename(output) : safeName(title.textContent) + '-' + output.id + '.png';
  actions.append(view, download);
  card.append(img, title);
- if (cfg?.prompt) {
+ if (cfg?.prompt || (series && it.file)) {
   const prompt = document.createElement('p');
   prompt.className = 'fine';
-  prompt.textContent = cfg.prompt.slice(0, 95);
+  prompt.textContent = series ? it.file.name : cfg.prompt.slice(0, 95);
   card.append(prompt);
  }
  card.append(actions);
- $('gallery').prepend(card);
+ return card;
+}
+function latestSeries() {
+ const id = results.findLast(item => item.cfg?.seriesId)?.cfg.seriesId;
+ return id ? results.filter(item => item.cfg?.seriesId === id) : [];
+}
+const seriesFilename = item => String(item.cfg.position).padStart(2, '0') + '-' + safeName(item.it.title) + '.png';
+function renderSeriesResults() {
+ $('seriesGallery').replaceChildren(...latestSeries().map(item => resultCard(item, true)));
+ update();
+}
+function addResult(it, blob, cfg, local = false) {
+ const output = {it, blob, cfg, local, url: URL.createObjectURL(blob), id: results.length + 1};
+ results.push(output);
+ $('gallery').prepend(resultCard(output));
  $('result').hidden = false;
  if (!restoring) refreshComparison(output);
  queueSave();
@@ -511,14 +663,15 @@ $('form').onsubmit = async e => {
  e.preventDefault();
  if (busy || !items.length) return;
  const ai = tab === 'edit';
+ const series = tab === 'series';
  const poster = tab === 'poster' || tab === 'batch' || (ai && $('aiPoster').checked);
  const prompt = $('prompt').value.trim();
  if (ai && (!ready || items.length !== 1 || !prompt)) {
   $('message').textContent = 'Chọn một ảnh và nhập yêu cầu chỉnh sửa để dùng Studio AI.';
   return;
  }
- if (poster && items.some(it => !it.title.trim())) {
-  $('message').textContent = 'Điền tên món trước khi dàn poster.';
+ if ((poster || series) && items.some(it => !it.title.trim())) {
+  $('message').textContent = 'Điền tiêu đề cho từng ảnh trước khi dàn poster.';
   return;
  }
  setBusy(true);
@@ -527,21 +680,30 @@ $('form').onsubmit = async e => {
  const failed = [];
  try {
   stop = false;
+  const seriesId = series ? crypto.randomUUID() : null;
+  const colors = series ? await seriesPalette(ref) : null;
   for (const [i, it] of items.entries()) {
    if (stop) break;
    $('message').textContent = ai ? 'Gấu Họa đang chỉnh ảnh…' : 'Đang xử lý ' + (i + 1) + '/' + items.length + ' · ' + it.title;
    try {
-    const strength = Number($('strength').value) / 100;
     let blob;
-    if (ai) {
-     const request = poster ? (prompt.slice(0, 3400) + '\nReturn a product photo without added text or pricing.') : prompt;
-     blob = await editWithCloudflare(it.file, request);
+    let config;
+    if (series) {
+     blob = await makeSeriesPoster(it, colors);
+     config = {mode: 'poster-series', seriesId, position: i + 1};
     } else {
-     blob = ref ? await localEdit(it.file, ref, strength) : await autoTone(it.file, strength);
+     const strength = Number($('strength').value) / 100;
+     if (ai) {
+      const request = poster ? (prompt.slice(0, 3400) + '\nReturn a product photo without added text or pricing.') : prompt;
+      blob = await editWithCloudflare(it.file, request);
+     } else {
+      blob = ref ? await localEdit(it.file, ref, strength) : await autoTone(it.file, strength);
+     }
+     if (poster) blob = await makeLocalPoster(it, blob);
+     else if (!ai && $('bulkFrame').checked) blob = await feedFrame(blob);
+     config = {mode: ai ? 'cloudflare' : poster ? 'local-poster' : 'local-bulk', prompt: ai ? prompt : ''};
     }
-    if (poster) blob = await makeLocalPoster(it, blob);
-    else if (!ai && $('bulkFrame').checked) blob = await feedFrame(blob);
-    addResult(it, blob, {mode: ai ? 'cloudflare' : poster ? 'local-poster' : 'local-bulk', prompt: ai ? prompt : ''}, !ai);
+    addResult(it, blob, config, !ai);
     done++;
    } catch (error) {
     failed.push(it.title + ': ' + error.message);
@@ -549,17 +711,23 @@ $('form').onsubmit = async e => {
    await new Promise(resolve => setTimeout(resolve, 25));
   }
   if (ai && done) $('prompt').value = '';
+  if (series) renderSeriesResults();
   $('message').textContent = ai && done ? 'Đã nhận ảnh. Bạn có thể chỉnh tiếp hoặc tải PNG.' :
-   'Đã xuất ' + done + '/' + items.length + ' ảnh' + (stop ? ' · đã dừng' : '') +
+   'Đã xuất ' + done + '/' + items.length + (series ? ' poster 4:5' : ' ảnh') + (stop ? ' · đã dừng' : '') +
    (failed.length ? ' · ' + failed.join('; ') : '.');
   await saveNow();
-  if (done) $('compare').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+  if (done) $(series ? 'seriesResult' : 'compare').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+ } catch (error) {
+  $('message').textContent = error.message || 'Chưa dàn được bộ poster.';
  } finally { setBusy(false); }
 };
 $('importResult').onchange=async()=>{for(const f of $('importResult').files){try{const c=await loadCanvas(f,4096);const b=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(b)addResult({title:f.name.replace(/\.[^.]+$/,'')},b,{},true)}catch(e){$('message').textContent=e.message}}$('importResult').value=''};
-$('clearResults').onclick=()=>{if(busy)return;results.forEach(x=>URL.revokeObjectURL(x.url));results=[];$('gallery').replaceChildren();$('result').hidden=true;refreshComparison();queueSave()};
+$('clearResults').onclick=()=>{if(busy)return;results.forEach(x=>URL.revokeObjectURL(x.url));results=[];$('gallery').replaceChildren();$('result').hidden=true;refreshComparison();renderSeriesResults();queueSave()};
 function crc32(a){let c=-1;for(const x of a){c^=x;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0)}return (c^-1)>>>0}
-$('zip').onclick=async()=>{if(!results.length)return;const chunks=[],central=[];let offset=0,length=0;for(const o of results){const data=new Uint8Array(await o.blob.arrayBuffer()),name=new TextEncoder().encode(safeName(o.it.title)+'-'+o.id+'.png'),crc=crc32(data);const h=new Uint8Array(30),v=new DataView(h.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint32(14,crc,true);v.setUint32(18,data.length,true);v.setUint32(22,data.length,true);v.setUint16(26,name.length,true);chunks.push(h,name,data);const c=new Uint8Array(46),w=new DataView(c.buffer);w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(8,0x800,true);w.setUint32(16,crc,true);w.setUint32(20,data.length,true);w.setUint32(24,data.length,true);w.setUint16(28,name.length,true);w.setUint32(42,offset,true);central.push(c,name);offset+=30+name.length+data.length;length+=46+name.length}const end=new Uint8Array(22),v=new DataView(end.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,results.length,true);v.setUint16(10,results.length,true);v.setUint32(12,length,true);v.setUint32(16,offset,true);const u=URL.createObjectURL(new Blob([...chunks,...central,end],{type:'application/zip'})),a=document.createElement('a');a.href=u;a.download='dalgom-coffee-photos.zip';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)};
+async function downloadZip(photos, filename, nameFor){if(!photos.length)return;const chunks=[],central=[];let offset=0,length=0;for(const o of photos){const data=new Uint8Array(await o.blob.arrayBuffer()),name=new TextEncoder().encode(nameFor(o)),crc=crc32(data);const h=new Uint8Array(30),v=new DataView(h.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint32(14,crc,true);v.setUint32(18,data.length,true);v.setUint32(22,data.length,true);v.setUint16(26,name.length,true);chunks.push(h,name,data);const c=new Uint8Array(46),w=new DataView(c.buffer);w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(8,0x800,true);w.setUint32(16,crc,true);w.setUint32(20,data.length,true);w.setUint32(24,data.length,true);w.setUint16(28,name.length,true);w.setUint32(42,offset,true);central.push(c,name);offset+=30+name.length+data.length;length+=46+name.length}const end=new Uint8Array(22),v=new DataView(end.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,photos.length,true);v.setUint16(10,photos.length,true);v.setUint32(12,length,true);v.setUint32(16,offset,true);const u=URL.createObjectURL(new Blob([...chunks,...central,end],{type:'application/zip'})),a=document.createElement('a');a.href=u;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+$('zip').onclick = () => downloadZip(results, 'dalgom-coffee-photos.zip', item => safeName(item.it.title) + '-' + item.id + '.png');
+$('zipSeries').onclick = () => downloadZip(latestSeries(), 'dalgom-bo-poster-4x5.zip', seriesFilename);
+
 
 let dbPromise,saveTimer,restoring=true;
 const fields=['size','palette','layout','aiPoster','prompt','strength','bulkFrame'];
@@ -593,7 +761,7 @@ async function restore() {
   const style = await getStored('style');
   if (draft) {
    items = draft.items || [];
-   if (entryMode !== 'bulk' && draft.studioChat && ['local', 'poster', 'batch', 'edit'].includes(draft.tab)) tab = draft.tab;
+   if (entryMode !== 'bulk' && draft.studioChat && ['local', 'poster', 'batch', 'edit', 'series'].includes(draft.tab)) tab = draft.tab;
    if (tab === 'edit' && items.length > 1) tab = 'local';
    setRef(draft.ref || null);
    applySettings(draft.settings);
@@ -601,6 +769,7 @@ async function restore() {
    renderItems();
    const selected = draft.studioChat ? results.find(item => item.id === draft.selectedId) : results.at(-1);
    if (selected) refreshComparison(selected);
+   renderSeriesResults();
    $('saveState').textContent = 'Đã khôi phục công việc trước.';
   } else if (style) {
    applySettings(style.settings);
