@@ -17,7 +17,7 @@ async function getJSON(url,opts={}){
 window.dalgomAsk=async(role,question,opts={})=>{
  if(!names[role])throw Error("Phòng ban không hợp lệ.");
  const state=await getJSON("/api/agents/status");
- const d=await getJSON("/api/agents/ask",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":state.csrf||""},body:JSON.stringify({role,question:String(question).slice(0,6000),context:opts.context?String(opts.context).slice(0,8000)+"\n"+context(question).slice(0,3900):context(question),history:opts.history||[],skill:opts.skill||"",image:opts.image||null})});
+ const d=await getJSON("/api/agents/ask",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":state.csrf||""},body:JSON.stringify({role,question:String(question).slice(0,6000),context:opts.context?String(opts.context).slice(0,8000)+"\n"+context(question).slice(0,3900):context(question),history:opts.history||[],skill:opts.skill||"",image:opts.image||null,scan:opts.scan})});
  if(typeof d.answer!=="string"||!d.answer.trim())throw Error("AI chưa trả lời. Hãy gửi lại.");if(typeof opts.onResult==="function")opts.onResult(d);return d.answer;
 };
 window.dalgomAgentImage=async file=>{

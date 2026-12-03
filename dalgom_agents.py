@@ -8,6 +8,8 @@ import threading
 import time
 import zipfile
 
+from shop_menu import MENU
+
 from cloudflare_ai import AgentError, TEXT_MODEL, VISION_MODEL, cloudflare_request, configured
 
 LIMIT = 30
@@ -22,7 +24,6 @@ ROLE={
  "truc":"Gấu Trực Page: soạn câu trả lời bình luận và inbox, lịch sự, tự nhiên; không tự gửi. Không đưa thông tin cá nhân khách hàng vào nội dung.",
  "kiem":"Gấu Kiểm Duyệt: kiểm tra chính tả, thương hiệu, giá, nguồn, nội dung, bản quyền. Nêu ĐẠT/CẦN SỬA và bản sửa cụ thể."
 }
-MENU="Iced Americano 45k; Peach Americano 50k; Coco Americano 50k; Cu Latte 55k; Caramel Macchiato 65k; Orange Americano 55k; Hazelnut Latte 55k; Coco Ice-Cream Latte 60k; Bạc sỉu 50k; Espresso đen đá 40k; Nâu đá 45k; Cà phê kem béo 55k; Trà quýt 60k; Trà thanh yên 55k; Trà lựu 55k; Nhài kem sữa 55k; Milo kem sữa 55k; Trà vải 55k; Matcha Latte Dâu 65k; Matcha Latte 60k; Matcha Caramel 65k; Soda thanh yên 55k; Soda vải 50k; Soda đào 50k; Smoothie xoài/bơ/dâu 65k; Original Croffle 55k; Salted Cheese Croffle 60k; Coconut Croffle 65k; Banana Croffle 65k."
 SKILLS=set("marketing-plan product-marketing offers marketing-ideas events copywriting social content-strategy video image ad-creative customer-research competitor-profiling marketing-psychology community-marketing referrals influencer-marketing copy-editing ads marketing-loops analytics".split())
 ROOT=os.path.dirname(__file__)
 _lock=threading.Lock()

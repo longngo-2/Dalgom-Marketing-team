@@ -2,6 +2,7 @@ import os, secrets, hmac, io, base64, threading, logging
 from flask import Flask, request, session, redirect, send_from_directory, jsonify, render_template_string, abort, url_for, send_file
 from PIL import Image, ImageOps, UnidentifiedImageError
 from cloudflare_ai import AgentError, IMAGE_MODEL, VISION_MODEL, configured as cloudflare_configured, edit_image
+from shop_menu import MENU_GROUPS
 import requests
 import zipfile
 app=Flask(__name__,static_folder=None)
@@ -50,6 +51,13 @@ def logout(): session.clear();return redirect('/login')
 def home(): return send_from_directory(WEB,'index.html')
 @app.route('/dalgom-menu.webp')
 def shop_menu(): return send_from_directory(WEB,'dalgom-menu.webp')
+
+@app.get('/api/shop/menu')
+def shop_menu_data():
+    return jsonify(groups=[
+        {"name": group, "items": [{"name": name, "price": price * 1000} for name, price in items]}
+        for group, items in MENU_GROUPS
+    ])
 
 @app.route('/studio')
 def studio(): return send_from_directory(WEB,'studio.html')
@@ -111,11 +119,12 @@ def edit():
     if not cloudflare_configured():
         return jsonify(error='Chưa cấu hình Cloudflare Workers AI.'), 503
     prompt = request.form.get('prompt', '').strip()
+    mode = request.form.get('mode', 'edit')
     size = _image_sizes.get(request.form.get('size', '1024x1280'))
-    if not prompt or len(prompt) > 3500 or size is None:
+    if mode not in ('edit', 'background') or not prompt or len(prompt) > 3500 or size is None:
         return jsonify(error='Nhập yêu cầu chỉnh ảnh từ 1 đến 3.500 ký tự và chọn tỷ lệ hợp lệ.'), 400
     try:
-        original = read_image(request.files.get('original'))
+        original = read_image(request.files.get('original')) if mode == 'edit' else None
         reference_file = request.files.get('reference')
         reference = read_image(reference_file) if reference_file else None
     except (UnidentifiedImageError, Image.DecompressionBombError, ValueError, OSError):
@@ -129,11 +138,19 @@ def edit():
         if _image_state["used"] >= 8:
             return jsonify(error='Dalgom đã dùng hết 8 lượt chỉnh ảnh AI hôm nay. Lượt đặt lại lúc 07:00 giờ Việt Nam.'), 429
         _image_state.update(used=_image_state["used"] + 1, active=True)
-    brief = (
-        "Edit input image 0 for dalgom coffee. Retain the product, logo, Korean lettering and cup details "
-        "unless the user explicitly requests a change. Use image 1 only as a style reference when provided. "
-        "Do not invent prices, discount labels, or watermarks. User instructions: " + prompt
-    )
+    if mode == 'background':
+        brief = (
+            "Generate only the empty background plate for a premium beverage product photograph. "
+            "Leave the central foreground open, with a tabletop or floor near the lower eighth of the frame. "
+            "Exclude drinks, cups, plates, products, people, lettering, logos and watermarks, including those "
+            "from the optional style reference. Background design, surfaces and lighting requested: " + prompt
+        )
+    else:
+        brief = (
+            "Edit input image 0 for dalgom coffee. Retain the product, logo, Korean lettering and cup details "
+            "unless the user explicitly requests a change. Use image 1 only as a style reference when provided. "
+            "Do not invent prices, discount labels, or watermarks. User instructions: " + prompt
+        )
     try:
         image = edit_image(original, reference, brief, size)
         return send_file(image, mimetype='image/png', download_name='dalgom-ai.png')
@@ -426,7 +443,7 @@ def _competitor_scan_one(c):
     result.pop('pages',None)
     with _competitor_lock:_competitor_cache[name]=(time.monotonic(),result)
     return result
-def _competitor_research(q):
+def _competitor_research(q, synthesize=True):
     chosen=_competitor_names(q)
     started=time.monotonic()
     korean=any(c[0] in _KOREAN_NAMES for c in chosen)
@@ -476,7 +493,7 @@ def _competitor_research(q):
     raw='\n'.join(lines)
     # Optional synthesis uses the existing free text provider; failure returns real extracted evidence.
     try:
-        if (len(results)==1 and results[0].get('products')) or time.monotonic()-started>16:raise RuntimeError('Use direct verified structured report')
+        if not synthesize or (len(results)==1 and results[0].get('products')) or time.monotonic()-started>16:raise RuntimeError('Use direct verified structured report')
         brief={'date':datetime.now(timezone(timedelta(hours=7))).date().isoformat(),'source_type':'live public pages and indexed news','competitors':results,'discovery':discovered[:6]}
         prompt='Tổng hợp báo cáo đối thủ từ dữ liệu vừa truy xuất. '+q+' . Trả lời theo từng hãng: món được đánh dấu mới, món chỉ có trong menu, tin chiến dịch có ngày, giá nếu nguồn nêu rõ, bài học cụ thể cho dalgom coffee. Không gọi một món là đang promote nếu chỉ có tên trong menu. Dịch tên món và tin tiếng Hàn sang tiếng Việt, giữ tên gốc trong ngoặc khi cần. Tóm tắt các hãng mới xuất hiện trong mục khám phá nếu có. Không bịa dữ liệu, không liệt kê đường link trong nội dung chính.'
         answer=agent_generate('insight',prompt,raw[:10000],[], 'competitor-profiling',None,brief)
@@ -636,9 +653,9 @@ def _promotion_intent(q):
         return False
     return any(x in n for x in ('promote','dang day mon','dang quang ba','dang khuyen mai','dang ra mat','dang ban mon gi','mon gi dang hot','mon nao dang hot','mon gi dang trend','xu huong do uong','xu huong mon')) and any(x in n for x in ('mon','do uong','ca phe','banh','thi truong','doi thu','quan'))
 
-def _promotion_research(q):
+def _promotion_research(q, region_key=None):
     n=_market_norm(q)
-    region=next((r for r in _market_regions if r[0]!='hn' and _market_norm(r[1]) in n),_market_regions[0])
+    region=next((r for r in _market_regions if r[0]!='hn' and (r[0] == region_key if region_key else _market_norm(r[1]) in n)),_market_regions[0])
     queries={
         'hn':['Hà Nội cà phê đồ uống menu mới ra mắt','Hà Nội quán cà phê đồ uống khuyến mãi','Việt Nam chuỗi cà phê trà thức uống ra mắt menu mới','Việt Nam cà phê đồ uống ưu đãi mùa lễ hội'],
         'kr':['카페 신메뉴 음료 출시','커피 프랜차이즈 시즌 음료 프로모션'],
@@ -721,6 +738,23 @@ def agents_ask():
     q=d.get('question')
     if not isinstance(role,str) or role not in ROLE or not isinstance(q,str) or not q.strip() or len(q)>6000:
         return jsonify(error='Chọn Gấu và nhập câu hỏi từ 1 đến 6000 ký tự.'),400
+    scan = d.get("scan")
+    if scan is not None:
+        if role != "insight" or scan not in ("hanoi", "korea", "competitors"):
+            return jsonify(error="Phạm vi quét thị trường không hợp lệ."), 400
+        try:
+            if scan == "competitors":
+                return jsonify(_competitor_research("So sánh Phê La, MONO Coffee Lab và SOLUS.", synthesize=False))
+            report = _promotion_research(q, region_key="kr" if scan == "korea" else "hn")
+            if scan == "hanoi" and not report["sources"]:
+                comparison = _competitor_research("So sánh Phê La, MONO Coffee Lab và SOLUS.", synthesize=False)
+                if comparison["sources"]:
+                    report["answer"] += "\n\nĐỐI CHIẾU MENU VÀ THƯƠNG HIỆU\n" + comparison["answer"]
+                    report["sources"] = comparison["sources"]
+            return jsonify(report)
+        except Exception:
+            app.logger.warning("DALGOM MARKET SCAN failed scope=%s", scan)
+            return jsonify(error="Chưa quét được nguồn công khai. Hãy thử lại."), 503
     ctx=d.get('context','')
     if not isinstance(ctx,str):ctx=''
     hist=d.get('history',[])
@@ -810,7 +844,7 @@ def department_script():
 def agent_chat_script():
     return send_from_directory(WEB,'agent-chat.js')
 
-@app.get('/<any("workspace.js","workspace.css","weekly-content.js","studio.css"):asset>')
+@app.get('/<any("workspace.js","workspace.css","weekly-content.js","studio.css","studio-cutout.js"):asset>')
 def workspace_asset(asset):
     return send_from_directory(WEB, asset)
 
@@ -962,16 +996,13 @@ def check_workers_ai():
             reviewed = reviews and all(isinstance(row, dict) and isinstance(row.get("pass"), bool) for row in reviews)
             app.logger.warning("DALGOM CF CHECK reviewer=%s", "passed" if reviewed else "failed")
 
-        sample = io.BytesIO()
-        Image.new("RGB", (288, 288), "#dfcfbd").save(sample, "PNG")
-        sample.seek(0)
         response = client.post("/api/edit", headers=headers, data={
-            "original": (sample, "sample.png"),
-            "prompt": "Change this plain beige surface to dark red.",
+            "mode": "background",
+            "prompt": "Dark red studio background with a plain beige surface.",
             "size": "1024x1024",
         })
         verified = response.status_code == 200 and response.data.startswith(b"\x89PNG\r\n\x1a\n")
-        app.logger.warning("DALGOM CF CHECK image=%s HTTP=%d model=%s",
+        app.logger.warning("DALGOM CF CHECK background=%s HTTP=%d model=%s",
                            "passed" if verified else "failed", response.status_code, IMAGE_MODEL)
 
 

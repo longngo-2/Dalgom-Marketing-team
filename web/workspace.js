@@ -6,12 +6,14 @@
   const scroll = document.getElementById("workspace-scroll");
   const commands = document.getElementById("workspace-commands");
   const market = document.getElementById("workspace-market");
+  const menu = document.getElementById("workspace-menu");
   const poster = document.getElementById("workspace-poster");
   const tabs = {
     "#giao-viec": commands,
     "#noi-dung": document.getElementById("workspace-weekly"),
     "#ban-tin": market,
-    "#poster": poster
+    "#poster": poster,
+    "#menu": menu
   };
   const homeLink = nav.querySelector('[href="#dao"]');
 
@@ -74,7 +76,8 @@
           field.select();
         }
       });
-      row.append(element("span", source.name || url.hostname), copy);
+      const title = source.title || source.name || url.hostname;
+      row.append(element("span", [title, source.date, source.source].filter(Boolean).join(" · ")), copy);
       details.append(row);
     }
     return details.children.length > 1 ? details : null;
@@ -146,6 +149,121 @@
   }
   refresh.addEventListener("click", loadMarket);
 
+  const scanForm = document.getElementById("market-scan");
+  const scope = document.getElementById("market-scope");
+  const scanState = document.getElementById("market-scan-state");
+  const scanResult = document.getElementById("market-scan-result");
+  const scanQueries = {
+    hanoi: "Thị trường Hà Nội đang promote món đồ uống nào? Rà các tin món mới và ưu đãi.",
+    korea: "Xu hướng đồ uống Hàn Quốc: thị trường đang promote món nào?",
+    competitors: "So sánh đối thủ Phê La, MONO Coffee Lab và SOLUS: menu, món mới, ưu đãi và nguồn đã kiểm tra.",
+  };
+
+  function sendToWeekly(sources) {
+    const brief = document.getElementById("weekly-form").elements.brief;
+    const old = brief.value.trim();
+    const remaining = brief.maxLength - old.length - (old ? 2 : 0);
+    if (remaining < 100) {
+      scanState.textContent = 'Brief tuần đã gần đầy. Hãy rút gọn rồi thêm kết quả nghiên cứu.';
+      return;
+    }
+    const summary = sources.slice(0, 2).map(item => [item.title, item.source, item.date].filter(Boolean).join(" · ")).join("; ");
+    const addition = 'Tham khảo tín hiệu đã quét: ' + summary + '. Chọn một hướng thử nghiệm với món hiện có của dalgom coffee.';
+    brief.value = [old, addition.slice(0, remaining)].filter(Boolean).join("\n\n");
+    location.hash = "noi-dung";
+  }
+
+  scanForm.onsubmit = async event => {
+    event.preventDefault();
+    const button = scanForm.querySelector('[type="submit"]');
+    if (button.disabled || !Object.hasOwn(scanQueries, scope.value)) return;
+    button.disabled = scope.disabled = true;
+    scanResult.hidden = true;
+    scanState.textContent = 'Gấu Insight đang kiểm tra nguồn công khai…';
+    try {
+      let response;
+      const answer = await window.dalgomAsk("insight", scanQueries[scope.value], {
+        scan: scope.value, onResult: data => { response = data; }
+      });
+      const sources = Array.isArray(response?.sources) ? response.sources : [];
+      scanResult.replaceChildren(element("div", answer, "market-scan-answer"));
+      const details = renderSources({sources});
+      if (details) {
+        details.open = true;
+        const use = element("button", "Đưa vào brief tuần");
+        use.type = "button";
+        use.onclick = () => sendToWeekly(sources);
+        scanResult.append(details, use);
+      }
+      scanState.textContent = sources.length
+        ? sources.length + ' nguồn để đối chiếu' + (response.checked_at ? ' · quét lúc ' + response.checked_at : '')
+        : 'Đã quét. Chưa có nguồn công khai đủ rõ.';
+      scanResult.hidden = false;
+    } catch (error) {
+      scanState.textContent = error.message;
+    } finally {
+      button.disabled = scope.disabled = false;
+    }
+  };
+
+  const menuQuery = document.getElementById("menu-search");
+  const menuFilters = document.getElementById("menu-filters");
+  const menuStatus = document.getElementById("menu-status");
+  const menuResults = document.getElementById("menu-results");
+  const menuPrice = new Intl.NumberFormat("vi-VN", {style: "currency", currency: "VND"});
+  let menuGroups, menuLoading = false, selectedGroup = "";
+  const normalize = value => value.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/đ/g, "d").trim();
+
+  function renderMenu() {
+    if (!menuGroups) return;
+    const query = normalize(menuQuery.value);
+    menuResults.replaceChildren();
+    let count = 0;
+    for (const group of menuGroups) {
+      if (selectedGroup && group.name !== selectedGroup) continue;
+      const items = group.items.filter(item => normalize(item.name + " " + group.name).includes(query));
+      if (!items.length) continue;
+      count += items.length;
+      const section = element("section", "", "menu-group");
+      const list = element("ul");
+      for (const item of items) {
+        const row = element("li");
+        row.append(element("span", item.name), element("strong", menuPrice.format(item.price)));
+        list.append(row);
+      }
+      section.append(element("h2", group.name), list);
+      menuResults.append(section);
+    }
+    menuStatus.textContent = count ? count + " món · Giá theo bảng menu của quán" : "Chưa tìm thấy món phù hợp.";
+  }
+  menuQuery.addEventListener("input", renderMenu);
+
+  async function loadMenu() {
+    if (menuGroups || menuLoading) return;
+    menuLoading = true;
+    menuStatus.textContent = 'Đang tải menu…';
+    try {
+      const response = await fetch("/api/shop/menu", {cache: "no-store"});
+      if (!response.ok) throw Error("Chưa tải được menu. Bạn có thể xem bảng menu gốc bên dưới.");
+      const data = await response.json();
+      menuGroups = data.groups;
+      for (const name of ["", ...menuGroups.map(group => group.name)]) {
+        const button = element("button", name || "Tất cả");
+        button.type = "button";
+        button.setAttribute("aria-pressed", String(name === selectedGroup));
+        button.onclick = () => {
+          selectedGroup = name;
+          for (const chip of menuFilters.querySelectorAll("button")) chip.setAttribute("aria-pressed", String(chip === button));
+          renderMenu();
+        };
+        menuFilters.append(button);
+      }
+      renderMenu();
+    } catch (error) {
+      menuStatus.textContent = error.message;
+    } finally { menuLoading = false; }
+  }
+
   function showPage(moveFocus = false) {
     const hash = location.hash;
     const active = Object.hasOwn(tabs, hash) ? tabs[hash] : null;
@@ -163,6 +281,7 @@
     if (active === commands && !chat.childElementCount) mountChat();
     if (active === market) loadMarket();
     else clearTimeout(retry);
+    if (active === menu) loadMenu();
     if (active === poster && !poster.hasAttribute("src")) poster.src = "/studio?embed=1";
     scroll.scrollTop = 0;
     if (moveFocus && active) title.focus({ preventScroll: true });

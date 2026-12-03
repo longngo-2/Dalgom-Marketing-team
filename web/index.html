@@ -4525,8 +4525,9 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
   <a href="#dao" aria-current="page">Đảo Dalgom</a>
   <a href="#giao-viec" data-title="Phòng Điều phối">Giao việc</a>
   <a href="#noi-dung" data-title="Phòng Nội dung">Nội dung</a>
-  <a href="#ban-tin" data-title="Phòng Nghiên cứu thị trường">Bản tin thị trường</a>
+  <a href="#ban-tin" data-title="Phòng Nghiên cứu thị trường" aria-label="Bản tin thị trường">Thị trường</a>
   <a href="#poster" data-title="Phòng Sáng tạo">Studio poster</a>
+  <a href="#menu" data-title="Menu dalgom coffee">Menu quán</a>
 </nav>
 <section id="workspace-panel" aria-labelledby="workspace-title" hidden>
   <header class="workspace-header">
@@ -4556,11 +4557,35 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
       <div id="weekly-result" hidden></div>
     </section>
     <section id="workspace-market" class="workspace-container" hidden>
+      <form id="market-scan" class="weekly-box">
+        <h2>Quét thị trường</h2>
+        <div class="market-scan-tools">
+          <label for="market-scope">Phạm vi</label>
+          <select id="market-scope">
+            <option value="hanoi">Món mới và ưu đãi · Hà Nội</option>
+            <option value="korea">Món theo mùa · Hàn Quốc</option>
+            <option value="competitors">Đối chiếu Phê La, MONO và SOLUS</option>
+          </select>
+          <button type="submit">Quét nguồn công khai</button>
+        </div>
+        <p id="market-scan-state" role="status"></p>
+        <div id="market-scan-result" hidden></div>
+      </form>
       <div class="market-controls">
         <div id="market-state" role="status">Đang tải bản tin…</div>
         <button id="market-refresh" type="button">Làm mới</button>
       </div>
       <div id="market-reports"></div>
+    </section>
+    <section id="workspace-menu" class="workspace-container" hidden>
+      <label class="menu-search">Tìm món<input id="menu-search" type="search" placeholder="Ví dụ: matcha, croffle, trà…"></label>
+      <div id="menu-filters" class="menu-filters" role="group" aria-label="Lọc theo nhóm món"></div>
+      <p id="menu-status" role="status"></p>
+      <div id="menu-results"></div>
+      <details class="menu-board">
+        <summary>Xem bảng menu gốc của quán</summary>
+        <img src="/dalgom-menu.webp" alt="Bảng menu dalgom coffee với tên món và giá" loading="lazy" width="1536" height="864">
+      </details>
     </section>
     <iframe id="workspace-poster" title="Studio poster của Gấu Họa" hidden></iframe>
   </div>

@@ -55,13 +55,17 @@ def cloudflare_request(path, **options):
 
 def edit_image(original, reference, prompt, size):
     width, height = size
-    files = {"input_image_0": ("original.jpg", original, "image/jpeg")}
+    fields = {"prompt": prompt, "width": str(width), "height": str(height)}
+    files = {"input_image_0": ("original.jpg", original, "image/jpeg")} if original else {}
     if reference:
-        files["input_image_1"] = ("reference.jpg", reference, "image/jpeg")
+        files[f"input_image_{len(files)}"] = ("reference.jpg", reference, "image/jpeg")
+    if not files:
+        files = {key: (None, value) for key, value in fields.items()}
+        fields = {}
     body = cloudflare_request(
         "/run/" + IMAGE_MODEL,
         files=files,
-        data={"prompt": prompt, "width": str(width), "height": str(height)},
+        data=fields,
         timeout=(5, 75),
     )
     try:

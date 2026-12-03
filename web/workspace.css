@@ -277,3 +277,52 @@ body:not(.ui-off) #recipe-entry { bottom: var(--workspace-bottom); }
   .weekly-fields label:last-child { grid-column: 1 / -1; }
   #workspace-nav a { padding-inline: 5px; }
 }
+
+#market-scan { margin-bottom: 16px; }
+#market-scan h2 { margin: 0; font-size: 1.18rem; }
+.market-scan-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.market-scan-tools label, .menu-search { font-weight: 650; }
+.market-scan-tools select, .menu-search input {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 7px 9px;
+  color: var(--workspace-ink);
+  background: #fffefb;
+  border: 1px solid var(--workspace-border);
+  border-radius: 9px;
+  font: inherit;
+}
+#market-scan-state, #menu-status { font-size: .875rem; color: #72564a; margin: 0; }
+#market-scan-state:empty { display: none; }
+.market-scan-answer { white-space: pre-wrap; overflow-wrap: anywhere; }
+#market-scan-result { display: grid; gap: 10px; }
+#market-scan-result > button { justify-self: start; }
+#workspace-menu { padding-block: 16px 22px; }
+.menu-search { display: grid; gap: 6px; }
+.menu-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-block: 10px; }
+.menu-filters button {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--workspace-border);
+  border-radius: 9px;
+  color: var(--workspace-ink);
+  background: var(--workspace-paper);
+  cursor: pointer;
+}
+.menu-filters button[aria-pressed="true"] { background: var(--workspace-accent); border-color: var(--workspace-accent); color: #fff; }
+#menu-results { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-top: 12px; }
+.menu-group, .menu-board { background: var(--workspace-paper); border: 1px solid var(--workspace-border); border-radius: 12px; padding: 10px 12px; }
+.menu-group h2 { margin: 0; font-size: 1.05rem; color: var(--workspace-accent); }
+.menu-group ul { list-style: none; margin: 5px 0 0; padding: 0; }
+.menu-group li { display: flex; gap: 8px; justify-content: space-between; border-top: 1px solid #ebded0; padding-block: 8px; }
+.menu-group strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.menu-board { margin-top: 10px; }
+.menu-board summary { cursor: pointer; font-weight: 650; }
+.menu-board img { display: block; width: 100%; height: auto; margin-top: 9px; }
+@media (max-width: 560px) {
+  #workspace-nav { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); width: calc(100% - 16px); gap: 2px; }
+  #workspace-nav a { min-width: 0; padding-inline: 3px; font-size: .765rem; }
+  #menu-results { grid-template-columns: minmax(0,1fr); }
+  .market-scan-tools select { flex: 1; }
+}

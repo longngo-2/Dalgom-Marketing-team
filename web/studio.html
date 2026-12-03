@@ -25,6 +25,7 @@
   </header>
   <nav class="actions studio-modes" aria-label="Cách làm việc với Gấu Họa">
     <button type="button" class="secondary" data-tab="edit" aria-pressed="true">Chỉnh ảnh AI</button>
+    <button type="button" class="secondary" data-tab="background" aria-pressed="false">Thay nền, giữ món</button>
     <button type="button" class="secondary" data-tab="series" aria-pressed="false">Poster theo mẫu</button>
   </nav>
   <form id="form">
@@ -61,6 +62,10 @@
       <div id="seriesItems"></div>
     </section>
     <section class="composer" aria-label="Nhắn Gấu Họa">
+      <div id="cutoutTools" class="actions" hidden>
+        <button type="button" class="secondary" id="chooseCutout">Khoanh món cần giữ</button>
+        <span id="cutoutLabel" class="fine"></span>
+      </div>
       <div id="presets" class="actions" hidden>
         <button type="button" class="secondary" data-preset="warm">Ấm nhẹ</button>
         <button type="button" class="secondary" data-preset="details">Rõ chi tiết</button>
@@ -155,6 +160,20 @@
     <div id="hoa-ai-live"></div>
   </details>
 </main>
+<dialog id="cutoutDialog" aria-labelledby="cutoutTitle">
+  <header class="studio-head">
+    <h2 id="cutoutTitle">Khoanh món cần giữ</h2>
+    <button class="secondary" id="cutoutClose" type="button">Đóng</button>
+  </header>
+  <p id="cutoutStatus" class="fine" role="status"></p>
+  <canvas id="cutoutCanvas" aria-label="Ảnh gốc để khoanh vùng món"></canvas>
+  <div class="actions">
+    <button class="secondary" id="cutoutUndo" type="button">Lùi một điểm</button>
+    <button class="secondary" id="cutoutClear" type="button">Xóa vùng</button>
+    <button id="cutoutAccept" type="button">Giữ vùng này</button>
+  </div>
+</dialog>
+<script src="/studio-cutout.js"></script>
 <script>
 
 const $ = id => document.getElementById(id);
@@ -167,14 +186,15 @@ let comparisonURL = null, selectedOutput = null;
 
 function setBusy(value) {
  busy = value;
- document.querySelectorAll('#form input, #form select, #form textarea, #form button, #pickPhoto, #clearResults')
+ document.querySelectorAll('#form input, #form select, #form textarea, #form button, .studio-modes button, #pickPhoto, #clearResults')
   .forEach(control => control.disabled = value);
  $('stop').textContent = 'Dừng sau ảnh hiện tại';
  $('stop').disabled = false;
  update();
 }
 function update() {
- const ai = tab === 'edit';
+ const background = tab === 'background';
+ const ai = tab === 'edit' || background;
  const local = tab === 'local';
  const series = tab === 'series';
  const poster = series || tab === 'poster' || tab === 'batch' || (ai && $('aiPoster').checked);
@@ -192,11 +212,16 @@ function update() {
  $('bulkFrameRow').hidden = !local;
  $('aiOptions').hidden = local || series;
  $('promptField').hidden = !ai;
- $('presets').hidden = !ai;
+ $('presets').hidden = !ai || background;
+ $('cutoutTools').hidden = !background;
+ $('chooseCutout').disabled = busy || items.length !== 1;
+ $('cutoutLabel').textContent = items[0]?.cutout?.length >= 3 ? 'Đã khoanh vùng giữ nguyên' : 'Chấm theo viền để giữ món và logo.';
+ $('prompt').placeholder = background ? 'Ví dụ: nền đỏ đô, mặt bàn kem, ánh sáng từ trái…' : 'Nhắn Gấu Họa phần bạn muốn chỉnh…';
  $('stop').hidden = !busy || ai || items.length < 2;
- $('go').textContent = ai ? 'Gửi yêu cầu' : series ? 'Dàn bộ poster' : local ? 'Chỉnh màu' : 'Tạo poster';
- $('go').disabled = busy || !items.length || (ai && (!ready || items.length !== 1));
- $('cost').textContent = ai
+ $('go').textContent = background ? 'Tạo nền và ghép món' : ai ? 'Gửi yêu cầu' : series ? 'Dàn bộ poster' : local ? 'Chỉnh màu' : 'Tạo poster';
+ $('go').disabled = busy || !items.length || (ai && (!ready || items.length !== 1)) ||
+  (background && !items[0]?.cutout?.length);
+ $('cost').textContent = background ? 'Cloudflare tạo nền. Dalgom ghép vùng đã khoanh ngay trên thiết bị.' : ai
   ? 'Cloudflare xử lý ảnh khi bạn gửi yêu cầu. Xem lại logo và chi tiết sản phẩm trước khi đăng.'
   : series ? '1600 × 2000 px. Giữ nguyên từng ảnh gốc khi dàn poster.'
   : local ? 'Chỉnh màu và ánh sáng trên thiết bị.' : 'Sửa tên món, mô tả và giá trên thẻ ảnh.';
@@ -208,8 +233,9 @@ document.querySelectorAll('[data-tab]').forEach(button => button.onclick = () =>
  if (busy) return;
  tab = button.dataset.tab;
  if (tab === 'poster' && items.length > 1) tab = 'batch';
- $('message').textContent = tab === 'edit' && items.length > 1 ? 'Chọn đúng một ảnh gốc để chỉnh bằng AI.' : '';
- if (tab === 'edit' && checked && !ready) $('message').textContent = 'Studio AI chưa kết nối. Bạn vẫn có thể chỉnh màu hoặc dàn poster.';
+ const ai = tab === 'edit' || tab === 'background';
+ $('message').textContent = ai && items.length > 1 ? 'Chọn đúng một ảnh gốc để chỉnh bằng AI.' : '';
+ if (ai && checked && !ready) $('message').textContent = 'Studio AI chưa kết nối. Bạn vẫn có thể chỉnh màu hoặc dàn poster.';
  update();
  queueSave();
 });
@@ -217,6 +243,22 @@ $('pickPhoto').onclick = () => $('original').click();
 $('pickReference').onclick = () => $('reference').click();
 $('strength').oninput = () => $('strengthVal').textContent = $('strength').value + '%';
 $('aiPoster').onchange = update;
+$('chooseCutout').onclick = async () => {
+ const item = items[0];
+ if (busy || items.length !== 1) return;
+ try {
+  const photo = await loadCanvas(item.file, 720);
+  if (item !== items[0] || tab !== 'background') return;
+  window.dalgomCutout.open(photo, item.cutout, points => {
+   item.cutout = points;
+   $('message').textContent = '';
+   update();
+   queueSave();
+  });
+ } catch (error) {
+  $('message').textContent = error.message || 'Chưa mở được ảnh để khoanh vùng.';
+ }
+};
 
 async function status() {
  try {
@@ -226,10 +268,10 @@ async function status() {
   ready = data.ready;
   csrf = data.csrf;
   $('status').textContent = ready ? 'Studio AI · Cloudflare Workers AI' : 'Studio · Chỉnh ảnh trên thiết bị';
-  if (!ready && tab === 'edit') $('message').textContent = 'Chưa kết nối Studio AI. Chỉnh màu và Poster chữ có trong Công cụ và cài đặt.';
+  if (!ready && ['edit', 'background'].includes(tab)) $('message').textContent = 'Chưa kết nối Studio AI. Chỉnh màu và Poster chữ có trong Công cụ và cài đặt.';
  } catch (error) {
   $('status').textContent = error.message;
-  if (tab === 'edit') $('message').textContent = error.message;
+  if (['edit', 'background'].includes(tab)) $('message').textContent = error.message;
  } finally {
   checked = true;
   update();
@@ -575,13 +617,14 @@ function continueEditing(output) {
  const {it, blob, cfg} = output;
  items = [{
   ...it,
+  cutout: undefined,
   file: new File([blob], safeName(it.title) + '-' + output.id + '.png', {type: 'image/png'}),
  }];
- tab = cfg?.mode === 'cloudflare' || tab === 'edit' ? 'edit' : 'local';
+ tab = cfg?.mode === 'background' ? 'background' : cfg?.mode === 'cloudflare' || tab === 'edit' ? 'edit' : 'local';
  $('prompt').value = '';
  renderItems();
  $('message').textContent = 'Đã chọn thành phẩm làm ảnh để chỉnh tiếp.';
- $(tab === 'edit' ? 'prompt' : 'go').focus();
+ $(tab === 'background' ? 'chooseCutout' : tab === 'edit' ? 'prompt' : 'go').focus();
  queueSave();
 }
 $('revisePreview').onclick = () => continueEditing(selectedOutput);
@@ -643,9 +686,10 @@ function addResult(it, blob, cfg, local = false) {
  return output;
 }
 $('stop').onclick=()=>{stop=true;$('stop').textContent='Sẽ dừng sau ảnh hiện tại'};
-async function editWithCloudflare(file, prompt) {
+async function editWithCloudflare(file, prompt, background) {
  const form = new FormData();
- form.append('original', file);
+ if (background) form.append('mode', 'background');
+ else form.append('original', file);
  if (ref) form.append('reference', ref);
  form.append('prompt', prompt);
  form.append('size', $('size').value);
@@ -662,11 +706,12 @@ async function editWithCloudflare(file, prompt) {
 $('form').onsubmit = async e => {
  e.preventDefault();
  if (busy || !items.length) return;
- const ai = tab === 'edit';
+ const background = tab === 'background';
+ const ai = tab === 'edit' || background;
  const series = tab === 'series';
  const poster = tab === 'poster' || tab === 'batch' || (ai && $('aiPoster').checked);
  const prompt = $('prompt').value.trim();
- if (ai && (!ready || items.length !== 1 || !prompt)) {
+ if (ai && (!ready || items.length !== 1 || !prompt || (background && !items[0]?.cutout))) {
   $('message').textContent = 'Chọn một ảnh và nhập yêu cầu chỉnh sửa để dùng Studio AI.';
   return;
  }
@@ -693,7 +738,11 @@ $('form').onsubmit = async e => {
      config = {mode: 'poster-series', seriesId, position: i + 1};
     } else {
      const strength = Number($('strength').value) / 100;
-     if (ai) {
+     if (background) {
+      const photo = await loadCanvas(it.file, 3072);
+      const plate = await editWithCloudflare(null, prompt, true);
+      blob = await window.dalgomCutout.compose(photo, await loadCanvas(plate, 2000), it.cutout);
+     } else if (ai) {
       const request = poster ? (prompt.slice(0, 3400) + '\nReturn a product photo without added text or pricing.') : prompt;
       blob = await editWithCloudflare(it.file, request);
      } else {
@@ -701,7 +750,7 @@ $('form').onsubmit = async e => {
      }
      if (poster) blob = await makeLocalPoster(it, blob);
      else if (!ai && $('bulkFrame').checked) blob = await feedFrame(blob);
-     config = {mode: ai ? 'cloudflare' : poster ? 'local-poster' : 'local-bulk', prompt: ai ? prompt : ''};
+     config = {mode: background ? 'background' : ai ? 'cloudflare' : poster ? 'local-poster' : 'local-bulk', prompt: ai ? prompt : ''};
     }
     addResult(it, blob, config, !ai);
     done++;
@@ -761,8 +810,8 @@ async function restore() {
   const style = await getStored('style');
   if (draft) {
    items = draft.items || [];
-   if (entryMode !== 'bulk' && draft.studioChat && ['local', 'poster', 'batch', 'edit', 'series'].includes(draft.tab)) tab = draft.tab;
-   if (tab === 'edit' && items.length > 1) tab = 'local';
+   if (entryMode !== 'bulk' && draft.studioChat && ['local', 'poster', 'batch', 'edit', 'series', 'background'].includes(draft.tab)) tab = draft.tab;
+   if (['edit', 'background'].includes(tab) && items.length > 1) tab = 'local';
    setRef(draft.ref || null);
    applySettings(draft.settings);
    for (const item of draft.results || []) addResult(item.it, item.blob, item.cfg, item.local);
