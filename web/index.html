@@ -499,7 +499,7 @@ body.island-working #card.live-role .card-top .card-close{background:#f2e5d6;col
  body.island-working #card.live-role .dalgom-ai-chat .ai-log{max-height:25dvh}
  body.island-working #card.live-role .dalgom-ai-chat textarea{font-size:16px}
 }
-</style></head><body><div id="app"><nav id="agentTabs" aria-label="Gọi đội Gấu làm việc"><span class="tab-heading">QUẦY R&D</span><button type="button" id="v9studio" aria-haspopup="dialog" aria-controls="v9studioDialog">🎨 Gấu Họa<small>Chỉnh ảnh Feed</small></button></nav>
+</style><link rel="stylesheet" href="/workspace.css"></head><body><div id="app"><nav id="agentTabs" aria-label="Gọi đội Gấu làm việc"><span class="tab-heading">QUẦY R&D</span><button type="button" id="v9studio" aria-haspopup="dialog" aria-controls="v9studioDialog">🎨 Gấu Họa<small>Chỉnh ảnh Feed</small></button></nav>
   <style id="rd-focus-style">#v9studio,#dock,#toggle-dock,#go-output,#content-studio-entry,#builder-toggle,.switch,.floor-btn[data-view="f2"],.department-tab,#legend{display:none!important}#agentTabs{width:auto!important;max-width:unset!important;left:12px!important;right:auto!important;bottom:12px!important;top:auto!important;padding:5px!important}#agentTabs button[data-bear="owner"],#agentTabs button[data-bear="barista"]{display:flex!important;flex-direction:row!important;gap:7px!important;width:auto!important;min-width:148px!important;height:49px!important;padding:8px 12px!important}body.island-working #agentTabs{bottom:12px!important}#rd-camera-help{position:absolute;z-index:7;left:12px;bottom:76px;max-width:320px;padding:8px 11px;background:#fff8edeb;color:#50392d;border:1px solid #d4bca1;border-radius:10px;font:12px/1.4 system-ui;pointer-events:none}#rd-camera-help button{pointer-events:auto;border:1px solid #c9b296;background:#fff8ed;color:#50392d;border-radius:7px;padding:5px 8px;cursor:pointer}body.ui-off #rd-camera-help{display:none}body.island-working #rd-camera-help{bottom:76px}@media(max-width:760px){#agentTabs{bottom:max(10px,env(safe-area-inset-bottom))!important}body.island-working #agentTabs{inset:var(--island-height) 0 auto!important;width:100%!important;max-width:100%!important;height:var(--bear-row)!important}body.island-working #rd-camera-help{bottom:auto;top:5px;left:5px;font-size:10px;max-width:160px}#rd-camera-help{max-width:230px;font-size:11px}}</style><div id="rd-camera-help">Kéo trái: xoay · Kéo phải: di chuyển · Cuộn: zoom · Chụm 2 ngón: zoom/di chuyển <button type="button" id="rd-home">Xem toàn đảo</button></div>
   <canvas id="scene" aria-label="Mô hình đảo bay một tầng dalgom coffee"></canvas>
   <div id="tags"></div>
@@ -4520,4 +4520,51 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     fit();
   }
 })();
-</script></body></html>
+</script>
+<nav id="workspace-nav" aria-label="Không gian làm việc">
+  <a href="#dao" aria-current="page">Đảo Dalgom</a>
+  <a href="#giao-viec" data-title="Phòng Điều phối">Giao việc</a>
+  <a href="#noi-dung" data-title="Phòng Nội dung">Nội dung</a>
+  <a href="#ban-tin" data-title="Phòng Nghiên cứu thị trường">Bản tin thị trường</a>
+  <a href="#poster" data-title="Phòng Sáng tạo">Studio poster</a>
+</nav>
+<section id="workspace-panel" aria-labelledby="workspace-title" hidden>
+  <header class="workspace-header">
+    <div class="workspace-container">
+      <p>dalgom coffee</p>
+      <h1 id="workspace-title" tabindex="-1"></h1>
+    </div>
+  </header>
+  <div id="workspace-scroll">
+    <section id="workspace-commands" class="workspace-container" hidden>
+      <label for="workspace-role">Giao cho</label>
+      <select id="workspace-role"></select>
+      <div id="workspace-chat"></div>
+    </section>
+    <section id="workspace-weekly" class="workspace-container" aria-labelledby="weekly-heading" hidden>
+      <form id="weekly-form" class="weekly-box">
+        <h2 id="weekly-heading">Lịch tuần · 3 bài</h2>
+        <div class="weekly-fields">
+          <label>Ngày bắt đầu tuần<input name="start" type="date" required></label>
+          <label>Kênh<select name="channel"><option>Facebook</option><option>Instagram</option><option>TikTok / Reels</option></select></label>
+          <label>Trọng tâm<select name="focus"><option value="balanced">Cân bằng ba chủ đề</option><option value="drink">Đồ uống và chuyện quầy</option><option value="space">Không gian quán</option><option value="fans">Cộng đồng eSport và K-pop</option></select></label>
+        </div>
+        <label>Brief tuần này <span>(tùy chọn)</span><textarea name="brief" maxlength="600" rows="2" placeholder="Ví dụ: Ưu tiên khách mới, mở bài nhẹ nhàng"></textarea></label>
+        <div class="weekly-actions"><button type="submit">Lên lịch, viết và kiểm duyệt</button></div>
+        <p id="weekly-status" role="status"></p>
+      </form>
+      <div id="weekly-result" hidden></div>
+    </section>
+    <section id="workspace-market" class="workspace-container" hidden>
+      <div class="market-controls">
+        <div id="market-state" role="status">Đang tải bản tin…</div>
+        <button id="market-refresh" type="button">Làm mới</button>
+      </div>
+      <div id="market-reports"></div>
+    </section>
+    <iframe id="workspace-poster" title="Studio poster của Gấu Họa" hidden></iframe>
+  </div>
+</section>
+<script src="/workspace.js" defer></script>
+<script src="/weekly-content.js" defer></script>
+</body></html>

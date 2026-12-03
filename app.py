@@ -121,12 +121,6 @@ import json, time
 from datetime import datetime, timezone, timedelta
 _daily_lock=threading.Lock()
 _daily_cache={"report":None,"checked":0,"error":None,"busy":False}
-try:
-    with open(os.path.join(os.path.dirname(__file__),"insight_daily.json"),encoding="utf-8") as f:
-        _daily_cache["report"]=json.load(f)
-except Exception: app.logger.warning("Insight daily fallback unavailable")
-
-
 _REPORT_BRANCH = "insight-daily-data"
 _REPO = "longngo-2/Dalgom-Marketing-team"
 _archive = {}
@@ -137,12 +131,24 @@ def _compact_report(report):
     datetime.strptime(report["date"], "%Y-%m-%d")
     if report.get("version") != 1 or not isinstance(report.get("items"), list):
         raise ValueError("Invalid daily brief")
-    fields = ("title", "region", "category", "signal", "why", "short_action", "action", "recipe", "cons")
+    fields = ("title", "region", "category", "signal", "why", "short_action", "action", "recipe", "cons", "sources")
     return {
         "date": report["date"], "summary": report.get("summary", ""),
         "commentary_metrics": report.get("commentary_metrics"),
         "items": [{k: row[k] for k in fields if k in row} for row in report["items"][:20]]
     }
+
+try:
+    with open(os.path.join(os.path.dirname(__file__), "insight_daily.json"), encoding="utf-8") as f:
+        seed = json.load(f)
+    previous_reports = seed.pop("archive", [])
+    _compact_report(seed)
+    _daily_cache["report"] = seed
+    for previous_report in previous_reports:
+        entry = _compact_report(previous_report)
+        _archive[entry["date"]] = entry
+except (OSError, TypeError, ValueError, KeyError):
+    app.logger.warning("Insight daily fallback unavailable")
 
 def _refresh_archive():
     global _archive_checked
@@ -192,7 +198,10 @@ def _pull_daily():
         datetime.strptime(report["date"],"%Y-%m-%d")
         with _daily_lock:
             old=_daily_cache["report"]
-            if not old or report["date"]>=old["date"]: _daily_cache["report"]=report
+            if not old or report["date"] >= old["date"]:
+                if old and report["date"] > old["date"]:
+                    _archive[old["date"]] = _compact_report(old)
+                _daily_cache["report"] = report
             _daily_cache["error"]=None
         try:
             _refresh_archive()
@@ -749,6 +758,10 @@ def department_script():
 @app.get('/agent-chat.js')
 def agent_chat_script():
     return send_from_directory(WEB,'agent-chat.js')
+
+@app.get('/<any("workspace.js","workspace.css","weekly-content.js"):asset>')
+def workspace_asset(asset):
+    return send_from_directory(WEB, asset)
 
 # No network calls or background threads at module import.
 

@@ -1,6 +1,7 @@
 /* Direct on-island role chat. Provider credentials never reach the browser. */
 (()=>{
 const names={team:"Đội Gấu",truong:"Gấu Trưởng",viet:"Gấu Viết",hoa:"Gấu Họa",insight:"Gấu Insight",ads:"Gấu Ads",so:"Gấu Số",truc:"Gấu Trực Page",kiem:"Gấu Kiểm Duyệt"};
+window.dalgomChatRoles=Object.freeze({...names});
 const examples={team:["Lên lịch content 7 ngày cho Dalgom","Viết 3 caption về đồ uống mùa đông"],truong:["Lên kế hoạch marketing tuần tới"],viet:["Viết caption Facebook cho Matcha Sakura","Viết kịch bản Reels 20 giây cho Orange Americano"],hoa:["Gợi ý bố cục poster Coco Americano"],insight:["Bài Facebook và TikTok nào của Phê La, MONO Coffee Lab, SOLUS đang viral?","Video cà phê nào đang viral trên TikTok Hàn Quốc?","Các hãng cà phê Hàn Quốc như Mega Coffee đang promote món gì?","Phê La, MONO Coffee Lab và SOLUS đang promote món gì?","Thị trường bây giờ đang promote món gì?","So sánh các đối thủ đang theo dõi"],ads:["Lên kế hoạch thử quảng cáo cho món mới"],so:["Phân tích số liệu tôi cung cấp"],truc:["Soạn câu trả lời cho khách hỏi menu"],kiem:["Kiểm duyệt bản nháp tôi gửi"]};
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
@@ -28,6 +29,7 @@ function history(role){if(!memory.has(role)){let h=read("dalgom-agent-history-v1
 window.mountDalgomChat=(host,role,options={})=>{
  if(!host||!names[role])return;
  const key="dalgom-agent-history-v1-"+role;let image=null;
+ if(options.draft&&!pending.has(role))drafts.set(role,options.draft);
  const panel=document.createElement("section");panel.className="dalgom-ai-chat";
  panel.innerHTML='<h3>Hỏi '+names[role]+'</h3><div class="ai-log" role="log" aria-live="polite"></div><div class="ai-examples"></div><form><textarea rows="3" maxlength="6000" required placeholder="Giao việc hoặc hỏi tiếp…"></textarea><label class="ai-small">Ảnh tham khảo (tùy chọn)<input type="file" accept="image/jpeg,image/png,image/webp"></label><button type="submit">Gửi yêu cầu</button></form><div class="ai-status" role="status"></div><details><summary>Tư liệu quán dùng chung</summary><textarea class="ai-facts" rows="3" maxlength="10000" placeholder="Menu mới, giá, phong cách, lưu ý..."></textarea><button type="button" class="ai-save">Lưu tư liệu</button><p class="ai-small">Không gửi thông tin cá nhân hoặc bí mật vào Gemini Free Tier.</p></details><div class="ai-tools"><button type="button" class="ai-clear">Xóa lịch sử</button></div>';
  if(options.prepend)host.prepend(panel);else host.append(panel);
