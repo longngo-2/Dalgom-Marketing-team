@@ -1,85 +1,81 @@
 {
   "version": 1,
-  "date": "2026-12-02",
-  "title": "Gấu Insight · 02.12",
-  "summary": "Thử chocolate cherry và bánh cam chanh mùa lễ hội; tham khảo chiến dịch nâng size tại Đài Loan. Chưa xác minh món viral ở Hà Nội.",
-  "coverage": "Tìm kiếm Hà Nội, Đống Đa, Hàn Quốc, Trung Quốc, Đài Loan, Đông Nam Á và quốc tế; chưa có tin mới đủ căn cứ riêng Đống Đa, Trung Quốc và Đông Nam Á.",
+  "date": "2026-12-03",
+  "title": "Gấu Insight · 03.12",
+  "summary": "Latte táo nướng trở lại tại Đài Loan; Hà Nội mở đặt bánh Noel; Mega Coffee biến việc đập bánh thành hoạt động tương tác. Chưa có bằng chứng viral.",
+  "coverage": "Tìm kiếm Hà Nội, Hàn Quốc, Đài Loan, Trung Quốc và Thái Lan; chưa có nguồn mới đủ mạnh riêng Đống Đa, Trung Quốc, Đông Nam Á hoặc toàn cầu.",
   "items": [
     {
-      "id": "20261202-fairmont",
-      "region": "Hà Nội",
-      "category": "cake",
-      "priority": "Ưu tiên",
-      "title": "Bánh cam chanh mùa Noel",
-      "signal": "Fairmont Hanoi công bố trà chiều 01–31/12/2026 với bánh quả cầu cam chanh và mousse chocolate hạt phỉ.",
-      "why": "Hương cam chanh là hướng thử nghiệm cân bằng vị béo của bánh mùa đông.",
-      "pros": "Có thể thử khẩu phần nhỏ bán kèm cà phê.",
-      "cons": "Mô hình khách sạn không đại diện nhu cầu quán cà phê.",
-      "recipe": "R&D: thử 60 g bánh bông lan, 15 g curd cam chanh, 10 g kem; kiểm tra độ chua và bảo quản lạnh. Không phải công thức Fairmont.",
-      "action": "Thử một mẫu bánh cam chanh trước khi đặt hàng.",
-      "short_action": "Thử bánh cam chanh.",
-      "poster": "Brief riêng: nền kem, điểm cam, ảnh mặt cắt bánh cạnh ly có logo dalgom coffee; chưa xác minh poster đối thủ.",
-      "sources": [
-        {
-          "name": "Fairmont Hanoi · chương trình 01–31/12/2026, kiểm tra 02/12",
-          "url": "https://www.fairmonthanoi.com/vi/mua-le-hoi-2026/du-vi-ngot-ngao/"
-        }
-      ]
-    },
-    {
-      "id": "20261202-mega",
-      "region": "Hàn Quốc",
-      "category": "drink",
-      "priority": "R&D",
-      "title": "Chocolate cherry",
-      "signal": "Bài ngày 27/11/2026 ghi nhận Mega MGC Coffee có frappe chocolate cherry trong bộ mùa đông ra mắt từ tháng 10.",
-      "why": "Vị trái cây chua nhẹ có thể tạo điểm khác biệt cho cacao.",
-      "pros": "Dễ thử với nền chocolate và mứt cherry.",
-      "cons": "Mứt nhập có thể tăng cost và độ ngọt.",
-      "recipe": "R&D: 15 g cacao, 150 ml sữa, 15 g mứt cherry, 100 g đá; xay và thử giảm mứt còn 10 g. Không phải công thức hãng.",
-      "action": "Thử hai mức mứt cherry và đánh giá vị.",
-      "short_action": "Test chocolate cherry.",
-      "poster": "Brief riêng: nền đỏ rượu và nâu cacao, ảnh ly thật; không sao chép thiết kế Mega, chưa xác minh poster.",
-      "sources": [
-        {
-          "name": "Trendpick · 27/11/2026, nguồn thứ cấp",
-          "url": "https://www.tpick.co.kr/post/17428"
-        },
-        {
-          "name": "Fiesta · 11/11/2026, nguồn thứ cấp",
-          "url": "https://fiesta.sano.co.kr/%EB%A9%94%EA%B0%80%EC%BB%A4%ED%94%BC-%EA%B2%A8%EC%9A%B8%EC%8B%9C%EC%A6%8C-%EC%8B%A0%EB%A9%94%EB%89%B4-5%EC%A2%85-%EB%A7%9B%EA%B3%BC-%ED%95%A0%EC%9D%B8-%EC%9D%BC%EC%A0%95-%EC%B4%9D%EC%A0%95%EB%A6%AC/"
-        }
-      ]
-    },
-    {
-      "id": "20261202-kenangan",
+      "id": "20261203-apple",
       "region": "Đài Loan",
-      "category": "competitor",
-      "priority": "Theo dõi",
-      "title": "Nâng size thay giảm giá",
-      "signal": "Taiwan News 26/11/2026 đưa tin Kenangan tại Tây Môn nâng L lên XL miễn phí từ 28/11 đến 04/12.",
-      "why": "Ưu đãi tăng dung tích có thể dễ truyền đạt hơn giảm giá.",
-      "pros": "Có thể giới hạn theo món và thời gian.",
-      "cons": "Tăng nguyên liệu và bao bì; chưa biết hiệu quả chiến dịch.",
-      "recipe": "Không áp dụng; tính chi phí phần dung tích tăng trước khi thử.",
-      "action": "Tính cost nâng size trước khi quyết định thử.",
-      "short_action": "Tính cost nâng size.",
-      "poster": "Brief riêng: hai ly thật cạnh nhau, minh họa dung tích rõ; chỉ công bố ưu đãi sau khi duyệt, chưa xác minh poster gốc.",
+      "priority": "R&D",
+      "category": "drink",
+      "title": "Latte táo nướng",
+      "signal": "Starbucks Đài Loan đưa latte táo nướng trở lại ngày 02/12/2026.",
+      "why": "Táo và gia vị ấm tạo hương mùa đông khác latte caramel.",
+      "pros": "Thử được với espresso, sữa và sốt táo.",
+      "cons": "Táo chua có thể làm sữa kết tủa.",
+      "recipe": "R&D riêng: 25g espresso, 140g sữa, 15g sốt táo nướng ngọt ít chua, 0,1g quế; thử nóng, kiểm tra kết tủa trước khi bán. Không phải công thức hãng.",
+      "action": "Thử hai mức sốt táo 10g và 15g.",
+      "short_action": "Test latte táo nướng.",
+      "poster": "Brief riêng: ly thật, táo nướng, nền kem nâu, logo dalgom coffee giữ nguyên; ảnh sản phẩm hãng có trong bài nguồn, chưa xác minh poster gốc.",
       "sources": [
         {
-          "name": "Taiwan News · 26/11/2026",
-          "url": "https://www.taiwannews.com.tw/zh/news/6481079"
+          "name": "WalkerLand · 29/11/2026, ảnh Starbucks cung cấp",
+          "url": "https://www.walkerland.com.tw/subject/view/425827"
+        }
+      ]
+    },
+    {
+      "id": "20261203-laparis",
+      "region": "Hà Nội",
+      "priority": "Ưu tiên",
+      "category": "cake",
+      "title": "Bánh Noel đặt trước",
+      "signal": "La Paris mở đặt bánh Noel 24–25/12/2026, hai mẫu bánh nguyên chiếc giá 750.000đ.",
+      "why": "Đặt trước giúp dự báo nhu cầu mùa lễ hội.",
+      "pros": "Có thể áp dụng cho bánh nhỏ bán kèm đồ uống.",
+      "cons": "Chưa có số đơn hoặc ngày đăng bộ sưu tập.",
+      "recipe": "Chưa có công thức gốc; thử khẩu phần nhỏ từ nhà cung cấp trước khi chốt.",
+      "action": "Khảo sát mẫu bánh nhỏ và khả năng đặt trước.",
+      "short_action": "Hỏi mẫu bánh Noel.",
+      "poster": "Brief riêng: nền trắng kem, gấu Noel, ảnh bánh thật và ngày nhận hàng; chỉ ghi giá khi duyệt. Trang nguồn có bộ sưu tập, không xác nhận poster gốc.",
+      "sources": [
+        {
+          "name": "La Paris · bộ sưu tập mùa đông 2026, kiểm tra 03/12",
+          "url": "https://www.laparis.com.vn/vi"
+        }
+      ]
+    },
+    {
+      "id": "20261203-mega-smash",
+      "region": "Hàn Quốc",
+      "priority": "Theo dõi",
+      "category": "competitor",
+      "title": "Đập bánh quay video",
+      "signal": "Mega MGC mở đặt bánh đập chocolate ngày 02/12, bán từ 09/12/2026, giá 25.900 won.",
+      "why": "Thao tác đập bánh tạo nội dung khách tự quay.",
+      "pros": "Có thể thử phiên bản nhỏ với vỏ chocolate.",
+      "cons": "Tăng công chuẩn bị; chưa có bằng chứng hiệu quả chiến dịch.",
+      "recipe": "R&D: thử vỏ chocolate 10–15g trên phần bánh nhỏ; kiểm tra độ giòn và vệ sinh dụng cụ. Không phải công thức hãng.",
+      "action": "Thử một mẫu bánh tương tác trước khi làm chiến dịch.",
+      "short_action": "Test bánh đập mini.",
+      "poster": "Brief riêng: ba khung trước, đập, mặt cắt bánh; ảnh hãng do Mega cung cấp trong bài báo, chưa xác minh poster gốc.",
+      "sources": [
+        {
+          "name": "MoneyToday · 02/12/2026",
+          "url": "https://www.mt.co.kr/living/2026/12/02/2026120209033727473"
         }
       ]
     }
   ],
   "plan": [
-    "Thử mẫu bánh cam chanh và chocolate cherry; ghi cost, vị và độ ổn định.",
-    "Tính chi phí nâng size, chưa công bố ưu đãi."
+    "Thử latte táo nướng hai mức sốt, ghi vị và độ ổn định.",
+    "Hỏi nhà cung cấp bánh Noel mini và khả năng nhận đặt trước."
   ],
   "commentary_metrics": {
     "status": "unavailable",
-    "scope": "Facebook/TikTok dalgom coffee và đối thủ",
+    "scope": "Facebook/TikTok công khai của quán và đối thủ",
     "sample": null,
     "positive": null,
     "neutral": null,
@@ -87,7 +83,21 @@
     "replied": null,
     "eligible": null,
     "source": null,
-    "note": "Chưa đọc được mẫu bình luận công khai phù hợp; không tính tỷ lệ."
+    "note": "Không có mẫu bình luận đọc được; không tính tỷ lệ."
   },
-  "note": "Không có bằng chứng viral tại Hà Nội. Nguồn Mega là tin tháng 11 về đợt ra mắt tháng 10, không phải ra mắt hôm nay. Công thức và poster là R&D riêng."
+  "report": {
+    "commentary_metrics": {
+      "status": "unavailable",
+      "scope": "Facebook/TikTok công khai của quán và đối thủ",
+      "sample": null,
+      "positive": null,
+      "neutral": null,
+      "negative": null,
+      "replied": null,
+      "eligible": null,
+      "source": null,
+      "note": "Không có mẫu bình luận đọc được; không tính tỷ lệ."
+    }
+  },
+  "note": "Không xác nhận độ viral hoặc doanh số. La Paris là tín hiệu đang mở đặt trước, không xác định ngày ra mắt. Công thức và brief là đề xuất R&D, không phải công thức gốc."
 }
