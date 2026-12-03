@@ -1,6 +1,7 @@
 import os, secrets, hmac, io, base64, threading, logging
 from flask import Flask, request, session, redirect, send_from_directory, jsonify, render_template_string, abort, url_for, send_file
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, UnidentifiedImageError
+from cloudflare_ai import AgentError, IMAGE_MODEL, VISION_MODEL, configured as cloudflare_configured, edit_image
 import requests
 import zipfile
 app=Flask(__name__,static_folder=None)
@@ -76,11 +77,12 @@ def marketing_skill(slug):
 
 @app.route('/api/status')
 def status():
-    return jsonify(ready=False, mode='chatgpt_plus', csrf=session.get('csrf'))
+    return jsonify(ready=cloudflare_configured(), mode='cloudflare', csrf=session.get('csrf'))
 
 @app.route('/api/check')
 def api_check():
-    return jsonify(state='disabled', message='API trả phí đã tắt.')
+    ready = cloudflare_configured()
+    return jsonify(state='configured' if ready else 'missing', message='Đã có cấu hình Workers AI.' if ready else 'Chưa có cấu hình Workers AI.')
 
 
 def read_image(f):
@@ -89,12 +91,57 @@ def read_image(f):
         if im.format not in ('JPEG','PNG','WEBP') or im.width*im.height>40000000:
             raise ValueError('Ảnh không hợp lệ hoặc quá 40 megapixel.')
         im=ImageOps.exif_transpose(im).convert('RGB')
-        im.thumbnail((2560,2560))
-        b=io.BytesIO();im.save(b,'JPEG',quality=96);return b.getvalue()
+        im.thumbnail((511, 511))
+        b = io.BytesIO()
+        im.save(b, 'JPEG', quality=92)
+        return b.getvalue()
+
+
+_image_lock = threading.Lock()
+_image_state = {"day": "", "used": 0, "active": False}
+_image_sizes = {
+    "1024x1280": (768, 960), "1024x1024": (768, 768), "1008x1792": (576, 1024),
+    "1024x1536": (640, 960), "1536x1024": (960, 640), "2048x2560": (1024, 1280),
+}
 
 @app.route('/api/edit',methods=['POST'])
 def edit():
-    return jsonify(error='API trả phí đã bị vô hiệu hóa. Hãy sử dụng ChatGPT Plus.'),403
+    if not valid_csrf():
+        return jsonify(error='Phiên đăng nhập không hợp lệ. Hãy tải lại trang.'), 403
+    if not cloudflare_configured():
+        return jsonify(error='Chưa cấu hình Cloudflare Workers AI.'), 503
+    prompt = request.form.get('prompt', '').strip()
+    size = _image_sizes.get(request.form.get('size', '1024x1280'))
+    if not prompt or len(prompt) > 3500 or size is None:
+        return jsonify(error='Nhập yêu cầu chỉnh ảnh từ 1 đến 3.500 ký tự và chọn tỷ lệ hợp lệ.'), 400
+    try:
+        original = read_image(request.files.get('original'))
+        reference_file = request.files.get('reference')
+        reference = read_image(reference_file) if reference_file else None
+    except (UnidentifiedImageError, Image.DecompressionBombError, ValueError, OSError):
+        return jsonify(error='Chọn ảnh JPG, PNG hoặc WebP hợp lệ, tối đa 40 megapixel mỗi ảnh.'), 400
+    day = datetime.now(timezone.utc).date().isoformat()
+    with _image_lock:
+        if _image_state["day"] != day:
+            _image_state.update(day=day, used=0)
+        if _image_state["active"]:
+            return jsonify(error='Studio đang xử lý một ảnh. Hãy thử lại khi ảnh đó hoàn tất.'), 429
+        if _image_state["used"] >= 8:
+            return jsonify(error='Dalgom đã dùng hết 8 lượt chỉnh ảnh AI hôm nay. Lượt đặt lại lúc 07:00 giờ Việt Nam.'), 429
+        _image_state.update(used=_image_state["used"] + 1, active=True)
+    brief = (
+        "Edit input image 0 for dalgom coffee. Retain the product, logo, Korean lettering and cup details "
+        "unless the user explicitly requests a change. Use image 1 only as a style reference when provided. "
+        "Do not invent prices, discount labels, or watermarks. User instructions: " + prompt
+    )
+    try:
+        image = edit_image(original, reference, brief, size)
+        return send_file(image, mimetype='image/png', download_name='dalgom-ai.png')
+    except AgentError as e:
+        return jsonify(error=str(e)), e.code
+    finally:
+        with _image_lock:
+            _image_state["active"] = False
 @app.errorhandler(413)
 def too_big(e): return jsonify(error='Tổng dung lượng tải lên tối đa 25 MB.'),413
 from insight import snapshot as insight_snapshot, answer as insight_answer
@@ -227,7 +274,7 @@ def insight_daily():
         return jsonify(history=[history[d] for d in sorted(history, reverse=True)[:30]],report=report,expected=expected,stale=not report or report["date"]<expected,checking=_daily_cache["busy"],error=_daily_cache["error"])
 
 
-from gemini_agents import generate as agent_generate, status as agent_status, test_connection, AgentError, ROLE
+from dalgom_agents import generate as agent_generate, status as agent_status, ROLE
 # Fresh, on-demand promotion discovery. No paid search or generation API.
 # Only publicly indexed news headlines are evidence; never claim social posts were read.
 import concurrent.futures
@@ -659,10 +706,14 @@ def _promotion_research(q):
 def agents_status():
     return jsonify(**agent_status(), csrf=session.get('csrf'))
 
+def valid_csrf():
+    expected=session.get('csrf') or ''
+    return bool(expected and hmac.compare_digest(request.headers.get('X-CSRF-Token',''),expected))
+
+
 @app.route('/api/agents/ask', methods=['POST'])
 def agents_ask():
-    expected=session.get('csrf') or ''
-    if not expected or not hmac.compare_digest(request.headers.get('X-CSRF-Token',''),expected):
+    if not valid_csrf():
         return jsonify(error='Phiên đăng nhập không hợp lệ. Hãy tải lại trang.'),403
     d=request.get_json(silent=True)
     if not isinstance(d,dict):return jsonify(error='Yêu cầu không hợp lệ.'),400
@@ -726,7 +777,7 @@ def agents_ask():
             else:
                 ctx=("Facebook chưa có dữ liệu đã kiểm tra. Không tự bịa số liệu.\n"+ctx)[:12000]
         result=agent_generate(role,q.strip(),ctx,hist,skill,img64,report)
-        return jsonify(answer=result,model=agent_status()['model'],remaining=max(0,30-agent_status()['used']))
+        return jsonify(answer=result,model=VISION_MODEL if img64 else agent_status()['model'],remaining=max(0,30-agent_status()['used']))
     except AgentError as e:
         # Limited offline retrieval: use the saved research brief only for an explicit
         # recommendation request, not as an invented answer to arbitrary chat.
@@ -736,7 +787,7 @@ def agents_ask():
             brief=report if isinstance(report,dict) else {}
             rows=[x for x in brief.get('items',[]) if isinstance(x,dict) and x.get('title') and x.get('action')][:3]
             if rows:
-                lines=["BẢN TIN ĐÃ LƯU · "+str(brief.get('date','chưa rõ ngày')),"Gemini chưa trả lời. Dưới đây là gợi ý trích từ bản tin đã lưu, không phải kết quả nghiên cứu trực tuyến mới."]
+                lines=["BẢN TIN ĐÃ LƯU · "+str(brief.get('date','chưa rõ ngày')),"Cloudflare chưa trả lời. Dưới đây là gợi ý trích từ bản tin đã lưu, không phải kết quả nghiên cứu trực tuyến mới."]
                 for i,x in enumerate(rows,1):
                     lines.append(str(i)+". "+str(x['title'])+" ("+str(x.get('region','chưa rõ vùng'))+")\nTín hiệu: "+str(x.get('signal','chưa có'))+"\nThử tại dalgom coffee: "+str(x['action'])+"\nLưu ý: "+str(x.get('cons','Cần thử nghiệm trước khi bán.')))
                     if x.get('sources'):
@@ -878,6 +929,52 @@ _work_demo_started=False
 def content_demo():
     return jsonify(_work_demo)
 
+
+def check_workers_ai():
+    """Check the live provider with synthetic input and log only outcomes."""
+    if not cloudflare_configured():
+        app.logger.warning("DALGOM CF CHECK missing configuration")
+        return
+    with app.test_client() as client:
+        with client.session_transaction() as test_session:
+            test_session["ok"] = True
+            test_session["csrf"] = secrets.token_urlsafe(32)
+            headers = {"X-CSRF-Token": test_session["csrf"]}
+
+        def ask(role, question):
+            response = client.post("/api/agents/ask", json={"role": role, "question": question}, headers=headers)
+            answer = (response.get_json(silent=True) or {}).get("answer", "")
+            if response.status_code != 200 or not answer:
+                app.logger.warning("DALGOM CF CHECK %s HTTP=%d", role, response.status_code)
+                return None
+            try:
+                rows = json.loads(re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", answer, flags=re.I))
+                return rows if isinstance(rows, list) and len(rows) == 3 else None
+            except (ValueError, TypeError):
+                return None
+
+        drafts = ask("viet", "Viết 3 bài cực ngắn cho dalgom coffee về quầy, cửa kính, bạn bè. "
+                     "Không nêu giá hay sự kiện. Chỉ trả mảng JSON 3 phần tử, mỗi phần tử gồm title, caption, script.")
+        app.logger.warning("DALGOM CF CHECK writer=%s", "passed" if drafts else "failed")
+        if drafts:
+            reviews = ask("kiem", "Rà soát 3 bài sau. Chỉ trả mảng JSON đúng 3 phần tử với pass (boolean) và reason."
+                          + json.dumps(drafts, ensure_ascii=False)[:3300])
+            reviewed = reviews and all(isinstance(row, dict) and isinstance(row.get("pass"), bool) for row in reviews)
+            app.logger.warning("DALGOM CF CHECK reviewer=%s", "passed" if reviewed else "failed")
+
+        sample = io.BytesIO()
+        Image.new("RGB", (288, 288), "#dfcfbd").save(sample, "PNG")
+        sample.seek(0)
+        response = client.post("/api/edit", headers=headers, data={
+            "original": (sample, "sample.png"),
+            "prompt": "Change this plain beige surface to dark red.",
+            "size": "1024x1024",
+        })
+        verified = response.status_code == 200 and response.data.startswith(b"\x89PNG\r\n\x1a\n")
+        app.logger.warning("DALGOM CF CHECK image=%s HTTP=%d model=%s",
+                           "passed" if verified else "failed", response.status_code, IMAGE_MODEL)
+
+
 @app.before_request
 def start_work_smoke_once():
     # A real end-to-end synthetic content request, once per worker, after boot.
@@ -886,6 +983,8 @@ def start_work_smoke_once():
     if _work_demo_started:
         return
     _work_demo_started=True
+    if os.environ.get("RENDER"):
+        threading.Thread(target=check_workers_ai, daemon=True).start()
     _work_demo["state"]="checking"
     def smoke():
         try:

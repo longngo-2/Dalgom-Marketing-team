@@ -211,11 +211,11 @@
     }
   }
 
-  async function applyGemini(plan, fallback) {
+  async function applyWorkersAI(plan, fallback) {
     if (!window.dalgomAsk) return "Đã hoàn tất với mẫu và quy tắc của quán.";
     const response = await fetch("/api/agents/status", {cache: "no-store", signal: AbortSignal.timeout(6000)});
     if (!response.ok) throw Error("Chưa kết nối được Phòng Nội dung.");
-    if (!(await response.json()).configured) return "Đã hoàn tất với mẫu và quy tắc của quán. Brief tự do áp dụng khi Gemini được cấu hình.";
+    if (!(await response.json()).configured) return "Đã hoàn tất với mẫu và quy tắc của quán. Brief tự do áp dụng khi Cloudflare được cấu hình.";
     tell("Gấu Viết đang soạn caption và kịch bản.");
     const slots = fallback.map(({date, title}) => ({date, title}));
     const request = "Viết đúng 3 bài cho tuần, theo 3 ngày và hướng của Gấu Trưởng. Kênh: " + plan.channel +
@@ -223,7 +223,7 @@
       ". Trả duy nhất mảng JSON 3 phần tử đúng thứ tự ngày, mỗi phần tử có title (tối đa 90 ký tự), caption (tối đa 500 ký tự) và script (đúng 3 dòng, mỗi dòng một cảnh, tối đa 380 ký tự)." +
       " Caption có mở bài và lời mời tương tác. Kịch bản có hook và hình tự quay. Bỏ hashtag và chữ ký. " + brand;
     const drafts = parse(await window.dalgomAsk("viet", request, {skill: "copywriting"})).map((item, index) => ({
-      ...fallback[index], title: plain(item?.title), caption: plain(item?.caption), script: plain(item?.script), source: "Gấu Viết · Gemini"
+      ...fallback[index], title: plain(item?.title), caption: plain(item?.caption), script: plain(item?.script), source: "Gấu Viết · Cloudflare"
     }));
     const failures = drafts.map((draft, index) => {
       const notes = checkRules(draft);
@@ -266,9 +266,9 @@
     tell("Gấu Trưởng đã xếp lịch 3 bài. Đang kiểm tra kết nối để soạn và duyệt.", true);
     render();
     try {
-      tell(await applyGemini(plan, fallback), true);
-    } catch {
-      tell("Đã hoàn tất 3 bài theo mẫu đã kiểm tra của quán. Dịch vụ AI chưa trả đủ kết quả.", true);
+      tell(await applyWorkersAI(plan, fallback), true);
+    } catch (error) {
+      tell("Đã hoàn tất 3 bài theo mẫu đã kiểm tra của quán. " + error.message, true);
     } finally {
       busy = false;
       submit.disabled = false;
