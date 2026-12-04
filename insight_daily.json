@@ -1,81 +1,81 @@
 {
   "version": 1,
-  "date": "2026-12-03",
-  "title": "Gấu Insight · 03.12",
-  "summary": "Latte táo nướng trở lại tại Đài Loan; Hà Nội mở đặt bánh Noel; Mega Coffee biến việc đập bánh thành hoạt động tương tác. Chưa có bằng chứng viral.",
-  "coverage": "Tìm kiếm Hà Nội, Hàn Quốc, Đài Loan, Trung Quốc và Thái Lan; chưa có nguồn mới đủ mạnh riêng Đống Đa, Trung Quốc, Đông Nam Á hoặc toàn cầu.",
+  "date": "2026-12-04",
+  "title": "Gấu Insight · 04.12",
+  "summary": "Hàn Quốc có tín hiệu mới về chocolate mè đen, nhu cầu đặt bánh Noel và chiến dịch chocolate chuối. Chưa xác minh xu hướng tương ứng tại Hà Nội.",
+  "coverage": "Tìm kiếm Hà Nội, Đống Đa, Hàn Quốc, Trung Quốc, Đài Loan, Đông Nam Á và toàn cầu; chưa tìm được phát hiện mới đủ căn cứ ngoài Hàn Quốc để chọn hôm nay.",
   "items": [
     {
-      "id": "20261203-apple",
-      "region": "Đài Loan",
+      "id": "20261204-sesame-choco",
+      "region": "Hàn Quốc",
       "priority": "R&D",
       "category": "drink",
-      "title": "Latte táo nướng",
-      "signal": "Starbucks Đài Loan đưa latte táo nướng trở lại ngày 02/12/2026.",
-      "why": "Táo và gia vị ấm tạo hương mùa đông khác latte caramel.",
-      "pros": "Thử được với espresso, sữa và sốt táo.",
-      "cons": "Táo chua có thể làm sữa kết tủa.",
-      "recipe": "R&D riêng: 25g espresso, 140g sữa, 15g sốt táo nướng ngọt ít chua, 0,1g quế; thử nóng, kiểm tra kết tủa trước khi bán. Không phải công thức hãng.",
-      "action": "Thử hai mức sốt táo 10g và 15g.",
-      "short_action": "Test latte táo nướng.",
-      "poster": "Brief riêng: ly thật, táo nướng, nền kem nâu, logo dalgom coffee giữ nguyên; ảnh sản phẩm hãng có trong bài nguồn, chưa xác minh poster gốc.",
+      "title": "Chocolate mè đen",
+      "signal": "The Liter công bố ngày 03/12/2026 dòng chocolate mè đen, dự kiến bán từ 07/12.",
+      "why": "Mè đen tạo vị bùi khác chocolate thông thường.",
+      "pros": "Có thể thử mẻ nhỏ, phù hợp mùa lạnh Hà Nội.",
+      "cons": "Chưa có doanh số; mè dễ lắng và gây dị ứng.",
+      "recipe": "R&D công khai, không phải công thức hãng: 150g sữa, 8g cacao, 8g paste mè đen, 10g đường; thử nóng, điều chỉnh độ ngọt và kiểm tra lắng.",
+      "action": "Thử hai mức paste 6g và 8g trước khi quyết định bán.",
+      "short_action": "Test chocolate mè đen.",
+      "poster": "Brief riêng: cốc thật, nền xám kem, chocolate và mè đen; giữ logo dalgom coffee. Bài nguồn có poster do hãng cung cấp.",
       "sources": [
         {
-          "name": "WalkerLand · 29/11/2026, ảnh Starbucks cung cấp",
-          "url": "https://www.walkerland.com.tw/subject/view/425827"
+          "name": "Special Times · 03/12/2026, dẫn thông cáo The Liter",
+          "url": "https://www.specialtimes.co.kr/news/articleView.html?idxno=493372"
         }
       ]
     },
     {
-      "id": "20261203-laparis",
-      "region": "Hà Nội",
+      "id": "20261204-tim-cake",
+      "region": "Hàn Quốc",
       "priority": "Ưu tiên",
       "category": "cake",
-      "title": "Bánh Noel đặt trước",
-      "signal": "La Paris mở đặt bánh Noel 24–25/12/2026, hai mẫu bánh nguyên chiếc giá 750.000đ.",
-      "why": "Đặt trước giúp dự báo nhu cầu mùa lễ hội.",
-      "pros": "Có thể áp dụng cho bánh nhỏ bán kèm đồ uống.",
-      "cons": "Chưa có số đơn hoặc ngày đăng bộ sưu tập.",
-      "recipe": "Chưa có công thức gốc; thử khẩu phần nhỏ từ nhà cung cấp trước khi chốt.",
-      "action": "Khảo sát mẫu bánh nhỏ và khả năng đặt trước.",
-      "short_action": "Hỏi mẫu bánh Noel.",
-      "poster": "Brief riêng: nền trắng kem, gấu Noel, ảnh bánh thật và ngày nhận hàng; chỉ ghi giá khi duyệt. Trang nguồn có bộ sưu tập, không xác nhận poster gốc.",
+      "title": "Bánh Noel hình nhà tuyết",
+      "signal": "Tim Hortons báo ngày 03/12 đã bán 86% lượng bánh chuẩn bị ngay ngày đầu đặt trước.",
+      "why": "Số liệu hãng cho thấy nhu cầu đặt trước trong chiến dịch cụ thể.",
+      "pros": "Đặt trước giúp giảm tồn bánh tại Hà Nội.",
+      "cons": "Không biết số bánh tuyệt đối; chưa chứng minh nhu cầu địa phương.",
+      "recipe": "Không có công thức gốc; khảo sát bánh mini hình nhà tuyết từ nhà cung cấp, không sao chép thiết kế hãng.",
+      "action": "Khảo sát bánh mini và nhận đăng ký quan tâm trước khi nhập.",
+      "short_action": "Khảo sát bánh Noel mini.",
+      "poster": "Brief riêng: bánh thật, nhà tuyết và gấu Noel, nền kem; ghi lịch nhận sau khi duyệt. Bài nguồn có ảnh minh họa chiến dịch.",
       "sources": [
         {
-          "name": "La Paris · bộ sưu tập mùa đông 2026, kiểm tra 03/12",
-          "url": "https://www.laparis.com.vn/vi"
+          "name": "Energy Economy · 03/12/2026, số liệu do Tim Hortons công bố",
+          "url": "https://m.ekn.kr/view.php?key=20261203025158086"
         }
       ]
     },
     {
-      "id": "20261203-mega-smash",
+      "id": "20261204-paik-banana",
       "region": "Hàn Quốc",
       "priority": "Theo dõi",
       "category": "competitor",
-      "title": "Đập bánh quay video",
-      "signal": "Mega MGC mở đặt bánh đập chocolate ngày 02/12, bán từ 09/12/2026, giá 25.900 won.",
-      "why": "Thao tác đập bánh tạo nội dung khách tự quay.",
-      "pros": "Có thể thử phiên bản nhỏ với vỏ chocolate.",
-      "cons": "Tăng công chuẩn bị; chưa có bằng chứng hiệu quả chiến dịch.",
-      "recipe": "R&D: thử vỏ chocolate 10–15g trên phần bánh nhỏ; kiểm tra độ giòn và vệ sinh dụng cụ. Không phải công thức hãng.",
-      "action": "Thử một mẫu bánh tương tác trước khi làm chiến dịch.",
-      "short_action": "Test bánh đập mini.",
-      "poster": "Brief riêng: ba khung trước, đập, mặt cắt bánh; ảnh hãng do Mega cung cấp trong bài báo, chưa xác minh poster gốc.",
+      "title": "Chocolate chuối và mascot",
+      "signal": "Paik’s Coffee công bố ngày 03/12/2026 ba món chocolate chuối hợp tác Minions cùng quà lưu niệm.",
+      "why": "Món uống và nhân vật tạo một chủ đề truyền thông thống nhất.",
+      "pros": "Có thể dùng mascot gấu riêng thay cho nhân vật cấp phép.",
+      "cons": "Chưa có bằng chứng hiệu quả chiến dịch; quà tặng tăng chi phí.",
+      "recipe": "Không có định lượng hãng; chưa cần thử thêm món khi chưa đánh giá chocolate mè đen.",
+      "action": "Phác thảo chiến dịch gấu mùa đông, không sao chép Minions.",
+      "short_action": "Lên concept gấu mùa đông.",
+      "poster": "Brief riêng: gấu nguyên bản, màu kem và nâu, cốc thật, typography viết thường; bài nguồn có ảnh chiến dịch, không xác minh poster gốc.",
       "sources": [
         {
-          "name": "MoneyToday · 02/12/2026",
-          "url": "https://www.mt.co.kr/living/2026/12/02/2026120209033727473"
+          "name": "Energy Economy · 03/12/2026",
+          "url": "https://m.ekn.kr/view.php?key=20261203025158086"
         }
       ]
     }
   ],
   "plan": [
-    "Thử latte táo nướng hai mức sốt, ghi vị và độ ổn định.",
-    "Hỏi nhà cung cấp bánh Noel mini và khả năng nhận đặt trước."
+    "Thử chocolate mè đen hai mức paste và kiểm tra độ lắng.",
+    "Khảo sát bánh Noel mini đặt trước, chưa nhập số lượng lớn."
   ],
   "commentary_metrics": {
     "status": "unavailable",
-    "scope": "Facebook/TikTok công khai của quán và đối thủ",
+    "scope": "Bình luận khách hàng trên bài đăng thương hiệu",
     "sample": null,
     "positive": null,
     "neutral": null,
@@ -83,12 +83,12 @@
     "replied": null,
     "eligible": null,
     "source": null,
-    "note": "Không có mẫu bình luận đọc được; không tính tỷ lệ."
+    "note": "Chưa đọc được mẫu bình luận khách hàng; không tính tỷ lệ."
   },
   "report": {
     "commentary_metrics": {
       "status": "unavailable",
-      "scope": "Facebook/TikTok công khai của quán và đối thủ",
+      "scope": "Bình luận khách hàng trên bài đăng thương hiệu",
       "sample": null,
       "positive": null,
       "neutral": null,
@@ -96,8 +96,8 @@
       "replied": null,
       "eligible": null,
       "source": null,
-      "note": "Không có mẫu bình luận đọc được; không tính tỷ lệ."
+      "note": "Chưa đọc được mẫu bình luận khách hàng; không tính tỷ lệ."
     }
   },
-  "note": "Không xác nhận độ viral hoặc doanh số. La Paris là tín hiệu đang mở đặt trước, không xác định ngày ra mắt. Công thức và brief là đề xuất R&D, không phải công thức gốc."
+  "note": "Không xác nhận viral. Số liệu bánh là công bố của hãng, chưa kiểm toán độc lập. Các công thức và brief là đề xuất công khai, không phải dữ liệu nội bộ hoặc công thức gốc."
 }
