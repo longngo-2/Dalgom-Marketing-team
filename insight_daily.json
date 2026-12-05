@@ -1,81 +1,81 @@
 {
   "version": 1,
-  "date": "2026-12-04",
-  "title": "Gấu Insight · 04.12",
-  "summary": "Hàn Quốc có tín hiệu mới về chocolate mè đen, nhu cầu đặt bánh Noel và chiến dịch chocolate chuối. Chưa xác minh xu hướng tương ứng tại Hà Nội.",
-  "coverage": "Tìm kiếm Hà Nội, Đống Đa, Hàn Quốc, Trung Quốc, Đài Loan, Đông Nam Á và toàn cầu; chưa tìm được phát hiện mới đủ căn cứ ngoài Hàn Quốc để chọn hôm nay.",
+  "date": "2026-12-05",
+  "title": "Gấu Insight · 05.12",
+  "summary": "Trà dâu đào tại Đài Loan và bánh meringue cuộn tại Seoul đáng khảo sát; Hà Nội có tín hiệu bánh cacao Noel từ tháng trước.",
+  "coverage": "Đã tìm Hà Nội, Đống Đa, Hàn Quốc, Trung Quốc, Đài Loan, Đông Nam Á và toàn cầu; chưa xác minh món mới tại Đống Đa, Trung Quốc, Đông Nam Á và toàn cầu.",
   "items": [
     {
-      "id": "20261204-sesame-choco",
-      "region": "Hàn Quốc",
+      "id": "20261205-peach",
+      "region": "Đài Loan",
       "priority": "R&D",
       "category": "drink",
-      "title": "Chocolate mè đen",
-      "signal": "The Liter công bố ngày 03/12/2026 dòng chocolate mè đen, dự kiến bán từ 07/12.",
-      "why": "Mè đen tạo vị bùi khác chocolate thông thường.",
-      "pros": "Có thể thử mẻ nhỏ, phù hợp mùa lạnh Hà Nội.",
-      "cons": "Chưa có doanh số; mè dễ lắng và gây dị ứng.",
-      "recipe": "R&D công khai, không phải công thức hãng: 150g sữa, 8g cacao, 8g paste mè đen, 10g đường; thử nóng, điều chỉnh độ ngọt và kiểm tra lắng.",
-      "action": "Thử hai mức paste 6g và 8g trước khi quyết định bán.",
-      "short_action": "Test chocolate mè đen.",
-      "poster": "Brief riêng: cốc thật, nền xám kem, chocolate và mè đen; giữ logo dalgom coffee. Bài nguồn có poster do hãng cung cấp.",
+      "title": "Trà dâu đào",
+      "signal": "Starbucks mở bán trà dâu đào ngày 02/12, giá 135–165 TWD.",
+      "why": "Trà trái cây là lựa chọn khác biệt với latte mùa đông.",
+      "pros": "Dễ thử mẻ nhỏ tại Hà Nội.",
+      "cons": "Chưa có doanh số; cần cân bằng vị chua ngọt.",
+      "recipe": "R&D, không phải công thức hãng: 130g trà rooibos, 20g sốt dâu, 10g syrup đào, 100g đá; thử giảm syrup còn 5g.",
+      "action": "Thử hai mức syrup đào và đánh giá hậu vị.",
+      "short_action": "Test trà dâu đào.",
+      "poster": "Brief đề xuất: cốc thật, nền kem hồng, lát đào và dâu; bài nguồn có ảnh hãng.",
       "sources": [
         {
-          "name": "Special Times · 03/12/2026, dẫn thông cáo The Liter",
-          "url": "https://www.specialtimes.co.kr/news/articleView.html?idxno=493372"
+          "name": "NOWnews · 28/11/2026, cập nhật 30/11; mở bán 02/12",
+          "url": "https://www.nownews.com/news/6896239"
         }
       ]
     },
     {
-      "id": "20261204-tim-cake",
+      "id": "20261205-meringue",
       "region": "Hàn Quốc",
       "priority": "Ưu tiên",
       "category": "cake",
-      "title": "Bánh Noel hình nhà tuyết",
-      "signal": "Tim Hortons báo ngày 03/12 đã bán 86% lượng bánh chuẩn bị ngay ngày đầu đặt trước.",
-      "why": "Số liệu hãng cho thấy nhu cầu đặt trước trong chiến dịch cụ thể.",
-      "pros": "Đặt trước giúp giảm tồn bánh tại Hà Nội.",
-      "cons": "Không biết số bánh tuyệt đối; chưa chứng minh nhu cầu địa phương.",
-      "recipe": "Không có công thức gốc; khảo sát bánh mini hình nhà tuyết từ nhà cung cấp, không sao chép thiết kế hãng.",
-      "action": "Khảo sát bánh mini và nhận đăng ký quan tâm trước khi nhập.",
-      "short_action": "Khảo sát bánh Noel mini.",
-      "poster": "Brief riêng: bánh thật, nhà tuyết và gấu Noel, nền kem; ghi lịch nhận sau khi duyệt. Bài nguồn có ảnh minh họa chiến dịch.",
+      "title": "Meringue cuộn trái cây",
+      "signal": "Bài ngày 02/12 dẫn Naver DataLab: quan tâm tìm kiếm meringue roll đạt đỉnh năm vào 30/11.",
+      "why": "Tín hiệu tìm kiếm cho thấy sự chú ý, không phải doanh số.",
+      "pros": "Bánh giòn mềm tạo trải nghiệm khác biệt.",
+      "cons": "Độ ẩm Hà Nội có thể làm bánh mất giòn.",
+      "recipe": "Không có công thức gốc; lấy mẫu từ nhà cung cấp, thử bảo quản lạnh và đánh giá sau 2 giờ.",
+      "action": "Khảo sát mẫu bánh nhỏ trước khi nhập.",
+      "short_action": "Tìm mẫu meringue cuộn.",
+      "poster": "Brief đề xuất: cận mặt cắt bánh thật, kem trắng, dâu đỏ; bài nguồn có ảnh tham khảo.",
       "sources": [
         {
-          "name": "Energy Economy · 03/12/2026, số liệu do Tim Hortons công bố",
-          "url": "https://m.ekn.kr/view.php?key=20261203025158086"
+          "name": "Harper’s Bazaar Korea · 02/12/2026, dẫn Naver DataLab",
+          "url": "https://www.harpersbazaar.co.kr/article/1914186"
         }
       ]
     },
     {
-      "id": "20261204-paik-banana",
-      "region": "Hàn Quốc",
+      "id": "20261205-hanoi-cacao",
+      "region": "Hà Nội",
       "priority": "Theo dõi",
       "category": "competitor",
-      "title": "Chocolate chuối và mascot",
-      "signal": "Paik’s Coffee công bố ngày 03/12/2026 ba món chocolate chuối hợp tác Minions cùng quà lưu niệm.",
-      "why": "Món uống và nhân vật tạo một chủ đề truyền thông thống nhất.",
-      "pros": "Có thể dùng mascot gấu riêng thay cho nhân vật cấp phép.",
-      "cons": "Chưa có bằng chứng hiệu quả chiến dịch; quà tặng tăng chi phí.",
-      "recipe": "Không có định lượng hãng; chưa cần thử thêm món khi chưa đánh giá chocolate mè đen.",
-      "action": "Phác thảo chiến dịch gấu mùa đông, không sao chép Minions.",
-      "short_action": "Lên concept gấu mùa đông.",
-      "poster": "Brief riêng: gấu nguyên bản, màu kem và nâu, cốc thật, typography viết thường; bài nguồn có ảnh chiến dịch, không xác minh poster gốc.",
+      "title": "Bánh Noel cacao Việt",
+      "signal": "Maison Vie công bố 22/11 thực đơn 24–25/12 có bánh khúc cây ba vùng cacao Marou.",
+      "why": "Nguyên liệu địa phương tạo câu chuyện mùa lễ.",
+      "pros": "Có thể học cách kể chuyện nguồn gốc cacao.",
+      "cons": "Nhà hàng cao cấp khác phân khúc cà phê; chưa có nhu cầu thực tế.",
+      "recipe": "Không có công thức gốc; chỉ khảo sát bánh cacao mini.",
+      "action": "Tham khảo cách trình bày bánh cacao theo mùa.",
+      "short_action": "Tham khảo concept cacao Việt.",
+      "poster": "Brief đề xuất: bánh cacao thật, nền nâu kem, ghi nguồn gốc chỉ khi xác minh; trang nguồn có ảnh bánh.",
       "sources": [
         {
-          "name": "Energy Economy · 03/12/2026",
-          "url": "https://m.ekn.kr/view.php?key=20261203025158086"
+          "name": "Maison Vie · 22/11/2026, nguồn chính thức; không phải tin mới hôm nay",
+          "url": "https://maisonvie.vn/blog/christmas-new-year-dinner-hanoi-2026"
         }
       ]
     }
   ],
   "plan": [
-    "Thử chocolate mè đen hai mức paste và kiểm tra độ lắng.",
-    "Khảo sát bánh Noel mini đặt trước, chưa nhập số lượng lớn."
+    "Thử trà dâu đào hai mức syrup.",
+    "Khảo sát mẫu meringue cuộn và độ ổn định khi bảo quản."
   ],
   "commentary_metrics": {
     "status": "unavailable",
-    "scope": "Bình luận khách hàng trên bài đăng thương hiệu",
+    "scope": "Bình luận công khai của khách trên bài đăng thương hiệu",
     "sample": null,
     "positive": null,
     "neutral": null,
@@ -83,12 +83,12 @@
     "replied": null,
     "eligible": null,
     "source": null,
-    "note": "Chưa đọc được mẫu bình luận khách hàng; không tính tỷ lệ."
+    "note": "Chưa đọc được mẫu bình luận khách; không tính tỷ lệ."
   },
   "report": {
     "commentary_metrics": {
       "status": "unavailable",
-      "scope": "Bình luận khách hàng trên bài đăng thương hiệu",
+      "scope": "Bình luận công khai của khách trên bài đăng thương hiệu",
       "sample": null,
       "positive": null,
       "neutral": null,
@@ -96,8 +96,8 @@
       "replied": null,
       "eligible": null,
       "source": null,
-      "note": "Chưa đọc được mẫu bình luận khách hàng; không tính tỷ lệ."
+      "note": "Chưa đọc được mẫu bình luận khách; không tính tỷ lệ."
     }
   },
-  "note": "Không xác nhận viral. Số liệu bánh là công bố của hãng, chưa kiểm toán độc lập. Các công thức và brief là đề xuất công khai, không phải dữ liệu nội bộ hoặc công thức gốc."
+  "note": "Không xác nhận viral; dữ liệu tìm kiếm được báo chí dẫn lại, chưa kiểm tra trực tiếp Naver. Tin Hà Nội là bằng chứng cũ cho chiến dịch sắp tới. Công thức và brief chỉ là đề xuất công khai."
 }
