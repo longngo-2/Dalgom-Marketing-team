@@ -1,81 +1,81 @@
 {
   "version": 1,
-  "date": "2026-12-05",
-  "title": "Gấu Insight · 05.12",
-  "summary": "Trà dâu đào tại Đài Loan và bánh meringue cuộn tại Seoul đáng khảo sát; Hà Nội có tín hiệu bánh cacao Noel từ tháng trước.",
-  "coverage": "Đã tìm Hà Nội, Đống Đa, Hàn Quốc, Trung Quốc, Đài Loan, Đông Nam Á và toàn cầu; chưa xác minh món mới tại Đống Đa, Trung Quốc, Đông Nam Á và toàn cầu.",
+  "date": "2026-12-06",
+  "title": "Gấu Insight · 06.12",
+  "summary": "Seoul gợi ý bánh cube pie kem sữa và trang trí cửa kính Noel; Đài Loan có chiến dịch kem cà phê giảm giá buổi tối. Chưa xác minh đồ uống mới tại Hà Nội.",
+  "coverage": "Đã tìm Hà Nội, Hàn Quốc, Trung Quốc, Đài Loan, Đông Nam Á và quốc tế; chưa có kết quả đủ căn cứ tại Đống Đa, Trung Quốc, Đông Nam Á. Không xác nhận viral.",
   "items": [
     {
-      "id": "20261205-peach",
-      "region": "Đài Loan",
-      "priority": "R&D",
-      "category": "drink",
-      "title": "Trà dâu đào",
-      "signal": "Starbucks mở bán trà dâu đào ngày 02/12, giá 135–165 TWD.",
-      "why": "Trà trái cây là lựa chọn khác biệt với latte mùa đông.",
-      "pros": "Dễ thử mẻ nhỏ tại Hà Nội.",
-      "cons": "Chưa có doanh số; cần cân bằng vị chua ngọt.",
-      "recipe": "R&D, không phải công thức hãng: 130g trà rooibos, 20g sốt dâu, 10g syrup đào, 100g đá; thử giảm syrup còn 5g.",
-      "action": "Thử hai mức syrup đào và đánh giá hậu vị.",
-      "short_action": "Test trà dâu đào.",
-      "poster": "Brief đề xuất: cốc thật, nền kem hồng, lát đào và dâu; bài nguồn có ảnh hãng.",
-      "sources": [
-        {
-          "name": "NOWnews · 28/11/2026, cập nhật 30/11; mở bán 02/12",
-          "url": "https://www.nownews.com/news/6896239"
-        }
-      ]
-    },
-    {
-      "id": "20261205-meringue",
-      "region": "Hàn Quốc",
+      "id": "20261206-cube",
+      "region": "Seoul, Hàn Quốc",
       "priority": "Ưu tiên",
       "category": "cake",
-      "title": "Meringue cuộn trái cây",
-      "signal": "Bài ngày 02/12 dẫn Naver DataLab: quan tâm tìm kiếm meringue roll đạt đỉnh năm vào 30/11.",
-      "why": "Tín hiệu tìm kiếm cho thấy sự chú ý, không phải doanh số.",
-      "pros": "Bánh giòn mềm tạo trải nghiệm khác biệt.",
-      "cons": "Độ ẩm Hà Nội có thể làm bánh mất giòn.",
-      "recipe": "Không có công thức gốc; lấy mẫu từ nhà cung cấp, thử bảo quản lạnh và đánh giá sau 2 giờ.",
-      "action": "Khảo sát mẫu bánh nhỏ trước khi nhập.",
-      "short_action": "Tìm mẫu meringue cuộn.",
-      "poster": "Brief đề xuất: cận mặt cắt bánh thật, kem trắng, dâu đỏ; bài nguồn có ảnh tham khảo.",
+      "title": "Cube pie kem sữa",
+      "signal": "Esquire ngày 02/12 giới thiệu bánh pastry hình khối nhân kem sữa tại Margaret Yeonnam.",
+      "why": "Hình khối và mặt cắt tạo điểm nhấn khi chụp ảnh.",
+      "pros": "Có thể bán theo phần nhỏ cùng cà phê tại Hà Nội.",
+      "cons": "Vỏ dễ mềm khi bảo quản; chưa có doanh số.",
+      "recipe": "Chưa có công thức gốc; lấy mẫu bánh và kiểm tra độ giòn sau hai giờ.",
+      "action": "Khảo sát nhà cung cấp bánh pastry hình khối.",
+      "short_action": "Tìm mẫu cube pie.",
+      "poster": "Brief R&D: mặt cắt bánh thật, nền kem, cốc dalgom coffee; ảnh tham khảo trong bài nguồn.",
       "sources": [
         {
-          "name": "Harper’s Bazaar Korea · 02/12/2026, dẫn Naver DataLab",
-          "url": "https://www.harpersbazaar.co.kr/article/1914186"
+          "name": "Esquire Korea · 02/12/2026",
+          "url": "https://www.esquirekorea.co.kr/article/1914243"
         }
       ]
     },
     {
-      "id": "20261205-hanoi-cacao",
-      "region": "Hà Nội",
-      "priority": "Theo dõi",
-      "category": "competitor",
-      "title": "Bánh Noel cacao Việt",
-      "signal": "Maison Vie công bố 22/11 thực đơn 24–25/12 có bánh khúc cây ba vùng cacao Marou.",
-      "why": "Nguyên liệu địa phương tạo câu chuyện mùa lễ.",
-      "pros": "Có thể học cách kể chuyện nguồn gốc cacao.",
-      "cons": "Nhà hàng cao cấp khác phân khúc cà phê; chưa có nhu cầu thực tế.",
-      "recipe": "Không có công thức gốc; chỉ khảo sát bánh cacao mini.",
-      "action": "Tham khảo cách trình bày bánh cacao theo mùa.",
-      "short_action": "Tham khảo concept cacao Việt.",
-      "poster": "Brief đề xuất: bánh cacao thật, nền nâu kem, ghi nguồn gốc chỉ khi xác minh; trang nguồn có ảnh bánh.",
+      "id": "20261206-window",
+      "region": "Seoul, Hàn Quốc",
+      "priority": "Ưu tiên",
+      "category": "design",
+      "title": "Noel trên cửa kính",
+      "signal": "Esquire ngày 02/12 ghi nhận Pi.po trang trí cửa sổ bằng vòng lá và nơ đỏ.",
+      "why": "Trang trí nhỏ tạo điểm chụp ảnh theo mùa.",
+      "pros": "Phù hợp mặt tiền quán nhỏ tại Hà Nội.",
+      "cons": "Chưa có bằng chứng tăng lượt khách.",
+      "recipe": "Không áp dụng.",
+      "action": "Thử vòng lá và nơ đỏ nhẹ trên cửa kính.",
+      "short_action": "Thử concept cửa kính Noel.",
+      "poster": "Brief: chụp mặt tiền thật lúc lên đèn, giữ logo và lối vào thông thoáng; bài nguồn có ảnh.",
       "sources": [
         {
-          "name": "Maison Vie · 22/11/2026, nguồn chính thức; không phải tin mới hôm nay",
-          "url": "https://maisonvie.vn/blog/christmas-new-year-dinner-hanoi-2026"
+          "name": "Esquire Korea · 02/12/2026",
+          "url": "https://www.esquirekorea.co.kr/article/1914243"
+        }
+      ]
+    },
+    {
+      "id": "20261206-coffee-ice",
+      "region": "Đài Loan",
+      "priority": "Theo dõi",
+      "category": "competitor",
+      "title": "Kem cà phê ưu đãi tối",
+      "signal": "FamilyMart mở bán lại kem cà phê sữa ngày 05/12, giá 49 TWD; ưu đãi sau 17h còn 29 TWD.",
+      "why": "Khuyến mãi theo giờ là cách thử kích cầu.",
+      "pros": "Có thể thử ưu đãi giờ thấp điểm tại Hà Nội.",
+      "cons": "Kem lạnh khó bán mùa đông; chưa có kết quả chiến dịch.",
+      "recipe": "Không có công thức gốc; không đề xuất đầu tư máy kem.",
+      "action": "Đánh giá nhu cầu trước khi thử ưu đãi theo giờ.",
+      "short_action": "Khảo sát khung giờ thấp điểm.",
+      "poster": "Brief: ảnh sản phẩm thật, giờ áp dụng rõ ràng, không sao chép nhận diện FamilyMart.",
+      "sources": [
+        {
+          "name": "Cosmopolitan Taiwan · 05/12/2026",
+          "url": "https://www.cosmopolitan.com/tw/lifestyle/hot-topics/g74600468/familymart-icecream-1205/"
         }
       ]
     }
   ],
   "plan": [
-    "Thử trà dâu đào hai mức syrup.",
-    "Khảo sát mẫu meringue cuộn và độ ổn định khi bảo quản."
+    "Khảo sát mẫu cube pie kem sữa.",
+    "Thử trang trí cửa kính Noel nhẹ nhàng."
   ],
   "commentary_metrics": {
     "status": "unavailable",
-    "scope": "Bình luận công khai của khách trên bài đăng thương hiệu",
+    "scope": "Bình luận khách trên bài đăng thương hiệu",
     "sample": null,
     "positive": null,
     "neutral": null,
@@ -88,7 +88,7 @@
   "report": {
     "commentary_metrics": {
       "status": "unavailable",
-      "scope": "Bình luận công khai của khách trên bài đăng thương hiệu",
+      "scope": "Bình luận khách trên bài đăng thương hiệu",
       "sample": null,
       "positive": null,
       "neutral": null,
@@ -99,5 +99,5 @@
       "note": "Chưa đọc được mẫu bình luận khách; không tính tỷ lệ."
     }
   },
-  "note": "Không xác nhận viral; dữ liệu tìm kiếm được báo chí dẫn lại, chưa kiểm tra trực tiếp Naver. Tin Hà Nội là bằng chứng cũ cho chiến dịch sắp tới. Công thức và brief chỉ là đề xuất công khai."
+  "note": "Bài Seoul ngày 02/12 là bằng chứng gần đây, không phải công bố món mới hôm nay. Chưa xác minh đồ uống mới đủ căn cứ, doanh số, bình luận hoặc poster gốc ngoài ảnh trong bài nguồn. Các brief là đề xuất."
 }
