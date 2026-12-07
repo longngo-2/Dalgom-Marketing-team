@@ -1,81 +1,81 @@
 {
   "version": 1,
-  "date": "2026-12-06",
-  "title": "Gấu Insight · 06.12",
-  "summary": "Seoul gợi ý bánh cube pie kem sữa và trang trí cửa kính Noel; Đài Loan có chiến dịch kem cà phê giảm giá buổi tối. Chưa xác minh đồ uống mới tại Hà Nội.",
-  "coverage": "Đã tìm Hà Nội, Hàn Quốc, Trung Quốc, Đài Loan, Đông Nam Á và quốc tế; chưa có kết quả đủ căn cứ tại Đống Đa, Trung Quốc, Đông Nam Á. Không xác nhận viral.",
+  "date": "2026-12-07",
+  "title": "Gấu Insight · 07.12",
+  "summary": "Hàn Quốc công bố pudding vị latte và bánh Noel đặt trước; Đài Loan tiếp tục ưu đãi thứ Hai. Ưu tiên thử latte lấy cảm hứng pudding.",
+  "coverage": "Tìm kiếm Hà Nội, Hàn Quốc, Trung Quốc, Đài Loan, Đông Nam Á và quốc tế; chưa có phát hiện đủ căn cứ tại Hà Nội, Trung Quốc, Đông Nam Á.",
   "items": [
     {
-      "id": "20261206-cube",
-      "region": "Seoul, Hàn Quốc",
+      "id": "20261207-pudding",
+      "region": "Hàn Quốc",
       "priority": "Ưu tiên",
+      "category": "drink",
+      "title": "Latte cảm hứng pudding",
+      "signal": "Ngày 06/12, 7-Eleven công bố pudding sữa Jersey vị café latte, dự kiến bán giới hạn từ 10/12.",
+      "why": "Kết hợp hương cà phê và món tráng miệng gợi ý hướng R&D đồ uống.",
+      "pros": "Có thể thử bằng nguyên liệu phổ biến tại Hà Nội.",
+      "cons": "Sản phẩm gốc là pudding, không phải đồ uống; chưa biết nhu cầu.",
+      "recipe": "R&D ly lạnh: espresso 25g, sữa 120g, pudding sữa 35g, syrup vanilla 5g, đá 80g; không phải công thức hãng.",
+      "action": "Thử latte với pudding mềm trước khi quyết định bán.",
+      "short_action": "Thử latte pudding.",
+      "poster": "Brief: cốc thật cạnh thìa pudding, nền kem nâu; chưa xác minh poster gốc.",
+      "sources": [
+        {
+          "name": "ETNews · 06/12/2026",
+          "url": "https://www.etnews.com/20261206000011"
+        }
+      ]
+    },
+    {
+      "id": "20261207-cake",
+      "region": "Hàn Quốc",
+      "priority": "Theo dõi",
       "category": "cake",
-      "title": "Cube pie kem sữa",
-      "signal": "Esquire ngày 02/12 giới thiệu bánh pastry hình khối nhân kem sữa tại Margaret Yeonnam.",
-      "why": "Hình khối và mặt cắt tạo điểm nhấn khi chụp ảnh.",
-      "pros": "Có thể bán theo phần nhỏ cùng cà phê tại Hà Nội.",
-      "cons": "Vỏ dễ mềm khi bảo quản; chưa có doanh số.",
-      "recipe": "Chưa có công thức gốc; lấy mẫu bánh và kiểm tra độ giòn sau hai giờ.",
-      "action": "Khảo sát nhà cung cấp bánh pastry hình khối.",
-      "short_action": "Tìm mẫu cube pie.",
-      "poster": "Brief R&D: mặt cắt bánh thật, nền kem, cốc dalgom coffee; ảnh tham khảo trong bài nguồn.",
+      "title": "Bánh Noel pistachio",
+      "signal": "Bread&Co công bố ba bánh Noel ngày 01/12, khai thác pistachio, vị mặn ngọt và nhân vật.",
+      "why": "Bánh theo mùa kết hợp hương vị và nhận diện.",
+      "pros": "Có thể khảo sát bánh nhỏ bán kèm cà phê tại Hà Nội.",
+      "cons": "Chưa có doanh số; chi phí pistachio cần kiểm tra.",
+      "recipe": "Chưa có công thức gốc; khảo sát mẫu bánh pistachio.",
+      "action": "Lấy mẫu bánh nhỏ trước khi đặt số lượng.",
+      "short_action": "Khảo sát bánh pistachio.",
+      "poster": "Brief: mặt cắt bánh thật, nền kem xanh nhạt; chưa xác minh poster gốc.",
       "sources": [
         {
-          "name": "Esquire Korea · 02/12/2026",
-          "url": "https://www.esquirekorea.co.kr/article/1914243"
+          "name": "Ilgan Sports · 01/12/2026",
+          "url": "https://isplus.com/article/view/isp202612010097"
         }
       ]
     },
     {
-      "id": "20261206-window",
-      "region": "Seoul, Hàn Quốc",
-      "priority": "Ưu tiên",
-      "category": "design",
-      "title": "Noel trên cửa kính",
-      "signal": "Esquire ngày 02/12 ghi nhận Pi.po trang trí cửa sổ bằng vòng lá và nơ đỏ.",
-      "why": "Trang trí nhỏ tạo điểm chụp ảnh theo mùa.",
-      "pros": "Phù hợp mặt tiền quán nhỏ tại Hà Nội.",
-      "cons": "Chưa có bằng chứng tăng lượt khách.",
-      "recipe": "Không áp dụng.",
-      "action": "Thử vòng lá và nơ đỏ nhẹ trên cửa kính.",
-      "short_action": "Thử concept cửa kính Noel.",
-      "poster": "Brief: chụp mặt tiền thật lúc lên đèn, giữ logo và lối vào thông thoáng; bài nguồn có ảnh.",
-      "sources": [
-        {
-          "name": "Esquire Korea · 02/12/2026",
-          "url": "https://www.esquirekorea.co.kr/article/1914243"
-        }
-      ]
-    },
-    {
-      "id": "20261206-coffee-ice",
+      "id": "20261207-monday",
       "region": "Đài Loan",
       "priority": "Theo dõi",
       "category": "competitor",
-      "title": "Kem cà phê ưu đãi tối",
-      "signal": "FamilyMart mở bán lại kem cà phê sữa ngày 05/12, giá 49 TWD; ưu đãi sau 17h còn 29 TWD.",
-      "why": "Khuyến mãi theo giờ là cách thử kích cầu.",
-      "pros": "Có thể thử ưu đãi giờ thấp điểm tại Hà Nội.",
-      "cons": "Kem lạnh khó bán mùa đông; chưa có kết quả chiến dịch.",
-      "recipe": "Không có công thức gốc; không đề xuất đầu tư máy kem.",
-      "action": "Đánh giá nhu cầu trước khi thử ưu đãi theo giờ.",
-      "short_action": "Khảo sát khung giờ thấp điểm.",
-      "poster": "Brief: ảnh sản phẩm thật, giờ áp dụng rõ ràng, không sao chép nhận diện FamilyMart.",
+      "title": "Ưu đãi thứ Hai",
+      "signal": "Starbucks áp dụng mua một tặng một ngày 07/12 cho chủ thẻ uniopen đủ điều kiện.",
+      "why": "Lịch ưu đãi cố định có thể tạo thói quen ghé quán.",
+      "pros": "Có thể thử kích cầu ngày thấp điểm tại Hà Nội.",
+      "cons": "Giảm giá sâu có thể giảm biên lợi nhuận; chưa có kết quả.",
+      "recipe": "Không áp dụng.",
+      "action": "Tính biên lợi nhuận trước khi thử ưu đãi theo ngày.",
+      "short_action": "Tính cost ưu đãi thứ Hai.",
+      "poster": "Brief: hai cốc thật, điều kiện và ngày rõ ràng; không sao chép nhận diện Starbucks.",
       "sources": [
         {
-          "name": "Cosmopolitan Taiwan · 05/12/2026",
-          "url": "https://www.cosmopolitan.com/tw/lifestyle/hot-topics/g74600468/familymart-icecream-1205/"
+          "name": "Cosmopolitan Taiwan · 06/12/2026",
+          "url": "https://www.cosmopolitan.com/tw/lifestyle/hot-topics/g74597575/starbucks-free-coffee-1205/"
         }
       ]
     }
   ],
   "plan": [
-    "Khảo sát mẫu cube pie kem sữa.",
-    "Thử trang trí cửa kính Noel nhẹ nhàng."
+    "Thử latte pudding ở quy mô một ly.",
+    "Khảo sát mẫu bánh pistachio nhỏ."
   ],
   "commentary_metrics": {
     "status": "unavailable",
-    "scope": "Bình luận khách trên bài đăng thương hiệu",
+    "scope": "Bình luận công khai trên bài đăng thương hiệu",
     "sample": null,
     "positive": null,
     "neutral": null,
@@ -83,12 +83,12 @@
     "replied": null,
     "eligible": null,
     "source": null,
-    "note": "Chưa đọc được mẫu bình luận khách; không tính tỷ lệ."
+    "note": "Chưa đọc được mẫu bình luận; không tính tỷ lệ."
   },
   "report": {
     "commentary_metrics": {
       "status": "unavailable",
-      "scope": "Bình luận khách trên bài đăng thương hiệu",
+      "scope": "Bình luận công khai trên bài đăng thương hiệu",
       "sample": null,
       "positive": null,
       "neutral": null,
@@ -96,8 +96,8 @@
       "replied": null,
       "eligible": null,
       "source": null,
-      "note": "Chưa đọc được mẫu bình luận khách; không tính tỷ lệ."
+      "note": "Chưa đọc được mẫu bình luận; không tính tỷ lệ."
     }
   },
-  "note": "Bài Seoul ngày 02/12 là bằng chứng gần đây, không phải công bố món mới hôm nay. Chưa xác minh đồ uống mới đủ căn cứ, doanh số, bình luận hoặc poster gốc ngoài ảnh trong bài nguồn. Các brief là đề xuất."
+  "note": "Bánh công bố 01/12 là bằng chứng gần đây; ưu đãi thứ Hai là chương trình định kỳ, không phải chiến dịch mới. Chưa xác minh đồ uống mới tại Hà Nội, độ viral, bình luận hoặc poster gốc. Các brief và công thức là đề xuất."
 }
