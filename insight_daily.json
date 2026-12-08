@@ -1,77 +1,77 @@
 {
   "version": 1,
-  "date": "2026-12-07",
-  "title": "Gấu Insight · 07.12",
-  "summary": "Hàn Quốc công bố pudding vị latte và bánh Noel đặt trước; Đài Loan tiếp tục ưu đãi thứ Hai. Ưu tiên thử latte lấy cảm hứng pudding.",
-  "coverage": "Tìm kiếm Hà Nội, Hàn Quốc, Trung Quốc, Đài Loan, Đông Nam Á và quốc tế; chưa có phát hiện đủ căn cứ tại Hà Nội, Trung Quốc, Đông Nam Á.",
+  "date": "2026-12-08",
+  "title": "Gấu Insight · Mùa dâu",
+  "summary": "Hàn Quốc có tín hiệu bán hàng mạnh ở nhóm tráng miệng dâu; trà ngũ cốc mùa đông cũng được làm mới. Ưu tiên thử đồ uống dâu và khảo sát bánh nhỏ.",
+  "coverage": "Tìm kiếm Hà Nội (Đống Đa), Hàn Quốc, Trung Quốc, Đài Loan, Đông Nam Á và toàn cầu; chưa tìm được phát hiện đủ căn cứ ngoài Hàn Quốc.",
   "items": [
     {
-      "id": "20261207-pudding",
+      "id": "20261208-grain",
       "region": "Hàn Quốc",
-      "priority": "Ưu tiên",
+      "priority": "Theo dõi",
       "category": "drink",
-      "title": "Latte cảm hứng pudding",
-      "signal": "Ngày 06/12, 7-Eleven công bố pudding sữa Jersey vị café latte, dự kiến bán giới hạn từ 10/12.",
-      "why": "Kết hợp hương cà phê và món tráng miệng gợi ý hướng R&D đồ uống.",
-      "pros": "Có thể thử bằng nguyên liệu phổ biến tại Hà Nội.",
-      "cons": "Sản phẩm gốc là pudding, không phải đồ uống; chưa biết nhu cầu.",
-      "recipe": "R&D ly lạnh: espresso 25g, sữa 120g, pudding sữa 35g, syrup vanilla 5g, đá 80g; không phải công thức hãng.",
-      "action": "Thử latte với pudding mềm trước khi quyết định bán.",
-      "short_action": "Thử latte pudding.",
-      "poster": "Brief: cốc thật cạnh thìa pudding, nền kem nâu; chưa xác minh poster gốc.",
+      "title": "Trà ngũ cốc mùa đông",
+      "signal": "Ngày 07/12, Ediya ra mắt trà ý dĩ và trà ssanghwa dạng gói, kết hợp ngũ cốc hoặc hạt.",
+      "why": "Hương vị bùi gợi ý đồ uống nóng mùa lạnh.",
+      "pros": "Có thể thử quy mô nhỏ tại Hà Nội.",
+      "cons": "Sản phẩm gốc dạng gói; chưa có doanh số.",
+      "recipe": "R&D lấy cảm hứng: sữa 150g, bột ngũ cốc rang chín 12g, đường 8g; không phải công thức Ediya.",
+      "action": "Thử một ly nóng, kiểm tra độ lắng.",
+      "short_action": "Thử sữa ngũ cốc nóng.",
+      "poster": "Brief dalgom coffee: nền kem, cốc thật và hạt rang; ảnh sản phẩm hãng trong bài nguồn, chưa xác minh poster riêng.",
       "sources": [
         {
-          "name": "ETNews · 06/12/2026",
-          "url": "https://www.etnews.com/20261206000011"
+          "name": "1conomynews · 07/12/2026",
+          "url": "https://www.1conomynews.co.kr/news/articleView.html?idxno=51883"
         }
       ]
     },
     {
-      "id": "20261207-cake",
+      "id": "20261208-berrycake",
       "region": "Hàn Quốc",
       "priority": "Theo dõi",
       "category": "cake",
-      "title": "Bánh Noel pistachio",
-      "signal": "Bread&Co công bố ba bánh Noel ngày 01/12, khai thác pistachio, vị mặn ngọt và nhân vật.",
-      "why": "Bánh theo mùa kết hợp hương vị và nhận diện.",
-      "pros": "Có thể khảo sát bánh nhỏ bán kèm cà phê tại Hà Nội.",
-      "cons": "Chưa có doanh số; chi phí pistachio cần kiểm tra.",
-      "recipe": "Chưa có công thức gốc; khảo sát mẫu bánh pistachio.",
-      "action": "Lấy mẫu bánh nhỏ trước khi đặt số lượng.",
-      "short_action": "Khảo sát bánh pistachio.",
-      "poster": "Brief: mặt cắt bánh thật, nền kem xanh nhạt; chưa xác minh poster gốc.",
+      "title": "Bánh dâu Berry Bomb",
+      "signal": "Newsis ngày 08/12 đưa tin Paris Baguette mở rộng dòng Berry Bomb thành sáu mẫu.",
+      "why": "Dâu tươi tạo điểm nhấn thị giác cho bánh mùa lễ.",
+      "pros": "Bánh nhỏ có thể bán kèm cà phê tại Hà Nội.",
+      "cons": "Dâu tươi dễ hỏng; chưa có doanh số mùa này.",
+      "recipe": "Chưa xác minh công thức gốc; khảo sát bánh kem dâu mini.",
+      "action": "Lấy mẫu bánh nhỏ trước khi đặt hàng.",
+      "short_action": "Khảo sát bánh dâu mini.",
+      "poster": "Brief: mặt cắt bánh thật, dâu đỏ trên nền kem; ảnh hãng trong bài nguồn.",
       "sources": [
         {
-          "name": "Ilgan Sports · 01/12/2026",
-          "url": "https://isplus.com/article/view/isp202612010097"
+          "name": "Newsis · 08/12/2026",
+          "url": "https://www.newsis.com/view/NISX20261207_0003899046"
         }
       ]
     },
     {
-      "id": "20261207-monday",
-      "region": "Đài Loan",
-      "priority": "Theo dõi",
+      "id": "20261208-sulbing",
+      "region": "Hàn Quốc",
+      "priority": "Ưu tiên",
       "category": "competitor",
-      "title": "Ưu đãi thứ Hai",
-      "signal": "Starbucks áp dụng mua một tặng một ngày 07/12 cho chủ thẻ uniopen đủ điều kiện.",
-      "why": "Lịch ưu đãi cố định có thể tạo thói quen ghé quán.",
-      "pros": "Có thể thử kích cầu ngày thấp điểm tại Hà Nội.",
-      "cons": "Giảm giá sâu có thể giảm biên lợi nhuận; chưa có kết quả.",
-      "recipe": "Không áp dụng.",
-      "action": "Tính biên lợi nhuận trước khi thử ưu đãi theo ngày.",
-      "short_action": "Tính cost ưu đãi thứ Hai.",
-      "poster": "Brief: hai cốc thật, điều kiện và ngày rõ ràng; không sao chép nhận diện Starbucks.",
+      "title": "Sulbing: 200.000 món dâu",
+      "signal": "Newsis ngày 08/12 đưa tin sáu món dâu Sulbing bán 200.000 phần trong bảy ngày từ 25/11.",
+      "why": "Số bán được báo cáo là tín hiệu nhu cầu, không phải chỉ số viral.",
+      "pros": "Gợi ý xây dựng chủ đề dâu thống nhất tại Hà Nội.",
+      "cons": "Không thể suy rộng doanh số chuỗi Hàn Quốc sang quán độc lập.",
+      "recipe": "R&D đồ uống: sữa 140g, sốt dâu 25g, matcha 4g, nước 40g, đá 80g; không phải công thức Sulbing.",
+      "action": "Thử matcha dâu trước khi quyết định mở bán.",
+      "short_action": "Thử matcha dâu.",
+      "poster": "Brief: cốc thật phân tầng hồng xanh, dâu tươi, logo dalgom coffee nguyên bản; ảnh hãng trong bài nguồn.",
       "sources": [
         {
-          "name": "Cosmopolitan Taiwan · 06/12/2026",
-          "url": "https://www.cosmopolitan.com/tw/lifestyle/hot-topics/g74597575/starbucks-free-coffee-1205/"
+          "name": "Newsis · 08/12/2026",
+          "url": "https://www.newsis.com/view/NISX20261207_0003899046"
         }
       ]
     }
   ],
   "plan": [
-    "Thử latte pudding ở quy mô một ly.",
-    "Khảo sát mẫu bánh pistachio nhỏ."
+    "Thử matcha dâu quy mô một ly.",
+    "Khảo sát bánh kem dâu mini."
   ],
   "commentary_metrics": {
     "status": "unavailable",
@@ -99,5 +99,5 @@
       "note": "Chưa đọc được mẫu bình luận; không tính tỷ lệ."
     }
   },
-  "note": "Bánh công bố 01/12 là bằng chứng gần đây; ưu đãi thứ Hai là chương trình định kỳ, không phải chiến dịch mới. Chưa xác minh đồ uống mới tại Hà Nội, độ viral, bình luận hoặc poster gốc. Các brief và công thức là đề xuất."
+  "note": "Số bán Sulbing do báo đưa tin, chưa kiểm toán độc lập; ngày ra mắt 25/11, thông tin báo cáo 08/12. Chưa xác minh độ viral, bình luận, giá hoặc poster chính thức. Công thức và brief là đề xuất công khai, không phải dữ liệu nội bộ."
 }
