@@ -1,77 +1,56 @@
 {
   "version": 1,
-  "date": "2026-12-08",
-  "title": "Gấu Insight · Mùa dâu",
-  "summary": "Hàn Quốc có tín hiệu bán hàng mạnh ở nhóm tráng miệng dâu; trà ngũ cốc mùa đông cũng được làm mới. Ưu tiên thử đồ uống dâu và khảo sát bánh nhỏ.",
-  "coverage": "Tìm kiếm Hà Nội (Đống Đa), Hàn Quốc, Trung Quốc, Đài Loan, Đông Nam Á và toàn cầu; chưa tìm được phát hiện đủ căn cứ ngoài Hàn Quốc.",
+  "date": "2026-12-09",
+  "title": "Gấu Insight · Đá dâu",
+  "summary": "Đài Loan có ý tưởng đá dâu tan dần trong cà phê và matcha, cùng bánh tart dâu brûlée. Ưu tiên thử đá dâu trước khi mở bán.",
+  "coverage": "Đã tìm Hà Nội (Đống Đa), Hàn Quốc, Trung Quốc, Đài Loan, Đông Nam Á và toàn cầu; chọn tín hiệu Đài Loan đủ căn cứ, chưa xác minh phát hiện mới tại các vùng còn lại.",
   "items": [
     {
-      "id": "20261208-grain",
-      "region": "Hàn Quốc",
-      "priority": "Theo dõi",
+      "id": "20261209-cama",
+      "region": "Đài Loan",
+      "priority": "Ưu tiên",
       "category": "drink",
-      "title": "Trà ngũ cốc mùa đông",
-      "signal": "Ngày 07/12, Ediya ra mắt trà ý dĩ và trà ssanghwa dạng gói, kết hợp ngũ cốc hoặc hạt.",
-      "why": "Hương vị bùi gợi ý đồ uống nóng mùa lạnh.",
-      "pros": "Có thể thử quy mô nhỏ tại Hà Nội.",
-      "cons": "Sản phẩm gốc dạng gói; chưa có doanh số.",
-      "recipe": "R&D lấy cảm hứng: sữa 150g, bột ngũ cốc rang chín 12g, đường 8g; không phải công thức Ediya.",
-      "action": "Thử một ly nóng, kiểm tra độ lắng.",
-      "short_action": "Thử sữa ngũ cốc nóng.",
-      "poster": "Brief dalgom coffee: nền kem, cốc thật và hạt rang; ảnh sản phẩm hãng trong bài nguồn, chưa xác minh poster riêng.",
+      "title": "Americano đá dâu",
+      "signal": "Bài cập nhật 08/12 giới thiệu CAMA CAFE bán Americano đá dâu 120 TWD và matcha đá dâu 105 TWD.",
+      "why": "Đá trái cây tan dần tạo trải nghiệm vị thay đổi.",
+      "pros": "Dễ tạo điểm khác biệt thị giác tại Hà Nội.",
+      "cons": "Đá dâu có thể làm vị cà phê chua hoặc loãng.",
+      "recipe": "R&D: đông 25g dâu xay và 10g nước thành viên; espresso 50g, nước 100g, đá thường 60g; không phải công thức hãng.",
+      "action": "Thử một ly và nếm lại sau 10 phút.",
+      "short_action": "Thử Americano đá dâu.",
+      "poster": "Brief: cốc thật, viên đá dâu nổi bật, nền hồng kem, logo dalgom coffee nguyên bản; ảnh hãng trong nguồn, chưa xác minh poster riêng.",
       "sources": [
         {
-          "name": "1conomynews · 07/12/2026",
-          "url": "https://www.1conomynews.co.kr/news/articleView.html?idxno=51883"
+          "name": "Marie Claire Taiwan · cập nhật 08/12/2026",
+          "url": "https://www.marieclaire.com.tw/lifestyle/taste/97549"
         }
       ]
     },
     {
-      "id": "20261208-berrycake",
-      "region": "Hàn Quốc",
+      "id": "20261209-tart",
+      "region": "Đài Loan",
       "priority": "Theo dõi",
       "category": "cake",
-      "title": "Bánh dâu Berry Bomb",
-      "signal": "Newsis ngày 08/12 đưa tin Paris Baguette mở rộng dòng Berry Bomb thành sáu mẫu.",
-      "why": "Dâu tươi tạo điểm nhấn thị giác cho bánh mùa lễ.",
-      "pros": "Bánh nhỏ có thể bán kèm cà phê tại Hà Nội.",
-      "cons": "Dâu tươi dễ hỏng; chưa có doanh số mùa này.",
-      "recipe": "Chưa xác minh công thức gốc; khảo sát bánh kem dâu mini.",
-      "action": "Lấy mẫu bánh nhỏ trước khi đặt hàng.",
-      "short_action": "Khảo sát bánh dâu mini.",
-      "poster": "Brief: mặt cắt bánh thật, dâu đỏ trên nền kem; ảnh hãng trong bài nguồn.",
+      "title": "Tart dâu brûlée",
+      "signal": "Le Ruban bán tart ngàn lớp brûlée dâu từ 01/12, giá 120 TWD, theo bài cập nhật 08/12.",
+      "why": "Bánh nhỏ kết hợp kết cấu giòn và nhân trái cây.",
+      "pros": "Có thể bán kèm cà phê tại Hà Nội.",
+      "cons": "Vỏ dễ mềm và chưa có dữ liệu doanh số.",
+      "recipe": "Chưa xác minh công thức gốc; lấy mẫu từ nhà cung cấp.",
+      "action": "Khảo sát mẫu bánh và độ giòn sau hai giờ.",
+      "short_action": "Tìm mẫu tart dâu.",
+      "poster": "Brief: mặt cắt bánh thật trên nền kem, nhấn lớp vỏ giòn; ảnh hãng trong nguồn.",
       "sources": [
         {
-          "name": "Newsis · 08/12/2026",
-          "url": "https://www.newsis.com/view/NISX20261207_0003899046"
-        }
-      ]
-    },
-    {
-      "id": "20261208-sulbing",
-      "region": "Hàn Quốc",
-      "priority": "Ưu tiên",
-      "category": "competitor",
-      "title": "Sulbing: 200.000 món dâu",
-      "signal": "Newsis ngày 08/12 đưa tin sáu món dâu Sulbing bán 200.000 phần trong bảy ngày từ 25/11.",
-      "why": "Số bán được báo cáo là tín hiệu nhu cầu, không phải chỉ số viral.",
-      "pros": "Gợi ý xây dựng chủ đề dâu thống nhất tại Hà Nội.",
-      "cons": "Không thể suy rộng doanh số chuỗi Hàn Quốc sang quán độc lập.",
-      "recipe": "R&D đồ uống: sữa 140g, sốt dâu 25g, matcha 4g, nước 40g, đá 80g; không phải công thức Sulbing.",
-      "action": "Thử matcha dâu trước khi quyết định mở bán.",
-      "short_action": "Thử matcha dâu.",
-      "poster": "Brief: cốc thật phân tầng hồng xanh, dâu tươi, logo dalgom coffee nguyên bản; ảnh hãng trong bài nguồn.",
-      "sources": [
-        {
-          "name": "Newsis · 08/12/2026",
-          "url": "https://www.newsis.com/view/NISX20261207_0003899046"
+          "name": "Marie Claire Taiwan · cập nhật 08/12/2026",
+          "url": "https://www.marieclaire.com.tw/lifestyle/taste/97549"
         }
       ]
     }
   ],
   "plan": [
-    "Thử matcha dâu quy mô một ly.",
-    "Khảo sát bánh kem dâu mini."
+    "Thử Americano đá dâu và kiểm tra vị sau 10 phút.",
+    "Khảo sát bánh tart dâu nhỏ."
   ],
   "commentary_metrics": {
     "status": "unavailable",
@@ -83,7 +62,7 @@
     "replied": null,
     "eligible": null,
     "source": null,
-    "note": "Chưa đọc được mẫu bình luận; không tính tỷ lệ."
+    "note": "Chưa đọc được bình luận; không tính tỷ lệ."
   },
   "report": {
     "commentary_metrics": {
@@ -96,8 +75,8 @@
       "replied": null,
       "eligible": null,
       "source": null,
-      "note": "Chưa đọc được mẫu bình luận; không tính tỷ lệ."
+      "note": "Chưa đọc được bình luận; không tính tỷ lệ."
     }
   },
-  "note": "Số bán Sulbing do báo đưa tin, chưa kiểm toán độc lập; ngày ra mắt 25/11, thông tin báo cáo 08/12. Chưa xác minh độ viral, bình luận, giá hoặc poster chính thức. Công thức và brief là đề xuất công khai, không phải dữ liệu nội bộ."
+  "note": "Nguồn cập nhật 08/12; bánh ra mắt 01/12, không phải tin mới hôm nay. Chưa xác minh doanh số, độ viral, bình luận hay poster chính thức; công thức là R&D đề xuất."
 }
