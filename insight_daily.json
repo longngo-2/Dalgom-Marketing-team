@@ -1,56 +1,77 @@
 {
   "version": 1,
-  "date": "2026-12-09",
-  "title": "Gấu Insight · Đá dâu",
-  "summary": "Đài Loan có ý tưởng đá dâu tan dần trong cà phê và matcha, cùng bánh tart dâu brûlée. Ưu tiên thử đá dâu trước khi mở bán.",
-  "coverage": "Đã tìm Hà Nội (Đống Đa), Hàn Quốc, Trung Quốc, Đài Loan, Đông Nam Á và toàn cầu; chọn tín hiệu Đài Loan đủ căn cứ, chưa xác minh phát hiện mới tại các vùng còn lại.",
+  "date": "2026-12-10",
+  "title": "Gấu Insight · Noel Đống Đa",
+  "summary": "Đống Đa có tín hiệu cạnh tranh góc chụp Noel; Nhật Bản giới thiệu dessert dâu, pistachio và yuzu. Ưu tiên làm mới góc check-in và thử trà hoa quả.",
+  "coverage": "Tìm Hà Nội, Hàn Quốc, Trung Quốc, Đài Loan, Đông Nam Á và quốc tế; chọn Hà Nội, Nhật Bản và Hàn Quốc. Chưa có phát hiện đủ căn cứ ở các vùng còn lại.",
   "items": [
     {
-      "id": "20261209-cama",
-      "region": "Đài Loan",
+      "id": "20261210-hanoi",
+      "region": "Hà Nội – Đống Đa",
       "priority": "Ưu tiên",
-      "category": "drink",
-      "title": "Americano đá dâu",
-      "signal": "Bài cập nhật 08/12 giới thiệu CAMA CAFE bán Americano đá dâu 120 TWD và matcha đá dâu 105 TWD.",
-      "why": "Đá trái cây tan dần tạo trải nghiệm vị thay đổi.",
-      "pros": "Dễ tạo điểm khác biệt thị giác tại Hà Nội.",
-      "cons": "Đá dâu có thể làm vị cà phê chua hoặc loãng.",
-      "recipe": "R&D: đông 25g dâu xay và 10g nước thành viên; espresso 50g, nước 100g, đá thường 60g; không phải công thức hãng.",
-      "action": "Thử một ly và nếm lại sau 10 phút.",
-      "short_action": "Thử Americano đá dâu.",
-      "poster": "Brief: cốc thật, viên đá dâu nổi bật, nền hồng kem, logo dalgom coffee nguyên bản; ảnh hãng trong nguồn, chưa xác minh poster riêng.",
+      "category": "design",
+      "title": "Góc Noel Đặng Văn Ngữ",
+      "signal": "Bài MIA ngày 08/12 giới thiệu Moo:d kafe với cây thông, nội thất gỗ và gấu bông lớn.",
+      "why": "Góc chụp ảnh tạo lý do ghé quán ngoài đồ uống.",
+      "pros": "Có thể áp dụng mascot riêng mà không đổi kiến trúc.",
+      "cons": "Chưa có bằng chứng tăng khách hoặc doanh thu.",
+      "recipe": "Không áp dụng.",
+      "action": "Thử một góc chụp Noel nhỏ, không chắn lối vào.",
+      "short_action": "Làm góc Noel nhỏ.",
+      "poster": "Brief: ảnh mặt tiền thật, gấu và nơ đỏ nhỏ, nền kem; ảnh tham khảo trong bài MIA.",
       "sources": [
         {
-          "name": "Marie Claire Taiwan · cập nhật 08/12/2026",
-          "url": "https://www.marieclaire.com.tw/lifestyle/taste/97549"
+          "name": "MIA · 08/12/2026",
+          "url": "https://mia.vn/cam-nang-du-lich/quan-cafe-trang-tri-noel-ha-noi-17059"
         }
       ]
     },
     {
-      "id": "20261209-tart",
-      "region": "Đài Loan",
+      "id": "20261210-pascucci",
+      "region": "Hàn Quốc",
       "priority": "Theo dõi",
-      "category": "cake",
-      "title": "Tart dâu brûlée",
-      "signal": "Le Ruban bán tart ngàn lớp brûlée dâu từ 01/12, giá 120 TWD, theo bài cập nhật 08/12.",
-      "why": "Bánh nhỏ kết hợp kết cấu giòn và nhân trái cây.",
-      "pros": "Có thể bán kèm cà phê tại Hà Nội.",
-      "cons": "Vỏ dễ mềm và chưa có dữ liệu doanh số.",
-      "recipe": "Chưa xác minh công thức gốc; lấy mẫu từ nhà cung cấp.",
-      "action": "Khảo sát mẫu bánh và độ giòn sau hai giờ.",
-      "short_action": "Tìm mẫu tart dâu.",
-      "poster": "Brief: mặt cắt bánh thật trên nền kem, nhấn lớp vỏ giòn; ảnh hãng trong nguồn.",
+      "category": "drink",
+      "title": "Chocolate cherry",
+      "signal": "Pascucci giới thiệu chocolate kết hợp cherry hibiscus trong bài 03/11, cập nhật 09/12.",
+      "why": "Vị chua trái cây cân bằng chocolate ngọt.",
+      "pros": "Có thể thử phiên bản trà trái cây hoặc cacao mùa lạnh.",
+      "cons": "Chưa xác minh doanh số; acid có thể làm sữa kết tủa.",
+      "recipe": "R&D đề xuất: trà hibiscus 120g, syrup cherry 10g, cacao 5g hòa 25g nước nóng, đường 5g, đá 80g; thử không sữa trước. Không phải công thức hãng.",
+      "action": "Thử mẫu nhỏ và đánh giá độ chua, đắng.",
+      "short_action": "Thử cherry cacao không sữa.",
+      "poster": "Brief: cốc thật, nền đỏ rượu vang và kem, nhấn cherry; ảnh hãng trong bài nguồn.",
       "sources": [
         {
-          "name": "Marie Claire Taiwan · cập nhật 08/12/2026",
-          "url": "https://www.marieclaire.com.tw/lifestyle/taste/97549"
+          "name": "Babynews · 03/11/2026, cập nhật 09/12",
+          "url": "https://www.ibabynews.com/news/articleView.html?idxno=156485"
+        }
+      ]
+    },
+    {
+      "id": "20261210-osaka",
+      "region": "Nhật Bản – Osaka",
+      "priority": "Theo dõi",
+      "category": "cake",
+      "title": "Dessert dâu pistachio yuzu",
+      "signal": "Conrad Osaka phục vụ dessert dâu, pistachio, yuzu và cream cheese từ 09/12, theo bài 08/12.",
+      "why": "Kết hợp vị béo, chua và nhiều kết cấu.",
+      "pros": "Gợi ý bánh mini bán kèm cà phê tại Hà Nội.",
+      "cons": "Khác phân khúc; chưa có bằng chứng nhu cầu địa phương.",
+      "recipe": "Chưa có định lượng gốc; khảo sát tart mini dâu pistachio có điểm nhấn yuzu.",
+      "action": "Lưu ý tưởng cho đợt khảo sát bánh tiếp theo.",
+      "short_action": "Khảo sát tart dâu pistachio.",
+      "poster": "Brief: mặt cắt bánh thật, nền kem, điểm nhấn xanh pistachio và đỏ dâu; ảnh dessert trong nguồn.",
+      "sources": [
+        {
+          "name": "Holiday Travel · 08/12/2026",
+          "url": "https://www.haveagood-holiday.com/ko/articles/mudae-justin-lee-conrad-osaka-winter-afternoon-tea-2026"
         }
       ]
     }
   ],
   "plan": [
-    "Thử Americano đá dâu và kiểm tra vị sau 10 phút.",
-    "Khảo sát bánh tart dâu nhỏ."
+    "Làm góc check-in Noel nhỏ, giữ lối vào thông thoáng.",
+    "Thử mẫu cherry cacao không sữa trước khi quyết định phát triển."
   ],
   "commentary_metrics": {
     "status": "unavailable",
@@ -62,7 +83,7 @@
     "replied": null,
     "eligible": null,
     "source": null,
-    "note": "Chưa đọc được bình luận; không tính tỷ lệ."
+    "note": "Chưa đọc được mẫu bình luận thương hiệu; không tính tỷ lệ."
   },
   "report": {
     "commentary_metrics": {
@@ -75,8 +96,8 @@
       "replied": null,
       "eligible": null,
       "source": null,
-      "note": "Chưa đọc được bình luận; không tính tỷ lệ."
+      "note": "Chưa đọc được mẫu bình luận thương hiệu; không tính tỷ lệ."
     }
   },
-  "note": "Nguồn cập nhật 08/12; bánh ra mắt 01/12, không phải tin mới hôm nay. Chưa xác minh doanh số, độ viral, bình luận hay poster chính thức; công thức là R&D đề xuất."
+  "note": "Pascucci là thông tin cũ được cập nhật, không phải ra mắt mới. Các nguồn là bài báo/giới thiệu, không chứng minh độ viral; chưa xác minh poster chính thức hay bình luận. Công thức là R&D đề xuất."
 }
