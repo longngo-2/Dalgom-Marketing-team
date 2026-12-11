@@ -1,77 +1,77 @@
 {
   "version": 1,
-  "date": "2026-12-10",
-  "title": "Gấu Insight · Noel Đống Đa",
-  "summary": "Đống Đa có tín hiệu cạnh tranh góc chụp Noel; Nhật Bản giới thiệu dessert dâu, pistachio và yuzu. Ưu tiên làm mới góc check-in và thử trà hoa quả.",
-  "coverage": "Tìm Hà Nội, Hàn Quốc, Trung Quốc, Đài Loan, Đông Nam Á và quốc tế; chọn Hà Nội, Nhật Bản và Hàn Quốc. Chưa có phát hiện đủ căn cứ ở các vùng còn lại.",
+  "date": "2026-12-11",
+  "title": "Gấu Insight · Mocha mùa đông",
+  "summary": "Đài Loan mở bán mocha yến mạch marshmallow cùng bộ sưu tập nhân vật; Hàn Quốc ra mắt bánh kem dâu có phiên bản tự trang trí. Ưu tiên thử mocha và concept gấu.",
+  "coverage": "Tìm Hà Nội, Đống Đa, Hàn Quốc, Trung Quốc, Đài Loan, Đông Nam Á và quốc tế; chưa có phát hiện mới đủ căn cứ tại Hà Nội và các vùng ngoài hai thị trường được chọn.",
   "items": [
     {
-      "id": "20261210-hanoi",
-      "region": "Hà Nội – Đống Đa",
+      "id": "20261211-mocha",
+      "region": "Đài Loan",
       "priority": "Ưu tiên",
-      "category": "design",
-      "title": "Góc Noel Đặng Văn Ngữ",
-      "signal": "Bài MIA ngày 08/12 giới thiệu Moo:d kafe với cây thông, nội thất gỗ và gấu bông lớn.",
-      "why": "Góc chụp ảnh tạo lý do ghé quán ngoài đồ uống.",
-      "pros": "Có thể áp dụng mascot riêng mà không đổi kiến trúc.",
-      "cons": "Chưa có bằng chứng tăng khách hoặc doanh thu.",
-      "recipe": "Không áp dụng.",
-      "action": "Thử một góc chụp Noel nhỏ, không chắn lối vào.",
-      "short_action": "Làm góc Noel nhỏ.",
-      "poster": "Brief: ảnh mặt tiền thật, gấu và nơ đỏ nhỏ, nền kem; ảnh tham khảo trong bài MIA.",
+      "category": "drink",
+      "title": "Mocha yến mạch marshmallow",
+      "signal": "Starbucks dự kiến mở bán đại trà ngày 11/12, giá cỡ vừa 170 TWD, theo bài 08/12.",
+      "why": "Kết hợp cacao, sữa yến mạch và topping mùa đông.",
+      "pros": "Có thể thử quy mô nhỏ tại Hà Nội.",
+      "cons": "Chưa có doanh số; topping có thể quá ngọt.",
+      "recipe": "R&D đề xuất: espresso 25g, sữa yến mạch 140g, cacao 7g, đường 8g, marshmallow 10g; phục vụ nóng. Không phải công thức hãng.",
+      "action": "Thử hai mức đường 5g và 8g.",
+      "short_action": "Thử mocha nóng.",
+      "poster": "Brief dalgom coffee: nền kem nâu, cốc thật, marshmallow và logo nguyên bản; ảnh đầu bài nguồn chỉ là minh họa.",
       "sources": [
         {
-          "name": "MIA · 08/12/2026",
-          "url": "https://mia.vn/cam-nang-du-lich/quan-cafe-trang-tri-noel-ha-noi-17059"
+          "name": "Pinnews · 08/12/2026 (tổng hợp báo chí)",
+          "url": "https://pinnews.com.tw/archives/155458"
         }
       ]
     },
     {
-      "id": "20261210-pascucci",
+      "id": "20261211-cake",
       "region": "Hàn Quốc",
       "priority": "Theo dõi",
-      "category": "drink",
-      "title": "Chocolate cherry",
-      "signal": "Pascucci giới thiệu chocolate kết hợp cherry hibiscus trong bài 03/11, cập nhật 09/12.",
-      "why": "Vị chua trái cây cân bằng chocolate ngọt.",
-      "pros": "Có thể thử phiên bản trà trái cây hoặc cacao mùa lạnh.",
-      "cons": "Chưa xác minh doanh số; acid có thể làm sữa kết tủa.",
-      "recipe": "R&D đề xuất: trà hibiscus 120g, syrup cherry 10g, cacao 5g hòa 25g nước nóng, đường 5g, đá 80g; thử không sữa trước. Không phải công thức hãng.",
-      "action": "Thử mẫu nhỏ và đánh giá độ chua, đắng.",
-      "short_action": "Thử cherry cacao không sữa.",
-      "poster": "Brief: cốc thật, nền đỏ rượu vang và kem, nhấn cherry; ảnh hãng trong bài nguồn.",
+      "category": "cake",
+      "title": "Bánh kem dâu tự trang trí",
+      "signal": "Paris Baguette ra mắt bốn mẫu bánh kem sữa, gồm phiên bản DIY, theo báo ngày 08/12.",
+      "why": "Khách có thể cá nhân hóa bánh cho dịp lễ.",
+      "pros": "Gợi ý bánh mini bán kèm tại Hà Nội.",
+      "cons": "Cần bảo quản lạnh; chưa có số liệu nhu cầu.",
+      "recipe": "Chưa có định lượng gốc; khảo sát bánh kem sữa mini và compote dâu.",
+      "action": "Tìm mẫu bánh mini có topping rời.",
+      "short_action": "Khảo sát bánh DIY mini.",
+      "poster": "Brief dalgom coffee: bánh thật trên nền trắng kem, topping dâu rời; ảnh bài nguồn để tham khảo.",
       "sources": [
         {
-          "name": "Babynews · 03/11/2026, cập nhật 09/12",
-          "url": "https://www.ibabynews.com/news/articleView.html?idxno=156485"
+          "name": "Bridge Economy · 08/12/2026",
+          "url": "https://www.viva100.com/article/20261208500362"
         }
       ]
     },
     {
-      "id": "20261210-osaka",
-      "region": "Nhật Bản – Osaka",
+      "id": "20261211-mascot",
+      "region": "Đài Loan",
       "priority": "Theo dõi",
-      "category": "cake",
-      "title": "Dessert dâu pistachio yuzu",
-      "signal": "Conrad Osaka phục vụ dessert dâu, pistachio, yuzu và cream cheese từ 09/12, theo bài 08/12.",
-      "why": "Kết hợp vị béo, chua và nhiều kết cấu.",
-      "pros": "Gợi ý bánh mini bán kèm cà phê tại Hà Nội.",
-      "cons": "Khác phân khúc; chưa có bằng chứng nhu cầu địa phương.",
-      "recipe": "Chưa có định lượng gốc; khảo sát tart mini dâu pistachio có điểm nhấn yuzu.",
-      "action": "Lưu ý tưởng cho đợt khảo sát bánh tiếp theo.",
-      "short_action": "Khảo sát tart dâu pistachio.",
-      "poster": "Brief: mặt cắt bánh thật, nền kem, điểm nhấn xanh pistachio và đỏ dâu; ảnh dessert trong nguồn.",
+      "category": "competitor",
+      "title": "Starbucks × DINOTAENG",
+      "signal": "Bộ sưu tập nhân vật barista dự kiến bán đại trà 11/12, gồm 17 mẫu phụ kiện theo bài 08/12.",
+      "why": "Nhân vật tạo chủ đề chung cho đồ uống và quà tặng.",
+      "pros": "Có thể dùng mascot riêng mà không mua bản quyền nhân vật khác.",
+      "cons": "Chưa xác minh hiệu quả; sản xuất quà có rủi ro tồn kho.",
+      "recipe": "Không áp dụng.",
+      "action": "Thử concept poster gấu barista trước khi sản xuất quà.",
+      "short_action": "Thiết kế poster gấu barista.",
+      "poster": "Brief dalgom coffee: mascot riêng mặc tạp dề, cốc thật, nền kem; không sao chép DINOTAENG. Chưa xác minh poster chính thức.",
       "sources": [
         {
-          "name": "Holiday Travel · 08/12/2026",
-          "url": "https://www.haveagood-holiday.com/ko/articles/mudae-justin-lee-conrad-osaka-winter-afternoon-tea-2026"
+          "name": "Pinnews · 08/12/2026",
+          "url": "https://pinnews.com.tw/archives/155458"
         }
       ]
     }
   ],
   "plan": [
-    "Làm góc check-in Noel nhỏ, giữ lối vào thông thoáng.",
-    "Thử mẫu cherry cacao không sữa trước khi quyết định phát triển."
+    "Thử mocha yến mạch marshmallow với hai mức đường.",
+    "Phác thảo poster gấu barista và khảo sát bánh mini DIY."
   ],
   "commentary_metrics": {
     "status": "unavailable",
@@ -83,7 +83,7 @@
     "replied": null,
     "eligible": null,
     "source": null,
-    "note": "Chưa đọc được mẫu bình luận thương hiệu; không tính tỷ lệ."
+    "note": "Chưa đọc được mẫu bình luận; không tính tỷ lệ."
   },
   "report": {
     "commentary_metrics": {
@@ -96,8 +96,8 @@
       "replied": null,
       "eligible": null,
       "source": null,
-      "note": "Chưa đọc được mẫu bình luận thương hiệu; không tính tỷ lệ."
+      "note": "Chưa đọc được mẫu bình luận; không tính tỷ lệ."
     }
   },
-  "note": "Pascucci là thông tin cũ được cập nhật, không phải ra mắt mới. Các nguồn là bài báo/giới thiệu, không chứng minh độ viral; chưa xác minh poster chính thức hay bình luận. Công thức là R&D đề xuất."
+  "note": "Thông tin Đài Loan là lịch mở bán công bố trước, chưa xác minh giao dịch thực tế; bánh Hàn Quốc là tin 08/12, không phải tin mới hôm nay. Không có bằng chứng viral, bình luận hoặc poster chính thức. Công thức là R&D."
 }
