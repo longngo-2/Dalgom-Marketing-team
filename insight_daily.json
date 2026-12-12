@@ -1,77 +1,77 @@
 {
   "version": 1,
-  "date": "2026-12-11",
-  "title": "Gấu Insight · Mocha mùa đông",
-  "summary": "Đài Loan mở bán mocha yến mạch marshmallow cùng bộ sưu tập nhân vật; Hàn Quốc ra mắt bánh kem dâu có phiên bản tự trang trí. Ưu tiên thử mocha và concept gấu.",
-  "coverage": "Tìm Hà Nội, Đống Đa, Hàn Quốc, Trung Quốc, Đài Loan, Đông Nam Á và quốc tế; chưa có phát hiện mới đủ căn cứ tại Hà Nội và các vùng ngoài hai thị trường được chọn.",
+  "date": "2026-12-12",
+  "title": "Gấu Insight · Trà quả và donut",
+  "summary": "Nhật Bản công bố trà Earl Grey trái cây và kế hoạch mở cửa hàng donut Hàn Quốc; Đài Loan có ưu đãi kem theo cặp. Chưa xác minh nhu cầu tại Hà Nội.",
+  "coverage": "Tìm nguồn Hà Nội, Đống Đa, Hàn Quốc, Trung Quốc, Đài Loan, Đông Nam Á và quốc tế; chưa có tín hiệu đủ căn cứ tại Hà Nội, Trung Quốc và Đông Nam Á.",
   "items": [
     {
-      "id": "20261211-mocha",
-      "region": "Đài Loan",
+      "id": "20261212-fruit-tea",
+      "region": "Nhật Bản",
       "priority": "Ưu tiên",
       "category": "drink",
-      "title": "Mocha yến mạch marshmallow",
-      "signal": "Starbucks dự kiến mở bán đại trà ngày 11/12, giá cỡ vừa 170 TWD, theo bài 08/12.",
-      "why": "Kết hợp cacao, sữa yến mạch và topping mùa đông.",
-      "pros": "Có thể thử quy mô nhỏ tại Hà Nội.",
-      "cons": "Chưa có doanh số; topping có thể quá ngọt.",
-      "recipe": "R&D đề xuất: espresso 25g, sữa yến mạch 140g, cacao 7g, đường 8g, marshmallow 10g; phục vụ nóng. Không phải công thức hãng.",
-      "action": "Thử hai mức đường 5g và 8g.",
-      "short_action": "Thử mocha nóng.",
-      "poster": "Brief dalgom coffee: nền kem nâu, cốc thật, marshmallow và logo nguyên bản; ảnh đầu bài nguồn chỉ là minh họa.",
+      "title": "Earl Grey trái cây",
+      "signal": "Bài 11/12 công bố Shiseido Parlour Tokyo dự kiến phục vụ trà năm loại quả từ 17/12.",
+      "why": "Bergamot kết hợp táo, cam và quả mọng tạo nhiều lớp hương.",
+      "pros": "Dễ thử nghiệm trà trái cây tại Hà Nội.",
+      "cons": "Nhiều loại quả làm tăng hao hụt; chưa có doanh số.",
+      "recipe": "R&D đề xuất, không phải công thức hãng: Earl Grey 130g, syrup táo 10g, nước cam 20g, dâu 15g, táo 15g, đá 80g.",
+      "action": "Thử một ly và đánh giá hương bergamot sau 10 phút.",
+      "short_action": "Thử Earl Grey táo cam.",
+      "poster": "Brief dalgom coffee: nền kem, cốc thật, lát cam và táo; giữ logo nguyên bản. Ảnh minh họa sản phẩm trong bài nguồn, chưa xác minh poster chính thức.",
       "sources": [
         {
-          "name": "Pinnews · 08/12/2026 (tổng hợp báo chí)",
-          "url": "https://pinnews.com.tw/archives/155458"
+          "name": "Holiday Travel · 11/12/2026",
+          "url": "https://www.haveagood-holiday.com/ko/articles/shiseido-parlour-yaesu-shop-renewal-opening-2026"
         }
       ]
     },
     {
-      "id": "20261211-cake",
-      "region": "Hàn Quốc",
+      "id": "20261212-donut",
+      "region": "Hàn Quốc / Nhật Bản",
       "priority": "Theo dõi",
       "category": "cake",
-      "title": "Bánh kem dâu tự trang trí",
-      "signal": "Paris Baguette ra mắt bốn mẫu bánh kem sữa, gồm phiên bản DIY, theo báo ngày 08/12.",
-      "why": "Khách có thể cá nhân hóa bánh cho dịp lễ.",
-      "pros": "Gợi ý bánh mini bán kèm tại Hà Nội.",
-      "cons": "Cần bảo quản lạnh; chưa có số liệu nhu cầu.",
-      "recipe": "Chưa có định lượng gốc; khảo sát bánh kem sữa mini và compote dâu.",
-      "action": "Tìm mẫu bánh mini có topping rời.",
-      "short_action": "Khảo sát bánh DIY mini.",
-      "poster": "Brief dalgom coffee: bánh thật trên nền trắng kem, topping dâu rời; ảnh bài nguồn để tham khảo.",
+      "title": "Donut xoắn kem ngô",
+      "signal": "Bài 10/12 công bố BONTEMPS mở điểm Osaka ngày 23/12, giới thiệu donut xoắn vị kem ngô.",
+      "why": "Bánh truyền thống Hàn kết hợp topping hiện đại.",
+      "pros": "Có thể bán kèm cà phê tại Hà Nội.",
+      "cons": "Bánh chiên dễ giảm chất lượng khi để lâu.",
+      "recipe": "Chưa có định lượng gốc; khảo sát mẫu bánh xoắn kem ngô từ nhà cung cấp.",
+      "action": "Kiểm tra mẫu bánh sau hai giờ bảo quản.",
+      "short_action": "Khảo sát donut kem ngô.",
+      "poster": "Brief dalgom coffee: bánh thật cắt đôi, nền vàng kem, cốc cà phê cạnh bánh; ảnh sản phẩm trong nguồn.",
       "sources": [
         {
-          "name": "Bridge Economy · 08/12/2026",
-          "url": "https://www.viva100.com/article/20261208500362"
+          "name": "Holiday Travel · 10/12/2026",
+          "url": "https://www.haveagood-holiday.com/ko/articles/bontemps-sennan-long-park-donut-cafe-opening"
         }
       ]
     },
     {
-      "id": "20261211-mascot",
+      "id": "20261212-pair",
       "region": "Đài Loan",
       "priority": "Theo dõi",
       "category": "competitor",
-      "title": "Starbucks × DINOTAENG",
-      "signal": "Bộ sưu tập nhân vật barista dự kiến bán đại trà 11/12, gồm 17 mẫu phụ kiện theo bài 08/12.",
-      "why": "Nhân vật tạo chủ đề chung cho đồ uống và quà tặng.",
-      "pros": "Có thể dùng mascot riêng mà không mua bản quyền nhân vật khác.",
-      "cons": "Chưa xác minh hiệu quả; sản xuất quà có rủi ro tồn kho.",
+      "title": "Ưu đãi món thứ hai",
+      "signal": "TVBS ngày 09/12 đưa tin FamilyMart ưu đãi kem thứ hai 6 TWD từ 11–15/12.",
+      "why": "Ưu đãi theo cặp khuyến khích mua thêm.",
+      "pros": "Có thể thử kích cầu khách đi đôi tại Hà Nội.",
+      "cons": "Chưa có hiệu quả thực tế; cần kiểm tra biên lợi nhuận.",
       "recipe": "Không áp dụng.",
-      "action": "Thử concept poster gấu barista trước khi sản xuất quà.",
-      "short_action": "Thiết kế poster gấu barista.",
-      "poster": "Brief dalgom coffee: mascot riêng mặc tạp dề, cốc thật, nền kem; không sao chép DINOTAENG. Chưa xác minh poster chính thức.",
+      "action": "Mô phỏng lợi nhuận trước khi thử ưu đãi theo cặp.",
+      "short_action": "Tính hiệu quả ưu đãi theo cặp.",
+      "poster": "Brief dalgom coffee: hai cốc thật, nền kem, điều kiện ưu đãi rõ ràng; chưa xác minh poster chính thức.",
       "sources": [
         {
-          "name": "Pinnews · 08/12/2026",
-          "url": "https://pinnews.com.tw/archives/155458"
+          "name": "TVBS · 09/12/2026",
+          "url": "https://news.tvbs.com.tw/life/2846432"
         }
       ]
     }
   ],
   "plan": [
-    "Thử mocha yến mạch marshmallow với hai mức đường.",
-    "Phác thảo poster gấu barista và khảo sát bánh mini DIY."
+    "Thử Earl Grey táo cam và đánh giá hậu vị.",
+    "Khảo sát donut xoắn kem ngô, chưa nhập số lượng lớn."
   ],
   "commentary_metrics": {
     "status": "unavailable",
@@ -83,7 +83,7 @@
     "replied": null,
     "eligible": null,
     "source": null,
-    "note": "Chưa đọc được mẫu bình luận; không tính tỷ lệ."
+    "note": "Chưa đọc được mẫu bình luận thương hiệu; không tính tỷ lệ."
   },
   "report": {
     "commentary_metrics": {
@@ -96,8 +96,8 @@
       "replied": null,
       "eligible": null,
       "source": null,
-      "note": "Chưa đọc được mẫu bình luận; không tính tỷ lệ."
+      "note": "Chưa đọc được mẫu bình luận thương hiệu; không tính tỷ lệ."
     }
   },
-  "note": "Thông tin Đài Loan là lịch mở bán công bố trước, chưa xác minh giao dịch thực tế; bánh Hàn Quốc là tin 08/12, không phải tin mới hôm nay. Không có bằng chứng viral, bình luận hoặc poster chính thức. Công thức là R&D."
+  "note": "Các nguồn ngày 09–11/12; lịch mở bán và mở cửa tương lai không phải doanh số. Donut là món hiện có, không phải món mới ra mắt. Chưa xác minh viral, bình luận, poster chính thức hay công thức gốc. R&D chỉ là đề xuất công khai."
 }
