@@ -20,60 +20,69 @@
       "category": "Cà phê",
       "title": "Ame Cam",
       "ingredients": [
-        "2 shot cf: 50 g",
+        "Hạt cà phê (2 shot): 20 g",
+        "Espresso chiết: 50 g",
         "2 quả cam: 200 g"
       ],
       "note": "",
       "review": "",
       "status": "unverified",
-      "type": "house_recipe"
+      "type": "house_recipe",
+      "coffee_shots": 2
     },
     {
       "id": "recipe-2",
       "category": "Cà phê",
       "title": "Ame dừa",
       "ingredients": [
-        "1 shot cf: 25 g",
+        "Hạt cà phê (1 shot): 10 g",
+        "Espresso chiết: 25 g",
         "Nc dừa: 150 g"
       ],
       "note": "",
       "review": "",
       "status": "unverified",
-      "type": "house_recipe"
+      "type": "house_recipe",
+      "coffee_shots": 1
     },
     {
       "id": "recipe-3",
       "category": "Cà phê",
       "title": "Ame Đào",
       "ingredients": [
-        "Shot cf: 25 g",
+        "Hạt cà phê (1 shot): 10 g",
+        "Espresso chiết: 25 g",
         "Nước: 130 g",
         "Syrup đào: 10 g"
       ],
       "note": "",
       "review": "",
       "status": "unverified",
-      "type": "house_recipe"
+      "type": "house_recipe",
+      "coffee_shots": 1
     },
     {
       "id": "recipe-4",
       "category": "Cà phê",
       "title": "Americano",
       "ingredients": [
-        "2 shot cf: 50 g",
+        "Hạt cà phê (2 shot): 20 g",
+        "Espresso chiết: 50 g",
         "Nước: 130 g"
       ],
       "note": "",
       "review": "",
       "status": "unverified",
-      "type": "house_recipe"
+      "type": "house_recipe",
+      "coffee_shots": 2
     },
     {
       "id": "recipe-5",
       "category": "Cà phê",
       "title": "Bạc sỉu",
       "ingredients": [
-        "1 shot cf: 25 g",
+        "Hạt cà phê (1 shot): 10 g",
+        "Espresso chiết: 25 g",
         "Sữa: 50 g",
         "Sữa đặc: 25 g",
         "Zig lùn: 10 g"
@@ -81,14 +90,16 @@
       "note": "",
       "review": "",
       "status": "unverified",
-      "type": "house_recipe"
+      "type": "house_recipe",
+      "coffee_shots": 1
     },
     {
       "id": "recipe-6",
       "category": "Cà phê",
       "title": "Caramel Macchiato",
       "ingredients": [
-        "2 shot cf: 50 g",
+        "Hạt cà phê (2 shot): 20 g",
+        "Espresso chiết: 50 g",
         "Caramel: 30 g",
         "sữa: 150 g",
         "Đường: 10 g"
@@ -96,87 +107,117 @@
       "note": "",
       "review": "",
       "status": "unverified",
-      "type": "house_recipe"
+      "type": "house_recipe",
+      "coffee_shots": 2
     },
     {
       "id": "recipe-7",
       "category": "Cà phê",
       "title": "Cf kem béo",
       "ingredients": [
+        "Hạt cà phê (1 shot): 10 g",
         "Whisping: 30 g",
         "Zig: 10 g",
         "Sữa đặc: 25 g"
       ],
       "note": "",
-      "review": "Thiếu định lượng cà phê",
+      "review": "Chưa xác nhận lượng espresso sau chiết.",
       "status": "unverified",
-      "type": "house_recipe"
+      "type": "house_recipe",
+      "coffee_shots": 1
     },
     {
       "id": "recipe-8",
       "category": "Cà phê",
       "title": "Cf kem dừa",
       "ingredients": [
-        "2 shot cf: 50 g",
+        "Hạt cà phê (2 shot): 20 g",
+        "Espresso chiết: 50 g",
         "Cốt dừa: 10 g",
         "Kem dừa: 150 g"
       ],
       "note": "",
       "review": "",
       "status": "unverified",
-      "type": "house_recipe"
+      "type": "house_recipe",
+      "coffee_shots": 2
     },
     {
       "id": "recipe-9",
       "category": "Cà phê",
       "title": "Latte (lạnh)",
       "ingredients": [
-        "1 shot cf: 0.25 g",
+        "Hạt cà phê (1 shot): 10 g",
+        "Espresso: 1 shot",
         "Sữa: 130 g"
       ],
       "note": "",
-      "review": "Xác nhận 0.25 g",
+      "review": "Chưa xác nhận lượng espresso sau chiết.",
       "status": "unverified",
-      "type": "house_recipe"
+      "type": "house_recipe",
+      "coffee_shots": 1
     },
     {
       "id": "recipe-10",
       "category": "Cà phê",
       "title": "Latte hazelnut",
       "ingredients": [
-        "1 shot cf: 25 ml",
+        "Hạt cà phê (1 shot): 10 g",
+        "Espresso chiết: 25 ml",
         "Sữa: 130 g",
         "Syrup hazelnut: 15 g"
       ],
       "note": "",
       "review": "",
       "status": "unverified",
-      "type": "house_recipe"
+      "type": "house_recipe",
+      "coffee_shots": 1
     },
     {
       "id": "recipe-11",
       "category": "Cà phê",
       "title": "Nâu",
       "ingredients": [
-        "2 shot cf: 50 ml",
+        "Hạt cà phê (2 shot): 20 g",
+        "Espresso chiết: 50 ml",
         "sữa đặc: 30 g"
       ],
       "note": "",
       "review": "",
       "status": "unverified",
-      "type": "house_recipe"
+      "type": "house_recipe",
+      "coffee_shots": 2
     },
     {
       "id": "recipe-12",
       "category": "Cà phê",
       "title": "Đen",
       "ingredients": [
-        "2 shot cf: 50 ml"
+        "Hạt cà phê (2 shot): 20 g",
+        "Espresso chiết: 50 ml"
       ],
       "note": "",
       "review": "",
       "status": "unverified",
-      "type": "house_recipe"
+      "type": "house_recipe",
+      "coffee_shots": 2
+    },
+    {
+      "id": "recipe-cafe-muoi",
+      "category": "Cà phê",
+      "title": "Cà phê muối",
+      "ingredients": [
+        "Hạt cà phê (1 shot): 10 g",
+        "Espresso: 1 shot",
+        "Sữa đặc: 20 g",
+        "Whipping: 10 g",
+        "Kem muối: 35 g"
+      ],
+      "note": "Khuấy espresso, sữa đặc và whipping. Thêm đá rồi phủ kem muối.",
+      "review": "",
+      "status": "unverified",
+      "type": "house_recipe",
+      "coffee_shots": 1
     },
     {
       "id": "recipe-13",
