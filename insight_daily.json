@@ -1,77 +1,81 @@
 {
   "version": 1,
-  "date": "2026-12-12",
-  "title": "Gấu Insight · Trà quả và donut",
-  "summary": "Nhật Bản công bố trà Earl Grey trái cây và kế hoạch mở cửa hàng donut Hàn Quốc; Đài Loan có ưu đãi kem theo cặp. Chưa xác minh nhu cầu tại Hà Nội.",
-  "coverage": "Tìm nguồn Hà Nội, Đống Đa, Hàn Quốc, Trung Quốc, Đài Loan, Đông Nam Á và quốc tế; chưa có tín hiệu đủ căn cứ tại Hà Nội, Trung Quốc và Đông Nam Á.",
+  "date": "2026-12-13",
+  "title": "Gấu Insight · Ổi hồng và bánh Noel",
+  "summary": "Singapore có trà nhài kem ổi hồng và donut Noel vị cam quế; chiến dịch bóc áo cốc của Molly Tea gợi ý tương tác tại quán. Đây là tín hiệu mùa lễ đã công bố, chưa xác minh doanh số.",
+  "coverage": "Đã tìm Hà Nội, Đống Đa, Hàn Quốc, Trung Quốc, Đài Loan, Đông Nam Á và quốc tế; chọn Singapore vì phù hợp thử nghiệm. Chưa xác minh phát hiện mới tại Hà Nội.",
   "items": [
     {
-      "id": "20261212-fruit-tea",
-      "region": "Nhật Bản",
+      "id": "20261213-guava",
+      "region": "Singapore",
       "priority": "Ưu tiên",
       "category": "drink",
-      "title": "Earl Grey trái cây",
-      "signal": "Bài 11/12 công bố Shiseido Parlour Tokyo dự kiến phục vụ trà năm loại quả từ 17/12.",
-      "why": "Bergamot kết hợp táo, cam và quả mọng tạo nhiều lớp hương.",
-      "pros": "Dễ thử nghiệm trà trái cây tại Hà Nội.",
-      "cons": "Nhiều loại quả làm tăng hao hụt; chưa có doanh số.",
-      "recipe": "R&D đề xuất, không phải công thức hãng: Earl Grey 130g, syrup táo 10g, nước cam 20g, dâu 15g, táo 15g, đá 80g.",
-      "action": "Thử một ly và đánh giá hương bergamot sau 10 phút.",
-      "short_action": "Thử Earl Grey táo cam.",
-      "poster": "Brief dalgom coffee: nền kem, cốc thật, lát cam và táo; giữ logo nguyên bản. Ảnh minh họa sản phẩm trong bài nguồn, chưa xác minh poster chính thức.",
+      "title": "Trà nhài kem ổi hồng",
+      "signal": "Bài 08/12 giới thiệu Molly Tea bán trà nhài kem ổi hồng giá 7 SGD.",
+      "why": "Ổi hồng tạo hương trái cây và màu sắc khác biệt.",
+      "pros": "Có thể thử với trà nhài tại Hà Nội.",
+      "cons": "Ổi chua có thể làm kem tách nước; chưa có doanh số.",
+      "recipe": "R&D đề xuất: trà nhài 120g, sữa 40g, syrup đường 10g, đá 80g; kem thử 35g gồm kem sữa 25g, puree ổi hồng 8g, đường 2g. Kiểm tra tách nước; không phải công thức hãng.",
+      "action": "Thử một ly và kiểm tra độ ổn định kem sau 10 phút.",
+      "short_action": "Thử trà nhài kem ổi hồng.",
+      "poster": "Brief dalgom coffee: nền hồng kem, cốc thật, giữ logo nguyên bản; ảnh sản phẩm trong nguồn.",
       "sources": [
         {
-          "name": "Holiday Travel · 11/12/2026",
-          "url": "https://www.haveagood-holiday.com/ko/articles/shiseido-parlour-yaesu-shop-renewal-opening-2026"
+          "name": "TheSmartLocal · 08/12/2026",
+          "url": "https://thesmartlocal.com/read/christmas-feasts-singapore/"
+        },
+        {
+          "name": "SG Pet Events · 26/11/2026",
+          "url": "https://sgpetevents.sg/2026/11/26/molly-tea-launches-pink-guava-christmas-drinks-limited-edition-pet-bandana-in-singapore/"
         }
       ]
     },
     {
-      "id": "20261212-donut",
-      "region": "Hàn Quốc / Nhật Bản",
+      "id": "20261213-donut",
+      "region": "Singapore",
       "priority": "Theo dõi",
       "category": "cake",
-      "title": "Donut xoắn kem ngô",
-      "signal": "Bài 10/12 công bố BONTEMPS mở điểm Osaka ngày 23/12, giới thiệu donut xoắn vị kem ngô.",
-      "why": "Bánh truyền thống Hàn kết hợp topping hiện đại.",
-      "pros": "Có thể bán kèm cà phê tại Hà Nội.",
-      "cons": "Bánh chiên dễ giảm chất lượng khi để lâu.",
-      "recipe": "Chưa có định lượng gốc; khảo sát mẫu bánh xoắn kem ngô từ nhà cung cấp.",
+      "title": "Donut người bánh gừng",
+      "signal": "Bài 08/12 giới thiệu Cloudmills bán donut hình người vị cam quế giá 2,20 SGD đến 31/12.",
+      "why": "Hình dáng Noel tạo điểm nhấn cho bánh nhỏ.",
+      "pros": "Dễ bán kèm cà phê tại Hà Nội.",
+      "cons": "Bánh chiên dễ xuống chất lượng; chưa có số liệu bán.",
+      "recipe": "Chưa xác minh công thức gốc; khảo sát mẫu bánh cam quế.",
       "action": "Kiểm tra mẫu bánh sau hai giờ bảo quản.",
-      "short_action": "Khảo sát donut kem ngô.",
-      "poster": "Brief dalgom coffee: bánh thật cắt đôi, nền vàng kem, cốc cà phê cạnh bánh; ảnh sản phẩm trong nguồn.",
+      "short_action": "Khảo sát donut cam quế.",
+      "poster": "Brief dalgom coffee: bánh thật cạnh cốc, nền kem, điểm đỏ Noel; ảnh trong nguồn.",
       "sources": [
         {
-          "name": "Holiday Travel · 10/12/2026",
-          "url": "https://www.haveagood-holiday.com/ko/articles/bontemps-sennan-long-park-donut-cafe-opening"
+          "name": "TheSmartLocal · 08/12/2026",
+          "url": "https://thesmartlocal.com/read/christmas-feasts-singapore/"
         }
       ]
     },
     {
-      "id": "20261212-pair",
-      "region": "Đài Loan",
+      "id": "20261213-sleeve",
+      "region": "Singapore",
       "priority": "Theo dõi",
       "category": "competitor",
-      "title": "Ưu đãi món thứ hai",
-      "signal": "TVBS ngày 09/12 đưa tin FamilyMart ưu đãi kem thứ hai 6 TWD từ 11–15/12.",
-      "why": "Ưu đãi theo cặp khuyến khích mua thêm.",
-      "pros": "Có thể thử kích cầu khách đi đôi tại Hà Nội.",
-      "cons": "Chưa có hiệu quả thực tế; cần kiểm tra biên lợi nhuận.",
+      "title": "Áo cốc bóc mở hình bí mật",
+      "signal": "Molly Tea triển khai áo cốc hai lớp từ 01/12, cho khách bóc để tìm hình Noel.",
+      "why": "Bao bì trở thành trải nghiệm tương tác.",
+      "pros": "Có thể thử phiên bản mascot gấu tại Hà Nội.",
+      "cons": "Tăng chi phí in; chưa xác minh hiệu quả.",
       "recipe": "Không áp dụng.",
-      "action": "Mô phỏng lợi nhuận trước khi thử ưu đãi theo cặp.",
-      "short_action": "Tính hiệu quả ưu đãi theo cặp.",
-      "poster": "Brief dalgom coffee: hai cốc thật, nền kem, điều kiện ưu đãi rõ ràng; chưa xác minh poster chính thức.",
+      "action": "Phác thảo áo cốc gấu có hình ẩn, chưa đặt in hàng loạt.",
+      "short_action": "Thiết kế thử áo cốc gấu.",
+      "poster": "Brief dalgom coffee: hai trạng thái trước và sau bóc, mascot riêng, logo nguyên bản; ảnh chiến dịch có ghi nguồn Molly Tea Global trong bài.",
       "sources": [
         {
-          "name": "TVBS · 09/12/2026",
-          "url": "https://news.tvbs.com.tw/life/2846432"
+          "name": "SG Pet Events · 26/11/2026",
+          "url": "https://sgpetevents.sg/2026/11/26/molly-tea-launches-pink-guava-christmas-drinks-limited-edition-pet-bandana-in-singapore/"
         }
       ]
     }
   ],
   "plan": [
-    "Thử Earl Grey táo cam và đánh giá hậu vị.",
-    "Khảo sát donut xoắn kem ngô, chưa nhập số lượng lớn."
+    "Thử trà nhài kem ổi hồng và kiểm tra độ ổn định.",
+    "Khảo sát bánh cam quế và phác thảo áo cốc gấu."
   ],
   "commentary_metrics": {
     "status": "unavailable",
@@ -99,5 +103,5 @@
       "note": "Chưa đọc được mẫu bình luận thương hiệu; không tính tỷ lệ."
     }
   },
-  "note": "Các nguồn ngày 09–11/12; lịch mở bán và mở cửa tương lai không phải doanh số. Donut là món hiện có, không phải món mới ra mắt. Chưa xác minh viral, bình luận, poster chính thức hay công thức gốc. R&D chỉ là đề xuất công khai."
+  "note": "Nguồn 26/11 và 08/12, không phải tin ra mắt hôm nay. Chưa xác minh độ viral, doanh số, bình luận hay công thức gốc. Brief và R&D là đề xuất; không có dữ liệu nội bộ."
 }
