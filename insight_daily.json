@@ -1,81 +1,81 @@
 {
   "version": 1,
-  "date": "2026-12-14",
-  "title": "Gấu Insight · Dâu mùa đông",
-  "summary": "Hàn Quốc tiếp tục khai thác bánh dâu mùa đông; Singapore có cacao bạc hà mùa lễ. Đài Loan triển khai ưu đãi 12/12. Chưa xác minh nhu cầu tại Hà Nội.",
-  "coverage": "Đã tìm Hà Nội/Đống Đa, Hàn Quốc, Trung Quốc, Đài Loan, Đông Nam Á và quốc tế; chưa có phát hiện địa phương đủ căn cứ.",
+  "date": "2026-12-15",
+  "title": "Gấu Insight · Cacao dâu bạc hà",
+  "summary": "KATINAT kết hợp cacao, dâu và bạc hà mùa lễ. Nhật Bản giới thiệu bánh bơ kẹp kem vanilla; Đài Loan có ưu đãi ly thứ hai từ hôm nay.",
+  "coverage": "Đã tìm Hà Nội/Đống Đa, Hàn Quốc, Trung Quốc, Đài Loan, Đông Nam Á và quốc tế; chưa xác minh phát hiện riêng tại Đống Đa.",
   "items": [
     {
-      "id": "20261214-mint",
-      "region": "Singapore",
-      "priority": "Theo dõi",
-      "category": "drink",
-      "title": "Cacao bạc hà nóng",
-      "signal": "Bài 08/12 giới thiệu Café Mary Grace bán cacao bạc hà giá 8,50 SGD đến 31/12.",
-      "why": "Bạc hà tạo điểm khác biệt cho cacao mùa lạnh.",
-      "pros": "Dễ thử trên nền cacao tại Hà Nội.",
-      "cons": "Hương bạc hà dễ lấn át cacao; chưa có doanh số.",
-      "recipe": "R&D đề xuất: sữa 150g, cacao 8g, đường 8g, syrup bạc hà thực phẩm 3g; thử giảm syrup còn 1g. Không phải công thức hãng.",
-      "action": "Thử hai mức bạc hà trước khi đưa vào menu.",
-      "short_action": "Thử cacao bạc hà.",
-      "poster": "Brief dalgom coffee: nền kem và xanh bạc hà, ảnh cốc thật, giữ logo; ảnh tham khảo trong bài nguồn, chưa xác minh poster hãng.",
-      "sources": [
-        {
-          "name": "TheSmartLocal · 08/12/2026",
-          "url": "https://thesmartlocal.com/read/christmas-feasts-singapore/"
-        }
-      ]
-    },
-    {
-      "id": "20261214-berry",
-      "region": "Hàn Quốc · Seoul",
+      "id": "20261215-katinat",
+      "region": "Việt Nam",
       "priority": "Ưu tiên",
-      "category": "cake",
-      "title": "Bánh dâu mùa đông",
-      "signal": "Bài 10/12 ghi nhận các khách sạn phục vụ buffet dâu với bánh kem và tart.",
-      "why": "Dâu là chủ đề mùa đông được nhiều khách sạn khai thác.",
-      "pros": "Tart dâu mini dễ kết hợp cà phê tại Hà Nội.",
-      "cons": "Khác phân khúc khách sạn; dâu tươi dễ hao hụt.",
-      "recipe": "Chưa xác minh công thức gốc; khảo sát mẫu tart mini.",
-      "action": "Khảo sát mẫu bánh và kiểm tra chất lượng sau hai giờ.",
-      "short_action": "Khảo sát tart dâu mini.",
-      "poster": "Brief dalgom coffee: nền kem, điểm đỏ dâu, bánh thật cạnh cốc; không sao chép thiết kế khách sạn.",
+      "category": "drink",
+      "title": "Chocomint Mây Hồng",
+      "signal": "Bài 14/12 giới thiệu KATINAT kết hợp chocolate, dâu, marshmallow và bạc hà trắng mùa lễ.",
+      "why": "Phối vị trái cây với cacao tạo khác biệt mùa Noel.",
+      "pros": "Có thể thử trên nền cacao tại Hà Nội.",
+      "cons": "Bạc hà dễ lấn vị dâu; chưa có doanh số.",
+      "recipe": "R&D đề xuất, không phải công thức hãng: sữa 140g, cacao 7g, sốt dâu 15g, syrup bạc hà thực phẩm 1g, đá 80g; thử đối chứng không bạc hà.",
+      "action": "Thử hai mẫu cacao dâu có và không bạc hà.",
+      "short_action": "Thử cacao dâu bạc hà.",
+      "poster": "Brief dalgom coffee: nền hồng kem, ảnh cốc thật, giữ nguyên logo; ảnh chiến dịch KATINAT trong bài nguồn, không sao chép.",
       "sources": [
         {
-          "name": "EToday · 10/12/2026",
-          "url": "https://www.etoday.co.kr/news/view/2659461"
+          "name": "Advertising Vietnam · 14/12/2026",
+          "url": "https://advertisingvietnam.com/article/tu-san-pham-mua-vu-den-trai-nghiem-mua-le-hoi-cuoc-choi-moi-cua-thuong-hieu-fb-dip-giang-sinh"
         }
       ]
     },
     {
-      "id": "20261214-promo",
+      "id": "20261215-butter",
+      "region": "Nhật Bản · Tokyo",
+      "priority": "Theo dõi",
+      "category": "cake",
+      "title": "Bánh bơ kẹp kem vanilla",
+      "signal": "Bài 14/12 công bố Butter Butler bán bánh tuile kẹp kem vanilla từ 18/12 tại ga Tokyo.",
+      "why": "Bánh giòn nhỏ phù hợp bán kèm cà phê.",
+      "pros": "Có thể khảo sát nguồn bánh nhỏ tại Hà Nội.",
+      "cons": "Kem và độ ẩm có thể làm mềm vỏ; chưa có doanh số.",
+      "recipe": "Chưa xác minh công thức gốc; khảo sát mẫu bánh tuile kẹp kem vanilla.",
+      "action": "Kiểm tra độ giòn mẫu bánh sau hai giờ.",
+      "short_action": "Khảo sát bánh bơ kẹp kem.",
+      "poster": "Brief dalgom coffee: nền vàng bơ, ảnh mặt cắt bánh cạnh cốc thật; ảnh sản phẩm trong nguồn.",
+      "sources": [
+        {
+          "name": "Holiday Travel · 14/12/2026",
+          "url": "https://www.haveagood-holiday.com/ko/articles/butter-butler-butter-tuile-sand-vanilla-tokyo-station-2026"
+        }
+      ]
+    },
+    {
+      "id": "20261215-starbucks",
       "region": "Đài Loan",
       "priority": "Theo dõi",
       "category": "competitor",
-      "title": "Ưu đãi theo dịp 12/12",
-      "signal": "Bài 11/12 ghi nhận 7-Eleven mua 12 tặng 12 Americano và CoCo trà sữa 39 TWD.",
-      "why": "Ưu đãi tập trung vào dịp mua sắm cuối năm.",
-      "pros": "Gợi ý thử khuyến mãi giới hạn tại Hà Nội.",
-      "cons": "Điều kiện từng kênh khác nhau; chưa xác minh hiệu quả.",
+      "title": "Ly thứ hai giảm 50%",
+      "signal": "Bài 14/12 ghi nhận Starbucks giảm nửa giá ly thứ hai cùng loại, đủ điều kiện, từ 15–17/12.",
+      "why": "Ưu đãi ngắn hạn hướng tới khách mua theo cặp.",
+      "pros": "Gợi ý kích cầu giờ thấp điểm tại Hà Nội.",
+      "cons": "Chưa có bằng chứng hiệu quả; cần kiểm soát lợi nhuận.",
       "recipe": "Không áp dụng.",
-      "action": "Chỉ cân nhắc ưu đãi khi tính được biên lợi nhuận.",
-      "short_action": "Tính biên lợi nhuận trước khuyến mãi.",
-      "poster": "Brief dalgom coffee: giá và điều kiện rõ ràng, cốc thật; nguồn dùng ảnh minh họa, chưa có poster chính thức.",
+      "action": "Tính biên lợi nhuận trước khi thử ưu đãi theo cặp.",
+      "short_action": "Tính hiệu quả ưu đãi hai ly.",
+      "poster": "Brief dalgom coffee: hai cốc thật, điều kiện rõ, nền kem đỏ; hình chiến dịch tham khảo trong nguồn.",
       "sources": [
         {
-          "name": "Pin Media · 11/12/2026",
-          "url": "https://n.yam.com/Article/20261211814613"
+          "name": "Women's Health Taiwan · 14/12/2026",
+          "url": "https://www.womenshealthmag.com/tw/food-nutrition/restaurant/g74689764/weekly-coffee-deals-starbucks-711-familymart-dec-2026/"
         }
       ]
     }
   ],
   "plan": [
-    "Thử cacao bạc hà với hai mức syrup.",
-    "Khảo sát tart dâu mini, chưa nhập số lượng lớn."
+    "Thử cacao dâu có và không bạc hà.",
+    "Khảo sát bánh bơ kẹp kem, kiểm tra độ giòn."
   ],
   "commentary_metrics": {
     "status": "unavailable",
-    "scope": "Bình luận công khai thương hiệu",
+    "scope": "Bình luận công khai các thương hiệu trong bản tin",
     "sample": null,
     "positive": null,
     "neutral": null,
@@ -83,12 +83,12 @@
     "replied": null,
     "eligible": null,
     "source": null,
-    "note": "Chưa đọc được mẫu bình luận; không tính tỷ lệ."
+    "note": "Chưa đọc được mẫu bình luận ngày 15/12/2026; không tính tỷ lệ."
   },
   "report": {
     "commentary_metrics": {
       "status": "unavailable",
-      "scope": "Bình luận công khai thương hiệu",
+      "scope": "Bình luận công khai các thương hiệu trong bản tin",
       "sample": null,
       "positive": null,
       "neutral": null,
@@ -96,8 +96,8 @@
       "replied": null,
       "eligible": null,
       "source": null,
-      "note": "Chưa đọc được mẫu bình luận; không tính tỷ lệ."
+      "note": "Chưa đọc được mẫu bình luận ngày 15/12/2026; không tính tỷ lệ."
     }
   },
-  "note": "Nguồn 08–11/12, không phải tin ra mắt hôm nay. Chưa xác minh doanh số, viral, bình luận, công thức gốc hay poster chính thức. R&D và brief là đề xuất."
+  "note": "Nguồn ngày 14/12; chưa xác minh ngày ra mắt KATINAT, doanh số, viral, bình luận hay công thức gốc. Bánh Nhật dự kiến bán 18/12. R&D và brief là đề xuất; chưa đối chiếu poster chính thức độc lập."
 }
