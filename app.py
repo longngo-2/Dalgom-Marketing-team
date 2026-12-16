@@ -18,10 +18,15 @@ def guard():
         return redirect('/login')
 @app.after_request
 def headers(r):
+    if request.path.startswith('/api/'):
+        ref = secrets.token_hex(4)
+        r.headers['X-Request-ID'] = ref
+        if r.status_code >= 400 or request.method == 'POST':
+            app.logger.warning("STUDIO ref=%s route=%s status=%d", ref, request.url_rule, r.status_code)
     r.headers['X-Content-Type-Options']='nosniff'; r.headers['Referrer-Policy']='same-origin';r.headers['Cache-Control']='no-store'; return r
 @app.route('/health')
 def health():
-    return 'ok'
+    return jsonify(status="ok", release="studio-20261216.1")
 @app.route('/login',methods=['GET','POST'])
 def login():
     error=''
@@ -85,7 +90,9 @@ def marketing_skill(slug):
 
 @app.route('/api/status')
 def status():
-    return jsonify(ready=cloudflare_configured(), mode='cloudflare', csrf=session.get('csrf'))
+    with _image_lock:
+        used = _image_state['used'] if _image_state['day'] == datetime.now(timezone.utc).date().isoformat() else 0
+    return jsonify(ready=cloudflare_configured(), remaining=max(0, 8-used), mode='cloudflare', csrf=session.get('csrf'))
 
 @app.route('/api/check')
 def api_check():
@@ -99,16 +106,17 @@ def read_image(f):
         if im.format not in ('JPEG','PNG','WEBP') or im.width*im.height>40000000:
             raise ValueError('Ảnh không hợp lệ hoặc quá 40 megapixel.')
         im=ImageOps.exif_transpose(im).convert('RGB')
-        im.thumbnail((511, 511))
+        # Workers AI limits each input dimension to less than 512 px. The browser retains the original.
+        im.thumbnail((511, 511), Image.Resampling.LANCZOS)
         b = io.BytesIO()
-        im.save(b, 'JPEG', quality=92)
+        im.save(b, 'JPEG', quality=96, subsampling=0)
         return b.getvalue()
 
 
 _image_lock = threading.Lock()
 _image_state = {"day": "", "used": 0, "active": False}
 _image_sizes = {
-    "1024x1280": (768, 960), "1024x1024": (768, 768), "1008x1792": (576, 1024),
+    "1024x1280": (768, 960), "1024x1024": (1024, 1024), "1008x1792": (576, 1024),
     "1024x1536": (640, 960), "1536x1024": (960, 640), "2048x2560": (1024, 1280),
 }
 
@@ -137,7 +145,7 @@ def edit():
             return jsonify(error='Studio đang xử lý một ảnh. Hãy thử lại khi ảnh đó hoàn tất.'), 429
         if _image_state["used"] >= 8:
             return jsonify(error='Dalgom đã dùng hết 8 lượt chỉnh ảnh AI hôm nay. Lượt đặt lại lúc 07:00 giờ Việt Nam.'), 429
-        _image_state.update(used=_image_state["used"] + 1, active=True)
+        _image_state["active"] = True
     if mode == 'background':
         brief = (
             "Generate only the empty background plate for a premium beverage product photograph. "
@@ -153,6 +161,8 @@ def edit():
         )
     try:
         image = edit_image(original, reference, brief, size)
+        with _image_lock:
+            _image_state['used'] += 1
         return send_file(image, mimetype='image/png', download_name='dalgom-ai.png')
     except AgentError as e:
         return jsonify(error=str(e)), e.code
@@ -267,6 +277,8 @@ def _pull_daily():
                     _archive[old["date"]] = _compact_report(old)
                 _daily_cache["report"] = report
             _daily_cache["error"]=None
+        with _daily_lock:
+            _daily_cache["checked"] = time.monotonic()
         try:
             _refresh_archive()
         except (requests.RequestException, KeyError, ValueError, TypeError):
@@ -288,7 +300,7 @@ def insight_daily():
         history = dict(_archive)
         if report:
             history[report["date"]] = _compact_report(report)
-        return jsonify(history=[history[d] for d in sorted(history, reverse=True)[:30]],report=report,expected=expected,stale=not report or report["date"]<expected,checking=_daily_cache["busy"],error=_daily_cache["error"])
+        return jsonify(history=[history[d] for d in sorted(history, reverse=True)[:30]],report=report,expected=expected,stale=not report or report["date"]<expected,checking=_daily_cache["busy"] and time.monotonic()-_daily_cache["checked"]>120,error=_daily_cache["error"])
 
 
 from dalgom_agents import generate as agent_generate, status as agent_status, ROLE
@@ -721,6 +733,8 @@ def _promotion_research(q, region_key=None):
 
 @app.route('/api/agents/status')
 def agents_status():
+    if os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN"):
+        _fb_snapshot()
     return jsonify(**agent_status(), csrf=session.get('csrf'))
 
 def valid_csrf():
@@ -740,6 +754,11 @@ def agents_ask():
         return jsonify(error='Chọn Gấu và nhập câu hỏi từ 1 đến 6000 ký tự.'),400
     scan = d.get("scan")
     if scan is not None:
+        if role == "insight" and scan == "social":
+            try:
+                return jsonify(_social_research(q))
+            except Exception:
+                return jsonify(error="Chưa đọc được dữ liệu mạng xã hội. Có thể quét báo và website ở mục Thị trường."), 503
         if role != "insight" or scan not in ("hanoi", "korea", "competitors"):
             return jsonify(error="Phạm vi quét thị trường không hợp lệ."), 400
         try:
@@ -759,7 +778,7 @@ def agents_ask():
     if not isinstance(ctx,str):ctx=''
     hist=d.get('history',[])
     if not isinstance(hist,list):hist=[]
-    hist=[{'role':str(x.get('role',''))[:20],'text':str(x.get('text',''))[:2000]} for x in hist[-8:] if isinstance(x,dict)]
+    hist=[{'role':str(x.get('role',''))[:20],'text':str(x.get('text',''))[:2000]} for x in hist[-12:] if isinstance(x,dict)]
     skill=d.get('skill','')
     if not isinstance(skill,str):skill=''
     image=d.get('image')
@@ -775,7 +794,9 @@ def agents_ask():
                 buf=io.BytesIO();im.save(buf,'JPEG',quality=85)
                 img64=base64.b64encode(buf.getvalue()).decode()
         except Exception:return jsonify(error='Ảnh không hợp lệ hoặc quá lớn.'),400
-    if role in ('insight','team','truong') and not img64 and _social_intent(q):
+    intent = _market_norm(q)
+    writing = any(w in intent for w in ("viet bai", "viet giup", "viet cho", "len bai", "tao bai", "soan bai", "viet mot", "caption", "kich ban", "viet content", "lich tuan", "lich dang", "content cho", "bai dang cho"))
+    if role in ('insight','team','truong') and not img64 and not writing and _social_intent(q):
         try:
             result=_social_research(q)
             app.logger.warning('DALGOM SOCIAL: fb_measured=%d tt_videos=%d tt_state=%s',result['social_status']['measured_facebook'],result['social_status']['tiktok_videos'],result['social_status']['tiktok'])
@@ -783,7 +804,7 @@ def agents_ask():
         except Exception:
             app.logger.warning('DALGOM SOCIAL: failed')
             return jsonify(error='Chưa hoàn thành nghiên cứu mạng xã hội.'),503
-    if role in ('insight','team','truong') and not img64 and _competitor_intent(q):
+    if role in ('insight','team','truong') and not img64 and not writing and _competitor_intent(q):
         try:
             research=_competitor_research(q)
             app.logger.warning('DALGOM COMPETITOR RESEARCH: sources=%d',len(research['sources']))
@@ -791,7 +812,7 @@ def agents_ask():
         except Exception:
             app.logger.warning('DALGOM COMPETITOR RESEARCH: failed',exc_info=True)
             return jsonify(error='Chưa hoàn thành nghiên cứu đối thủ trong app.'),503
-    if role in ('insight','team','truong') and not img64 and _promotion_intent(q):
+    if role in ('insight','team','truong') and not img64 and not writing and _promotion_intent(q):
         try:
             research=_promotion_research(q)
             app.logger.warning('DALGOM LIVE PROMOTION: sources=%d',len(research['sources']))
@@ -802,14 +823,20 @@ def agents_ask():
     try:
         with _daily_lock:report=_daily_cache.get('report')
         if role in ("insight","so","truc","truong","team","viet"):
+            if role in ("viet", "team", "truong") and os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN"):
+                _fb_snapshot()
             with _fb_lock:
                 fb=dict(_fb_state)
             if fb.get("state")=="connected":
                 # Only aggregate public post metrics, never commenter identities or text.
                 metrics={"scope":"Tối đa 10 bài đăng gần nhất của Fanpage Dalgom, không đại diện cho đối thủ","checked_at":fb["checked_at"],"posts":[{"created_time":p["created_time"],"comments":p["comments"]} for p in fb["posts"]],"note":"Tổng bình luận theo Meta; chưa đọc nội dung, chưa đo tỷ lệ phản hồi hay cảm xúc."}
-                ctx=("Số liệu Facebook đã kiểm tra: "+json.dumps(metrics,ensure_ascii=False)+"\n"+ctx)[:12000]
+                if role in ("viet", "team", "truong"):
+                    # The shop's own published captions only, no visitor comments.
+                    samples = [str(post.get('message', ''))[:420] for post in fb["posts"][:4]]
+                    ctx = "Ví dụ giọng văn fanpage của quán, chỉ học cách viết, không sao chép hay lặp ưu đãi cũ. " + json.dumps(samples, ensure_ascii=False) + "\n" + ctx
+                ctx=("Số liệu Facebook đã kiểm tra: "+json.dumps(metrics,ensure_ascii=False)+"\n"+ctx)[:16500]
             else:
-                ctx=("Facebook chưa có dữ liệu đã kiểm tra. Không tự bịa số liệu.\n"+ctx)[:12000]
+                ctx=("Facebook chưa có dữ liệu đã kiểm tra. Không tự bịa số liệu.\n"+ctx)[:16500]
         result=agent_generate(role,q.strip(),ctx,hist,skill,img64,report)
         return jsonify(answer=result,model=VISION_MODEL if img64 else agent_status()['model'],remaining=max(0,30-agent_status()['used']))
     except AgentError as e:
@@ -833,7 +860,7 @@ def agents_ask():
                 return jsonify(answer=answer,model='saved_brief',fallback=True,remaining=max(0,30-agent_status()['used']))
         return jsonify(error=str(e)),e.code
     except Exception:
-        app.logger.warning('Agent request failed')
+        app.logger.exception('Agent request failed')
         return jsonify(error='Chưa xử lý được yêu cầu.'),502
 
 @app.get('/departments.js')
@@ -956,102 +983,8 @@ def library_facebook():
 def content_workspace():
     return send_from_directory(WEB,'work.html')
 
-_work_demo={"state":"not_started","answer":None}
-_work_demo_started=False
 
 @app.get('/api/work/demo')
 def content_demo():
-    return jsonify(_work_demo)
-
-
-def check_workers_ai():
-    """Check the live provider with synthetic input and log only outcomes."""
-    if not cloudflare_configured():
-        app.logger.warning("DALGOM CF CHECK missing configuration")
-        return
-    with app.test_client() as client:
-        with client.session_transaction() as test_session:
-            test_session["ok"] = True
-            test_session["csrf"] = secrets.token_urlsafe(32)
-            headers = {"X-CSRF-Token": test_session["csrf"]}
-
-        def ask(role, question):
-            response = client.post("/api/agents/ask", json={"role": role, "question": question}, headers=headers)
-            answer = (response.get_json(silent=True) or {}).get("answer", "")
-            if response.status_code != 200 or not answer:
-                app.logger.warning("DALGOM CF CHECK %s HTTP=%d", role, response.status_code)
-                return None
-            try:
-                rows = json.loads(re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", answer, flags=re.I))
-                return rows if isinstance(rows, list) and len(rows) == 3 else None
-            except (ValueError, TypeError):
-                return None
-
-        drafts = ask("viet", "Viết 3 bài cực ngắn cho dalgom coffee về quầy, cửa kính, bạn bè. "
-                     "Không nêu giá hay sự kiện. Chỉ trả mảng JSON 3 phần tử, mỗi phần tử gồm title, caption, script.")
-        app.logger.warning("DALGOM CF CHECK writer=%s", "passed" if drafts else "failed")
-        if drafts:
-            reviews = ask("kiem", "Rà soát 3 bài sau. Chỉ trả mảng JSON đúng 3 phần tử với pass (boolean) và reason."
-                          + json.dumps(drafts, ensure_ascii=False)[:3300])
-            reviewed = reviews and all(isinstance(row, dict) and isinstance(row.get("pass"), bool) for row in reviews)
-            app.logger.warning("DALGOM CF CHECK reviewer=%s", "passed" if reviewed else "failed")
-
-        response = client.post("/api/edit", headers=headers, data={
-            "mode": "background",
-            "prompt": "Dark red studio background with a plain beige surface.",
-            "size": "1024x1024",
-        })
-        verified = response.status_code == 200 and response.data.startswith(b"\x89PNG\r\n\x1a\n")
-        app.logger.warning("DALGOM CF CHECK background=%s HTTP=%d model=%s",
-                           "passed" if verified else "failed", response.status_code, IMAGE_MODEL)
-
-
-@app.before_request
-def start_work_smoke_once():
-    # A real end-to-end synthetic content request, once per worker, after boot.
-    # No private user content, credentials or social media actions.
-    global _work_demo_started
-    if _work_demo_started:
-        return
-    _work_demo_started=True
-    if os.environ.get("RENDER"):
-        threading.Thread(target=check_workers_ai, daemon=True).start()
-    _work_demo["state"]="checking"
-    def smoke():
-        try:
-            with app.test_client() as c:
-                with c.session_transaction() as sess:
-                    sess["ok"]=True
-                    sess["csrf"]=secrets.token_urlsafe(32)
-                    csrf=sess["csrf"]
-                resp=c.post("/api/agents/ask",json={"role":"insight","question":"Mega Coffee đang promote món gì?","context":"Kiểm thử hệ thống bằng câu hỏi mẫu, không có dữ liệu cá nhân."},headers={"X-CSRF-Token":csrf})
-                body=resp.get_json(silent=True) or {}
-                answer=body.get("answer")
-                if resp.status_code==200 and isinstance(answer,str) and len(answer)>60 and body.get("model")=="competitor_public_research" and any(x in answer for x in ("Deep Chocolate Cherry Frappe","Chewy Mochi Milk Tea","Green Plum Quince Tea","Low-Sugar Golden Apple Black Tea")):
-                    _work_demo.update(state="passed" if not body.get("fallback") else "fallback",answer=answer)
-                    app.logger.warning("DALGOM MEGA SMOKE PASS: HTTP 200 model=%s chars=%d sources=%d",body.get("model","unknown"),len(answer),len(body.get("sources",[])))
-                else:
-                    _work_demo.update(state="failed",answer=None,error=body.get("error","Không có câu trả lời."))
-                    app.logger.warning("DALGOM MEGA SMOKE FAIL: HTTP %d sources=%d",resp.status_code,len(body.get("sources",[])))
-        except Exception:
-            _work_demo.update(state="failed",answer=None,error="Chưa kiểm thử thành công.")
-            app.logger.warning("DALGOM WORK SMOKE FAIL: exception",exc_info=True)
-    threading.Thread(target=smoke,daemon=True).start()
-    def social_smoke():
-        try:
-            with app.test_client() as c:
-                with c.session_transaction() as sess:
-                    sess["ok"]=True
-                    sess["csrf"]=secrets.token_urlsafe(32)
-                    csrf=sess["csrf"]
-                resp=c.post("/api/agents/ask",json={"role":"insight","question":"Bài Facebook và TikTok nào của Phê La đang viral?"},headers={"X-CSRF-Token":csrf})
-                body=resp.get_json(silent=True) or {}
-                st=body.get("social_status",{})
-                app.logger.warning("DALGOM SOCIAL SMOKE HTTP=%d fb=%s tt=%s measured=%s videos=%s",resp.status_code,','.join(x.get('state','unknown') for x in st.get('facebook',[])),st.get('tiktok','unknown'),st.get('measured_facebook',0),st.get('tiktok_videos',0))
-        except Exception:
-            app.logger.warning("DALGOM SOCIAL SMOKE failed")
-    threading.Thread(target=social_smoke,daemon=True).start()
-
-
-
-if __name__=='__main__':app.run(host='0.0.0.0',port=int(os.environ.get('PORT',8000)))
+    # Only report configuration. Never submit a billable job to test startup.
+    return jsonify(state="configured" if cloudflare_configured() else "missing", answer=None)

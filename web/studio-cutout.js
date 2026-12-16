@@ -7,7 +7,7 @@
   const accept = document.getElementById('cutoutAccept');
   const status = document.getElementById('cutoutStatus');
   const ctx = canvas.getContext('2d');
-  let source, points = [], setSelection;
+  let source, points = [], setSelection, mode;
 
   function traceShape(context, vertices, width, height, x = 0, y = 0) {
     context.beginPath();
@@ -44,9 +44,10 @@
     }
     undo.disabled = clear.disabled = !points.length;
     accept.disabled = points.length < 3 || area(points) < .005;
-    status.textContent = points.length
-      ? points.length + ' điểm đã đánh dấu. Chấm sát theo viền món và những phần cần giữ.'
-      : 'Chấm các điểm theo viền món. Chọn đủ ít nhất 3 điểm để tạo vùng.';
+    const what=mode==="area"?"vùng cần sửa":mode==="keep"?"logo hoặc chi tiết cần giữ":"món cần giữ";
+    status.textContent=points.length+" điểm. Chấm ít nhất 3 điểm quanh "+what+".";
+    document.getElementById("cutoutTitle").textContent="Khoanh "+what;
+    accept.textContent=mode==="area"?"Chỉ sửa vùng này":"Giữ vùng này";
   }
 
   canvas.addEventListener('click', event => {
@@ -65,7 +66,8 @@
   document.getElementById('cutoutClose').onclick = () => dialog.close();
 
   window.dalgomCutout = {
-    open(photo, saved, onSelect) {
+    open(photo, saved, onSelect, type="background") {
+      mode=type;
       source = photo;
       points = (saved || []).map(point => [...point]);
       setSelection = onSelect;
@@ -73,6 +75,24 @@
       canvas.height = photo.height;
       paint();
       dialog.showModal();
+    },
+    patch(photo, generated, area, keep) {
+      // Use the original as the output canvas. Preserve every pixel outside the selection.
+      const context=photo.getContext("2d");
+      const {width,height}=photo;
+      context.save();
+      traceShape(context, area, width, height);
+      context.clip();
+      if(keep?.length>=3){
+        traceShape(context,keep,width,height);
+        context.rect(0,0,width,height);
+        context.clip("evenodd");
+      }
+      context.imageSmoothingQuality="high";
+      context.drawImage(generated,0,0,width,height);
+      context.restore();
+      return new Promise((resolve,reject)=>photo.toBlob(
+        blob=>blob?resolve(blob):reject(Error("Không thể xuất vùng đã chỉnh.")),"image/png"));
     },
     compose(photo, background, vertices) {
       const output = document.createElement('canvas');

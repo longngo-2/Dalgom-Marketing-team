@@ -33,6 +33,28 @@
   }
   role.addEventListener("change", () => mountChat());
 
+  const library = document.getElementById("shop-library");
+  library.ontoggle=()=>{
+    const frame=library.querySelector("iframe");
+    if(library.open&&!frame.hasAttribute("src")) frame.src=frame.dataset.src;
+  };
+  window.dalgomOpenChat=(id,draft)=>{
+    role.value=id;mountChat(draft);location.hash="giao-viec";
+  };
+  window.dalgomSendToStudio=async(file,prompt)=>{
+    if(file && (!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>20*1024*1024))throw Error("Chọn JPG, PNG hoặc WebP dưới 20 MB.");
+    location.hash="poster";showPage();
+    const start=Date.now();
+    while(!poster.contentWindow?.dalgomImport){
+      if(Date.now()-start>20000){if(poster.contentWindow?.location.pathname==="/login")window.dalgomSignIn();throw Error("Chưa mở được Studio. Quay lại và thử lại.")}
+      await new Promise(resolve=>setTimeout(resolve,120));
+    }
+    await poster.contentWindow.dalgomImport(file,prompt);
+  };
+  window.addEventListener("dalgom-login",()=>{
+    if(poster.contentWindow?.location.pathname==="/login")poster.src="/studio?embed=1";
+    if(!market.hidden)loadMarket();
+  });
   const marketState = document.getElementById("market-state");
   const reports = document.getElementById("market-reports");
   const refresh = document.getElementById("market-refresh");
@@ -128,7 +150,7 @@
     refresh.disabled = true;
     try {
       const response = await fetch("/api/insight/daily", { cache: "no-store" });
-      if (response.status === 401) throw Error("Phiên đã hết hạn. Hãy tải lại và đăng nhập.");
+      if (response.status === 401) {window.dalgomSignIn(); throw Error("Hãy đăng nhập để xem bản tin.");}
       if (!response.ok) throw Error("Chưa tải được bản tin. Hãy thử lại.");
       const data = await response.json();
       const history = Array.isArray(data.history) ? data.history : [];
@@ -154,6 +176,8 @@
   const scanState = document.getElementById("market-scan-state");
   const scanResult = document.getElementById("market-scan-result");
   const scanQueries = {
+    world: "Tin thị trường",
+    social: "Bài Facebook và TikTok nào của Phê La, MONO Coffee Lab và SOLUS đang viral?",
     hanoi: "Thị trường Hà Nội đang promote món đồ uống nào? Rà các tin món mới và ưu đãi.",
     korea: "Xu hướng đồ uống Hàn Quốc: thị trường đang promote món nào?",
     competitors: "So sánh đối thủ Phê La, MONO Coffee Lab và SOLUS: menu, món mới, ưu đãi và nguồn đã kiểm tra.",
@@ -173,6 +197,43 @@
     location.hash = "noi-dung";
   }
 
+  async function showNews() {
+    let data;
+    for(let i=0;i<13;i++){
+      data=await window.dalgomJSON("/api/insight/feed");
+      if(data.items?.length||!data.running)break;
+      scanState.textContent="Đang đọc tin công khai của sáu thị trường…";
+      await new Promise(resolve=>setTimeout(resolve,1750));
+    }
+    const names=["hn","kr","cn","tw","sea","world"];
+    const seen=new Set(), pools=names.map(key=>(data.items||[]).filter(x=>x.region===key));
+    const list=element("ol","","market-news");
+    // Reserve more space for Hanoi and Korea, then fill available slots by region.
+    const order=[0,0,1,0,1,2,3,4,5];
+    while(pools.some(p=>p.length)&&list.children.length<20){
+      for(const index of order){
+        const row=pools[index].shift();
+        if(!row || list.children.length>=20 || !/^https:\/\//i.test(row.url))continue;
+        const key=normalize(row.title).split(" - ")[0].trim();
+        if(!key||seen.has(key)||seen.has(row.url))continue;
+        seen.add(key);seen.add(row.url);
+        const source={title:row.title,url:row.url,source:row.source,date:row.published.slice(0,10)};
+        const item=element("li"),actions=element("div","","weekly-actions");
+        const ask=element("button","Phân tích"),add=element("button","Thêm vào lịch");
+        ask.type=add.type="button";
+        ask.onclick=()=>openInsight("Dựa vào tiêu đề “"+row.title+"” ("+row.source+", "+source.date+"), đề xuất một món thử tại Hà Nội, ưu nhược điểm và một góc quay. Phân biệt giả thuyết với thông tin đã xác nhận.");
+        add.onclick=()=>sendToWeekly([source]);
+        actions.append(ask,add);
+        item.append(element("small",[row.region_label,row.source,source.date].join(" · ")),element("p",row.title),actions,renderSources({sources:[source]}));
+        list.append(item);
+      }
+    }
+    scanState.textContent=list.children.length+" tin khác nhau trong 30 ngày. Ưu tiên Hà Nội và Hàn Quốc. Đây là tiêu đề báo, chưa có số đo độ viral."+
+      (data.errors?.length?" Có "+data.errors.length+" khu vực chưa đọc đủ dữ liệu.":"")+
+      (data.running?" Nguồn đang cập nhật. Hãy quét lại sau ít giây.":"");
+    scanResult.replaceChildren(list);scanResult.hidden=false;
+  }
+
   scanForm.onsubmit = async event => {
     event.preventDefault();
     const button = scanForm.querySelector('[type="submit"]');
@@ -181,6 +242,7 @@
     scanResult.hidden = true;
     scanState.textContent = 'Gấu Insight đang kiểm tra nguồn công khai…';
     try {
+      if(scope.value==="world")return await showNews();
       let response;
       const answer = await window.dalgomAsk("insight", scanQueries[scope.value], {
         scan: scope.value, onResult: data => { response = data; }
@@ -279,6 +341,8 @@
       } else link.removeAttribute("aria-current");
     }
     if (active === commands && !chat.childElementCount) mountChat();
+    if (active === commands) chat.firstElementChild?.dalgomActivate?.();
+    if (!active) document.querySelector("#card .dalgom-ai-chat")?.dalgomActivate?.();
     if (active === market) loadMarket();
     else clearTimeout(retry);
     if (active === menu) loadMenu();

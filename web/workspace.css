@@ -326,3 +326,54 @@ body:not(.ui-off) #recipe-entry { bottom: var(--workspace-bottom); }
   #menu-results { grid-template-columns: minmax(0,1fr); }
   .market-scan-tools select { flex: 1; }
 }
+body:not(.ui-off) #app #agentTabs {
+  max-width:min(875px, calc(100vw - 245px)) !important;
+  overflow-x:auto !important; justify-content:flex-start; gap:5px; flex-wrap:nowrap;
+}
+body:not(.ui-off) #app #agentTabs button[data-bear] {
+  min-width:94px !important; flex:0 0 auto !important; width:auto !important;
+  max-width:none; height:48px !important; display:flex !important;
+  flex-direction:row !important; gap:6px; padding:7px 10px !important;
+}
+#app #agentTabs .bear-name {white-space:nowrap}
+#app #card .island-work-actions {display:flex; gap:7px; flex-wrap:wrap; margin:8px 0}
+#app #card .island-work-actions :is(button,a),#shop-library summary {
+ color:#802f40;cursor:pointer;border:1px solid #dec6b8;background:#fff8ee;
+ border-radius:12px;padding:10px;font:600 13px/1.25 system-ui;text-decoration:none
+}
+#shop-library {margin-top:12px}
+#app #card .island-work-actions a:first-child {color:white;background:#852e44}
+#app #rd-camera-help {bottom:calc(var(--workspace-bottom) + 70px)}
+#workspace-panel #weekly-status {white-space:pre-line}
+.weekly-explain,#workspace-panel .weekly-source {font-size:.88rem;color:#705345}
+#workspace-panel .weekly-post textarea {font-size:16px;line-height:1.5}
+#workspace-panel .weekly-post label:last-of-type textarea {min-height:225px}
+#workspace-panel .weekly-post [data-pass="false"]{color:#9e3030}
+.market-news {padding:0 0 0 1.6em}
+.market-news li {border-bottom:1px solid #e2d4c4;padding:10px 0}
+.market-news p {margin:3px 0}
+.market-news small {color:#74544a}
+@media(max-width:760px){
+ body:not(.island-working,.ui-off) #app #agentTabs {right:8px!important;left:8px!important;max-width:calc(100vw - 16px)!important;bottom:calc(var(--workspace-bottom) + 52px)!important}
+ body:not(.island-working,.ui-off) #app #rd-camera-help {display:none}
+ body.island-working:not(.ui-off) #app #agentTabs {max-width:100%!important}
+ body.island-working #app #recipe-entry{display:none}
+}
+
+#app #card .card-kicker { text-transform:none }
+body.island-working #app #rd-camera-help,body.workspace-open #app {visibility:hidden}
+body.island-working #app #rd-camera-help {display:none}
+body.workspace-open #workspace-panel,body.workspace-open #workspace-nav {visibility:visible}
+#workspace-panel #weekly-result .weekly-post .weekly-source {font-weight:600}
+@media(max-width:760px) {
+  #app #rd-camera-help {display:none}
+  body.island-working:not(.ui-off) #app #card.live-role,
+  body.island-working:not(.ui-off) #app #islandWorkPane {bottom:var(--workspace-bottom)!important}
+}
+@media (min-width:761px) {
+  body.island-working:not(.ui-off) #app #agentTabs {
+    bottom:var(--workspace-bottom)!important;
+    max-width:calc(100vw - var(--work-width,520px) - 52px)!important;
+  }
+  body.island-working #app #recipe-entry {display:none}
+}

@@ -6,18 +6,53 @@ const examples={team:["Lên lịch content 7 ngày cho Dalgom","Viết 3 caption
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 window.dalgomLibraryContext=(question="")=>{const lib=read("dalgom-library-context-v1",{}),norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),words=[...new Set(norm(question).split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>=3&&!["cho","cua","nhung","muon","dalgom","coffee","viet","minh","nhat","moi","the","nay"].includes(w)))].slice(0,30),groups={};for(const k of ["own","competitor","reference"]){const entries=Array.isArray(lib[k])?lib[k]:[];const ranked=entries.map((e,i)=>{const title=norm(e.title),body=norm([e.notes,e.analysis,JSON.stringify(e.facebook||{})].join(" "));return {e,score:words.reduce((v,w)=>v+(title.includes(w)?4:0)+(body.includes(w)?1:0),0)+(e.confirmed&&k==="own"?2:0)-i*.02}}).sort((a,b)=>b.score-a.score);let budget=k==="own"?2400:1600;const selected=[];for(const {e} of ranked.slice(0,7)){const item={...e,analysis:String(e.analysis||"").slice(0,500),notes:String(e.notes||"").slice(0,350)};const size=JSON.stringify(item).length;if(size>budget&&selected.length)continue;if(size>budget){item.analysis=item.analysis.slice(0,180);item.facebook=undefined}selected.push(item);budget-=JSON.stringify(item).length;if(budget<180)break}groups[k]=selected}return groups};
-function context(question=""){const mat=read("dalgom-shop-material",{}),team=read("dalgom-team-room-v1",{}),rules=read("dalgom-department-rules-v1",[]);return JSON.stringify({brand:"dalgom coffee",library:window.dalgomLibraryContext(question),shop:String(mat.text||"").slice(0,1600),notes:Array.isArray(team.notes)?team.notes.slice(-5):[],rules:Array.isArray(rules)?rules.slice(-5):[]}).slice(0,9500)}
+function context(question=""){const mat=read("dalgom-shop-material",{}),team=read("dalgom-team-room-v1",{}),rules=read("dalgom-department-rules-v1",[]);return JSON.stringify({brand:"dalgom coffee",library:window.dalgomLibraryContext(question),shop:String(mat.text||"").slice(0,5500),notes:Array.isArray(team.notes)?team.notes.slice(-5):[],rules:Array.isArray(rules)?rules.slice(-5):[]}).slice(0,14000)}
 const pending=new Map(),views=new Map(),drafts=new Map(),memory=new Map();
-async function getJSON(url,opts={}){
- const c=new AbortController(),timer=setTimeout(()=>c.abort(),75000);
- try{const r=await fetch(url,{...opts,signal:c.signal,cache:"no-store"});let d;try{d=await r.json()}catch{throw Error("Server chưa trả dữ liệu hợp lệ. Tải lại trang hoặc thử lại.")}if(!r.ok)throw Error(d.error||"Server trả lỗi "+r.status);return d}
- catch(e){if(e.name==="AbortError")throw Error("Server phản hồi quá lâu. Thử lại; yêu cầu vẫn được giữ.");throw e}
- finally{clearTimeout(timer)}
+function signIn(){
+ if(window.parent!==window && window.parent.dalgomSignIn)return window.parent.dalgomSignIn();
+ if(document.querySelector("#login-again"))return;
+ const dialog=document.createElement("dialog"); dialog.id="login-again";
+ dialog.style.cssText="border:1px solid #d9bcad;background:#fff9f0;border-radius:18px;max-width:320px;color:#583a2b;padding:24px;font:16px/1.5 system-ui";
+ dialog.innerHTML='<form><b>Đăng nhập lại để tiếp tục</b><p>Phiên đã hết hạn. Nội dung đang làm được giữ trên màn hình.</p><input style="font-size:16px;padding:10px;width:100%;box-sizing:border-box" type="password" name="password" aria-label="Mật khẩu" autocomplete="current-password" placeholder="Mật khẩu" required><p role="status"></p><button type="submit">Đăng nhập</button> <button type="button">Để sau</button></form>';
+ document.body.append(dialog);
+ const form=dialog.querySelector("form"),note=dialog.querySelector('[role="status"]');
+ dialog.onclose=()=>dialog.remove();
+ form.querySelector('[type=button]').onclick=()=>dialog.close();
+ form.onsubmit=async event=>{
+   event.preventDefault();const go=form.querySelector('[type=submit]');go.disabled=true;
+   try{
+    const r=await fetch("/login",{method:"POST",body:new FormData(form),cache:"no-store"});
+    form.reset();
+    if(!r.ok||!r.redirected){note.textContent="Kiểm tra lại mật khẩu.";return}
+    dialog.close();
+    window.dispatchEvent(new Event("dalgom-login"));
+    for(const frame of document.querySelectorAll('iframe[src^="/studio"]'))frame.contentWindow.dispatchEvent(new Event("dalgom-login"));
+   }catch{note.textContent="Chưa kết nối được máy chủ."}finally{go.disabled=false}
+ };
+ dialog.showModal();
 }
+window.dalgomSignIn=signIn;
+async function getJSON(url,opts={}){
+ const c=new AbortController(),timer=setTimeout(()=>c.abort(),95000);
+ try{
+  const r=await fetch(url,{...opts,signal:c.signal,cache:"no-store"});
+  const ref=r.headers.get("X-Request-ID");
+  const suffix=ref?" (mã "+ref+")":"";
+  if(r.status===401){signIn();throw Error("Hãy đăng nhập rồi gửi lại."+suffix)}
+  let d;try{d=await r.json()}catch{throw Error("Máy chủ chưa trả dữ liệu. Hãy thử lại sau ít giây."+suffix)}
+  if(!r.ok)throw Error((d.error||"Máy chủ trả lỗi "+r.status)+suffix);
+  return d;
+ } catch(e){
+  if(e.name==="AbortError")throw Error("Máy chủ phản hồi quá lâu. Kiểm tra kết quả trước khi gửi lại.");
+  if(e.name==="TypeError")throw Error("Mất kết nối với máy chủ. Kiểm tra mạng và thử lại.");
+  throw e;
+ }finally{clearTimeout(timer)}
+}
+window.dalgomJSON=getJSON;
 window.dalgomAsk=async(role,question,opts={})=>{
  if(!names[role])throw Error("Phòng ban không hợp lệ.");
  const state=await getJSON("/api/agents/status");
- const d=await getJSON("/api/agents/ask",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":state.csrf||""},body:JSON.stringify({role,question:String(question).slice(0,6000),context:opts.context?String(opts.context).slice(0,8000)+"\n"+context(question).slice(0,3900):context(question),history:opts.history||[],skill:opts.skill||"",image:opts.image||null,scan:opts.scan})});
+ const d=await getJSON("/api/agents/ask",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":state.csrf||""},body:JSON.stringify({role,question:String(question).slice(0,6000),context:opts.context?String(opts.context).slice(0,8000)+"\n"+context(question).slice(0,6200):context(question),history:opts.history||[],skill:opts.skill||"",image:opts.image||null,scan:opts.scan})});
  if(typeof d.answer!=="string"||!d.answer.trim())throw Error("AI chưa trả lời. Hãy gửi lại.");if(typeof opts.onResult==="function")opts.onResult(d);return d.answer;
 };
 window.dalgomAgentImage=async file=>{
@@ -28,26 +63,46 @@ const style=document.createElement("style");style.textContent=".dalgom-ai-chat{d
 function history(role){if(!memory.has(role)){let h=read("dalgom-agent-history-v1-"+role,[]);memory.set(role,Array.isArray(h)?h:[])}return memory.get(role)}
 window.mountDalgomChat=(host,role,options={})=>{
  if(!host||!names[role])return;
- const key="dalgom-agent-history-v1-"+role;let image=null;
+ const key="dalgom-agent-history-v1-"+role;let image=null,reading=false;
  if(options.draft&&!pending.has(role))drafts.set(role,options.draft);
  const panel=document.createElement("section");panel.className="dalgom-ai-chat";
  panel.innerHTML='<h3>Hỏi '+names[role]+'</h3><div class="ai-log" role="log" aria-live="polite"></div><div class="ai-examples"></div><form><textarea rows="3" maxlength="6000" required placeholder="Giao việc hoặc hỏi tiếp…"></textarea><label class="ai-small">Ảnh tham khảo (tùy chọn)<input type="file" accept="image/jpeg,image/png,image/webp"></label><button type="submit">Gửi yêu cầu</button></form><div class="ai-status" role="status"></div><details><summary>Tư liệu quán dùng chung</summary><textarea class="ai-facts" rows="3" maxlength="10000" placeholder="Menu mới, giá, phong cách, lưu ý..."></textarea><button type="button" class="ai-save">Lưu tư liệu</button><p class="ai-small">Không gửi thông tin cá nhân hoặc bí mật vào Cloudflare Workers AI.</p></details><div class="ai-tools"><button type="button" class="ai-clear">Xóa lịch sử</button></div>';
  if(options.prepend)host.prepend(panel);else host.append(panel);
  const $=s=>panel.querySelector(s),log=$(".ai-log"),form=$("form"),input=form.querySelector("textarea"),send=form.querySelector("button"),status=$(".ai-status");
- input.value=drafts.get(role)||"";input.oninput=()=>drafts.set(role,input.value);
+ if(role==="hoa"){
+   const edit=document.createElement("button");
+   edit.type="button"; edit.textContent="Chuyển ảnh và yêu cầu sang Studio";
+   send.textContent="Hỏi về ảnh";
+   edit.onclick=async()=>{
+    const transfer=window.dalgomSendToStudio || window.parent.dalgomSendToStudio;
+    if(!transfer){status.textContent="Hãy dùng khung chỉnh ảnh ở đầu Studio.";return}
+    const file=form.querySelector('input[type=file]').files[0];
+    edit.disabled=true;
+    try{await transfer(file,input.value.trim())}
+    catch(e){status.textContent=e.message}
+    finally{edit.disabled=false}
+   };
+   if(window===window.top)form.append(edit);
+ }
+ const draftKey="dalgom-unsent-"+role;
+ input.value=drafts.get(role)||read(draftKey,"");
+ input.oninput=()=>{drafts.set(role,input.value);save(draftKey,input.value)};
  $(".ai-facts").value=read("dalgom-shop-material",{}).text||"";
  for(const ex of examples[role]||[]){const b=document.createElement("button");b.type="button";b.textContent=ex;b.onclick=()=>{input.value=ex;drafts.set(role,ex);input.focus()};$(".ai-examples").append(b)}
  function paint(message){log.replaceChildren();const hist=history(role),job=pending.get(role);for(const m of [...hist.slice(-24),...(job?[{role:"user",text:job.q}]:[])]){const e=document.createElement("div");e.className="ai-msg "+(m.role==="user"?"ai-user":"");const b=document.createElement("strong");b.textContent=m.role==="user"?"Bạn":names[role];e.append(b,document.createTextNode(m.text));if(m.role!=="user"){if(Array.isArray(m.sources)&&m.sources.length){const details=document.createElement("details");details.className="ai-evidence";const summary=document.createElement("summary");summary.textContent="Nguồn đã kiểm tra ("+m.sources.length+")";details.append(summary);for(const src of m.sources.slice(0,30)){try{const url=new URL(src.url);if(url.protocol!=="https:")continue;const line=document.createElement("div");line.textContent=String(src.title||src.source||url.hostname).slice(0,180)+(src.date?" · "+src.date:"")+" · "+url.hostname;details.append(line)}catch{}}e.append(details)}const c=document.createElement("button");c.type="button";c.textContent="Sao chép";c.onclick=async()=>{try{await navigator.clipboard.writeText(m.text);c.textContent="Đã sao chép"}catch{const u=URL.createObjectURL(new Blob([m.text],{type:"text/plain;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download="dalgom-"+role+".txt";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}};e.append(c)}log.append(e)}
- if(!hist.length&&!job){const p=document.createElement("p");p.className="ai-small";p.textContent="Gửi câu hỏi, nhận kết quả ngay tại đây.";log.append(p)}log.scrollTop=log.scrollHeight;send.disabled=!!job;send.textContent=job?"Đang làm việc…":"Gửi yêu cầu";input.disabled=!!job;if(message!==undefined)status.textContent=message;else if(job)status.textContent="Đang xử lý yêu cầu trong app."}
- views.set(role,{paint,clear:()=>{input.value="";image=null;$("input[type=file]").value=""}});paint();
- getJSON("/api/agents/status").then(d=>{if(panel.isConnected&&!pending.has(role))status.textContent=d.configured?"Cloudflare sẵn sàng · "+d.used+"/"+d.limit+" lượt trong tiến trình hôm nay":"Chưa cấu hình Cloudflare."}).catch(e=>{if(panel.isConnected)status.textContent=e.message});
- $("input[type=file]").onchange=async e=>{image=null;const f=e.target.files[0];if(!f)return;try{image=await window.dalgomAgentImage(f);status.textContent="Đã chọn ảnh."}catch(err){status.textContent=err.message}};
+ if(!hist.length&&!job){const p=document.createElement("p");p.className="ai-small";p.textContent="Gửi câu hỏi, nhận kết quả ngay tại đây.";log.append(p)}log.scrollTop=log.scrollHeight;send.disabled=!!job;send.textContent=job?"Đang làm việc…":role==="hoa"?"Hỏi về ảnh":"Gửi yêu cầu";input.disabled=!!job;if(message!==undefined)status.textContent=message;else if(job)status.textContent="Đang xử lý yêu cầu trong app."}
+ const controller={paint,clear:()=>{input.value="";image=null;$("input[type=file]").value=""}};views.set(role,controller);panel.dalgomActivate=()=>{views.set(role,controller);paint()};paint();
+ getJSON("/api/agents/status").then(d=>{if(panel.isConnected&&!pending.has(role))status.textContent=d.configured?"Đã cấu hình AI · "+d.used+"/"+d.limit+" lượt trong tiến trình hôm nay":"Chưa cấu hình Cloudflare."}).catch(e=>{if(panel.isConnected)status.textContent=e.message});
+ $("input[type=file]").onchange=async e=>{image=null;const f=e.target.files[0];if(!f)return;reading=true;send.disabled=true;
+ try{image=await window.dalgomAgentImage(f);status.textContent="Đã chọn ảnh."}
+ catch(err){e.target.value="";status.textContent=err.message}
+ finally{reading=false;send.disabled=pending.has(role)}};
  $(".ai-save").onclick=()=>{status.textContent=save("dalgom-shop-material",{...read("dalgom-shop-material",{}),text:$(".ai-facts").value})?"Đã lưu tư liệu.":"Chưa lưu được."};
- $(".ai-clear").onclick=()=>{if(pending.has(role))return;if(confirm("Xóa lịch sử của "+names[role]+"?")){memory.set(role,[]);save(key,[]);paint()}};
+ $(".ai-clear").onclick=()=>{if(pending.has(role))return;if(confirm("Xóa lịch sử của "+names[role]+"?")){memory.set(role,[]);save(key,[]);save(draftKey,"");drafts.delete(role);input.value="";paint()}};
  form.onsubmit=async e=>{
- e.preventDefault();const q=input.value.trim();if(!q||pending.has(role))return;
+ e.preventDefault();views.set(role,controller);const q=input.value.trim();if(!q||reading||pending.has(role))return;
  pending.set(role,{q});drafts.set(role,q);paint("Đang xử lý yêu cầu…");window.dalgomRoleBusy?.(role,true);
- try{let evidence=[];const answer=await window.dalgomAsk(role,q,{history:history(role).slice(-8),image,context:options.context?.()||"",onResult:d=>{evidence=Array.isArray(d.sources)?d.sources:[]}});const next=[...history(role),{role:"user",text:q},{role:"assistant",text:answer,sources:evidence}].slice(-40);memory.set(role,next);const saved=save(key,next);drafts.delete(role);pending.delete(role);views.get(role)?.clear();views.get(role)?.paint(saved?"Hoàn thành · đã lưu lịch sử.":"Hoàn thành · chưa lưu được lịch sử.");
+ try{let evidence=[];const answer=await window.dalgomAsk(role,q,{history:history(role).slice(-12),image,context:options.context?.()||"",onResult:d=>{evidence=Array.isArray(d.sources)?d.sources:[]}});const next=[...history(role),{role:"user",text:q},{role:"assistant",text:answer,sources:evidence}].slice(-40);memory.set(role,next);const saved=save(key,next);drafts.delete(role);save(draftKey,"");pending.delete(role);views.get(role)?.clear();views.get(role)?.paint(saved?"Hoàn thành · đã lưu lịch sử.":"Hoàn thành · chưa lưu được lịch sử.");
  }catch(err){pending.delete(role);views.get(role)?.paint("Chưa hoàn thành: "+err.message+" Yêu cầu vẫn được giữ.")}
  finally{window.dalgomRoleBusy?.(role,false)}
  };

@@ -21,7 +21,7 @@
 <div id="reviewResult" class="out" hidden style="min-height:0"></div>
 <details open><summary>Kho bản nháp</summary><div id="history" class="history"></div></details>
 </section>
-<section class="wide"><h2>Kiểm tra hệ thống</h2><p id="demoStatus" class="muted">Kiểm tra câu hỏi đề xuất món từ server.</p><div id="demoOutput" class="out sample" hidden style="min-height:0"></div><div class="actions"><button id="check">Kiểm tra lại trạng thái</button><button id="useDemo" disabled>Dùng bài mẫu làm bản nháp</button></div></section>
+<section class="wide"><h2>Kiểm tra hệ thống</h2><p id="demoStatus" class="muted">Đang đọc cấu hình máy chủ…</p><div id="demoOutput" class="out sample" hidden style="min-height:0"></div><div class="actions"><button id="check">Kiểm tra lại trạng thái</button><button id="useDemo" disabled>Dùng bài mẫu làm bản nháp</button></div></section>
 </main>
 <script src="/agent-chat.js"></script><script>
 (()=>{
@@ -33,7 +33,13 @@ function paint(){const ok=!!current;$("result").textContent=ok?current.answer:"B
 function persist(){const ok=save(key,items.slice(0,25));if(!ok)$("status").textContent+=" · Không lưu được vào trình duyệt.";return ok}
 function newDraft(question,answer,mode){current={id:Date.now().toString(36),date:new Date().toLocaleString("vi-VN"),question,answer,mode,state:"Chờ duyệt",review:""};items.unshift(current);items=items.slice(0,25);persist();paint()}
 async function status(){try{const r=await fetch("/api/agents/status",{cache:"no-store"});const d=await r.json();if(!r.ok)throw Error(d.error||"Đăng nhập lại.");csrf=d.csrf;if(!busy)$("status").textContent=d.configured?"Cloudflare đã cấu hình · "+d.used+"/"+d.limit+" lượt trong tiến trình hôm nay.":"Chưa cấu hình Cloudflare."}catch(e){if(!busy)$("status").textContent=e.message}}
-async function check(){try{const r=await fetch("/api/work/demo",{cache:"no-store"}),d=await r.json();if(!r.ok)throw Error(d.error||"Không kiểm tra được.");demo=d.answer||null;$("demoStatus").textContent=d.state==="passed"?"Đã kiểm tra: Gấu Insight trả kết quả, HTTP 200.":d.state==="fallback"?"Cloudflare chưa phản hồi; hiển thị bản tin đã lưu.":d.state==="failed"?"Kiểm tra thất bại: "+(d.error||"Không có kết quả."):"Chưa có kết quả kiểm thử.";$("demoOutput").hidden=!demo;$("demoOutput").textContent=demo||"";$("useDemo").disabled=!demo||busy}catch(e){$("demoStatus").textContent=e.message}}
+async function check(){
+ $("useDemo").hidden=true;
+ try {const r=await fetch("/api/work/demo",{cache:"no-store"});
+ if(!r.ok)throw Error("Hãy tải lại và đăng nhập.");
+ $("demoStatus").textContent=(await r.json()).state==="configured"?"Đã có cấu hình AI. Chỉ dùng lượt khi bạn gửi yêu cầu.":"Chưa cấu hình AI.";
+ }catch(e){$("demoStatus").textContent=e.message}
+}
 async function ask(role,question,context,photo=null){const r=await fetch("/api/agents/status",{cache:"no-store"}),st=await r.json();if(!r.ok)throw Error(st.error||"Không lấy được trạng thái.");if(!st.configured)throw Error("Chưa cấu hình Cloudflare.");const response=await fetch("/api/agents/ask",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":st.csrf||""},body:JSON.stringify({role,question,context:context.slice(0,12000),image:photo})});const d=await response.json();if(!response.ok||typeof d.answer!=="string"||!d.answer.trim())throw Error(d.error||"Server chưa trả thành phẩm.");return d.answer}
 function facts(){const old=read("dalgom-team-room-v1",{});return JSON.stringify({brand:"dalgom coffee",library:window.dalgomLibraryContext?.($("question").value+" "+$("revision").value)||{},facts:$("facts").value.slice(0,1800),notes:Array.isArray(old.notes)?old.notes.slice(-5):[]}).slice(0,11500)}
 async function execute(fn){if(busy)return;busy=true;$("status").textContent="Đang xử lý yêu cầu thực tế…";paint();try{await fn();$("status").textContent="Hoàn thành. Kết quả đã hiện bên cạnh."}catch(e){$("status").textContent="Chưa hoàn thành: "+e.message+". Yêu cầu vẫn được giữ nguyên."}finally{busy=false;paint()}}
