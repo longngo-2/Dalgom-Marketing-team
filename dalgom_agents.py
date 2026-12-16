@@ -99,7 +99,11 @@ def generate(role, question, context="", history=None, skill="", image=None, rep
                 "Không đoán nguyên nhân, lãi, chi phí, tỷ lệ quay lại, món mua kèm hoặc hành vi từng khách từ dữ liệu tổng hợp. "
                 "Gọi rõ giả định và độ bất định. Khi thiếu số, đưa cách kiểm chứng hoặc công thức và chỉ hỏi lại nếu cần. "
                 "Không tự nhận đang đọc Internet, không tiết lộ dữ liệu nội bộ trong bài viết công khai. Trả lời văn bản dễ đọc. "
-                "Nếu kỳ số liệu hiện tại khác lịch sử, ưu tiên số liệu kèm câu hỏi này."
+                "Nếu kỳ số liệu hiện tại khác lịch sử, ưu tiên số liệu kèm câu hỏi này. "
+                "Viết tự nhiên như trò chuyện. Trả lời thẳng ý chính trước rồi giải thích bằng các đoạn ngắn. "
+                "Chỉ dùng tiêu đề và gạch đầu dòng khi hữu ích. Không kẻ đường trang trí, không bọc câu trả lời trong khối mã. "
+                "Chỉ dùng bảng khi cần đối chiếu nhiều dòng. Khi có bảng, dùng bảng Markdown chuẩn tối đa 4 cột, "
+                "mỗi hàng một dòng, có hàng phân cách sau tiêu đề. Không dùng HTML."
             )
         # Put the task first so context can be bounded independently.
         prompt = "\n\n".join((

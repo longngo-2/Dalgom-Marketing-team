@@ -23,7 +23,7 @@
 </section>
 <section class="wide"><h2>Kiểm tra hệ thống</h2><p id="demoStatus" class="muted">Đang đọc cấu hình máy chủ…</p><div id="demoOutput" class="out sample" hidden style="min-height:0"></div><div class="actions"><button id="check">Kiểm tra lại trạng thái</button><button id="useDemo" disabled>Dùng bài mẫu làm bản nháp</button></div></section>
 </main>
-<script src="/agent-chat.js"></script><script>
+<link rel="stylesheet" href="/answer.css"><script src="/answer.js"></script><script src="/agent-chat.js"></script><script>
 (()=>{
 const $=id=>document.getElementById(id),read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const modes={write:["viet","Viết caption hoàn chỉnh, tự nhiên, mở đầu thu hút, CTA phù hợp; giao thêm một gợi ý ảnh. Không chỉ lập kế hoạch."],week:["team","Tạo lịch 7 ngày gồm ngày, chủ đề, caption sẵn dùng, gợi ý ảnh/video và mục tiêu. Không bịa số liệu hoặc ưu đãi. Tối đa 7 bài ngắn."],video:["viet","Giao kịch bản video ngắn có hook, từng cảnh, thời lượng, chữ trên màn hình, caption. Không tuyên bố đã tạo video."],research:["insight","Giao tối đa 3 phát hiện có nguồn và ngày nếu có; giải thích ưu nhược điểm, ưu tiên Hà Nội, hướng thử nghiệm thực tế, ghi rõ thiếu dữ liệu."],design:["hoa","Giao brief thiết kế chi tiết hoặc phân tích ảnh nếu có, giữ logo, chữ Hàn, hình trái tim và món gốc. Không tuyên bố đã chỉnh ảnh."],response:["truc","Giao câu trả lời sẵn dùng, không tự gửi."],metrics:["so","Phân tích số liệu có thật, mẫu số, kỳ đo, việc cần làm; không bịa."],free:["team","Thực hiện trực tiếp yêu cầu, giao thành phẩm, không chỉ phân công hay đưa prompt."]};

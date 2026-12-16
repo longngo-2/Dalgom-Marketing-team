@@ -578,7 +578,7 @@ body.island-working #card.live-role .card-top .card-close{background:#f2e5d6;col
   });
 })();
 </script>
-<script src="/agent-chat.js"></script>
+<link rel="stylesheet" href="/answer.css"><script src="/answer.js"></script><script src="/agent-chat.js"></script>
 <link rel="stylesheet" href="/cost.css">
 <script src="/cost-core.js"></script>
 <script src="/cost.js"></script>
@@ -3390,11 +3390,12 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
     dailyPaint();
     chat.replaceChildren();
     for(const message of insightMessages.slice(-20)){
-      const row=document.createElement("p");
+      const row=document.createElement("div");
       row.className="insight-msg "+(message.role==="user"?"mine":"");
       row.textContent=insightText(message.text)
         .replace(/Có tiêu đề nguồn phù hợp bên dưới; chưa đọc toàn văn hoặc xác nhận độ hot\./g,"Có tín hiệu ban đầu, chưa đủ để kết luận món đang hot.")
         .replace(/Các tiêu đề phù hợp được liệt kê bên dưới\. /g,"");
+      if(message.role!=="user")row.replaceChildren(window.dalgomAnswer(row.textContent));
       chat.append(row);
     }
     document.getElementById("in-send").disabled=insightBusy;
@@ -3406,7 +3407,7 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
       const answer=await window.dalgomAsk("insight",q,{history,context:JSON.stringify({region,report:dailyState.report,commentary:localMetrics()||null}).slice(0,10000)});
       insightMessages.push({role:"bear",text:answer});
     }catch(e){insightMessages.push({role:"bear",text:"Chưa thực hiện được: "+e.message})}
-    finally{insightBusy=false;insightSaveMessages();insightNotify();insightPaint();const chat=document.getElementById("in-live-chat");if(chat)chat.scrollTop=chat.scrollHeight}
+    finally{insightBusy=false;insightSaveMessages();insightNotify();insightPaint();const chat=document.getElementById("in-live-chat");if(chat&&chat.lastElementChild)chat.scrollTop+=chat.lastElementChild.getBoundingClientRect().top-chat.getBoundingClientRect().top}
   }
   async function paintFacebookPage(retry=0){
     const status=document.getElementById("in-fb-status"),posts=document.getElementById("in-fb-posts");

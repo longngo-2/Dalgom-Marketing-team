@@ -246,9 +246,10 @@ window.createSalesDesk=function({e,grid,box,btn,fold,drop,note}){
     log.replaceChildren();
     for(const row of trail) {
       const p=e('div','',row.role==='user'?'sales-me':'sales-bear');
-      p.append(e('small',row.role==='user'?'Bạn':'Gấu Insight'),e('p',row.text));log.append(p);
+      const message=row.role==='user'?e('p',row.text):window.dalgomAnswer(row.text);
+      p.append(e('small',row.role==='user'?'Bạn':'Gấu Insight'),message);log.append(p);
     }
-    log.scrollTop=log.scrollHeight;
+    if(log.lastElementChild)log.scrollTop=log.lastElementChild.offsetTop;
   };
   share.onchange=()=>{chatScope.hidden=!share.checked;trail=[];log.replaceChildren();chatError.textContent='Đã mở hội thoại mới.'};
   question.onkeydown=event=>{
@@ -265,8 +266,7 @@ window.createSalesDesk=function({e,grid,box,btn,fold,drop,note}){
       if(!res.answer)throw Error('Gấu chưa trả lời được, câu hỏi vẫn ở đây.');
       trail.push({role:'user',text},{role:'assistant',text:res.answer});
       trail=trail.slice(-20);question.value='';drawLog();
-      log.lastElementChild?.scrollIntoView({block:'nearest'});
-      if(log.lastElementChild)log.scrollTop=log.lastElementChild.offsetTop-log.offsetTop;
+      log.scrollIntoView({block:'nearest'});
     }catch(err){chatError.textContent=friendly(err)+' Câu hỏi vẫn được giữ để gửi lại.'}
     finally{share.disabled=clear.disabled=submit.disabled=question.disabled=false;submit.textContent='Gửi';pendingChat=false}
   };

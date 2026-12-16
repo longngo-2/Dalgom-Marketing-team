@@ -1,0 +1,40 @@
+/* Scope typography to the response. Keep the user's question verbatim. */
+.bear-answer{container-type:inline-size;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;color:inherit;font:inherit;line-height:1.62;text-align:left}
+.bear-answer.bear-answer p{margin:.65em 0;white-space:normal;font:inherit;color:inherit}
+.bear-answer.bear-answer :is(h3,h4){font:700 1.08em/1.4 system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#483227;margin:1.2em 0 .45em}
+.bear-answer.bear-answer h4{font-size:1em}
+.bear-answer.bear-answer :is(strong,b),.dalgom-ai-chat .ai-msg .bear-answer strong{display:inline;margin:0;font-size:inherit;font-weight:700;color:inherit}
+.bear-answer hr{border:0;border-top:1px solid #806b5138;margin:1em 0}
+.bear-answer :is(ul,ol){margin:.45em 0 .8em;padding-left:1.5em;list-style:revert}
+.bear-answer li{display:list-item;margin:.28em 0;padding:0 0 0 .12em}
+.bear-answer li::marker{font-weight:700;color:#755042}
+.bear-answer blockquote{margin:.65em 0;padding:4px 12px;border-left:3px solid #91a988;background:#ffffff70}
+.bear-answer code{font-size:.94em;background:#0000000a;border-radius:4px;padding:1px 3px;white-space:pre-wrap}
+.bear-answer pre{padding:10px;border-radius:10px;background:#0000000a;white-space:pre-wrap}
+.bear-answer pre code{background:none}
+.bear-answer a{color:#7c2e3e;text-decoration:underline;text-underline-offset:3px}
+.bear-answer.bear-answer>:first-child{margin-top:0}
+.bear-answer.bear-answer>:last-child{margin-bottom:0}
+.bear-answer .bear-matrix{overflow:auto;max-width:100%;margin:12px 0;background:#fffefa;border:1px solid #d5d9cd;border-radius:10px;color:#372d27}
+.bear-answer .bear-matrix table{width:100%;border-spacing:0;border-collapse:separate;line-height:1.45;font-size:.95em;font-variant-numeric:tabular-nums}
+.bear-answer .bear-matrix :is(th,td){background:transparent;white-space:normal;min-width:105px;vertical-align:top;text-align:left;border:0;padding:10px 12px;overflow-wrap:break-word;word-break:normal}
+.bear-answer .bear-matrix th{font-weight:700;color:#315045;background:#e2eade}
+.bear-answer .bear-matrix td{border-top:1px solid #e5e8df}
+.bear-answer .bear-matrix td:first-child{font-weight:600}
+.bear-answer .bear-matrix tr:nth-child(even) td{background:#f8f9f5}
+.bear-answer .bear-matrix th+th,.bear-answer .bear-matrix td+td{border-left:1px solid #e5e8df}
+.sales-log:not(:empty),.dalgom-ai-chat .ai-log{grid-template-columns:minmax(0,1fr)}
+.sales-log .sales-bear:has(.bear-answer){width:100%;min-width:0;box-sizing:border-box;white-space:normal;padding:13px 15px}
+.sales-bear>.bear-answer,.ai-msg>.bear-answer{margin-top:5px}
+.sales-log .sales-bear>small{color:#395941}
+.ai-msg:has(.bear-answer){min-width:0}
+@container (max-width:540px){
+ .bear-answer .bear-labelled{border:0;background:transparent;overflow:visible}
+ .bear-answer .bear-labelled thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .bear-answer .bear-labelled :is(table,tbody,tr){display:block}
+ .bear-answer .bear-labelled tr{overflow:hidden;border:1px solid #d5d9cd;border-radius:10px;background:#fffefa}
+ .bear-answer .bear-labelled tr+tr{margin-top:10px}
+ .bear-answer .bear-labelled tr:nth-child(n) td{display:block;background:#fffefa;min-width:0;border:0;padding:8px 11px;overflow-wrap:anywhere}
+ .bear-answer .bear-labelled tr:nth-child(n) td:first-child{background:#e2eade;color:#315045;font-weight:700}
+ .bear-answer .bear-labelled td::before{content:attr(data-label);display:block;font-size:.85em;color:#6d5a4e;font-weight:600;margin-bottom:2px}
+}

@@ -217,7 +217,7 @@
         scan: scope.value, onResult: data => { response = data; }
       });
       const sources = Array.isArray(response?.sources) ? response.sources : [];
-      scanResult.replaceChildren(element("div", answer, "market-scan-answer"));
+      scanResult.replaceChildren(window.dalgomAnswer(answer));
       const details = renderSources({sources});
       if (details) {
         details.open = true;
