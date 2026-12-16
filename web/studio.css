@@ -146,3 +146,13 @@ input:not([type=checkbox], [type=range], [type=file]), textarea, select {
   cursor: crosshair;
   touch-action: manipulation;
 }
+.studio .composer-actions #go{width:100%;min-height:48px;border-radius:15px}
+#studioOptions:not([open]){border:0;background:transparent;box-shadow:none;padding:0;color:#785647}
+#studioOptions>summary,.compare-options summary{cursor:pointer;font-size:.9rem}
+.studio #modeNote{margin:6px 0 0;color:#775546}
+.studio #modeNote:empty,.studio #message:empty{display:none}
+#studioOptions .studio-modes{margin:4px 0}
+.studio .composer{position:static}
+#analysisPanel[hidden]{display:none!important}
+.embedded .studio>.studio-head h2,.studio #answerLabel{display:none}
+.embedded .studio>.studio-head #pickPhoto{width:100%;border-radius:14px;min-height:52px}

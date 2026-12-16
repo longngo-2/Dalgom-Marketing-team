@@ -3044,6 +3044,7 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
     button.addEventListener("click", () => {
       const studio = document.getElementById("v9studioDialog");
       if (studio?.open) studio.close();
+      if (bear.id === "hoa" || bear.id === "insight") {location.hash=bear.id==="hoa"?"poster":"ban-tin";return;}
       select(bear.id, true);
     });
     if(bear.id==="owner")tabNav.prepend(button);else tabNav.append(button);
@@ -3248,7 +3249,7 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
   }
   function bindCardCommon() {
     const c = qc(".card-close:not(.ch-wide)"); if (c) c.addEventListener("click", () => select(null));
-    card.querySelectorAll("[data-flow]").forEach(b => b.addEventListener("click", () => {if(b.dataset.flow==="nghien-cuu-thi-truong"){select("insight",false);callBear("insight");}else startFlow(b.dataset.flow);}));
+    card.querySelectorAll("[data-flow]").forEach(b => b.addEventListener("click", () => {if(b.dataset.flow==="nghien-cuu-thi-truong"){location.hash="ban-tin";}else startFlow(b.dataset.flow);}));
   }
 
   const INSIGHT_KEY="dalgom-insight-workspace-v1";
@@ -4110,7 +4111,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     down = null;
     if (moved > 6 || e.button!==0 || !e.isPrimary) return;
     const id = pick(e);
-    if (id && !document.body.classList.contains("ui-off") && !document.body.classList.contains("builder-on")) {select(id,id!=="insight");if(id==="insight")callBear(id);}
+    if (id && !document.body.classList.contains("ui-off") && !document.body.classList.contains("builder-on")) {if(id==="insight"||id==="hoa")location.hash=id==="hoa"?"poster":"ban-tin";else select(id,true);}
   });
   canvas.addEventListener("pointermove", e => {
     if (e.pointerType !== "mouse" || down) return;
@@ -4124,7 +4125,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     b.setAttribute("aria-pressed", "false");
     b.title = f.title;
     b.textContent = "/" + f.key;
-    b.addEventListener("click", () => {if(f.key==="nghien-cuu-thi-truong"){select("insight",false);callBear("insight");}else startFlow(f.key);});
+    b.addEventListener("click", () => {if(f.key==="nghien-cuu-thi-truong"){location.hash="ban-tin";}else startFlow(f.key);});
     flowsEl.appendChild(b);
   });
 
@@ -4510,7 +4511,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
         if(document.querySelector('#agentTabs [data-bear="'+id+'"]'))continue;
         const b=document.createElement("button");
         b.type="button";b.dataset.bear=id;b.textContent=fallbackNames[id];
-        b.onclick=()=>window.dalgomOpenChat?.(id);
+        b.onclick=()=>{if(id==="hoa"||id==="insight")location.hash=id==="hoa"?"poster":"ban-tin";else window.dalgomOpenChat?.(id)};
         document.getElementById("agentTabs").append(b);
       }
       if(!document.querySelector('#agentTabs [data-bear="barista"]')){const b=document.createElement("button");b.type="button";b.dataset.bear="barista";b.textContent="☕ Gấu Pha Chế";b.onclick=()=>window.dalgomOpenRole("barista");document.getElementById("agentTabs").prepend(b)}
@@ -4543,8 +4544,8 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
   <a href="#dao" aria-current="page">Đảo Gấu</a>
   <a href="#giao-viec" data-title="Phòng Điều phối">Giao việc</a>
   <a href="#noi-dung" data-title="Phòng Nội dung">Nội dung</a>
-  <a href="#ban-tin" data-title="Phòng Nghiên cứu thị trường" aria-label="Bản tin thị trường">Thị trường</a>
-  <a href="#poster" data-title="Phòng Sáng tạo">Studio</a>
+  <a href="#ban-tin" data-title="Gấu Insight" aria-label="Phòng nghiên cứu">Insight</a>
+  <a href="#poster" data-title="Gấu Họa">Chỉnh ảnh</a>
   <a href="#menu" data-title="Menu dalgom coffee">Menu quán</a>
 </nav>
 <section id="workspace-panel" aria-labelledby="workspace-title" hidden>
@@ -4579,6 +4580,12 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
       <div id="weekly-result" hidden></div>
     </section>
     <section id="workspace-market" class="workspace-container" hidden>
+      <div class="market-controls">
+        <div id="market-state" role="status">Đang tải bản tin…</div>
+        <button id="market-refresh" type="button">Làm mới</button>
+      </div>
+      <div id="market-reports"></div>
+      <details class="insight-more"><summary>Quét thêm nguồn công khai</summary>
       <form id="market-scan" class="weekly-box">
         <h2>Quét thị trường</h2>
         <div class="market-scan-tools">
@@ -4595,11 +4602,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
         <p id="market-scan-state" role="status"></p>
         <div id="market-scan-result" hidden></div>
       </form>
-      <div class="market-controls">
-        <div id="market-state" role="status">Đang tải bản tin…</div>
-        <button id="market-refresh" type="button">Làm mới</button>
-      </div>
-      <div id="market-reports"></div>
+      </details>
     </section>
     <section id="workspace-menu" class="workspace-container" hidden>
       <label class="menu-search">Tìm món<input id="menu-search" type="search" placeholder="Ví dụ: matcha, croffle, trà…"></label>
@@ -4614,6 +4617,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     <iframe id="workspace-poster" title="Studio poster của Gấu Họa" hidden></iframe>
   </div>
 </section>
+<script src="/insight-room.js" defer></script>
 <script src="/workspace.js" defer></script>
 <script src="/weekly-content.js" defer></script>
 </body></html>

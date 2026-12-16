@@ -26,7 +26,7 @@ def headers(r):
     r.headers['X-Content-Type-Options']='nosniff'; r.headers['Referrer-Policy']='same-origin';r.headers['Cache-Control']='no-store'; return r
 @app.route('/health')
 def health():
-    return jsonify(status="ok", release="studio-20261216.1")
+    return jsonify(status="ok", release="studio-20261216.2")
 @app.route('/login',methods=['GET','POST'])
 def login():
     error=''
@@ -205,12 +205,33 @@ def _compact_report(report):
     datetime.strptime(report["date"], "%Y-%m-%d")
     if report.get("version") != 1 or not isinstance(report.get("items"), list):
         raise ValueError("Invalid daily brief")
-    fields = ("title", "region", "category", "signal", "why", "short_action", "action", "recipe", "cons", "sources")
+    fields = ("brand", "market", "segment", "kind", "title", "region", "category",
+              "signal", "why", "short_action", "action", "recipe", "pros", "cons",
+              "status", "period", "poster", "sources")
+    root_fields = ("date", "title", "summary", "coverage", "changes", "overlaps", "plan",
+                   "behavior", "gaps", "note", "commentary_metrics")
     return {
-        "date": report["date"], "summary": report.get("summary", ""),
-        "commentary_metrics": report.get("commentary_metrics"),
-        "items": [{k: row[k] for k in fields if k in row} for row in report["items"][:20]]
+        **{k: report[k] for k in root_fields if k in report},
+        "items": [{k: row[k] for k in fields if k in row}
+                  for row in report["items"][:40] if isinstance(row, dict)]
     }
+
+
+@app.get("/api/insight/sales")
+def insight_sales():
+    # Aggregate snapshot only. Never include it in the public brief or model input.
+    import zlib
+    raw = os.environ.get("INSIGHT_SALES_V1")
+    if not raw:
+        return jsonify(error="Chưa có báo cáo bán hàng."), 404
+    try:
+        report = json.loads(zlib.decompress(base64.b64decode(raw, validate=True)))
+        if report.get("version") != 1 or sum(row[3] for row in report["products"]) != report["total"][0]:
+            raise ValueError()
+    except (TypeError, ValueError, KeyError, IndexError, AttributeError, zlib.error):
+        return jsonify(error="Số liệu chưa khớp. Hãy kiểm tra lại hai báo cáo bán hàng."), 503
+    return jsonify(report)
+
 
 try:
     with open(os.path.join(os.path.dirname(__file__), "insight_daily.json"), encoding="utf-8") as f:
@@ -268,7 +289,7 @@ def _pull_daily():
                 data.extend(chunk)
                 if len(data)>250000: raise ValueError("report too large")
         report=json.loads(data)
-        if report.get("version")!=1 or not isinstance(report.get("items"),list) or len(report["items"])>20 or not isinstance(report.get("date"),str): raise ValueError("invalid report")
+        if report.get("version")!=1 or not isinstance(report.get("items"),list) or len(report["items"])>40 or not isinstance(report.get("date"),str): raise ValueError("invalid report")
         datetime.strptime(report["date"],"%Y-%m-%d")
         with _daily_lock:
             old=_daily_cache["report"]
@@ -300,7 +321,7 @@ def insight_daily():
         history = dict(_archive)
         if report:
             history[report["date"]] = _compact_report(report)
-        return jsonify(history=[history[d] for d in sorted(history, reverse=True)[:30]],report=report,expected=expected,stale=not report or report["date"]<expected,checking=_daily_cache["busy"] and time.monotonic()-_daily_cache["checked"]>120,error=_daily_cache["error"])
+        return jsonify(history=[history[d] for d in sorted(history, reverse=True)[:30]],report=report,expected=expected,stale=not report or report["date"]<expected,checking=_daily_cache["busy"],error=_daily_cache["error"])
 
 
 from dalgom_agents import generate as agent_generate, status as agent_status, ROLE
@@ -796,7 +817,7 @@ def agents_ask():
         except Exception:return jsonify(error='Ảnh không hợp lệ hoặc quá lớn.'),400
     intent = _market_norm(q)
     writing = any(w in intent for w in ("viet bai", "viet giup", "viet cho", "len bai", "tao bai", "soan bai", "viet mot", "caption", "kich ban", "viet content", "lich tuan", "lich dang", "content cho", "bai dang cho"))
-    if role in ('insight','team','truong') and not img64 and not writing and _social_intent(q):
+    if role in ('insight','team','truong') and not img64 and not writing and "ban tin" not in intent and _social_intent(q):
         try:
             result=_social_research(q)
             app.logger.warning('DALGOM SOCIAL: fb_measured=%d tt_videos=%d tt_state=%s',result['social_status']['measured_facebook'],result['social_status']['tiktok_videos'],result['social_status']['tiktok'])
@@ -804,7 +825,7 @@ def agents_ask():
         except Exception:
             app.logger.warning('DALGOM SOCIAL: failed')
             return jsonify(error='Chưa hoàn thành nghiên cứu mạng xã hội.'),503
-    if role in ('insight','team','truong') and not img64 and not writing and _competitor_intent(q):
+    if role in ('insight','team','truong') and not img64 and not writing and "ban tin" not in intent and _competitor_intent(q):
         try:
             research=_competitor_research(q)
             app.logger.warning('DALGOM COMPETITOR RESEARCH: sources=%d',len(research['sources']))
@@ -812,7 +833,7 @@ def agents_ask():
         except Exception:
             app.logger.warning('DALGOM COMPETITOR RESEARCH: failed',exc_info=True)
             return jsonify(error='Chưa hoàn thành nghiên cứu đối thủ trong app.'),503
-    if role in ('insight','team','truong') and not img64 and not writing and _promotion_intent(q):
+    if role in ('insight','team','truong') and not img64 and not writing and "ban tin" not in intent and _promotion_intent(q):
         try:
             research=_promotion_research(q)
             app.logger.warning('DALGOM LIVE PROMOTION: sources=%d',len(research['sources']))
@@ -871,7 +892,7 @@ def department_script():
 def agent_chat_script():
     return send_from_directory(WEB,'agent-chat.js')
 
-@app.get('/<any("workspace.js","workspace.css","weekly-content.js","studio.css","studio-cutout.js"):asset>')
+@app.get('/<any("workspace.js","insight-room.js","workspace.css","weekly-content.js","studio.css","studio-cutout.js"):asset>')
 def workspace_asset(asset):
     return send_from_directory(WEB, asset)
 

@@ -39,6 +39,24 @@ def status():
         }
 
 
+def brief_context(report, question):
+    if not report:
+        return "{}"
+    terms = {t for t in question.lower().split() if len(t) > 2}
+    def score(row):
+        label = (str(row.get("brand",""))+" "+str(row.get("title",""))).lower()
+        return len(terms.intersection(label.split()))
+    items = sorted((x for x in report.get("items", []) if isinstance(x, dict)), key=score, reverse=True)
+    brief = {k: report[k] for k in ("date", "summary", "changes") if k in report}
+    lines = [json.dumps(brief, ensure_ascii=False)]
+    for item in items[:3]:
+        lines.append(json.dumps({k: item[k] for k in ("brand","title","region","period","status","signal","why","cons") if k in item}, ensure_ascii=False)[:680])
+    lines.extend(" · ".join(str(row.get(k, "")) for k in ("brand", "title", "status"))[:100] for row in items[3:])
+    for key in ("overlaps","behavior","plan"):
+        lines.append(json.dumps(report.get(key, []), ensure_ascii=False)[:1100])
+    return "\n".join(lines)[:8500]
+
+
 def generate(role, question, context="", history=None, skill="", image=None, report=None):
     if role not in ROLE:
         raise AgentError("Gấu không hợp lệ.")
@@ -72,11 +90,11 @@ def generate(role, question, context="", history=None, skill="", image=None, rep
                        "Không thêm lời dẫn hoặc Markdown khi được yêu cầu trả JSON.")
         # Put the task first so context can be bounded independently.
         prompt = "\n\n".join((
-            "Ngày Hà Nội: " + day,
+            "Ngày Hà Nội: " + datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).date().isoformat(),
             "Yêu cầu hiện tại:\n" + question[:6000],
             "Tư liệu quán (dữ liệu tham khảo):\n" + str(context)[:16500],
             "Lịch sử:\n" + json.dumps((history or [])[-12:], ensure_ascii=False)[-8500:],
-            "Bản tin đã lưu:\n" + json.dumps(report or {}, ensure_ascii=False)[:5200],
+            "Bản tin đã lưu:\n" + brief_context(report, question),
         ))
         content = prompt
         if image:

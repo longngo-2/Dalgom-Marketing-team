@@ -23,11 +23,6 @@
     <h2>Gấu Họa</h2>
     <button id="pickPhoto" class="secondary" type="button">+ Chọn ảnh</button>
   </header>
-  <nav class="actions studio-modes" aria-label="Cách làm việc với Gấu Họa">
-    <button type="button" class="secondary" data-tab="edit" aria-pressed="true">Chỉnh ảnh AI</button>
-    <button type="button" class="secondary" data-tab="background" aria-pressed="false">Thay nền, giữ món</button>
-    <button type="button" class="secondary" data-tab="series" aria-pressed="false">Poster theo mẫu</button>
-  </nav>
   <form id="form">
     <section id="conversation" class="conversation" aria-label="Trò chuyện chỉnh ảnh">
       <p id="requestText" class="request" hidden></p>
@@ -41,10 +36,10 @@
               <img id="afterImg" alt="Thành phẩm" hidden>
             </div>
             <figcaption id="compareActions" hidden>
-              <div class="actions">
+              <details class="compare-options"><summary>So sánh</summary><div class="actions">
                 <button type="button" class="secondary" data-compare="before" aria-pressed="false">Trước chỉnh</button>
                 <button type="button" class="secondary" data-compare="after" aria-pressed="true">Sau chỉnh</button>
-              </div>
+              </div></details>
               <div class="actions">
                 <button type="button" id="revisePreview" class="secondary">Chỉnh tiếp</button>
                 <a id="savePreview" class="download" hidden>Tải PNG</a>
@@ -62,6 +57,26 @@
       <div id="seriesItems"></div>
     </section>
     <section class="composer" aria-label="Nhắn Gấu Họa">
+      <div id="cutoutTools" class="actions" hidden>
+        <button type="button" class="secondary" id="chooseCutout">Khoanh món cần giữ</button>
+        <span id="cutoutLabel" class="fine"></span>
+      </div>
+      <div id="promptField">
+        <textarea id="prompt" rows="2" maxlength="3500" aria-label="Nhắn Gấu Họa" placeholder="Nhắn Gấu Họa phần bạn muốn chỉnh…"></textarea>
+      </div>
+      <div class="composer-actions">
+        <button type="submit" id="go" disabled>Chỉnh ảnh</button>
+      </div>
+      <button id="stop" type="button" class="secondary" hidden>Dừng sau ảnh hiện tại</button>
+      <p id="modeNote" class="fine"></p>
+      <p id="message" class="fine" role="status"></p>
+    </section>
+    <input type="file" id="original" accept="image/jpeg,image/png,image/webp" hidden>
+    <input type="file" id="reference" accept="image/jpeg,image/png,image/webp" hidden>
+
+    <details id="studioOptions" class="panel">
+      <summary>Tuỳ chọn</summary>
+      <div class="settings-body">
       <div id="areaTools" hidden>
         <div class="actions">
           <button type="button" class="secondary" id="chooseArea">Khoanh vùng cần sửa</button>
@@ -70,36 +85,23 @@
         </div>
         <p id="areaHint" class="fine"></p>
       </div>
-      <div id="cutoutTools" class="actions" hidden>
-        <button type="button" class="secondary" id="chooseCutout">Khoanh món cần giữ</button>
-        <span id="cutoutLabel" class="fine"></span>
-      </div>
-      <div id="presets" class="actions" hidden>
-        <button type="button" class="secondary" data-preset="warm">Ấm nhẹ</button>
-        <button type="button" class="secondary" data-preset="details">Rõ chi tiết</button>
-        <button type="button" class="secondary" data-preset="soft">Mềm dịu</button>
-      </div>
-      <div id="promptField">
-        <textarea id="prompt" rows="2" maxlength="3500" aria-label="Nhắn Gấu Họa" placeholder="Nhắn Gấu Họa phần bạn muốn chỉnh…"></textarea>
-      </div>
-      <div class="composer-actions">
         <button type="button" id="pickReference" class="secondary">+ Ảnh tham chiếu</button>
-        <button type="submit" id="go" disabled>Gửi yêu cầu</button>
-      </div>
       <div id="referenceMeta" class="reference-meta" hidden>
         <img id="r" alt="Ảnh tham chiếu">
         <span id="referenceName"></span>
         <button id="removeReference" type="button" class="secondary">Bỏ mẫu</button>
       </div>
-      <button id="stop" type="button" class="secondary" hidden>Dừng sau ảnh hiện tại</button>
-      <p id="message" class="fine" role="status"></p>
-    </section>
-    <input type="file" id="original" accept="image/jpeg,image/png,image/webp" hidden>
-    <input type="file" id="reference" accept="image/jpeg,image/png,image/webp" hidden>
+  <nav class="actions studio-modes" aria-label="Cách làm việc với Gấu Họa">
+    <button type="button" class="secondary" data-tab="edit" aria-pressed="true">Chỉnh ảnh AI</button>
+    <button type="button" class="secondary" data-tab="background" aria-pressed="false">Thay nền, giữ món</button>
+    <button type="button" class="secondary" data-tab="series" aria-pressed="false">Poster theo mẫu</button>
+  </nav>
+      <div id="presets" class="actions" hidden>
+        <button type="button" class="secondary" data-preset="warm">Ấm nhẹ</button>
+        <button type="button" class="secondary" data-preset="details">Rõ chi tiết</button>
+        <button type="button" class="secondary" data-preset="soft">Mềm dịu</button>
+      </div>
 
-    <details id="studioOptions" class="panel">
-      <summary>Công cụ và cài đặt</summary>
-      <div class="settings-body">
         <div class="actions" id="tabs" aria-label="Chế độ chỉnh ảnh">
           <button type="button" class="secondary" data-tab="local" aria-pressed="false">Chỉnh màu</button>
           <button type="button" class="secondary" data-tab="poster" aria-pressed="false">Poster chữ</button>
@@ -163,7 +165,7 @@
     </div>
     <div id="gallery" class="cards"></div>
   </details>
-  <details class="panel" id="analysisPanel">
+  <details class="panel" id="analysisPanel" hidden>
     <summary>Hỏi Gấu Họa về bố cục và hình ảnh</summary>
     <div id="hoa-ai-live"></div>
   </details>
@@ -236,10 +238,13 @@ function update() {
  $('areaHint').textContent=area
    ? 'Chỉ sửa trong vùng đã chọn. Giữ ảnh gốc bên ngoài'+(protectedLogo?' và vùng logo.':'. Có thể khoanh thêm logo cần giữ.')
    : 'Chưa khoanh vùng. AI có thể thay đổi cả ảnh. Để giữ nền và cốc, hãy khoanh phần nước rồi khoanh logo.';
+ $('modeNote').textContent = [ref ? 'Đang kèm ảnh mẫu' : '', tab==='edit' && items.length ?
+  (area ? (protectedLogo ? 'Đã giữ nền và vùng logo.' : 'Chỉ sửa trong vùng đã khoanh.') :
+  'AI có thể đổi logo. Để giữ nguyên, vào Tuỳ chọn và khoanh vùng.') : ''].filter(Boolean).join(' · ');
  $('size').disabled=busy||area;
  $('aiPoster').disabled=busy||area;
  $('stop').hidden = !busy || items.length < 2;
- $('go').textContent = background ? 'Tạo nền và ghép món' : ai ? (items.length>1?'Chỉnh '+items.length+' ảnh':'Gửi yêu cầu') : series ? 'Dàn bộ poster' : local ? 'Chỉnh màu' : 'Tạo poster';
+ $('go').textContent = background ? 'Tạo nền và ghép món' : ai ? (items.length>1?'Chỉnh '+items.length+' ảnh':'Chỉnh ảnh') : series ? 'Dàn bộ poster' : local ? 'Chỉnh màu' : 'Tạo poster';
  $('go').disabled = busy || !items.length || (ai&&!ready) || (background&&(items.length!==1||!items[0]?.cutout?.length));
  $('cost').textContent = background ? 'Cloudflare tạo nền. Dalgom ghép vùng đã khoanh ngay trên thiết bị.' : ai
   ? 'AI còn ' + remaining + ' lượt trong phiên máy chủ. Mỗi ảnh thành công dùng 1 lượt. Xem lại logo trước khi đăng.'
@@ -306,7 +311,7 @@ async function status() {
   remaining = data.remaining ?? 8;
   csrf = data.csrf;
   $('status').textContent = ready ? 'Studio AI · Cloudflare Workers AI' : 'Studio · Chỉnh ảnh trên thiết bị';
-  if (!ready && ['edit', 'background'].includes(tab)) $('message').textContent = 'Chưa kết nối Studio AI. Chỉnh màu và Poster chữ có trong Công cụ và cài đặt.';
+  if (!ready && ['edit', 'background'].includes(tab)) $('message').textContent = 'Chưa kết nối Studio AI. Chỉnh màu và Poster chữ có trong Tuỳ chọn.';
  } catch (error) {
   ready=false;
   $('status').textContent = error.message;
@@ -358,7 +363,7 @@ function renderItems() {
  update();
  refreshComparison();
 }
-$('original').onchange = () => {
+$('original').onchange = async () => {
  const files = [...$('original').files];
  $('original').value = '';
  if (!files.length) return;
@@ -369,6 +374,12 @@ $('original').onchange = () => {
  items = files.map(file => items.find(it => sameFile(it.file, file)) ||
   {file, title: file.name.replace(/\.[^.]+$/, '').replace(/[_-]/g, ' '), description: '', price: ''});
  $('message').textContent = '';
+ if(tab==='edit' && files.length===1 && !$('studioOptions').open){
+  try{
+   const preview=await loadCanvas(files[0],256);
+   if(items[0]?.file===files[0])$('size').value=preview.width===preview.height?'1024x1024':'1024x1280';
+  }catch{$('message').textContent='Không đọc được ảnh. Thử một ảnh khác.';items=[]}
+ }
  renderItems();
  queueSave();
 };
@@ -886,8 +897,9 @@ async function restore() {
   const style = await getStored('style');
   if (draft) {
    items = draft.items || [];
-   if (entryMode !== 'bulk' && draft.studioChat && ['local', 'poster', 'batch', 'edit', 'series', 'background'].includes(draft.tab)) tab = draft.tab;
+   if (draft.items?.length && entryMode !== 'bulk' && draft.studioChat && ['local', 'poster', 'batch', 'edit', 'series', 'background'].includes(draft.tab)) tab = draft.tab;
    if (tab==='background' && items.length > 1) tab = 'local';
+   if(tab!=='edit')$('studioOptions').open=true;
    setRef(draft.ref || null);
    applySettings(draft.settings);
    for (const item of draft.results || []) addResult(item.it, item.blob, item.cfg, item.local);
@@ -940,9 +952,9 @@ restore().then(async()=>{
     if(preview.width===preview.height)$("size").value="1024x1024";
   }
   $('prompt').value=prompt.slice(0,3500);
-  $('message').textContent=prompt.length>3500?"Yêu cầu dài hơn 3.500 ký tự. Hãy rút gọn trước khi gửi.":"Kiểm tra vùng cần sửa rồi bấm Gửi yêu cầu.";
+  $('message').textContent=prompt.length>3500?"Yêu cầu dài hơn 3.500 ký tự. Hãy rút gọn trước khi gửi.":"Bấm Chỉnh ảnh để bắt đầu.";
   renderItems();queueSave();
  };
 });
 
-</script><script src="/agent-chat.js"></script><script>window.mountDalgomChat(document.getElementById("hoa-ai-live"),"hoa");</script></body></html>
+</script><script src="/agent-chat.js"></script><script>const extra=document.getElementById("analysisPanel");document.getElementById("studioOptions").addEventListener("toggle",e=>extra.hidden=!e.target.open);extra.ontoggle=()=>{const el=document.getElementById("hoa-ai-live");if(extra.open&&!el.childElementCount)window.mountDalgomChat(el,"hoa")};</script></body></html>

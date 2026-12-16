@@ -105,42 +105,9 @@
     return details.children.length > 1 ? details : null;
   }
 
+  const room = window.createInsightRoom({reports, element, renderSources, openInsight, sendToWeekly});
   function renderMarket(history, latest) {
-    const opened = new Set([...reports.querySelectorAll(".market-day[open]")].map(day => day.dataset.date));
-    if (reports.dataset.latest !== history[0]?.date && history[0]) opened.add(history[0].date);
-    reports.dataset.latest = history[0]?.date || "";
-    reports.replaceChildren();
-    for (const report of history) {
-      const day = element("details", "", "market-day");
-      day.dataset.date = report.date;
-      day.open = opened.has(report.date);
-      const date = report.date.split("-").reverse().join("/");
-      day.append(element("summary", date + (report.date === latest?.date ? " · Mới nhất" : "")));
-      if (report.summary) day.append(element("p", report.summary));
-      const list = element("ul", "", "market-items");
-      for (const item of report.items) {
-        const card = element("li", "", "market-item");
-        card.append(element("h2", item.title));
-        if (item.region) card.append(element("small", item.region));
-        if (item.signal) card.append(element("p", item.signal));
-        if (item.short_action || item.action) {
-          const action = element("p", "Gợi ý cho Dalgom · " + (item.short_action || item.action));
-          card.append(action);
-        }
-        const sources = renderSources(item);
-        if (sources) card.append(sources);
-        const ask = element("button", "Hỏi Gấu Insight");
-        ask.type = "button";
-        ask.addEventListener("click", () => openInsight(
-          "Phân tích tín hiệu “" + item.title + "” trong bản tin " + date +
-          " và đề xuất một thử nghiệm phù hợp cho dalgom coffee. Tín hiệu đã ghi nhận: " + (item.signal || "")
-        ));
-        card.append(ask);
-        list.append(card);
-      }
-      day.append(list);
-      reports.append(day);
-    }
+    room.render(history, latest);
   }
 
   async function loadMarket() {
@@ -159,17 +126,19 @@
         renderMarket(history, data.report);
         reportVersion = version;
       }
-      marketState.textContent = data.error || (data.stale ? "Đang chờ bản tin mới." : "Bản tin Gấu Insight");
+      marketState.textContent = data.error || (data.stale ? "Đang chờ bản tin mới." : "Bản tin 9h · Giờ Việt Nam");
       if (!history.length) marketState.textContent = data.checking ? "Đang tải bản tin…" : (data.error || "Chưa có bản tin.");
-      if (data.checking && !market.hidden) retry = setTimeout(loadMarket, 3500);
+      if (!market.hidden && !document.hidden) retry = setTimeout(loadMarket, data.checking ? 4500 : 150000);
     } catch (error) {
       marketState.textContent = error.message;
+      if (!market.hidden && !document.hidden) retry = setTimeout(loadMarket, 60000);
     } finally {
       marketRequest = false;
       refresh.disabled = false;
     }
   }
-  refresh.addEventListener("click", loadMarket);
+  refresh.addEventListener("click", () => {room.refresh();loadMarket()});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)clearTimeout(retry);else if(!market.hidden)loadMarket()});
 
   const scanForm = document.getElementById("market-scan");
   const scope = document.getElementById("market-scope");
@@ -188,7 +157,7 @@
     const old = brief.value.trim();
     const remaining = brief.maxLength - old.length - (old ? 2 : 0);
     if (remaining < 100) {
-      scanState.textContent = 'Brief tuần đã gần đầy. Hãy rút gọn rồi thêm kết quả nghiên cứu.';
+      scanState.textContent = 'Brief tuần đã gần đầy. Hãy rút gọn rồi thêm kết quả nghiên cứu.'; scanForm.closest('details').open=true; scanState.scrollIntoView({block:'center'});
       return;
     }
     const summary = sources.slice(0, 2).map(item => [item.title, item.source, item.date].filter(Boolean).join(" · ")).join("; ");

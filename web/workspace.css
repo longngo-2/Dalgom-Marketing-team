@@ -377,3 +377,38 @@ body.workspace-open #workspace-panel,body.workspace-open #workspace-nav {visibil
   }
   body.island-working #app #recipe-entry {display:none}
 }
+#workspace-market{max-width:820px;overflow-wrap:anywhere}
+#workspace-market h2{line-height:1.4}
+#market-reports,#market-reports *{box-sizing:border-box;min-width:0}
+#market-reports select,#market-reports input{max-width:100%;font:inherit;font-size:16px;padding:10px;color:#553024;border:1px solid #dbccbe;border-radius:12px;background:#fff}
+#market-reports>select{justify-self:start}
+.ins-roles,.ins-metrics{display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.ins-roles button{background:#f6eadc;color:#5b3528;font-size:.92rem;border:1px solid #e6d9cc;padding:10px 4px;min-height:46px}
+.ins-roles button[aria-pressed=true]{background:#843142;color:#fff;border-color:#843142}
+.ins-stack{display:grid;gap:12px}
+.ins-stack:empty{display:none}
+.ins-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.ins-actions input{flex:1 1 150px}
+.insight-more{margin:12px 0 0}
+.insight-more summary{cursor:pointer;color:#853446;font-weight:600}
+.insight-more[open]>summary{margin-bottom:12px}
+#workspace-market .market-item{background:#fffdf9;padding:16px;line-height:1.6}
+#workspace-market .ins-head{background:#faf0df;border:none}
+#workspace-market .ins-private{background:#eef5ed;border-color:#c7dac5}
+#workspace-market .ins-overlap{border-left:4px solid #698261}
+.ins-metrics{grid-template-columns:1.5fr 1fr 1fr;margin:10px 0}
+.ins-metrics strong,.ins-metrics small{display:block}
+.ins-table{overflow:auto;max-height:440px;margin:12px 0;border:1px solid #e3d7c9;border-radius:10px}
+.ins-table table{width:100%;font-size:.9rem;border-spacing:0;font-variant-numeric:tabular-nums}
+.ins-table th,.ins-table td{padding:8px;text-align:right;border-bottom:1px solid #ede5dc;white-space:nowrap}
+.ins-table th:first-child,.ins-table td:first-child{text-align:left;white-space:normal;min-width:100px!important;position:sticky;left:0;background:#fffdf9}
+.ins-table th{position:sticky;top:0;background:#f4ebde!important;z-index:1}
+.ins-table th:first-child{z-index:2}
+@media(max-width:670px){
+ .ins-roles{grid-template-columns:1fr 1fr}
+ .ins-metrics{grid-template-columns:1fr 1fr}
+ .ins-metrics>div:first-child{grid-column:span 2}
+ #workspace-market .market-item{padding:12px;font-size:15px}
+ .ins-table td,.ins-table th{font-size:13px;padding:6px}
+}
+#workspace-panel #workspace-market .ins-roles button[aria-pressed="true"]{background:#843142;color:white;border-color:#843142}
