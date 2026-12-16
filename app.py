@@ -26,7 +26,7 @@ def headers(r):
     r.headers['X-Content-Type-Options']='nosniff'; r.headers['Referrer-Policy']='same-origin';r.headers['Cache-Control']='no-store'; return r
 @app.route('/health')
 def health():
-    return jsonify(status="ok", release="studio-20261216.3")
+    return jsonify(status="ok", release="studio-20261216.4")
 @app.route('/login',methods=['GET','POST'])
 def login():
     error=''
@@ -56,6 +56,18 @@ def logout(): session.clear();return redirect('/login')
 def home(): return send_from_directory(WEB,'index.html')
 @app.route('/dalgom-menu.webp')
 def shop_menu(): return send_from_directory(WEB,'dalgom-menu.webp')
+
+@app.get('/api/recipes/prices')
+def recipe_prices():
+    # Business data stays in service configuration, behind the login guard.
+    import zlib, json
+    try:
+        config = json.loads(zlib.decompress(base64.b64decode(os.environ['RECIPE_PRICES_V1'], validate=True)))
+        if config['version'] == 1 and config['prices'] and config['options']:
+            return jsonify(config)
+    except (KeyError, ValueError, zlib.error, TypeError):
+        pass
+    return jsonify(error="Chưa tải được bảng giá nội bộ."), 503
 
 @app.get('/api/shop/menu')
 def shop_menu_data():
@@ -946,7 +958,7 @@ def department_script():
 def agent_chat_script():
     return send_from_directory(WEB,'agent-chat.js')
 
-@app.get('/<any("workspace.js","sales.js","sales-analysis.js","insight-room.js","workspace.css","weekly-content.js","studio.css","studio-cutout.js"):asset>')
+@app.get('/<any("cost.js","cost-core.js","cost.css","workspace.js","sales.js","sales-analysis.js","insight-room.js","workspace.css","weekly-content.js","studio.css","studio-cutout.js"):asset>')
 def workspace_asset(asset):
     return send_from_directory(WEB, asset)
 

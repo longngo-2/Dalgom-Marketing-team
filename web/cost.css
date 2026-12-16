@@ -1,0 +1,91 @@
+.menu-cost-link{display:block;background:#70454b;color:#fff!important;text-decoration:none;padding:13px 16px;border-radius:14px;font-weight:700;margin:0 0 16px}
+#recipe-reader .rr-shell .rr-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+#recipe-reader.rr-cost .rr-shell{max-width:1120px}
+#recipe-reader.rr-cost .rr-head{z-index:4}
+#recipe-reader .rr-tabs [data-mode]{padding:7px 4px}
+#recipe-reader .cost-app{--ink:#472e26;--green:#245848;--rule:#e5dacf;font-variant-numeric:tabular-nums;color:var(--ink);margin:12px auto 0;max-width:100%}
+#recipe-reader .cost-app :is(input,select,textarea){font-size:16px;min-width:0;width:100%;border-radius:9px;color:var(--ink);background:#fff}
+#recipe-reader .cost-app button{font-weight:600}
+#recipe-reader .cost-app button:hover{border-color:#967864;box-shadow:0 1px 4px #60342214}
+#recipe-reader .cost-app :is(input,button,select,summary):focus-visible{outline:2px solid #6d8d7a;outline-offset:1px}
+#recipe-reader .cost-app .c-tabs{display:flex;gap:6px;flex-wrap:wrap}
+#recipe-reader .c-tabs button{padding:8px 16px;font-size:14px}
+#recipe-reader .c-tabs button[aria-pressed=true]{background:#e6efdf;color:var(--green);border-color:#8ca888}
+#recipe-reader :is(.c-summary,.c-title,.c-actions,.c-stock button){display:flex;justify-content:space-between;align-items:center;gap:8px}
+#recipe-reader .c-summary{margin:10px 0 4px;font-size:15px}
+#recipe-reader .c-summary button{padding:4px 9px;color:#8c471d;background:#f9ebd4;border-color:transparent;font-size:14px}
+#recipe-reader .c-notice:not(:empty){background:#e6efdf;color:#234635;padding:10px;border-radius:12px;margin:8px 0}
+#recipe-reader :is(.c-search,.c-add){display:grid;grid-template-columns:minmax(0,1fr) minmax(116px,26%);gap:8px;margin:10px 0}
+#recipe-reader .c-help,#recipe-reader .cost-app p{font-size:14px;color:#765848;line-height:1.5;margin:10px 0}
+#recipe-reader .cost-app .c-muted{font-size:13px}
+#recipe-reader .c-grid{max-height:57dvh;overflow:auto;background:#fffcf8;border-radius:15px;border:1px solid var(--rule)}
+#recipe-reader .c-grid table{width:100%;border-spacing:0;font-size:14px}
+#recipe-reader .c-grid :is(th,td){font-weight:500;padding:10px;white-space:nowrap;text-align:right;background:#fffdfa;border-bottom:1px solid var(--rule)}
+#recipe-reader .c-grid th{font-size:13px;font-weight:700;position:sticky;top:0;z-index:2;background:#eee5d8;color:#735146}
+#recipe-reader .c-grid :is(th,td):first-child{text-align:left;position:sticky;left:0;box-shadow:2px 0 2px #25170b08;min-width:155px;z-index:1}
+#recipe-reader .c-grid td:first-child{padding:0}
+#recipe-reader .c-grid th:first-child{z-index:3}
+#recipe-reader .c-grid .c-main{font-weight:750;color:var(--green);background:#f1f6ee}
+#recipe-reader .c-grid tr:hover td{background:#f4ecdf;cursor:pointer}
+#recipe-reader .c-grid td button{border:none;width:100%;background:transparent;text-align:left;border-radius:0;font-size:15px;white-space:normal;padding:10px}
+#recipe-reader .cost-app small{display:block;color:#745d50;line-height:1.45;font-size:12px;font-weight:450}
+#recipe-reader .cost-app .c-warn{color:#973e24}
+#recipe-reader .c-stock{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:6px}
+#recipe-reader .c-stock button{font-size:14px;padding:13px;text-align:left;overflow-wrap:anywhere}
+#recipe-reader .c-stock span:last-child{text-align:right;flex-shrink:0;max-width:47%;color:var(--green)}
+#recipe-reader .cost-app:has(#recipe-cost-form),#recipe-reader .cost-app:has([data-batch]){max-width:760px}
+#recipe-reader .c-flex{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+#recipe-reader .cost-app label{font-size:13px;color:#765444;font-weight:600;display:block}
+#recipe-reader .c-flex label{flex:1 1 28%;min-width:0}
+#recipe-reader .c-flex :is(input,select){display:block;margin-top:5px}
+#recipe-reader .c-metrics{display:flex;gap:6px;position:relative}
+#recipe-reader .c-metrics div{flex:1;background:#e2ecdf;border-radius:12px;padding:12px;color:#315446;font-size:13px}
+#recipe-reader .c-metrics div:first-child{background:#295344;color:#fff}
+#recipe-reader .c-metrics b{display:block;font-size:21px;line-height:1.4;overflow-wrap:anywhere}
+#recipe-reader [data-warning]:not(:empty){padding:10px;background:#ffefd8;color:#7d441f;border-radius:10px}
+#recipe-reader .c-parts{margin:6px 0;padding:0 12px;background:#fffdfa;border:1px solid var(--rule);border-radius:14px}
+#recipe-reader [data-part]{display:grid;grid-template-columns:1fr 110px 84px 95px 38px;gap:8px;align-items:center;font-size:15px;font-weight:600;padding:10px 0;overflow-wrap:anywhere}
+#recipe-reader [data-part]+[data-part]{border-top:1px solid var(--rule)}
+#recipe-reader .c-parts button{border:0;background:transparent;padding:0;min-height:28px;text-align:left}
+#recipe-reader .c-parts button span{opacity:.5}
+#recipe-reader .c-parts [data-delete]{color:#9c5043;font-size:21px;text-align:center;min-height:40px}
+#recipe-reader .c-parts output{text-align:right;color:var(--green)}
+#recipe-reader [data-dose]{grid-column:span 2;text-align:center;font-size:14px}
+#recipe-reader .c-detail{padding:1px 14px 6px;margin:15px 0;background:#efe6d9;border-radius:12px}
+#recipe-reader .c-detail dl{font-size:14px;display:grid;gap:4px}
+#recipe-reader .c-detail dl div{display:flex;justify-content:space-between}
+#recipe-reader .c-detail dd{font-weight:700}
+#recipe-reader .cost-app summary{font-size:14px;cursor:pointer;padding:10px 0}
+#recipe-reader .c-actions{position:sticky;bottom:0;background:#f8f3ea;padding:10px 0 calc(12px + env(safe-area-inset-bottom));z-index:1}
+#recipe-reader .c-actions .rr-primary{flex:1}
+#recipe-reader .c-modal{background:#f8f3ea;color:var(--ink);padding:15px 20px;width:min(94vw,490px);max-height:92dvh;overflow:auto;border:0;border-radius:20px}
+#recipe-reader .c-modal::backdrop{background:#24130c80}
+#recipe-reader .c-modal [data-rate]{color:var(--green);font-size:19px;font-weight:700}
+@media(max-width:620px){
+ #recipe-reader .rr-head .rr-tabs [data-mode]{font-size:13px}
+ #recipe-reader.rr-cost .rr-head{padding-top:6px}
+ #recipe-reader.rr-cost .rr-head h1{font-size:20px}
+ #recipe-reader .cost-app .c-tabs button{font-size:13px;flex:1;padding:6px 4px}
+ #recipe-reader .c-grid :is(th,td){font-size:13px;padding:9px 7px}
+ #recipe-reader .c-grid :is(th,td):first-child{min-width:36vw;width:36vw;max-width:36vw}
+ #recipe-reader .c-grid td button{font-size:14px;padding:9px 7px}
+ #recipe-reader .cost-app .c-help{font-size:13px}
+ #recipe-reader .c-grid{max-height:51dvh}
+ #recipe-reader .c-flex{gap:6px}
+ #recipe-reader .cost-app label{font-size:12px}
+ #recipe-reader .c-metrics div{padding:10px 7px;font-size:12px}
+ #recipe-reader .c-metrics b{font-size:16px}
+ #recipe-reader .c-parts{padding:0 8px}
+ #recipe-reader [data-part]{grid-template-columns:minmax(0,1fr) 65px 65px 62px 24px;font-size:13px;gap:3px}
+ #recipe-reader .c-parts :is(input,select){padding:6px 3px}
+ #recipe-reader .c-add button{font-size:14px}
+ #recipe-reader .c-search{grid-template-columns:1fr 40%}
+ #recipe-reader .c-parts small{font-size:11px}
+}
+@media(max-width:380px){
+ #recipe-reader [data-part]{grid-template-columns:1fr 1fr 65px 30px}
+ #recipe-reader [data-part]>div{grid-column:1/-1}
+ #recipe-reader [data-part]>div small{display:inline;margin-left:5px}
+}
+#recipe-reader .c-modal input[type=checkbox]{width:20px;vertical-align:middle}
+#recipe-reader .c-grid td[colspan]{text-align:left}

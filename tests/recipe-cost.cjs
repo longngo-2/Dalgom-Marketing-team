@@ -1,0 +1,44 @@
+// Synthetic prices only. Actual purchase history is server configuration.
+const assert=require('node:assert/strict');
+const {normalize,calculate,rate}=require('../web/cost-core.js');
+const options={reserve:5,cup:1000,extra:3000,grab:25,bean:10,brew:25};
+const state={options,prices:{'Hạt cà phê':{size:1000,price:200000,unit:'g'}},recipes:{},sales:{'recipe-4':30000}};
+const coffee={category:'Cà phê',ingredients:['Hạt cà phê (2 shot): 20 g','1 shot cf: 0,25 g','Espresso chiết: 50 g','Nước: 130 g','Đá viên: 90 g']};
+for(const id of [...Array.from({length:12},(_,i)=>'recipe-'+(i+1)),'recipe-cafe-muoi']){
+  const shots=id==='recipe-11'||id==='recipe-12'?2:1;
+  const r=normalize({...coffee,id},options);
+  assert.deepEqual(normalize(r,options),r);
+  assert.equal(r.ingredients.length,4);
+  assert.equal(r.shots,shots);
+  assert.equal(calculate(r,state).shop,2100*shots);
+}
+const drink={...coffee,id:'recipe-4'};
+let result=calculate(drink,state);
+assert.equal(result.take,3100);
+assert.equal(result.net,24750);
+assert.equal(result.grabMargin,21650);
+assert.equal(calculate({...drink,shots:3},state).raw,6000);
+options.bean=12;
+assert.equal(calculate(drink,state).raw,2400);
+state.prices['Hạt cà phê'].price=300000;
+assert.equal(calculate(drink,state).raw,3600);
+assert.equal(rate({price:20000,size:200,price2:30000,size2:500}),80);
+const tea={id:'drink',ingredients:['Trà nhài: 150 ml','Đường: 10 g']};
+state.prices['Đường trắng']={price:20000,size:1000,unit:'g'};
+state.recipes['recipe-32']={id:'recipe-32',category:'Sơ chế',ingredients:['Trà nhài: 5 gói','Nước nóng: 1500 g'],yield:1500};
+assert.equal(calculate(tea,state).shop,null);
+state.prices['Túi trà ô long lài']={price:100000,size:50,unit:'gói'};
+assert.equal(calculate(tea,state).raw,1100);
+assert.equal(calculate(tea,state).shop,1200);
+state.recipes['recipe-32'].yield=2000;
+assert.equal(calculate(tea,state).raw,850);
+state.recipes['recipe-32'].ingredients=['Trà nhài: 1 g'];
+assert.equal(calculate(tea,state).raw,null);
+state.prices['Chanh vàng']={price:40000,size:1000,unit:'g'};
+const lemon={id:'test',ingredients:['Chanh vang: 1 lát']};
+assert.equal(calculate(lemon,state).shop,null);
+Object.assign(state.prices['Chanh vàng'],{piece:'lát',weight:15,estimate:true});
+assert.equal(calculate(lemon,state).raw,600);
+assert.equal(calculate(lemon,state).estimate,true);
+assert.equal(calculate({id:'test',ingredients:['Bột matcha']},state).shop,null);
+console.log('Coffee dose, revenue, batches, conversions and missing inputs passed');

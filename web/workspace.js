@@ -259,15 +259,16 @@
       const list = element("ul");
       for (const item of items) {
         const row = element("li");
-        row.append(element("span", item.name), element("strong", menuPrice.format(item.price)));
+        row.append(element("span", item.name), element("strong", menuPrice.format(window.dalgomMenuPrice?.(item.name) ?? item.price)));
         list.append(row);
       }
       section.append(element("h2", group.name), list);
       menuResults.append(section);
     }
-    menuStatus.textContent = count ? count + " món · Giá theo bảng menu của quán" : "Chưa tìm thấy món phù hợp.";
+    menuStatus.textContent = count ? count + " món · Đã áp dụng giá chỉnh trong Bảng cost" : "Chưa tìm thấy món phù hợp.";
   }
   menuQuery.addEventListener("input", renderMenu);
+  window.addEventListener("dalgom-recipes-changed", renderMenu);
 
   async function loadMenu() {
     if (menuGroups || menuLoading) return;
@@ -315,6 +316,7 @@
     if (active === market) {room.navigate(location.hash);loadMarket();}
     else clearTimeout(retry);
     if (active === menu) loadMenu();
+    if (hash === "#cost") window.dalgomOpenRecipeReader("cost");
     if (active === poster && !poster.hasAttribute("src")) poster.src = "/studio?embed=1";
     scroll.scrollTop = 0;
     if (moveFocus && active) title.focus({ preventScroll: true });
