@@ -15,7 +15,7 @@
 <header class="workspace-header standalone-header">
   <div class="workspace-container standalone-row">
     <div><p>dalgom coffee</p><h1>Phòng Sáng tạo</h1></div>
-    <a href="/">Về đảo Dalgom</a>
+    <a href="/">Về đảo</a>
   </div>
 </header>
 <main class="workspace-container studio">
@@ -63,6 +63,10 @@
       </div>
       <div id="promptField">
         <textarea id="prompt" rows="2" maxlength="3500" aria-label="Nhắn Gấu Họa" placeholder="Nhắn Gấu Họa phần bạn muốn chỉnh…"></textarea>
+      </div>
+      <div class="d-photo-guard" id="guardTools" hidden>
+       <button type="button" class="secondary" id="protectCup">Giữ cốc &amp; logo</button>
+       <button type="button" class="secondary" id="repeatArea" hidden>Dùng vùng đã lưu</button>
       </div>
       <div class="composer-actions">
         <button type="submit" id="go" disabled>Chỉnh ảnh</button>
@@ -183,7 +187,7 @@
     <button id="cutoutAccept" type="button">Giữ vùng này</button>
   </div>
 </dialog>
-<script src="/studio-cutout.js"></script>
+<script src="/answer.js"></script><script src="/studio-cutout.js"></script>
 <script>
 
 const $ = id => document.getElementById(id);
@@ -202,6 +206,14 @@ function setBusy(value) {
  $('stop').textContent = 'Dừng sau ảnh hiện tại';
  $('stop').disabled = false;
  update();
+}
+const maskKey="dalgom-grab-shape-1";
+function rememberedMask(){
+ try{
+   const mask=JSON.parse(localStorage.getItem(maskKey));
+   const ok=pts=>Array.isArray(pts)&&pts.length>=3&&pts.length<5000&&pts.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(v=>Number.isFinite(v)&&v>=0&&v<=1));
+   return mask&&ok(mask.area)&&ok(mask.keep)&&Number.isFinite(mask.aspect)?mask:null;
+ }catch{return null}
 }
 function update() {
  const background = tab === 'background';
@@ -235,18 +247,21 @@ function update() {
  $('keepArea').disabled=busy||!area;
  $('resetArea').disabled=busy||!area;
  const protectedLogo=items[0]?.keep?.length>=3;
+ $('guardTools').hidden=!single;
+ $('protectCup').textContent=protectedLogo?'Xem vùng giữ logo':area?'Khoanh logo cần giữ':'Giữ cốc & logo';
+ $('repeatArea').hidden=!!area||!rememberedMask();
  $('areaHint').textContent=area
    ? 'Chỉ sửa trong vùng đã chọn. Giữ ảnh gốc bên ngoài'+(protectedLogo?' và vùng logo.':'. Có thể khoanh thêm logo cần giữ.')
    : 'Chưa khoanh vùng. AI có thể thay đổi cả ảnh. Để giữ nền và cốc, hãy khoanh phần nước rồi khoanh logo.';
  $('modeNote').textContent = [ref ? 'Đang kèm ảnh mẫu' : '', tab==='edit' && items.length ?
   (area ? (protectedLogo ? 'Đã giữ nền và vùng logo.' : 'Chỉ sửa trong vùng đã khoanh.') :
-  'AI có thể đổi logo. Để giữ nguyên, vào Tuỳ chọn và khoanh vùng.') : ''].filter(Boolean).join(' · ');
+  'Chưa khoanh vùng. Nếu sửa toàn ảnh, AI có thể đổi logo.') : ''].filter(Boolean).join(' · ');
  $('size').disabled=busy||area;
  $('aiPoster').disabled=busy||area;
  $('stop').hidden = !busy || items.length < 2;
  $('go').textContent = background ? 'Tạo nền và ghép món' : ai ? (items.length>1?'Chỉnh '+items.length+' ảnh':'Chỉnh ảnh') : series ? 'Dàn bộ poster' : local ? 'Chỉnh màu' : 'Tạo poster';
  $('go').disabled = busy || !items.length || (ai&&!ready) || (background&&(items.length!==1||!items[0]?.cutout?.length));
- $('cost').textContent = background ? 'Cloudflare tạo nền. Dalgom ghép vùng đã khoanh ngay trên thiết bị.' : ai
+ $('cost').textContent = background ? 'Cloudflare tạo nền. dalgom coffee ghép vùng đã khoanh ngay trên thiết bị.' : ai
   ? 'AI còn ' + remaining + ' lượt trong phiên máy chủ. Mỗi ảnh thành công dùng 1 lượt. Xem lại logo trước khi đăng.'
   : series ? '1600 × 2000 px. Giữ nguyên từng ảnh gốc khi dàn poster.'
   : local ? 'Chỉnh màu và ánh sáng trên thiết bị.' : 'Sửa tên món, mô tả và giá trên thẻ ảnh.';
@@ -285,6 +300,26 @@ $('chooseCutout').onclick = async () => {
  }
 };
 
+$('protectCup').onclick=()=>markPart(items[0]?.area?'keep':'area');
+$('repeatArea').onclick=async()=>{
+ const preset=rememberedMask(),item=items[0];
+ if(!preset||!item||busy)return;
+ try{
+   const img=await loadCanvas(item.file,960);
+   if(item!==items[0])return;
+   if(Math.abs(img.width/img.height-preset.aspect)>.004){
+      $('message').textContent='Ảnh khác tỷ lệ mẫu. Khoanh lại để tránh lệch logo.';return;
+   }
+   window.dalgomCutout.open(img,preset.area,area=>{
+     if(items[0]!==item)return;
+     setTimeout(()=>window.dalgomCutout.open(img,preset.keep,keep=>{
+       if(items[0]!==item)return;
+       item.area=area;item.keep=keep;update();queueSave();
+       $('message').textContent='Đã chọn vùng sửa và giữ logo trên ảnh này.';
+     },'keep'),0);
+   },'area');
+ }catch{ $('message').textContent='Chưa mở được ảnh gốc.' }
+};
 async function markPart(name) {
  const item=items[0];
  if(busy||!item||items.length!==1)return;
@@ -292,7 +327,15 @@ async function markPart(name) {
   const preview=await loadCanvas(item.file,960);
   window.dalgomCutout.open(preview,item[name],points=>{
     item[name]=points;
-    if(name==="area"){delete item.keep;$('aiPoster').checked=false}
+    if(name==="area"){
+      delete item.keep;$('aiPoster').checked=false;
+      $('message').textContent='Chọn Khoanh logo cần giữ nếu logo nằm trong vùng vừa chọn.';
+    }else{
+      try{
+        localStorage.setItem(maskKey,JSON.stringify({area:item.area,keep:item.keep,aspect:preview.width/preview.height}));
+        $('message').textContent='Đã giữ logo. Lần sau có thể dùng lại đường khoanh cho ảnh cùng bố cục.';
+      }catch{$('message').textContent='Đã chọn vùng cho ảnh này.'}
+    }
     update();queueSave();
   },name);
  }catch{ $('message').textContent='Không đọc được ảnh để khoanh vùng.' }
@@ -513,7 +556,7 @@ async function makeLocalPoster(it, blob) {
   ctx.textAlign = align;
   ctx.textBaseline = 'middle';
   ctx.fillStyle = color;
-  ctx.fillText(value, x * w, y * h, maxWidth * w);
+  ctx.fillText(window.dalgomBrand(value), x * w, y * h, maxWidth * w);
  }
  function picture(x, y, width, height, mat) {
   box(x, y, width, height, mat, .022);
@@ -639,7 +682,7 @@ async function makeSeriesPoster(it, colors) {
  ctx.shadowOffsetX = 4;
  ctx.shadowOffsetY = 6;
  ctx.fillStyle = '#fff2d7';
- ctx.fillText(title, 0, 0, 1495);
+ ctx.fillText(window.dalgomBrand(title), 0, 0, 1495);
  ctx.restore();
 
  ctx.fillStyle = '#fff2d7';
@@ -651,7 +694,7 @@ async function makeSeriesPoster(it, colors) {
  ctx.textAlign = 'right';
  if (it.description?.trim()) {
   ctx.font = '550 29px system-ui, sans-serif';
-  ctx.fillText(it.description.trim(), 1515, 1834, 710);
+  ctx.fillText(window.dalgomBrand(it.description.trim()), 1515, 1834, 710);
  }
  if (it.price?.trim()) {
   ctx.font = '750 42px system-ui, sans-serif';
@@ -662,7 +705,7 @@ async function makeSeriesPoster(it, colors) {
  ));
 }
 
-function safeName(s){return (s||'Dalgom').replace(/[\\/:*?"<>|]/g,'-').slice(0,100)}
+function safeName(s){return (s||'dalgom coffee').replace(/[\\/:*?"<>|]/g,'-').slice(0,100)}
 function continueEditing(output) {
  if (busy || !output) return;
  const {it, blob, cfg} = output;
@@ -784,6 +827,9 @@ $('form').onsubmit = async e => {
  const series = tab === 'series';
  const poster = tab === 'poster' || tab === 'batch' || (ai && $('aiPoster').checked);
  const prompt = $('prompt').value.trim();
+ if(tab==='edit'&&items.length===1&&!items[0]?.keep&&/(giữ (nguyên )?(cốc|logo|nền|bối cảnh)|không đổi (cốc|logo|nền)|chỉ (thay|đổi) (phần )?(nước|đồ uống))/.test(prompt.toLowerCase())){
+   if(!confirm('Bạn muốn giữ cốc hoặc logo nhưng chưa khoanh đủ vùng. Bấm Hủy để khoanh và giữ ảnh gốc. Chọn OK nếu vẫn muốn dùng một lượt chỉnh AI.'))return;
+ }
  if(ai){
   setBusy(true);
   await status();
@@ -957,4 +1003,4 @@ restore().then(async()=>{
  };
 });
 
-</script><link rel="stylesheet" href="/answer.css"><script src="/answer.js"></script><script src="/agent-chat.js"></script><script>const extra=document.getElementById("analysisPanel");document.getElementById("studioOptions").addEventListener("toggle",e=>extra.hidden=!e.target.open);extra.ontoggle=()=>{const el=document.getElementById("hoa-ai-live");if(extra.open&&!el.childElementCount)window.mountDalgomChat(el,"hoa")};</script></body></html>
+</script><link rel="stylesheet" href="/answer.css"><script src="/agent-chat.js"></script><script>const extra=document.getElementById("analysisPanel");document.getElementById("studioOptions").addEventListener("toggle",e=>extra.hidden=!e.target.open);extra.ontoggle=()=>{const el=document.getElementById("hoa-ai-live");if(extra.open&&!el.childElementCount)window.mountDalgomChat(el,"hoa")};</script></body></html>

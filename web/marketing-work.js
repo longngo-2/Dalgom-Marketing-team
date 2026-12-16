@@ -27,7 +27,7 @@ function openSkill(id) {
  $('.facts').value=saved.text||'';if(saved.image){photo.src=saved.image;photo.hidden=false}
  $('input').onchange=async()=>{const file=$('input').files[0];if(!file)return;try{const img=await createImageBitmap(file),ratio=Math.min(1,720/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*ratio;c.height=img.height*ratio;c.getContext('2d').drawImage(img,0,0,c.width,c.height);photo.src=c.toDataURL('image/jpeg',.78);photo.hidden=false;img.close()}catch{status.textContent='Chưa đọc được ảnh này.'}};
  $('.save').onclick=()=>{try{localStorage.setItem('dalgom-shop-material',JSON.stringify({text:$('.facts').value,image:photo.hidden?'':photo.src}));status.textContent='Đã lưu tư liệu trên thiết bị.'}catch{status.textContent='Thiết bị chưa lưu được tư liệu.'}};
- $('form').onsubmit=async e=>{e.preventDefault();const btn=$('button[type=submit]');if(btn.disabled)return;btn.disabled=true;status.textContent='Gấu đang làm việc…';out.hidden=true;$('.copy').hidden=true;try{const q=$('textarea').value.trim();if(!q)throw Error('Nhập yêu cầu.');out.value=await window.dalgomAsk(id,q,{skill:picker.value,context:$('.facts').value,image:photo.hidden?null:photo.src});out.hidden=false;$('.copy').hidden=false;status.textContent='Hoàn thành. Kết quả ngay trong Dalgom.'}catch(err){status.textContent=err.message}finally{btn.disabled=false}};
+ $('form').onsubmit=async e=>{e.preventDefault();const btn=$('button[type=submit]');if(btn.disabled)return;btn.disabled=true;status.textContent='Gấu đang làm việc…';out.hidden=true;$('.copy').hidden=true;try{const q=$('textarea').value.trim();if(!q)throw Error('Nhập yêu cầu.');out.value=await window.dalgomAsk(id,q,{skill:picker.value,context:$('.facts').value,image:photo.hidden?null:photo.src});out.hidden=false;$('.copy').hidden=false;status.textContent='Hoàn thành. Kết quả ngay trong dalgom coffee.'}catch(err){status.textContent=err.message}finally{btn.disabled=false}};
  $('.copy').onclick=async()=>{try{await navigator.clipboard.writeText(out.value);status.textContent='Đã sao chép kết quả.'}catch{out.focus();out.select();status.textContent='Đã chọn brief để sao chép.'}};
  $('.close').onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();dialog.showModal();
 }
@@ -43,7 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'Iced Americano':45,'Peach Americano':50,'Coco Americano':50,'Cu Latte':55,'Caramel Macchiato':65,'Orange Americano':55,'Hazelnut Latte':55,'Coco Ice-Cream Latte':60,'Bạc sỉu':50,'Espresso đen đá':40,'Nâu đá':45,'Cà phê kem béo':55,'Trà quýt':60,'Trà thanh yên':55,'Trà lựu':55,'Nhài kem sữa':55,'Milo kem sữa':55,'Trà vải':55,'Matcha Latte Dâu':65,'Matcha Latte':60,'Matcha Caramel':65,'Soda thanh yên':55,'Soda vải':50,'Soda đào':50,'Smoothie xoài':65,'Smoothie bơ':65,'Smoothie dâu':65,'Original Croffle':55,'Salted Cheese Croffle':60,'Coconut Croffle':65,'Banana Croffle':65
   });
   const archive = [
-    ['19/10/2026','Bài trở lại của Dalgom rủ hội bạn ghé quán và khám phá đồ uống, trong đó có smoothie.'],
+    ['19/10/2026','Bài trở lại của dalgom coffee rủ hội bạn ghé quán và khám phá đồ uống, trong đó có smoothie.'],
     ['19/10/2026','Bài 20/10 mở bằng lời chúc và giải thích điều kiện ưu đãi cho nhóm bạn.'],
     ['11/06/2026','Bài xem chung T1–HLE hướng tới cộng đồng fan, mở bằng cặp đấu rồi mới tới hoạt động tại quán.'],
     ['10/06/2026','Bài combo văn phòng lấy giờ nghỉ và lựa chọn đồ uống làm trọng tâm.']
@@ -83,7 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const dishes=found.length?found:menu.filter(([n])=>norm(note?.text||ranked[0]?.text||'').includes(norm(n))).slice(0,1);
       const dish=dishes[0]?.[0]||(office?'Coco Americano':fan?'Trà vải':'Matcha Caramel');
       const hook=office?'Chiều nay ai nhận gom đơn cho cả phòng? ☕':fan?'Tag người hay ngồi cạnh bạn mỗi lần cổ vũ T1 🐻':'Hẹn nhau ở nhà Gấu, bạn gọi món gì đầu tiên? 🐻';
-      const body=office?'Gấu bỏ một phiếu cho '+dish+'. Rủ đồng nghiệp ghé 61 Nguyễn Hy Quang nghỉ một nhịp rồi mình quay lại bàn làm việc nha.':fan?'Lần tới gặp nhau ở nhà Gấu, thử gọi '+dish+' rồi kể tụi mình nghe pha thi đấu bạn nhớ nhất nhé.':'Lần tới ghé dalgom, thử '+dish+' nhé. Đi cùng hội bạn thì gọi thêm một chiếc croffle để chia nhau nha!';
+      const body=office?'Gấu bỏ một phiếu cho '+dish+'. Rủ đồng nghiệp ghé 61 Nguyễn Hy Quang nghỉ một nhịp rồi mình quay lại bàn làm việc nha.':fan?'Lần tới gặp nhau ở nhà Gấu, thử gọi '+dish+' rồi kể tụi mình nghe pha thi đấu bạn nhớ nhất nhé.':'Lần tới ghé dalgom coffee, thử '+dish+' nhé. Đi cùng hội bạn thì gọi thêm một chiếc croffle để chia nhau nha!';
       const basis=archive[office?3:fan?2:0];
       const opener=note?.text.split(/\n|(?<=[!?])\s/)[0]?.trim();
       const usable=opener&&opener.length<130&&!/\d|tặng|giảm|ưu đãi|hôm nay|chỉ còn/i.test(opener)&&score(q,note.text)>0;

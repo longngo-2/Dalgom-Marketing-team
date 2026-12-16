@@ -1,0 +1,113 @@
+// dalgom coffee · Tạo trong webapp. Không cần mật khẩu hoặc khoá API.
+const cfg = __DALGOM_WIDGET_CONFIG__
+const market = 'https://raw.githubusercontent.com/longngo-2/Dalgom-Marketing-team/insight-daily-data/insight_daily.json'
+const app = 'https://dalgom-ai-studio.onrender.com/'
+const now = Date.now(), vn = new Date(now + 25200000)
+const today = vn.toISOString().slice(0,10), hour = vn.getUTCHours()
+const isSales = cfg.style === 'sales', mini = cfg.style === 'mini'
+const preview = config.runsInApp && !config.runsInWidget
+const small = config.widgetFamily === 'small' || (preview && mini)
+const large = config.widgetFamily === 'large' || config.widgetFamily === 'extraLarge'
+const url = app + (isSales ? '#doanh-so' : '#ban-tin')
+const ids = Array.from({length:7},(_,i)=>'dalgom.insight.day.'+i)
+const greetings = [
+  'Chủ nhật rồi, tuần sau thử món nào?',
+  'Đầu tuần, chọn một việc nhỏ cho quán nhé.',
+  'Gấu rủ bạn xem các quán đang tặng gì.',
+  'Hôm nay mình thử một vị mới nhé?',
+  'Ngó xem có món nào trùng ý tưởng không nhé.',
+  'Chọn góc quay cho cuối tuần cùng Gấu nhé.',
+  'Ghé quán, xem nhanh một ý tưởng mới nhé.'
+]
+async function reminders(){
+ const ask = new Alert()
+ ask.title = 'dalgom coffee'
+ ask.message = 'Một lịch nhắc chung cho các mẫu. Gấu sẽ rủ bạn xem báo cáo lúc 9h theo giờ máy. Thông báo không chứa số bán.'
+ ask.addAction('Bật nhắc lúc 9h')
+ ask.addAction('Tắt nhắc của Gấu')
+ ask.addCancelAction('Chỉ xem mẫu')
+ const mode = await ask.presentAlert()
+ if(mode<0)return
+ try{
+   await Notification.removePending(ids)
+   if(mode===0){
+     for(let i=0;i<7;i++){
+       const n=new Notification()
+       n.identifier=ids[i]; n.title='🐻 dalgom coffee'
+       n.body=isSales?'Mở sổ quán, xem ngày chốt gần nhất cùng Gấu nhé.':greetings[i]
+       n.openURL=url; n.sound='default'; n.setWeeklyTrigger(i+1,9,0,true)
+       await n.schedule()
+     }
+   }
+ }catch(_){
+   const fail=new Alert();fail.title='Kiểm tra quyền thông báo'
+   fail.message='Hãy bật thông báo cho Scriptable trong Cài đặt rồi thử lại.'
+   fail.addAction('Đóng');await fail.presentAlert()
+ }
+}
+if(preview)await reminders()
+const clean=(v,n)=>String(v||'').replace(/\s+/g,' ').replace(/\bdalgom(?:[ _-]*coffee)?\b/gi,'dalgom coffee').trim().slice(0,n)
+const valid=r=>r&&/^\d{4}-\d\d-\d\d$/.test(r.date)&&r.date<=today&&r.title
+let report=cfg.brief,offline=false
+if(!isSales){
+ const file=FileManager.local()
+ const path=file.joinPath(file.documentsDirectory(),'dalgom-public-brief-2.json')
+ try{
+   if(file.fileExists(path)){const r=JSON.parse(file.readString(path));if(valid(r)&&(!report||r.date>=report.date))report=r}
+ }catch(_){}
+ try{
+   const request=new Request(market);request.timeoutInterval=6
+   const r=await request.loadJSON()
+   if(!valid(r)||r.version!==1||!Array.isArray(r.items)||!r.items.length)throw Error()
+   if(!report||r.date>=report.date){
+     report={date:r.date,title:clean(r.title,105),summary:clean(r.summary,310),count:r.items.length}
+     try{file.writeString(path,JSON.stringify(report))}catch(_){}
+   }else offline=true
+ }catch(_){offline=true}
+}
+const w=new ListWidget()
+w.url=url
+const color=hex=>new Color('#'+hex)
+const ink=color(isSales?'FFF8ED':'48261F')
+const muted=color(isSales?'D5E7D8':mini?'6F3343':'725341')
+const accent=color(isSales?'F9DB9D':'842F47')
+w.backgroundColor=color(isSales?'204B41':mini?'F9DDD9':'FFF0D8')
+w.setPadding(12,14,12,14)
+function txt(box,text,pt,strong,fg,lines){
+ const v=box.addText(String(text))
+ v.font=strong?Font.boldSystemFont(pt):Font.systemFont(pt);v.lineLimit=lines||1
+ v.minimumScaleFactor=0.78;v.textColor=fg;return v
+}
+const head=w.addStack()
+head.centerAlignContent()
+const avatar=head.addImage(Image.fromData(Data.fromBase64String(cfg.icon)))
+const sz=small?31:38
+avatar.imageSize=new Size(sz,sz);avatar.cornerRadius=sz*.37
+head.addSpacer(7)
+const titles=head.addStack();titles.layoutVertically()
+txt(titles,'dalgom coffee',small?11:14,true,ink)
+const dateLabel=d=>d.slice(8,10)+'/'+d.slice(5,7)
+const fresh=report&&report.date===today
+const stamp=report?dateLabel(report.date):''
+txt(titles,isSales?'Đã chốt · '+dateLabel(cfg.sales.date):report?(offline?'Đã lưu ':fresh?'Hôm nay ':'Bản ')+stamp:'Gấu Insight',11,false,muted)
+if(!small&&!isSales&&report){head.addSpacer();txt(head,report.count+' tin',13,true,accent)}
+w.addSpacer(7)
+if(isSales){
+ txt(w,cfg.sales.revenue,small?19:24,true,ink)
+ w.addSpacer(3)
+ txt(w,cfg.sales.orders||'Doanh thu thuần',small?12:14,false,muted)
+ if(large&&cfg.sales.compare){w.addSpacer(7);txt(w,cfg.sales.compare,14,false,ink,2)}
+ w.addSpacer()
+ txt(w,small?'Mở sổ quán ›':'Bản chụp · Mở sổ quán ›',12,true,accent)
+}else{
+ const headline=report?report.title:'Mở Gấu Insight để cập nhật bản tin'
+ txt(w,mini?greetings[vn.getUTCDay()]:headline,small?14:17,true,ink,small?3:2)
+ if(large&&report){w.addSpacer(8);txt(w,mini?headline:report.summary,14,false,muted,6)}
+ w.addSpacer()
+ const footer=offline?'Đang dùng bản lưu':!fresh&&hour<9?'Hẹn bạn lúc 9h':!fresh?'Xem bản gần nhất':mini?report.count+' tin mới':'Đọc phân tích'
+ txt(w,footer+' ›',12,true,accent)
+ w.refreshAfterDate=new Date(hour<9?Date.parse(today+'T09:04:00+07:00'):now+((offline||!fresh)?25:120)*60000)
+}
+if(preview){if(small)await w.presentSmall();else await w.presentMedium()}
+Script.setWidget(w)
+Script.complete()

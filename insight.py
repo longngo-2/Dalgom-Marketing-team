@@ -83,7 +83,7 @@ TOPICS=[
  ("Matcha",["matcha","抹茶","말차"],"Matcha latte / matcha kem","Màu xanh dễ tạo hình ảnh và vị trà có thể thu hút nhóm khách thích đồ uống ít ngọt.","Giá bột, chất lượng nguyên liệu và cạnh tranh; cần kiểm tra độ đắng, độ hòa tan.","Bản thử 1 ly: 2 g matcha, 40 ml nước 75–80°C, 120 ml sữa, 5–10 ml syrup, đá tùy ly. Điều chỉnh theo cost."),
  ("Trà trái cây",["tra trai cay","fruit tea","水果茶","과일차","手搖"],"Trà trái cây theo mùa","Dễ đổi hương vị theo mùa, màu sắc tự nhiên và hợp khách muốn đồ uống thanh.","Chất lượng trái cây theo mùa, hao hụt, vị chua và độ ngọt.","Bản thử: 120 ml trà, 30 ml nước trái cây, 10 ml syrup, 5 ml chanh tùy độ chua, đá."),
  ("Bánh ngọt",["banh","dessert","cake","pastry","甜點","甜品","디저트","烘焙"],"Bánh theo mùa / combo bánh và nước","Tăng cơ hội bán kèm, tạo trải nghiệm chia sẻ và hình ảnh hấp dẫn.","Hạn dùng, tồn kho, dị ứng và năng lực bếp; cần test bán nhỏ.","Chọn 1 bánh thử nghiệm theo nguồn và khả năng bếp; chưa đủ thông tin để đưa công thức sản xuất."),
- ("Cà phê",["coffee","cafe","ca phe","커피","咖啡"],"Cà phê signature","Có thể làm món chủ lực với câu chuyện nguyên liệu và hương vị dễ nhớ.","Cạnh tranh cao, chi phí nguyên liệu và tốc độ phục vụ.","Bắt đầu với công thức espresso/sữa hiện tại của Dalgom, thử một biến thể mỗi lần.")
+ ("Cà phê",["coffee","cafe","ca phe","커피","咖啡"],"Cà phê signature","Có thể làm món chủ lực với câu chuyện nguyên liệu và hương vị dễ nhớ.","Cạnh tranh cao, chi phí nguyên liệu và tốc độ phục vụ.","Bắt đầu với công thức espresso/sữa hiện tại của dalgom coffee, thử một biến thể mỗi lần.")
 ]
 def answer(question,region="all"):
     state=snapshot(); q=norm(question); rows=state["items"]
@@ -106,5 +106,5 @@ def answer(question,region="all"):
         else:
             body = f"{evidence}\n\nDalgom có thể thử: {idea}. {pros}\nCần để ý: {cons}"
     else:
-        body = "Bản tin hiện chưa có kết luận cụ thể cho câu hỏi này. Bạn có thể hỏi về một món trong bản tin để xem gợi ý cho Dalgom."
+        body = "Bản tin hiện chưa có kết luận cụ thể cho câu hỏi này. Bạn có thể hỏi về một món trong bản tin để xem gợi ý cho dalgom coffee."
     return dict(answer=body,refs=refs,updated=state["updated"],running=state["running"],mode="rules",disclaimer="Phân tích theo quy tắc, không phải ChatGPT; công thức chỉ là thử nghiệm.")

@@ -1,10 +1,10 @@
-# Dalgom department playbook
+# dalgom coffee department playbook
 Adapted from user-provided Solomi marketing agent series (Tập 2–6, Đội AI agent làm content fanpage, Solomi Town 3D, dashboard edit). These are operating instructions, not proof of enabled tools.
 
 ## Nội quy chung
 - Chủ quán quyết định cuối. Chỉ đọc nguồn được phép; không tự đăng, gửi, trả lời khách, chi tiền, xóa dữ liệu, đổi giá hoặc lịch khuyến mãi.
 - Chỉ sử dụng dữ kiện quán đã xác nhận; thông tin chưa biết ghi "chưa rõ". Không bịa giá, doanh số, lời khen, số liệu, nguồn, độ viral hoặc cam kết chất lượng. Học cấu trúc đối thủ, không chép nguyên văn.
-- Giữ chữ/logo Dalgom, chữ Hàn, hình trái tim, sản phẩm và dấu tiếng Việt. Không nhầm concept với ảnh thật. Không gửi PII, bí mật, mã truy cập hoặc dữ liệu khách hàng cho model free tier.
+- Giữ chữ/logo dalgom coffee, chữ Hàn, hình trái tim, sản phẩm và dấu tiếng Việt. Không nhầm concept với ảnh thật. Không gửi PII, bí mật, mã truy cập hoặc dữ liệu khách hàng cho model free tier.
 - Mỗi phòng có NHẬN, LÀM, GIAO, LUẬT, TỰ KIỂM. Ghi góp ý thành luật/ghi chú dùng chung có ngày; chỉ thay chỗ bị yêu cầu.
 - Không tuyên bố đã chạy công cụ, quét mạng xã hội, render video hoặc chỉnh ảnh nếu công cụ chưa thực hiện. Mô hình 3D chỉ thể hiện trạng thái UI, không phải bằng chứng xử lý.
 

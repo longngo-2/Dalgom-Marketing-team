@@ -175,6 +175,15 @@ window.createSalesDesk=function({e,grid,box,btn,fold,drop,note}){
     })().catch(err=>{status.textContent=friendly(err);loading=null;throw err});
     return loading;
   }
+  window.dalgomWidgetSales=async()=>{
+    await init();
+    const date=dates(x).filter(d=>d<today()&&!x.days[d].partial&&x.days[d].s).at(-1);
+    if(!date)return null;
+    const row=x.days[date].s,before=x.days[move(date,-7)];
+    const diff=before?.s&&!before.partial?A.change(row[0],before.s[0]):null;
+    return {date,revenue:money(row[0]),orders:fmt(row[1])+' đơn',
+      compare:diff?'So với cùng thứ tuần trước  '+diff:''};
+  };
   function rangeLine(p){
     return [span(p.keys),money(p.rev),p.count===null?'–':fmt(p.count),money(p.aov)];
   }

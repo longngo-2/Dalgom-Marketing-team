@@ -7,6 +7,9 @@
     if(content!=null)node.textContent=content;
     return node;
   };
+  // Format brand mentions in generated copy without rewriting links, file paths or code.
+  window.dalgomBrand=value=>String(value??'').replace(/(?:https?:\/\/|www\.)\S+|`[^`\n]*`|#dalgom(?:[_-]?coffee)?\b|(?<![\w./@-])dalgom(?:[ _-]*coffee)?(?![\w@/-]|\.\w)/gi,m=>
+    /^#/.test(m)?m.toLowerCase():/^dalgom/i.test(m)?'dalgom coffee':m);
   function sourceLink(value,label){
     if(typeof value!=='string')return null;
     const raw=value.trim();
@@ -87,7 +90,7 @@
   window.dalgomAnswer=text=>{
     const root=el('div');
     root.className='bear-answer';
-    const lines=String(text??'').replace(/\r\n?/g,'\n').split('\n');
+    const lines=window.dalgomBrand(text).replace(/\r\n?/g,'\n').split('\n');
     let list=null,paragraph=null;
     const reset=()=>{paragraph=null;list=null};
     for(let i=0;i<lines.length;i++){

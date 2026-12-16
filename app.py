@@ -3,6 +3,7 @@ from flask import Flask, request, session, redirect, send_from_directory, jsonif
 from PIL import Image, ImageOps, UnidentifiedImageError
 from cloudflare_ai import AgentError, IMAGE_MODEL, VISION_MODEL, configured as cloudflare_configured, edit_image
 from shop_menu import MENU_GROUPS
+from dalgom_agents import generate as agent_generate, status as agent_status, ROLE, brand_copy, report_copy
 import requests
 import zipfile
 app=Flask(__name__,static_folder=None)
@@ -26,7 +27,7 @@ def headers(r):
     r.headers['X-Content-Type-Options']='nosniff'; r.headers['Referrer-Policy']='same-origin';r.headers['Cache-Control']='no-store'; return r
 @app.route('/health')
 def health():
-    return jsonify(status="ok", release="studio-20261216.7")
+    return jsonify(status="ok", release="studio-20261217.1")
 @app.route('/login',methods=['GET','POST'])
 def login():
     error=''
@@ -156,7 +157,7 @@ def edit():
         if _image_state["active"]:
             return jsonify(error='Studio đang xử lý một ảnh. Hãy thử lại khi ảnh đó hoàn tất.'), 429
         if _image_state["used"] >= 8:
-            return jsonify(error='Dalgom đã dùng hết 8 lượt chỉnh ảnh AI hôm nay. Lượt đặt lại lúc 07:00 giờ Việt Nam.'), 429
+            return jsonify(error='dalgom coffee đã dùng hết 8 lượt chỉnh ảnh AI hôm nay. Lượt đặt lại lúc 07:00 giờ Việt Nam.'), 429
         _image_state["active"] = True
     if mode == 'background':
         brief = (
@@ -167,7 +168,7 @@ def edit():
         )
     else:
         brief = (
-            "Edit input image 0 for dalgom coffee. Retain the product, logo, Korean lettering and cup details "
+            "Edit only the requested part of input image 0 for dalgom coffee. Spell the shop name in lowercase. Preserve framing, lighting, cup shape, white handwritten logo, Korean line, heart, background and ice. Do not add a lid, toppings or garnish "
             "unless the user explicitly requests a change. Use image 1 only as a style reference when provided. "
             "Do not invent prices, discount labels, or watermarks. User instructions: " + prompt
         )
@@ -247,7 +248,7 @@ def insight_sales():
 
 try:
     with open(os.path.join(os.path.dirname(__file__), "insight_daily.json"), encoding="utf-8") as f:
-        seed = json.load(f)
+        seed = report_copy(json.load(f))
     previous_reports = seed.pop("archive", [])
     _compact_report(seed)
     _daily_cache["report"] = seed
@@ -277,7 +278,7 @@ def _refresh_archive():
             raw = requests.get(f"https://raw.githubusercontent.com/{_REPO}/{sha}/insight_daily.json", timeout=(4, 8))
             if raw.status_code != 404:
                 raw.raise_for_status()
-                entry = _compact_report(raw.json())
+                entry = _compact_report(report_copy(raw.json()))
                 pending.setdefault(entry["date"], entry)
             visited.add(sha)
             if len(pending) >= 30:
@@ -300,7 +301,7 @@ def _pull_daily():
             for chunk in res.iter_content(16384):
                 data.extend(chunk)
                 if len(data)>250000: raise ValueError("report too large")
-        report=json.loads(data)
+        report=report_copy(json.loads(data))
         if report.get("version")!=1 or not isinstance(report.get("items"),list) or len(report["items"])>40 or not isinstance(report.get("date"),str): raise ValueError("invalid report")
         datetime.strptime(report["date"],"%Y-%m-%d")
         with _daily_lock:
@@ -336,7 +337,6 @@ def insight_daily():
         return jsonify(history=[history[d] for d in sorted(history, reverse=True)[:30]],report=report,expected=expected,stale=not report or report["date"]<expected,checking=_daily_cache["busy"],error=_daily_cache["error"])
 
 
-from dalgom_agents import generate as agent_generate, status as agent_status, ROLE
 # Fresh, on-demand promotion discovery. No paid search or generation API.
 # Only publicly indexed news headlines are evidence; never claim social posts were read.
 import concurrent.futures
@@ -824,7 +824,7 @@ def discuss_sales():
         report=_daily_cache.get('report')
     try:
         answer=agent_generate("insight",question,context,history,report=report,discussion=True)
-        return jsonify(answer=answer)
+        return jsonify(answer=brand_copy(answer))
     except AgentError as err:
         return jsonify(error=str(err)),err.code
 
@@ -916,7 +916,7 @@ def agents_ask():
                 fb=dict(_fb_state)
             if fb.get("state")=="connected":
                 # Only aggregate public post metrics, never commenter identities or text.
-                metrics={"scope":"Tối đa 10 bài đăng gần nhất của Fanpage Dalgom, không đại diện cho đối thủ","checked_at":fb["checked_at"],"posts":[{"created_time":p["created_time"],"comments":p["comments"]} for p in fb["posts"]],"note":"Tổng bình luận theo Meta; chưa đọc nội dung, chưa đo tỷ lệ phản hồi hay cảm xúc."}
+                metrics={"scope":"Tối đa 10 bài đăng gần nhất của Fanpage dalgom coffee, không đại diện cho đối thủ","checked_at":fb["checked_at"],"posts":[{"created_time":p["created_time"],"comments":p["comments"]} for p in fb["posts"]],"note":"Tổng bình luận theo Meta; chưa đọc nội dung, chưa đo tỷ lệ phản hồi hay cảm xúc."}
                 if role in ("viet", "team", "truong"):
                     # The shop's own published captions only, no visitor comments.
                     samples = [str(post.get('message', ''))[:420] for post in fb["posts"][:4]]
@@ -925,7 +925,7 @@ def agents_ask():
             else:
                 ctx=("Facebook chưa có dữ liệu đã kiểm tra. Không tự bịa số liệu.\n"+ctx)[:16500]
         result=agent_generate(role,q.strip(),ctx,hist,skill,img64,report)
-        return jsonify(answer=result,model=VISION_MODEL if img64 else agent_status()['model'],remaining=max(0,30-agent_status()['used']))
+        return jsonify(answer=brand_copy(result),model=VISION_MODEL if img64 else agent_status()['model'],remaining=max(0,30-agent_status()['used']))
     except AgentError as e:
         # Limited offline retrieval: use the saved research brief only for an explicit
         # recommendation request, not as an invented answer to arbitrary chat.
@@ -958,7 +958,7 @@ def department_script():
 def agent_chat_script():
     return send_from_directory(WEB,'agent-chat.js')
 
-@app.get('/<any("answer.js","answer.css","cost.js","cost-core.js","cost.css","workspace.js","sales.js","sales-analysis.js","insight-room.js","workspace.css","weekly-content.js","studio.css","studio-cutout.js"):asset>')
+@app.get('/<any("island-ui.js","island-ui.css","widget-gallery.js","widget-template.txt","answer.js","answer.css","cost.js","cost-core.js","cost.css","workspace.js","sales.js","sales-analysis.js","insight-room.js","workspace.css","weekly-content.js","studio.css","studio-cutout.js"):asset>')
 def workspace_asset(asset):
     return send_from_directory(WEB, asset)
 
@@ -983,7 +983,7 @@ def _fb_read():
             identity=requests.get(base+"me",headers=headers,params={"fields":"id,name"},timeout=(5,12))
             obj=identity.json()
             if identity.status_code!=200 or obj.get("id")!=_FB_PAGE:
-                result.update(state="invalid_token",error="Token hết hạn, không hợp lệ hoặc không phải mã Trang Dalgom.")
+                result.update(state="invalid_token",error="Token hết hạn, không hợp lệ hoặc không phải mã Trang dalgom coffee.")
             else:
                 resp=requests.get(base+_FB_PAGE+"/posts",headers=headers,params={"fields":"id,message,created_time,permalink_url,comments.limit(1).summary(true){id}","limit":10},timeout=(5,15))
                 body=resp.json()

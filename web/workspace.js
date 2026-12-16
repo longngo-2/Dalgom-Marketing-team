@@ -8,7 +8,9 @@
   const market = document.getElementById("workspace-market");
   const menu = document.getElementById("workspace-menu");
   const poster = document.getElementById("workspace-poster");
+  const widget=document.getElementById("workspace-widget");
   const tabs = {
+    "#widget": widget,
     "#giao-viec": commands,
     "#noi-dung": document.getElementById("workspace-weekly"),
     "#ban-tin": market,
@@ -64,7 +66,7 @@
 
   function element(tag, text, className) {
     const node = document.createElement(tag);
-    if (text) node.textContent = text;
+    if (text) node.textContent = window.dalgomBrand(text);
     if (className) node.className = className;
     return node;
   }
@@ -78,7 +80,7 @@
   function renderSources(item) {
     const rows = element("div");
     for (const source of item.sources || []) {
-      const link = window.dalgomSourceLink(source?.url, source?.title || source?.name);
+      const link = window.dalgomSourceLink(source?.url, window.dalgomBrand(source?.title || source?.name));
       if (!link) continue;
       const row = element("div", "", "market-source");
       link.textContent = "Mở nguồn · " + link.textContent + " ↗";
@@ -179,7 +181,7 @@
         add.onclick=()=>sendToWeekly([source]);
         actions.append(ask,add);
         const heading=element("p");
-        heading.append(window.dalgomSourceLink(row.url,row.title+" ↗") || row.title);
+        heading.append(window.dalgomSourceLink(row.url,window.dalgomBrand(row.title)+" ↗") || row.title);
         item.append(element("small",[row.region_label,row.source,source.date].join(" · ")),heading,actions);
         list.append(item);
       }
@@ -245,13 +247,17 @@
       const list = element("ul");
       for (const item of items) {
         const row = element("li");
-        row.append(element("span", item.name), element("strong", menuPrice.format(window.dalgomMenuPrice?.(item.name) ?? item.price)));
+        const id=window.dalgomMenuRecipe?.(item.name);
+        const name=element(id?"a":"span", item.name);
+        if(id){name.href="#cost/"+id;name.setAttribute("aria-label",item.name+" · xem và thử giá vốn")}
+        else name.append(element('small','Chưa có công thức'));
+        row.append(name,element("strong",menuPrice.format(window.dalgomMenuPrice?.(item.name)??item.price)));
         list.append(row);
       }
       section.append(element("h2", group.name), list);
       menuResults.append(section);
     }
-    menuStatus.textContent = count ? count + " món · Đã áp dụng giá chỉnh trong Bảng cost" : "Chưa tìm thấy món phù hợp.";
+    menuStatus.textContent = count ? count + " món · Chạm vào tên món có gạch chân để thử giá vốn" : "Chưa tìm thấy món phù hợp.";
   }
   menuQuery.addEventListener("input", renderMenu);
   window.addEventListener("dalgom-recipes-changed", renderMenu);
@@ -284,6 +290,11 @@
 
   function showPage(moveFocus = false) {
     const hash = location.hash==="#doanh-so"?"#ban-tin":location.hash;
+    const reader=document.getElementById("recipe-reader");
+    if(reader&&window.dalgomLastPane?.startsWith("#cost")&&!hash.startsWith("#cost")){
+      reader.querySelector("[data-close]").click();
+      if(reader.isConnected){window.history.replaceState(null,"",window.dalgomLastPane);return}
+    }
     const active = Object.hasOwn(tabs, hash) ? tabs[hash] : null;
     const wasOpen = !panel.hidden;
     panel.hidden = !active;
@@ -296,6 +307,11 @@
         if (active) title.textContent = link.dataset.title || link.textContent;
       } else link.removeAttribute("aria-current");
     }
+    if(active===widget){
+      title.textContent="Widget iPhone";
+      window.openDalgomWidgets(widget);
+    }
+    if(active && moveFocus)window.dalgomUI.animate(active===poster?panel.querySelector('header'):active);
     if (active === commands && !chat.childElementCount) mountChat();
     if (active === commands) chat.firstElementChild?.dalgomActivate?.();
     if (!active) document.querySelector("#card .dalgom-ai-chat")?.dalgomActivate?.();
@@ -303,7 +319,13 @@
     else clearTimeout(retry);
     if (active === menu) loadMenu();
     const cost = hash.match(/^#cost(?:\/(recipe-(?:\d+|cafe-muoi)))?$/);
-    if (cost) window.dalgomOpenRecipeReader("cost", cost[1] || null);
+    if (cost){
+      const fromMenu=window.dalgomLastPane==="#menu";
+      window.dalgomOpenRecipeReader("cost", cost[1] || null);
+      const current=document.getElementById("recipe-reader");
+      if(fromMenu&&current){current.dataset.fromMenu="yes";current.querySelector("[data-close]").textContent="← Menu quán"}
+    }
+    window.dalgomLastPane=hash;
     if (active === poster && !poster.hasAttribute("src")) poster.src = "/studio?embed=1";
     scroll.scrollTop = 0;
     if (moveFocus && active) title.focus({ preventScroll: true });

@@ -156,3 +156,8 @@ input:not([type=checkbox], [type=range], [type=file]), textarea, select {
 #analysisPanel[hidden]{display:none!important}
 .embedded .studio>.studio-head h2,.studio #answerLabel{display:none}
 .embedded .studio>.studio-head #pickPhoto{width:100%;border-radius:14px;min-height:52px}
+
+.d-photo-guard{display:flex;justify-content:space-between;align-items:center;gap:5px}
+#guardTools button{background:#f4eee4;border:1px solid #e8dbcd;font-size:13px;font-weight:600;padding:7px 10px;border-radius:13px;flex:1;min-height:41px}
+#guardTools #repeatArea{color:#295640;background:#e7f1e7}
+

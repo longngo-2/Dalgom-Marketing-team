@@ -56,6 +56,11 @@
     } catch { return []; }
   }
   let history = load();
+  for(const plan of history)for(const post of plan.posts){
+    for(const key of ['title','caption','script','review']){
+      if(typeof post[key]==='string')post[key]=window.dalgomBrand(post[key]);
+    }
+  }
   let current = history[0] || null;
   let busy = false;
 
@@ -108,11 +113,11 @@
     if (/\bchính thức\b|\bofficial\b|\btài trợ bởi\b|\bmở bán vé\b|\bđặt vé\b|\bgiữ chỗ\b|logo\s+(?:T1|LCK|Riot)|ảnh\s+idol/iu.test(text)) {
       notes.push("Cần xác minh lịch sự kiện, quan hệ tài trợ và quyền hình ảnh. Dùng ảnh tự chụp.");
     }
-    if (/quý khách|chúng tôi|\b(?:Dalgom Coffee|Dalgom coffee|DALGOM COFFEE)\b/u.test(text)) notes.push("Đổi sang giọng tụi mình, nhà Gấu và viết tên dalgom coffee bằng chữ thường.");
+    if (/quý khách|chúng tôi/u.test(text)) notes.push("Đổi sang giọng tụi mình, nhà Gấu và viết tên dalgom coffee bằng chữ thường.");
     return notes;
   }
   function plain(value) {
-    return typeof value === "string" ? value.trim() : "";
+    return typeof value === "string" ? window.dalgomBrand(value.trim()) : "";
   }
   function parse(answer) {
     let data;
@@ -197,8 +202,9 @@
         editor.maxLength = cap;
         editor.rows = rows;
         editor.disabled = busy;
+        editor.onblur = () => { editor.value=post[field] };
         editor.oninput = () => {
-          post[field] = editor.value;
+          post[field] = window.dalgomBrand(editor.value);
           post.review = "Đã kiểm tra lại bằng quy tắc sau khi bạn sửa.";
           plan.approved = false;
           fullCaption.textContent = caption(post);
