@@ -1,77 +1,77 @@
 {
   "version": 1,
-  "date": "2026-12-15",
-  "title": "Gấu Insight · Cacao dâu bạc hà",
-  "summary": "KATINAT kết hợp cacao, dâu và bạc hà mùa lễ. Nhật Bản giới thiệu bánh bơ kẹp kem vanilla; Đài Loan có ưu đãi ly thứ hai từ hôm nay.",
-  "coverage": "Đã tìm Hà Nội/Đống Đa, Hàn Quốc, Trung Quốc, Đài Loan, Đông Nam Á và quốc tế; chưa xác minh phát hiện riêng tại Đống Đa.",
+  "date": "2026-12-16",
+  "title": "Gấu Insight · Matcha mùa đông",
+  "summary": "Blue Bottle Hàn Quốc công bố matcha gia vị và financier mâm xôi pistachio. Hà Nội có lịch workshop bánh gừng dịp Noel; đáng thử bán bánh kèm đồ uống.",
+  "coverage": "Đã tìm Hà Nội/Đống Đa, Hàn Quốc, Trung Quốc, Đài Loan, Đông Nam Á và quốc tế; chưa xác minh món mới riêng Đống Đa hoặc Trung Quốc đại lục.",
   "items": [
     {
-      "id": "20261215-katinat",
-      "region": "Việt Nam",
+      "id": "20261216-winter-matcha",
+      "region": "Hàn Quốc",
       "priority": "Ưu tiên",
       "category": "drink",
-      "title": "Chocomint Mây Hồng",
-      "signal": "Bài 14/12 giới thiệu KATINAT kết hợp chocolate, dâu, marshmallow và bạc hà trắng mùa lễ.",
-      "why": "Phối vị trái cây với cacao tạo khác biệt mùa Noel.",
-      "pros": "Có thể thử trên nền cacao tại Hà Nội.",
-      "cons": "Bạc hà dễ lấn vị dâu; chưa có doanh số.",
-      "recipe": "R&D đề xuất, không phải công thức hãng: sữa 140g, cacao 7g, sốt dâu 15g, syrup bạc hà thực phẩm 1g, đá 80g; thử đối chứng không bạc hà.",
-      "action": "Thử hai mẫu cacao dâu có và không bạc hà.",
-      "short_action": "Thử cacao dâu bạc hà.",
-      "poster": "Brief dalgom coffee: nền hồng kem, ảnh cốc thật, giữ nguyên logo; ảnh chiến dịch KATINAT trong bài nguồn, không sao chép.",
+      "title": "Winter Matcha Latte",
+      "signal": "Blue Bottle công bố ngày 15/12 matcha sữa với syrup bách xù và tiêu hồng.",
+      "why": "Gia vị tạo hướng phát triển matcha mùa lạnh.",
+      "pros": "Có thể thử lượng nhỏ trên nền matcha tại Hà Nội.",
+      "cons": "Hương gia vị kén khách; chưa có doanh số.",
+      "recipe": "R&D đề xuất, không phải công thức hãng: matcha 4g, nước 40g, sữa 140g, syrup bách xù thực phẩm 5g; thử đối chứng không syrup. Chỉ dùng nguyên liệu đạt chuẩn thực phẩm.",
+      "action": "Thử hai mẫu matcha nóng có và không syrup.",
+      "short_action": "Thử matcha gia vị.",
+      "poster": "Brief dalgom coffee: nền xanh thông phối kem, ảnh cốc thật, giữ logo; ảnh sản phẩm hãng trong bài ETNews.",
       "sources": [
         {
-          "name": "Advertising Vietnam · 14/12/2026",
-          "url": "https://advertisingvietnam.com/article/tu-san-pham-mua-vu-den-trai-nghiem-mua-le-hoi-cuoc-choi-moi-cua-thuong-hieu-fb-dip-giang-sinh"
+          "name": "ETNews · 15/12/2026",
+          "url": "https://www.etnews.com/20261215000113"
         }
       ]
     },
     {
-      "id": "20261215-butter",
-      "region": "Nhật Bản · Tokyo",
+      "id": "20261216-financier",
+      "region": "Hàn Quốc",
       "priority": "Theo dõi",
       "category": "cake",
-      "title": "Bánh bơ kẹp kem vanilla",
-      "signal": "Bài 14/12 công bố Butter Butler bán bánh tuile kẹp kem vanilla từ 18/12 tại ga Tokyo.",
-      "why": "Bánh giòn nhỏ phù hợp bán kèm cà phê.",
-      "pros": "Có thể khảo sát nguồn bánh nhỏ tại Hà Nội.",
-      "cons": "Kem và độ ẩm có thể làm mềm vỏ; chưa có doanh số.",
-      "recipe": "Chưa xác minh công thức gốc; khảo sát mẫu bánh tuile kẹp kem vanilla.",
-      "action": "Kiểm tra độ giòn mẫu bánh sau hai giờ.",
-      "short_action": "Khảo sát bánh bơ kẹp kem.",
-      "poster": "Brief dalgom coffee: nền vàng bơ, ảnh mặt cắt bánh cạnh cốc thật; ảnh sản phẩm trong nguồn.",
+      "title": "Financier mâm xôi pistachio",
+      "signal": "Blue Bottle công bố ngày 15/12 bánh bơ hạnh nhân phủ mứt mâm xôi và pistachio.",
+      "why": "Bánh nhỏ phối màu Noel và dễ ghép với cà phê.",
+      "pros": "Phù hợp khảo sát bánh bán kèm tại Hà Nội.",
+      "cons": "Giá hạt và dị ứng cần lưu ý; chưa có doanh số.",
+      "recipe": "Chưa xác minh công thức gốc; khảo sát financier bơ hạnh nhân với mứt mâm xôi và pistachio.",
+      "action": "Lấy mẫu bánh và kiểm tra chất lượng sau hai giờ.",
+      "short_action": "Khảo sát financier.",
+      "poster": "Brief dalgom coffee: nền kem, bánh đỏ xanh cạnh cốc thật; chưa xác minh poster chính thức.",
       "sources": [
         {
-          "name": "Holiday Travel · 14/12/2026",
-          "url": "https://www.haveagood-holiday.com/ko/articles/butter-butler-butter-tuile-sand-vanilla-tokyo-station-2026"
+          "name": "ETNews · 15/12/2026",
+          "url": "https://www.etnews.com/20261215000113"
         }
       ]
     },
     {
-      "id": "20261215-starbucks",
-      "region": "Đài Loan",
+      "id": "20261216-hanoi-workshop",
+      "region": "Việt Nam · Hà Nội · Hoàn Kiếm",
       "priority": "Theo dõi",
       "category": "competitor",
-      "title": "Ly thứ hai giảm 50%",
-      "signal": "Bài 14/12 ghi nhận Starbucks giảm nửa giá ly thứ hai cùng loại, đủ điều kiện, từ 15–17/12.",
-      "why": "Ưu đãi ngắn hạn hướng tới khách mua theo cặp.",
-      "pros": "Gợi ý kích cầu giờ thấp điểm tại Hà Nội.",
-      "cons": "Chưa có bằng chứng hiệu quả; cần kiểm soát lợi nhuận.",
-      "recipe": "Không áp dụng.",
-      "action": "Tính biên lợi nhuận trước khi thử ưu đãi theo cặp.",
-      "short_action": "Tính hiệu quả ưu đãi hai ly.",
-      "poster": "Brief dalgom coffee: hai cốc thật, điều kiện rõ, nền kem đỏ; hình chiến dịch tham khảo trong nguồn.",
+      "title": "Workshop bánh gừng Noel",
+      "signal": "Bài 10/12 công bố The Theodore Hanoi tổ chức lớp làm nhà bánh gừng ngày 20/12.",
+      "why": "Trải nghiệm tự trang trí tạo lý do ghé quán.",
+      "pros": "Gợi ý hoạt động nhỏ cho khách đi đôi tại Hà Nội.",
+      "cons": "Khác phân khúc khách sạn; chưa có dữ liệu đặt chỗ.",
+      "recipe": "Không áp dụng; có thể khảo sát bánh gừng trang trí sẵn.",
+      "action": "Khảo sát nhu cầu trước khi tổ chức hoạt động.",
+      "short_action": "Thăm dò nhu cầu trang trí bánh.",
+      "poster": "Brief dalgom coffee: ảnh bánh gừng thật, mascot riêng, nền kem đỏ; không sao chép hình khách sạn.",
       "sources": [
         {
-          "name": "Women's Health Taiwan · 14/12/2026",
-          "url": "https://www.womenshealthmag.com/tw/food-nutrition/restaurant/g74689764/weekly-coffee-deals-starbucks-711-familymart-dec-2026/"
+          "name": "Vietnam.vn / Báo Đà Nẵng · 10/12/2026",
+          "url": "https://www.vietnam.vn/lich-trinh-kham-pha-khu-vuc-ho-hoan-kiem-dip-cuoi-nam"
         }
       ]
     }
   ],
   "plan": [
-    "Thử cacao dâu có và không bạc hà.",
-    "Khảo sát bánh bơ kẹp kem, kiểm tra độ giòn."
+    "Thử matcha nóng có và không syrup bách xù thực phẩm.",
+    "Khảo sát financier mâm xôi pistachio để bán kèm."
   ],
   "commentary_metrics": {
     "status": "unavailable",
@@ -83,7 +83,7 @@
     "replied": null,
     "eligible": null,
     "source": null,
-    "note": "Chưa đọc được mẫu bình luận ngày 15/12/2026; không tính tỷ lệ."
+    "note": "Chưa đọc được mẫu bình luận ngày 16/12/2026; không tính tỷ lệ."
   },
   "report": {
     "commentary_metrics": {
@@ -96,8 +96,8 @@
       "replied": null,
       "eligible": null,
       "source": null,
-      "note": "Chưa đọc được mẫu bình luận ngày 15/12/2026; không tính tỷ lệ."
+      "note": "Chưa đọc được mẫu bình luận ngày 16/12/2026; không tính tỷ lệ."
     }
   },
-  "note": "Nguồn ngày 14/12; chưa xác minh ngày ra mắt KATINAT, doanh số, viral, bình luận hay công thức gốc. Bánh Nhật dự kiến bán 18/12. R&D và brief là đề xuất; chưa đối chiếu poster chính thức độc lập."
+  "note": "Tin Hàn Quốc công bố 15/12; workshop Hà Nội công bố 10/12, dự kiến 20/12. Hai món Hàn thuộc cùng chiến dịch. Chưa xác minh doanh số, viral, bình luận, công thức gốc hoặc poster chính thức độc lập. R&D và brief là đề xuất."
 }
