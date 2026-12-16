@@ -460,3 +460,11 @@ body.workspace-open #workspace-panel,body.workspace-open #workspace-nav {visibil
 #workspace-title:focus{outline:none}
 #market-reports .sales-chat .sales-error{color:#86283c}
 #market-reports .sales-filter input[type=date]{min-width:130px}
+.sales-desk .sales-fact{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:1px 12px;padding:9px 0}
+.sales-desk .sales-fact+.sales-fact{border-top:1px solid #e3d7c9}
+.sales-desk .sales-fact strong{font-size:1.02em;font-variant-numeric:tabular-nums;color:#38241e}
+.sales-desk .sales-fact>small{grid-column:1/-1}
+.sales-desk .ins-private details>div{margin:10px 0}
+.sales-desk .bear-answer .insight-more summary{font-weight:700;padding:6px 0}
+.sales-desk .sales-evidence{margin-top:4px;color:#7d2936;font-weight:650;font-variant-numeric:tabular-nums}
+.sales-desk .ins-private>.insight-more{margin:9px 0}

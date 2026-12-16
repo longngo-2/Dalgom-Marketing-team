@@ -87,7 +87,21 @@
     return {r,prep,parts,missing,estimate,subtotal,raw,shop,take,sale,gross,net,margin,
       grabMargin:net==null||take==null?null:net-take,ratio:margin==null?null:shop/sale*100};
   }
-  const api={parse,normalize,rows,line,free,batch,rate,calculate,fold,positive,validNumber};
+  // The denominator is the amount received after channel fees.
+  function channelTotals(x, channel) {
+    const grab=channel==='grab';
+    const cost=channel==='shop'?x.shop:x.take;
+    const received=grab?x.net:x.sale;
+    const left=received==null||cost==null?null:received-cost;
+    const percent=positive(received)&&cost!=null?100*cost/received:null;
+    return {cost,received,left,percent};
+  }
+  function leadingPart(x) {
+    if(!positive(x.raw))return null;
+    const top=x.parts.reduce((a,b)=>b.cost>a.cost?b:a);
+    return {...top,share:100*top.cost/x.raw};
+  }
+  const api={channelTotals,leadingPart,parse,normalize,rows,line,free,batch,rate,calculate,fold,positive,validNumber};
   if(typeof module!=='undefined'&&module.exports) module.exports=api;
   else global.dalgomCostCore=api;
 })(globalThis);

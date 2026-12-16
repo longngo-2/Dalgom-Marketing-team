@@ -90,7 +90,7 @@
         const tabs={menu:'Theo món',prices:'Giá nhập',options:'Quy đổi'};
         root.innerHTML=`<div class="c-tabs">${Object.entries(tabs).map(([k,t])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${t}</button>`).join('')}</div>
           <div class="c-notice" role="status">${esc(flash)}</div><div data-canvas></div>
-          <p class="c-muted">Thay đổi lưu trên trình duyệt này. Vào Quy đổi để sao lưu hoặc chuyển máy.</p>`;
+          <p class="c-muted">Lưu trên máy này · Sao lưu ở mục Quy đổi.</p>`;
         all('[data-tab]').forEach(b=>b.onclick=()=>go(()=>view(b.dataset.tab)));
         const area=$('[data-canvas]');
         if(tab==='menu')table(area);
@@ -98,60 +98,98 @@
         if(tab==='options')options(area);
         top();
       }
+      const channels={shop:'Tại quán',take:'Mang đi',grab:'Grab'};
+      let channel='shop';
+      const approximate=(x,v)=>x.estimate&&v!=='—'?'≈'+v:v;
+      const channelBar=()=>`<div class="c-channel" role="group" aria-label="Kênh bán">${Object.entries(channels).map(([k,v])=>`<button type="button" data-channel="${k}" aria-pressed="${channel===k}">${v}</button>`).join('')}</div>`;
+      function bindChannel(update){
+        all('[data-channel]').forEach(b=>b.onclick=()=>{
+          channel=b.dataset.channel;
+          all('[data-channel]').forEach(a=>a.setAttribute('aria-pressed',String(a===b)));
+          update();
+        });
+      }
       function table(area){
         const s=read(),o=s.options;
         const results=Object.values(s.recipes).map(r=>calculate(r,s));
         const active=x=>!['inactive','archived'].includes(x.r.status);
         const drinks=results.filter(x=>active(x)&&!x.prep);
-        const needs=x=>x.raw==null||x.estimate||(!x.prep&&!x.sale);
+        const needs=x=>!x.prep&&(x.raw==null||x.estimate||!x.sale);
         const filters=['Đang dùng','Cần kiểm tra',...house.categories,'Tạm ngưng'];
-        area.innerHTML=`<div class="c-summary"><div><b>${drinks.length} món</b> · ${drinks.filter(x=>x.raw!=null).length} có giá vốn</div>
-          <button data-missing>${drinks.filter(needs).length} cần kiểm tra</button></div>
-          <div class="c-search"><input type="search" aria-label="Tìm món hoặc nguyên liệu" placeholder="Tìm món, nguyên liệu…" value="${esc(query)}">
+        area.innerHTML=`<div class="c-search"><input type="search" aria-label="Tìm món hoặc nguyên liệu" placeholder="Tìm món, nguyên liệu…" value="${esc(query)}">
           <select aria-label="Lọc món">${opts(filters,group)}</select></div>
-          <div class="c-help">Chọn món để sửa. Kéo ngang để xem Grab. Giá vốn đã cộng ${o.reserve}% dự phòng, làm tròn lên 100đ. Mang đi cộng ${cash(o.cup)}. Dấu ≈ là giá tạm tính.</div>
-          <div class="c-grid" tabindex="0"></div><p class="c-muted">Chênh lệch tại quán = giá bán trừ giá vốn. Chênh lệch Grab đã trừ phí ${o.grab}% và giá vốn mang đi. Chưa tính chi phí vận hành.</p>`;
+          <div class="c-summary">${channelBar()}<button data-missing>${drinks.filter(needs).length} cần kiểm tra</button></div>
+          <div data-focus></div><div class="c-grid" tabindex="0"></div>
+          <details class="c-how"><summary>Cách tính và ký hiệu</summary>
+          <p>≈ là tạm tính. Giá vốn gồm ${o.reserve}% dự phòng, làm tròn lên 100đ. Mang đi và Grab cộng ${cash(o.cup)} bao bì.</p>
+          <p>Giá Grab cộng ${cash(o.extra)}. Thực nhận đã trừ phí ${o.grab}%. Tỷ lệ vốn = giá vốn / thực nhận. Còn lại = thực nhận trừ giá vốn, chưa trừ chi phí vận hành.</p></details>`;
         const list=$('.c-grid');
         function draw(){
           const filtered=results.filter(x=>{
             const r=x.r;
-            if(!(group==='Tạm ngưng'?!active(x):active(x)&&(group==='Đang dùng'?!x.prep:group==='Cần kiểm tra'?(!x.prep&&needs(x)):group===r.category)))return false;
+            if(!(group==='Tạm ngưng'?!active(x):active(x)&&(group==='Đang dùng'?!x.prep:group==='Cần kiểm tra'?needs(x):group===r.category)))return false;
             return fold([r.title,r.category,r.menuName,...r.ingredients].join(' ')).includes(fold(query));
           });
-          list.innerHTML=!filtered.length?'<p>Không tìm thấy món phù hợp.</p>':`<table><thead><tr>${['Món','Tại quán','Mang đi','Giá bán','% vốn','Chênh lệch','Giá Grab','Thực nhận','Chênh Grab'].map(t=>'<th>'+t+'</th>').join('')}</tr></thead>
-          <tbody>${filtered.map(x=>{
-            const r=x.r,subtitle=[r.shots?r.shots+' shot · '+fmt(r.shots*o.bean,2)+' g':r.category,x.estimate?'Tạm tính':'',x.missing.length?x.missing[0].name:(!x.sale&&!x.prep?'Thiếu giá bán':'')].filter(Boolean).join(' · ');
-            return `<tr data-id="${r.id}"><td><button><b>${esc(r.title)}</b><small>${esc(subtitle)}</small></button></td>${x.prep?
-              `<td colspan="8">${cash(x.raw)} / mẻ · ${r.yield?fmt(r.yield)+' '+(r.id==='recipe-32'?'ml':'g'):'Chưa cân thành phẩm'}</td>`:
-              `<td class="c-main">${x.shop==null?'<span class="c-warn">Thiếu</span>':(x.estimate?'≈ ':'')+cash(x.shop)}</td>${[x.take,x.sale,x.ratio,x.margin,x.gross,x.net,x.grabMargin].map((v,i)=>`<td class="${v<0?'c-warn':''}">${i===2?ratio(v):cash(v)}</td>`).join('')}`}</tr>`
+          const isBatch=group==='Sơ chế';
+          $('.c-channel').hidden=isBatch;
+          const rows=filtered.map(x=>({x,...core.channelTotals(x,channel)}));
+          const valid=rows.filter(a=>a.percent!=null);
+          const urgent=rows.filter(a=>a.left<0).sort((a,b)=>a.left-b.left)[0];
+          const high=urgent||valid.sort((a,b)=>b.percent-a.percent)[0];
+          const focus=$('[data-focus]');
+          if(high&&group!=='Tạm ngưng'&&(urgent||valid.length>1)){
+            const {x,left,percent}=high;
+            const cue=urgent?`Thiếu <strong>${approximate(x,cash(-left))}/ly</strong> để đủ vốn`:
+              `Tỷ lệ vốn cao nhất · <strong>${approximate(x,ratio(percent))}</strong>`;
+            focus.innerHTML=`<button class="c-inspect${urgent?' c-warn':''}" type="button"><span><b>${esc(x.r.title)}</b> · ${cue}</span><span aria-hidden="true">›</span></button>`;
+            focus.firstChild.onclick=()=>{scroll=list.scrollTop;edit(x.r.id)};
+          }else focus.replaceChildren();
+          const grab=channel==='grab';
+          const heads=`<th>Món</th><th class="c-wide">${grab?'Thực nhận':'Giá bán'}</th><th>Giá vốn</th><th class="c-wide">Tỷ lệ vốn</th><th>Còn lại/ly</th>`;
+          list.innerHTML=!rows.length?'<p>Không tìm thấy món phù hợp.</p>':`<table aria-label="${isBatch?'Sơ chế':'Giá vốn '+channels[channel]}"><thead><tr>${isBatch?'<th>Mẻ</th><th>Thành phẩm</th><th>Giá vốn</th>':heads}</tr></thead>
+          <tbody>${rows.map(({x,cost,received,left,percent})=>{
+            const r=x.r;
+            if(x.prep)return `<tr data-id="${r.id}"><td><button><b>${esc(r.title)}</b></button></td><td${isBatch?'':' colspan="2"'}>${r.yield?fmt(r.yield)+' '+(r.id==='recipe-32'?'ml':'g'):'Chưa cân'}</td><td class="c-main"${isBatch?'':' colspan="2"'}>${cash(x.raw)}</td></tr>`;
+            const issue=x.missing.length?'Thiếu · '+x.missing[0].name:!x.sale?'Thiếu giá bán':x.estimate?'Tạm tính':'';
+            const meta=[r.shots?r.shots+' shot · '+fmt(r.shots*o.bean,2)+' g':'',issue].filter(Boolean).join(' · ');
+            const income=received==null?'Thiếu giá bán':(grab?'Nhận ':'Bán ')+cash(received);
+            return `<tr data-id="${r.id}"><td><button><b>${esc(r.title)}</b>${meta?`<small class="c-wide">${esc(meta)}</small>`:''}
+              <small class="c-narrow">${income}${r.shots?' · '+r.shots+' shot':''}</small></button></td>
+              <td class="c-wide">${cash(received)}${grab&&x.gross!=null?`<small>Giá ${cash(x.gross)}</small>`:''}</td>
+              <td class="c-main">${cost==null?'<span class="c-warn">Thiếu</span>':`<strong>${approximate(x,cash(cost))}</strong>`}
+              <small class="c-narrow">${cost==null?esc(x.missing[0]?.name||'Định lượng'):ratio(percent)}</small></td>
+              <td class="c-wide"><strong>${ratio(percent)}</strong></td>
+              <td class="c-left${left<0?' c-warn':''}"><strong>${approximate(x,cash(left))}</strong></td></tr>`
           }).join('')}</tbody></table>`;
           all('tr[data-id]').forEach(b=>b.onclick=()=>{scroll=list.scrollTop;edit(b.dataset.id)});
         }
-        $('.c-search input').oninput=e=>{query=e.target.value;draw()};
-        $('.c-search select').onchange=e=>{group=e.target.value;scroll=0;draw()};
-        bind('[data-missing]',()=>{group='Cần kiểm tra';query='';scroll=0;view('menu')});
-        draw();list.scrollTop=scroll;
+        $('.c-search input').oninput=e=>{query=e.target.value;draw();list.scrollTop=0};
+        $('.c-search select').onchange=e=>{group=e.target.value;scroll=0;draw();list.scrollTop=0};
+        bind('[data-missing]',()=>{group=group==='Cần kiểm tra'?'Đang dùng':'Cần kiểm tra';query='';scroll=0;view('menu')});
+        bindChannel(draw);draw();list.scrollTop=scroll;
       }
 
       function edit(id){
         const s=read(),r=s.recipes[id],o=s.options;
         if(!r)return view('menu');
         const prep=r.category==='Sơ chế',tea=id==='recipe-32',coffee=r.category==='Cà phê';
-        const rows=core.rows(r);
+        const rows=core.rows(r),original=calculate(r,s);
         const choices=[...Object.keys(s.prices),...Object.keys(core.batch),'Nước đường','Nước','Đá viên','Nước nóng']
           .filter(n=>!coffee||n!=='Hạt cà phê').sort((a,b)=>a.localeCompare(b,'vi'));
         root.innerHTML=`<div class="c-title"><button data-back>← Bảng cost</button><small>${esc(r.category)} · ${prep?'1 mẻ':'1 ly'}</small></div>
           <h2>${esc(r.title)}</h2>${r.menuName&&r.menuName!==r.title?`<small>Menu · ${esc(r.menuName)}</small>`:''}
           <form id="recipe-cost-form" autocomplete="off">
+          ${prep?'':channelBar()}
           <div class="c-flex">${coffee?field('Số shot','shots',r.shots,'required max="12"'):''}
           ${prep?field('Thành phẩm ('+(tea?'ml':'g')+')','yield',r.yield):field('Giá bán tại quán (đ)','sale',s.sales[id])}
           ${!prep?field('Số ly thử tính','cups',1,'required max="999"'):''}</div>
           <div class="c-metrics" aria-live="polite"></div>
+          <div data-finding></div>
           <div class="c-help" data-warning></div>
           <div class="c-title"><h3>Định lượng ${prep?'mỗi mẻ':'mỗi ly'}</h3><small>Chạm tên để sửa giá</small></div>
           <div class="c-parts"></div>
           <div class="c-add"><input aria-label="Nguyên liệu mới" list="c-choices" placeholder="Tên nguyên liệu…" maxlength="80"><datalist id="c-choices">${choices.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><button type="button" data-add>+ Thêm</button></div>
-          <div class="c-detail"></div>
+          <details class="c-math"><summary>${prep?'Chi phí mẻ':'So sánh các kênh · 1 ly'}</summary><div class="c-detail"></div></details>
           <label>Ghi chú pha chế<textarea name="note" rows="2">${esc(r.note)}</textarea></label>
           <details><summary>Khôi phục công thức gốc</summary><p>Giữ giá nhập chung và trạng thái món.</p><button type="button" data-reset>Khôi phục món này</button></details>
           <div class="c-actions"><button type="button" data-cancel>Hủy</button><button class="rr-primary" type="submit">Lưu công thức</button></div></form>`;
@@ -165,6 +203,7 @@
           if(write(key,data))edit(id);
         });
         let draft,result;
+        bindChannel(recalc);
         function recalc(){
           const shots=coffee?num(f.shots):null;
           draft={...r,ingredients:rows.map(core.line),note:f.note.value.trim(),costEdited:true,shots};
@@ -177,28 +216,56 @@
           if(!validShots)warnings.unshift('Nhập số shot nguyên từ 1 đến 12.');
           if(!prep&&!x.sale)warnings.push('Thiếu giá bán để tính chênh lệch.');
           if(prep&&!positive(draft.yield))warnings.push('Cân thành phẩm để tính giá theo g hoặc ml.');
-          if(x.estimate)warnings.push('Tạm tính theo giá '+x.parts.filter(m=>m.estimate).map(m=>m.name).join(', ')+'.');
+          if(x.estimate)warnings.push('Tạm tính · kiểm tra '+x.parts.filter(m=>m.estimate).map(m=>m.name).join(', ')+'.');
           if(r.review&&id!=='recipe-18'&&!r.costEdited)warnings.push(r.review);
           
+          const totals=core.channelTotals(x,channel),was=core.channelTotals(original,channel);
+          const n=cups>1?' · '+fmt(cups)+' ly':'';
           const main=prep?[['Giá một mẻ',cash(x.raw)],['Mỗi '+(tea?'ml':'g'),x.raw!=null&&positive(draft.yield)?fmt(x.raw/draft.yield,2)+'đ':'—']]:
-             [['Tại quán',multi(x.shop)],['Mang đi',multi(x.take)],['% giá bán',ratio(x.ratio)]];
-          $('.c-metrics').innerHTML=main.map(([label,value])=>`<div>${label}<b>${validShots?(x.estimate&&value!=='—'?'≈ ':'')+value:'—'}</b></div>`).join('');
+            [['Giá vốn'+n,multi(totals.cost)],['Tỷ lệ vốn',ratio(totals.percent)],['Còn lại'+n,multi(totals.left)]];
+          $('.c-metrics').innerHTML=main.map(([label,value],i)=>`<div${i===2&&totals.left<0?' class="c-short"':''}>${label}<b>${validShots?approximate(x,value):'—'}</b></div>`).join('');
+          const topPart=core.leadingPart(x);
+          const finding=$('[data-finding]');
+          const points=[];
+          if(validShots&&totals.left<0){
+            points.push(`Thiếu <b>${approximate(x,cash(-totals.left))}/ly</b> để đủ vốn. Kiểm tra giá bán và định lượng.`);
+          }
+          if(validShots&&totals.cost!=null&&was.cost!=null&&totals.cost!==was.cost){
+            const d=totals.cost-was.cost;
+            points.push(`Vốn ${d>0?'tăng':'giảm'} <b>${cash(Math.abs(d))}/ly</b> so với khi mở món.`);
+          }
+          if(validShots&&topPart){
+            const only=x.parts.filter(p=>p.cost>0).length===1;
+            points.push(`<strong>${esc(topPart.name)}</strong> ${approximate(x,cash(topPart.cost))}${only?'':' · <b>'+ratio(topPart.share)+'</b> tiền nguyên liệu'}.`);
+          }
+          if(validShots&&channel==='grab'&&x.net!=null&&points.length<2){
+            points.push(`Grab trả <b>${cash(x.net)}/ly</b> sau phí ${o.grab}%.`);
+          }
+          finding.innerHTML=points.slice(0,2).join(' ');
           $('[data-warning]').textContent=warnings.join(' • ');
+
           all('[data-part]').forEach((box,i)=>{
             const v=x.parts[i];
-            box.querySelector('output').textContent=cash(v.cost);
+            box.classList.toggle('c-key-part',validShots&&topPart?.name===v.name);
+            box.querySelector('output').textContent=core.free(v.name)?'—':cash(v.cost);
             box.querySelector('small').textContent=[v.issue||v.detail,v.per!=null?fmt(v.per,2)+'đ/'+v.unit:'',v.estimate?'Tạm tính':''].filter(Boolean).join(' · ');
             if(coffee&&i===0)box.querySelector('[data-dose]').textContent=validShots?fmt(v.qty,2)+' g → '+fmt(shots*o.brew,2)+' g chiết':'—';
           });
           const prev=seed.previous[id];
-          $('.c-detail').innerHTML=`<h3>${prep?'Kiểm tra giá mẻ':'Chi tiết mỗi ly'}</h3>
-            ${coffee?`<p>${o.bean} g hạt / shot. Espresso chiết ra đã tính trong tiền hạt.</p>`:''}
-            <dl>${[[x.raw==null?'Phần đã có giá':'Nguyên liệu',cash(x.subtotal)],...(!prep?[
-              ['Dự phòng '+o.reserve+'% và làm tròn',x.shop==null?'—':cash(x.shop-x.raw)],
-              ['Bao bì mang đi',cash(o.cup)],['Chênh lệch tại quán',cash(x.margin)],
-              ['Giá Grab',cash(x.gross)],['Nhận sau phí '+o.grab+'%',cash(x.net)],['Chênh lệch Grab',cash(x.grabMargin)]]:[])].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-            ${prev?`<p>Đối chiếu 12/12 · ${cash(prev)}/ly${x.shop==null?'':' · Hiện tại '+(x.shop>=prev?'+':'')+cash(x.shop-prev)}. Số cũ chỉ để so sánh.</p>`:''}
-            <p>${prep?'Các món dùng mẻ này chỉ cộng dự phòng ở bước tính giá ly.':'Nước và đá không tính phí. Chênh lệch chưa trừ chi phí vận hành.'}</p>`;
+          const breakdown=[[x.raw==null?'Phần đã có giá':'Nguyên liệu',cash(x.subtotal)]];
+          if(!prep){
+            breakdown.push(['Dự phòng '+o.reserve+'% và làm tròn',x.shop==null?'—':cash(x.shop-x.raw)],
+              ['Giá vốn tại quán',cash(x.shop)],['Bao bì',cash(o.cup)],['Giá vốn mang đi',cash(x.take)],
+              ['Giá Grab',cash(x.gross)],['Grab trả sau phí '+o.grab+'%',cash(x.net)]);
+            for(const [k,v] of Object.entries(channels)){
+              const m=core.channelTotals(x,k);
+              breakdown.push(['Còn lại · '+v,cash(m.left)]);
+            }
+            if(prev)breakdown.push(['Vốn tại quán ngày 12/12',cash(prev)]);
+          }
+          $('.c-detail').innerHTML=`<dl>${breakdown.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>
+            <p>${prep?'Dự phòng chỉ cộng khi tính theo ly.':(coffee?'Chỉ tính tiền hạt một lần. ':'')+'Còn lại = thực nhận trừ giá vốn. Chưa trừ chi phí vận hành.'}</p>`;
+
         }
         function paint(){
           $('.c-parts').innerHTML=(coffee?[{name:'Hạt cà phê'},...rows]:rows).map((v,i)=>{

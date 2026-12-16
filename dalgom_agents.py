@@ -88,6 +88,21 @@ def generate(role, question, context="", history=None, skill="", image=None, rep
                        "Viết tiếng Việt như người ở quầy, cụ thể, ít tính từ và không sáo rỗng. Khi được nhờ viết bài, giao bản có thể đăng ngay. "
                        "Khi viết kịch bản, chỉ rõ số giây, góc máy, tay làm gì, âm thanh, chữ trên hình và câu kết. "
                        "Không thêm lời dẫn hoặc Markdown khi được yêu cầu trả JSON.")
+        if role in ("insight", "so") or discussion:
+            # The limit guides the initial answer, never cut off a requested analysis.
+            target = os.environ.get("INSIGHT_BRIEF_WORDS", "100")
+            words = int(target) if re.fullmatch(r"[1-9][0-9]{1,2}", target) else 100
+            system += (
+                f"\nMặc định trả lời trong khoảng {words} từ, tối đa 3 ý chính. Câu hỏi đơn giản chỉ cần một câu. "
+                "Ưu tiên mọi yêu cầu cụ thể về độ dài, độ sâu, số lượng và định dạng của người hỏi. "
+                "Mở đầu bằng kết luận trực tiếp, in đậm kết quả hoặc số quan trọng bằng **chữ đậm**. "
+                "Phân tích bán hàng phải nêu tên món hoặc ngày cụ thể, hai kỳ so sánh và chênh lệch bằng số nếu có. "
+                "Phân tích giá vốn nêu số tiền mỗi ly, nguyên liệu chi nhiều nhất và tỷ trọng khi đủ số. "
+                "Phân biệt tiền còn lại sau giá vốn với lợi nhuận. Không suy ra giá vốn từ giá bán hay doanh thu. "
+                "Khi cần tư vấn, chọn một việc ưu tiên, nêu cách làm, thời gian và một chỉ số để kiểm tra. "
+                "Mục tiêu thử nghiệm phải ghi rõ là đề xuất. Dữ liệu chưa chứng minh nguyên nhân thì nêu một cách kiểm chứng. "
+                "Không nhắc lại câu hỏi, không mở đầu xã giao, không thêm kết luận lặp lại, danh sách dài hay lời mời hỏi tiếp."
+            )
         if discussion:
             system += (
                 "\nBạn đang trò chuyện trực tiếp với chủ quán trong phòng Insight. Đây là câu hỏi mở. "

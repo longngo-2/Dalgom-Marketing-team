@@ -33,3 +33,15 @@ assert.throws(()=>A.check({...A.empty(),days:{'2026-02-30':{s:[0,0]}}}));
 for(const k of A.dates(x))x.days[k]={s:[0,0],p:{}};
 assert(!/NaN|Infinity/.test(JSON.stringify(A.calculate(x,'2026-01-28',14).summary)));
 console.log('Sales comparison, repeated imports, incomplete periods and reconciliation passed');
+
+const changes=generate('2026-04-01',14);
+changes.days['2026-04-01']={s:[3000,3],p:{drink:[3,3000,3000]}};
+changes.days['2026-04-08']={s:[1500,1],p:{drink:[1,1500,1500]}};
+const cmp=A.calculate(changes,'2026-04-14',7);
+assert.equal(cmp.delta,-1500);assert.equal(cmp.volume,-2000);
+assert.equal(cmp.weak.dq,-2);assert.equal(cmp.lost.name,'Trà');
+assert.match(cmp.actions[0][2],/3 → 1/);
+assert.match(cmp.actions[0][1],/2 đơn/);
+changes.days['2026-04-08'].partial=true;
+const unfinished=A.calculate(changes,'2026-04-14',7);
+assert.equal(unfinished.weak,null);assert.equal(unfinished.lost,null);

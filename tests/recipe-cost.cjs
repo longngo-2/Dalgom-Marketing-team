@@ -42,3 +42,14 @@ assert.equal(calculate(lemon,state).raw,600);
 assert.equal(calculate(lemon,state).estimate,true);
 assert.equal(calculate({id:'test',ingredients:['Bột matcha']},state).shop,null);
 console.log('Coffee dose, revenue, batches, conversions and missing inputs passed');
+
+const {channelTotals,leadingPart}=require('../web/cost-core.js');
+const figures={shop:2500,take:3300,sale:10000,net:8000};
+assert.deepEqual(channelTotals(figures,'shop'),{cost:2500,received:10000,left:7500,percent:25});
+assert.equal(channelTotals(figures,'take').left,6700);
+assert.deepEqual(channelTotals(figures,'grab'),{cost:3300,received:8000,left:4700,percent:41.25});
+assert.equal(channelTotals({...figures,take:null},'grab').left,null);
+assert.equal(channelTotals({...figures,net:0},'grab').percent,null);
+assert.equal(channelTotals({...figures,net:0},'grab').left,-3300);
+assert.equal(leadingPart({raw:null,parts:[{cost:300}]}),null);
+assert.deepEqual(leadingPart({raw:400,parts:[{cost:80},{cost:320}]}),{cost:320,share:80});

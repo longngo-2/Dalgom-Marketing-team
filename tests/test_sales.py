@@ -64,3 +64,15 @@ class ImportTest(unittest.TestCase):
             prompt=model.call_args.kwargs['json']['messages'][1]['content']
             for s in [q,'Ngu canh','THUAN-TEST']:
                 self.assertIn(s,prompt)
+
+    def test_concise_insight_instruction_keeps_the_full_answer(self):
+        supplied = 'Số liệu. ' * 150
+        with patch.dict(os.environ, INSIGHT_BRIEF_WORDS='90'), patch.object(
+                dalgom_agents, 'cloudflare_request',
+                return_value={'choices': [{'message': {'content': supplied}}]}) as model:
+            result = self.client.post('/api/insight/discuss', headers=self.auth,
+                                      json={'question': 'Phân tích chi tiết theo từng ngày'})
+            prompt = model.call_args.kwargs['json']['messages'][0]['content']
+            self.assertIn('90 từ', prompt)
+            self.assertIn('chênh lệch bằng số', prompt)
+            self.assertEqual(result.json['answer'], supplied.strip())

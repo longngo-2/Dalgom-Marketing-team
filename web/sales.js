@@ -247,6 +247,18 @@ window.createSalesDesk=function({e,grid,box,btn,fold,drop,note}){
     for(const row of trail) {
       const p=e('div','',row.role==='user'?'sales-me':'sales-bear');
       const message=row.role==='user'?e('p',row.text):window.dalgomAnswer(row.text);
+      // Long replies stay intact in the conversation, including follow-ups.
+      if(row.role==='assistant'&&row.text.trim().split(/\s+/).length>160){
+        const blocks=[...message.children];
+        let cut=0,words=0;
+        while(cut<blocks.length&&words<80){
+          words+=blocks[cut].textContent.trim().split(/\s+/).length;cut++;
+        }
+        while(cut>0&&/^(H3|H4|HR)$/.test(blocks[cut-1].tagName))cut--;
+        if(cut>0&&cut<blocks.length){
+          const tail=fold('Xem phần còn lại');tail.append(...blocks.slice(cut));message.append(tail);
+        }
+      }
       p.append(e('small',row.role==='user'?'Bạn':'Gấu Insight'),message);log.append(p);
     }
     if(log.lastElementChild)log.scrollTop=log.lastElementChild.offsetTop;
@@ -277,8 +289,24 @@ window.createSalesDesk=function({e,grid,box,btn,fold,drop,note}){
   function results(r){
     const {a,b,ok,orders,comparable,groups,items}=r;
     const cards=e('div','','ins-stack');
-    const trend=box('Điều gì làm doanh thu thay đổi?');
-    for(const s of r.summary)note(trend,'',s);
+    const trend=box('Doanh thu thay đổi ở đâu?');
+    const fact=(node,name,value,extra='')=>{
+      const line=e('div','','sales-fact');
+      line.append(e('span',name),e('strong',value));
+      if(extra)line.append(e('small',extra));
+      node.append(line);
+    };
+    if(ok&&orders){
+      fact(trend,'Số đơn · '+fmt(a.count)+' → '+fmt(b.count),signed(r.volume,money),'Tính theo giá trị đơn kỳ trước');
+      fact(trend,'Chi tiêu mỗi đơn · '+money(a.aov)+' → '+money(b.aov),signed(r.delta-r.volume,money),'Tính trên '+fmt(b.count)+' đơn kỳ này');
+      if(r.weak&&r.len>1)fact(trend,r.weak.name+' giảm nhiều nhất',signed(r.weak.dn,money),signed(r.weak.dq)+' đơn so với cùng thứ');
+    }else if(ok)fact(trend,'Doanh thu thuần',signed(r.delta,money),'Thiếu số đơn để tách riêng ảnh hưởng của lượng đơn và giá trị đơn.');
+    else r.summary.slice(0,2).forEach(t=>note(trend,'',t));
+    if(ok&&r.summary.length){
+      const more=fold('Xem phân tích chi tiết');
+      for(const t of r.summary)note(more,'',t);
+      trend.append(more);
+    }
     const day=fold('Đối chiếu từng ngày và từng thứ');
     day.append(grid(['Kỳ','Thuần','Đơn','TB/đơn'],[rangeLine(a),rangeLine(b)]));
     if(ok)day.append(grid(['Cùng thứ','Thu cũ','Thu mới','Chênh thu','Chênh đơn'],r.dayDetails.map(d=>[d.name,money(d.before.rev),money(d.now.rev),signed(d.dn,money),orders?signed(d.dq):'–'])));
@@ -294,8 +322,15 @@ window.createSalesDesk=function({e,grid,box,btn,fold,drop,note}){
       trend.append(detail);
     }
     cards.append(trend);
-    const prod=box('Món nào đang kéo doanh thu lên, xuống?');
-    for(const s of r.productNotes)note(prod,'',s);
+    const prod=box('Biến động theo món');
+    if(comparable&&(r.lost||r.winner)){
+      for(const item of [r.lost,r.winner].filter(Boolean)){
+        fact(prod,item.name,signed(item.dn,money),fmt(item.q0)+' → '+fmt(item.q1)+' phần'+
+          (orders?' · '+dec(item.f0)+' → '+dec(item.f1)+' phần/100 đơn':''));
+      }
+      const more=fold('Phân tích nhóm món và khấu trừ');
+      r.productNotes.forEach(t=>note(more,'',t));prod.append(more);
+    }else for(const t of r.productNotes)note(prod,'',t);
     if(b.products){
       const metrics=row=>[row.name,comparable?row.q0:'–',row.q1,money(row.n1),comparable?signed(row.dn,money):'–',comparable?dec(row.f0):'–',dec(row.f1)];
       const cols=['Nhóm','SL cũ','SL mới','Thuần mới','Chênh thu','Cũ/100 đơn','Mới/100 đơn'];
@@ -334,13 +369,19 @@ window.createSalesDesk=function({e,grid,box,btn,fold,drop,note}){
   }
   function plan(brief){
     const node=box('Việc nên làm trước','','ins-private');
-    brief.actions.forEach(([title,detail],i)=>{
-      const section=i===0?e('div'):fold((i+1)+'. '+title);
-      if(!i)section.append(e('strong','1. '+title));
-      note(section,'',detail);node.append(section);
+    const alternatives=fold('Các thử nghiệm khác');
+    brief.actions.forEach(([title,detail,fact],i)=>{
+      const section=e('div');
+      section.append(e('strong',title));
+      if(fact)section.append(e('div',fact,'sales-evidence'));
+      const recommendation=e('p');
+      const chunks=detail.split(/(Mục tiêu thử là [0-9.]+ đơn)/);
+      chunks.forEach((t,i)=>recommendation.append(i===1?e('strong',t):document.createTextNode(t)));
+      section.append(recommendation);(i===0?node:alternatives).append(section);
     });
+    if(brief.actions.length>1)node.append(alternatives);
     if(!brief.actions.length)note(node,'','Chưa đủ dữ liệu để chốt thử nghiệm. Hãy bổ sung số hóa đơn cho hai kỳ.');
-    node.append(btn('Hỏi Gấu phương án khác',()=>suggest('Ngoài các gợi ý đang thấy, hãy phản biện giả định quan trọng nhất, đưa một phương án ít tốn chi phí và cách biết mình đã sai.')));
+    node.append(btn('Hỏi Gấu về đề xuất này',()=>suggest('Ngoài các gợi ý đang thấy, hãy phản biện giả định quan trọng nhất, đưa một phương án ít tốn chi phí và cách biết mình đã sai.')));
     return node;
   }
   function draw(){

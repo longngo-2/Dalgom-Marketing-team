@@ -143,7 +143,7 @@ window.SalesAnalysis=(()=>{
         const same=weak.now.keys.filter((d,i)=>total(x.days[d])<total(x.days[weak.before.keys[i]])).length;
         summary.push(weak.name+' giảm nhiều nhất, '+money(-weak.dn)+(orders?' với '+signed(weak.dq)+' đơn':'')+'. Có '+same+'/'+weak.now.keys.length+' cặp cùng thứ giảm.'+(strong?' '+strong.name+' bù được '+money(strong.dn)+'.':'')+(len<=14?' Mỗi thứ mới có '+weak.now.keys.length+' cặp so sánh, cần theo dõi thêm.':''));
       }
-      if(orders&&delta<0){
+      if(orders&&delta<0&&b.aov>0){
         const recover=Math.ceil(-delta/b.aov);
         summary.push('Để bù chênh lệch ở mức '+money(b.aov)+'/đơn cần khoảng '+recover+' đơn bổ sung trong '+len+' ngày, tương đương '+dec(recover/len)+' đơn/ngày. Đây là kịch bản giữ nguyên giá trị đơn, chưa tính chi phí.');
       }
@@ -152,15 +152,19 @@ window.SalesAnalysis=(()=>{
         const lostOrders=-add(priority,r=>r.dq);
         const target=Math.ceil(lostOrders/2);
         const baseline=add(priority,r=>r.now.count);
-        const controls=dayDetails.filter(r=>r.i<5&&!priority.includes(r));
-        actions.push(['Khôi phục lượt mua vào '+priority.map(w=>w.name).join(' và '),
-          'Hai kỳ lệch '+lostOrders+' hóa đơn ở các ngày này. Kiểm tra giờ mở cửa, ca thiếu người, đơn giao hàng, ngày nghỉ và các đơn lớn bất thường. Trong '+len+' ngày tương đương tiếp theo, đưa một món chủ lực lên đầu bảng vào ngày thử, giữ giá.'+
-          ' Đếm lượt ghé, số đơn trực tiếp và đơn giao riêng. Mục tiêu thử lấy lại một nửa phần hụt, từ '+baseline+' lên '+(baseline+target)+' đơn trên '+add(priority,w=>w.now.keys.length)+' ngày này.'+
-          (controls.length?' Dùng '+controls[0].name+' làm mốc theo dõi biến động chung.':' Đối chiếu cùng thứ tuần sau.')+' Dừng nếu thuần mỗi giờ mở cửa giảm hoặc khách chờ lâu hơn.']);
+        const days=add(priority,w=>w.now.keys.length);
+        const hero=comparable?items.filter(it=>it.q1>0&&!/topping|phụ thu/i.test(it.group)).sort((u,v)=>v.n1-u.n1)[0]:null;
+        actions.push(['Tăng đơn vào '+priority.map(w=>w.name.toLowerCase()).join(' và '),
+          'Thử đưa '+(hero?hero.name:'món bán chạy')+' lên đầu menu, giữ giá. Mục tiêu thử là '+(baseline+target)+' đơn trong '+days+' ngày cùng thứ tiếp theo.',
+          (baseline+lostOrders)+' → '+baseline+' đơn trong '+days+' ngày, giảm '+lostOrders+' đơn.']);
       }else if(orders&&b.aov<a.aov){
-        actions.push(['Khôi phục giá trị đơn','Bình quân đơn giảm '+money(a.aov-b.aov)+'. Giữ giá món chính. Luân phiên các ca có và không gợi ý bánh. Đo giá trị đơn, số hóa đơn và tiền lãi gộp mỗi giờ. Chỉ duy trì nếu lãi gộp mỗi giờ tăng mà số đơn không giảm.']);
+        actions.push(['Thử gợi ý thêm bánh',
+          'Mỗi đơn giảm '+money(a.aov-b.aov)+'. Trong 7 ngày, luân phiên ca có và không gợi ý bánh. So giá trị trung bình mỗi đơn giữa các ca cùng khung giờ.']);
       }else if(orders){
-        actions.push(['Kiểm tra sức tăng có bền không','So cùng thứ trong hai tuần tới. Ghi lại đơn đoàn, ca hết món và thời gian chờ. Tách đơn đoàn khi đánh giá nhu cầu thường ngày. Giữ giá và kiểm tra xem doanh thu mỗi giờ có duy trì được không.']);
+        const day=strong||weak;
+        const fact=day?day.name+' '+signed(day.dn,money)+'. ':'Doanh thu không đổi. ';
+        actions.push(['Kiểm tra ảnh hưởng của đơn đoàn',fact+
+          'Trong 2 tuần tới, tách đơn đoàn và so doanh thu mỗi giờ mở cửa với cùng thứ tuần trước.']);
       }
     }
     const productNotes=[];
@@ -190,10 +194,10 @@ window.SalesAnalysis=(()=>{
       if(flag){
         const name=flag.name;
         actions.push(['Kiểm tra '+name+' trước khi hạ giá',
-          'Đối chiếu số ngày có bán, giờ hết món và vị trí trên menu. '+(flag.rate<0?'Sức bán giảm '+dec(-flag.rate)+' phần/100 đơn. ':'')+
-          'Nếu luôn đủ món, thử hai cách giới thiệu ở các ca tương đương trong 14 ngày, giữ nguyên giá. '+
-          (orders&&flag.rate<0?'Mốc thử là '+dec((flag.f0+flag.f1)/2)+' phần/100 đơn, lấy lại nửa chênh lệch. ':'Theo dõi số lượng và doanh thu trên mỗi giờ. ')+
-          'Đối chiếu cả nhóm '+flag.group+' để tránh đẩy một món lên bằng cách lấy đơn của món khác. Dừng nếu doanh thu nhóm trên 100 đơn giảm.']);
+          'Kiểm tra giờ hết món. Nếu luôn đủ hàng, thử đổi vị trí trên menu trong 14 ngày, giữ giá. '+
+          (orders&&flag.rate<0?'Mục tiêu thử từ '+dec(flag.f1)+' lên '+dec((flag.f0+flag.f1)/2)+' phần/100 đơn. ':
+          'So doanh thu món theo giờ mở cửa với cùng thứ. ')+
+          'Kiểm tra cả nhóm '+flag.group+'.']);
       }
       const growing=groups.filter(r=>r.dn>0&&r.dq>0&&r.q1>=5&&!r.group.toLowerCase().includes('topping')).at(-1);
       if(growing){
@@ -211,7 +215,7 @@ window.SalesAnalysis=(()=>{
       const p=period(x,keys.slice(-14,-7)),q=period(x,keys.slice(-7));
       summary.push('Riêng 7 ngày cuối so với 7 ngày liền trước, doanh thu '+signed(q.rev-p.rev,money)+(p.rev?' ('+change(q.rev,p.rev)+')':'')+(p.count!==null&&q.count!==null?', hóa đơn '+p.count+' → '+q.count:'')+'.'+(delta<0&&ok&&q.rev>p.rev?' Tuần gần nhất đã nhích lên, chưa nên kết luận doanh thu đang giảm liên tục.':''));
     }
-    return {a,b,len,ok,orders,comparable,items,groups,summary,actions,productNotes,dayDetails};
+    return {a,b,len,ok,orders,comparable,items,groups,summary,actions,productNotes,dayDetails,delta,volume,weak,lost,winner};
   }
   return {dates,fmt,money,dec,signed,label,short,week,weekdays,move,span,empty,check,merge,calculate,total,period,change};
 })();
