@@ -7,23 +7,49 @@
     if(content!=null)node.textContent=content;
     return node;
   };
+  function sourceLink(value,label){
+    if(typeof value!=='string')return null;
+    const raw=value.trim();
+    if(!/^(?:https?:\/\/|www\.)/i.test(raw)||/[\s<>]/.test(raw))return null;
+    try{
+      const dest=new URL(/^www\./i.test(raw)?'https://'+raw:raw);
+      if(!['http:','https:'].includes(dest.protocol)||dest.username||dest.password)return null;
+      const link=el('a',label||dest.hostname);
+      link.href=dest.href;
+      link.target='_blank';
+      link.rel='noopener noreferrer';
+      link.title=dest.hostname;
+      return link;
+    }catch{return null}
+  }
+  window.dalgomSourceLink=sourceLink;
+  function appendText(parent,text){
+    let index=0;
+    for(const m of text.matchAll(/\b(?:https?:\/\/|www\.)[^\s<>"'`]+/gi)){
+      const value=m[0].replace(/[.,;:!?…\]}]+$/,'').replace(/\)+$/,end=>{
+        const before=m[0].slice(0,m[0].lastIndexOf(end));
+        const pairs=(before.match(/\(/g)||[]).length-(before.match(/\)/g)||[]).length;
+        return end.slice(0,Math.max(0,pairs));
+      });
+      const link=sourceLink(value,value);
+      if(!link)continue;
+      parent.append(text.slice(index,m.index),link);
+      index=m.index+value.length;
+    }
+    parent.append(text.slice(index));
+  }
   function inline(parent,text,depth=0) {
     if(depth>3){parent.append(text);return}
     const token=/\\([\\#*_|~`])|`([^`\n]+)`|!\[([^\]\n]*)\]\([^\n)]*\)|\[([^\]\n]+)\]\(([^)\s]+)\)|(\*\*\*|___|\*\*|__|~~|\*|(?<!\w)_)(?!\s)([^\n]+?)(?<!\s)\6(?!\*)|<br\s*\/?>/gi;
     let index=0;
     for(const match of text.matchAll(token)){
       const [full,literal,code,alt,label,url,mark,inner]=match;
-      parent.append(text.slice(index,match.index));
+      appendText(parent,text.slice(index,match.index));
       if(literal)parent.append(literal);
       else if(code)parent.append(el('code',code));
       else if(alt!=null)parent.append(alt);
-      else if(label){
-        try{
-          const dest=new URL(url);
-          if(!['https:','http:'].includes(dest.protocol))throw Error();
-          const link=el('a',label);link.href=dest.href;link.rel='noopener noreferrer';link.target='_blank';parent.append(link);
-        }catch{parent.append(label)}
-      }else if(mark){
+      else if(label)parent.append(sourceLink(url,label)||label);
+      else if(mark){
         const node=el(mark==='~~'?'del':mark.length===1?'em':'strong');
         const target=mark.length===3?el('em'):node;
         if(target!==node)node.append(target);
@@ -31,7 +57,7 @@
       }else parent.append(el('br'));
       index=match.index+full.length;
     }
-    parent.append(text.slice(index));
+    appendText(parent,text.slice(index));
   }
   const splitCells=line=>line.trim().replace(/^\|/,'').replace(/(?<!\\)\|$/,'').split(/(?<!\\)\|/).map(c=>c.trim());
   const divider=row=>row.length>=2&&row.every(c=>/^:?-{2,}:?$/.test(c));

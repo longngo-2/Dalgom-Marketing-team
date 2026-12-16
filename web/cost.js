@@ -11,7 +11,8 @@
   const field=(label,name,value,other='')=>`<label>${esc(label)}<input type="number" min="0" step="any" inputmode="decimal" name="${name}" value="${esc(value)}" placeholder="Chưa nhập" ${other}></label>`;
   const units=['g','ml','gói','lát','cái','quả','phần'];
   const opts=(values,value)=>[...new Set([...values,value])].map(s=>`<option${value===s?' selected':''}>${esc(s)}</option>`).join('');
-  const num=el=>el.value===''?null:el.valueAsNumber;
+  const decimalText=n=>n==null?'':String(+n.toFixed(5)).replace('.',',');
+  const num=el=>el.type==='text'?core.measure(el.value):el.value===''?null:el.valueAsNumber;
   const goodName=s=>typeof s==='string' && s.trim() && s.length<=120 && !/[:\n<>]/.test(s) && !Object.hasOwn(Object.prototype,s);
   const describe={bean:'Hạt mỗi shot (g)',brew:'Chiết mỗi shot (g)',reserve:'Dự phòng (%)',cup:'Bao bì (đ)',extra:'Cộng giá Grab (đ)',grab:'Phí Grab (%)'};
   const validOptions=o=>Object.keys(describe).every(k=>validNumber(o[k]))&&o.grab<=100&&o.reserve<=100&&positive(o.bean)&&positive(o.brew);
@@ -86,6 +87,7 @@
       const go=fn=>{if(leave())fn()};
       const saveSettings=patch=>write(settings,{...store(settings),...patch});
       function view(name,flash=''){
+        if(location.hash.startsWith('#cost/'))history.replaceState(null,'','#cost');
         tab=name;
         const tabs={menu:'Theo món',prices:'Giá nhập',options:'Quy đổi'};
         root.innerHTML=`<div class="c-tabs">${Object.entries(tabs).map(([k,t])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${t}</button>`).join('')}</div>
@@ -151,10 +153,10 @@
             const r=x.r;
             if(x.prep)return `<tr data-id="${r.id}"><td><button><b>${esc(r.title)}</b></button></td><td${isBatch?'':' colspan="2"'}>${r.yield?fmt(r.yield)+' '+(r.id==='recipe-32'?'ml':'g'):'Chưa cân'}</td><td class="c-main"${isBatch?'':' colspan="2"'}>${cash(x.raw)}</td></tr>`;
             const issue=x.missing.length?'Thiếu · '+x.missing[0].name:!x.sale?'Thiếu giá bán':x.estimate?'Tạm tính':'';
-            const meta=[r.shots?r.shots+' shot · '+fmt(r.shots*o.bean,2)+' g':'',issue].filter(Boolean).join(' · ');
+            const meta=[r.shots?decimalText(r.shots)+' shot · '+fmt(r.shots*o.bean,2)+' g':'',issue].filter(Boolean).join(' · ');
             const income=received==null?'Thiếu giá bán':(grab?'Nhận ':'Bán ')+cash(received);
             return `<tr data-id="${r.id}"><td><button><b>${esc(r.title)}</b>${meta?`<small class="c-wide">${esc(meta)}</small>`:''}
-              <small class="c-narrow">${income}${r.shots?' · '+r.shots+' shot':''}</small></button></td>
+              <small class="c-narrow">${income}${r.shots?' · '+decimalText(r.shots)+' shot':''}</small></button></td>
               <td class="c-wide">${cash(received)}${grab&&x.gross!=null?`<small>Giá ${cash(x.gross)}</small>`:''}</td>
               <td class="c-main">${cost==null?'<span class="c-warn">Thiếu</span>':`<strong>${approximate(x,cash(cost))}</strong>`}
               <small class="c-narrow">${cost==null?esc(x.missing[0]?.name||'Định lượng'):ratio(percent)}</small></td>
@@ -171,86 +173,131 @@
 
       function edit(id){
         const s=read(),r=s.recipes[id],o=s.options;
-        if(!r)return view('menu');
+        if(!Object.hasOwn(s.recipes,id))return view('menu');
         const prep=r.category==='Sơ chế',tea=id==='recipe-32',coffee=r.category==='Cà phê';
-        const rows=core.rows(r),original=calculate(r,s);
+        const rows=core.rows(r),savedRows=core.rows(r),original=calculate(r,s);
         const choices=[...Object.keys(s.prices),...Object.keys(core.batch),'Nước đường','Nước','Đá viên','Nước nóng']
           .filter(n=>!coffee||n!=='Hạt cà phê').sort((a,b)=>a.localeCompare(b,'vi'));
         root.innerHTML=`<div class="c-title"><button data-back>← Bảng cost</button><small>${esc(r.category)} · ${prep?'1 mẻ':'1 ly'}</small></div>
           <h2>${esc(r.title)}</h2>${r.menuName&&r.menuName!==r.title?`<small>Menu · ${esc(r.menuName)}</small>`:''}
           <form id="recipe-cost-form" autocomplete="off">
           ${prep?'':channelBar()}
-          <div class="c-flex">${coffee?field('Số shot','shots',r.shots,'required max="12"'):''}
+          <div class="c-flex">${coffee?`<label>Số shot<input name="shots" type="text" inputmode="decimal" maxlength="10" required value="${decimalText(r.shots)}"></label>`:''}
           ${prep?field('Thành phẩm ('+(tea?'ml':'g')+')','yield',r.yield):field('Giá bán tại quán (đ)','sale',s.sales[id])}
           ${!prep?field('Số ly thử tính','cups',1,'required max="999"'):''}</div>
-          <div class="c-metrics" aria-live="polite"></div>
+          <div class="c-live" aria-live="polite" aria-atomic="true">
+            <div class="c-metrics"></div><div class="c-try-info"></div>
+          </div>
           <div data-finding></div>
           <div class="c-help" data-warning></div>
-          <div class="c-title"><h3>Định lượng ${prep?'mỗi mẻ':'mỗi ly'}</h3><small>Chạm tên để sửa giá</small></div>
+          <div class="c-title"><h3>Định lượng ${prep?'mỗi mẻ':'mỗi ly'}</h3><small>Nhập lượng để thử giá</small></div>
           <div class="c-parts"></div>
           <div class="c-add"><input aria-label="Nguyên liệu mới" list="c-choices" placeholder="Tên nguyên liệu…" maxlength="80"><datalist id="c-choices">${choices.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><button type="button" data-add>+ Thêm</button></div>
           <details class="c-math"><summary>${prep?'Chi phí mẻ':'So sánh các kênh · 1 ly'}</summary><div class="c-detail"></div></details>
           <label>Ghi chú pha chế<textarea name="note" rows="2">${esc(r.note)}</textarea></label>
           <details><summary>Khôi phục công thức gốc</summary><p>Giữ giá nhập chung và trạng thái món.</p><button type="button" data-reset>Khôi phục món này</button></details>
-          <div class="c-actions"><button type="button" data-cancel>Hủy</button><button class="rr-primary" type="submit">Lưu công thức</button></div></form>`;
+          <div class="c-actions"><button type="button" data-cancel>Hủy</button><button type="button" class="c-undo" hidden>Đặt lại</button><button class="rr-primary" type="submit">Lưu công thức</button></div></form>`;
         const form=$('form'),f=form.elements;
         const back=()=>go(()=>view('menu'));
-        bind('[data-back]',back);bind('[data-cancel]',back);
+        bind('[data-back]',back);
+        bind('[data-cancel]',()=>{dirty=false;view('menu')});
+        bind('.c-undo',()=>{dirty=false;edit(id)});
+        const head=host.closest('#recipe-reader').querySelector('.rr-head');
+        function pin(){form.style.setProperty('--cost-top',head.offsetHeight+'px')}
+        pin();
+        form.addEventListener('focusin',event=>{
+          pin();
+          const t=event.target;
+          if(t.matches('input[inputmode=decimal][type=text]'))t.select();
+        });
+        // Enter dismisses the mobile keyboard. Only the save button commits a trial.
+        form.addEventListener('keydown',event=>{
+          if(event.key==='Enter'&&event.target.matches('input:not(.c-add input)')){
+            event.preventDefault();event.target.blur();
+          }
+        });
         bind('[data-reset]',()=>{
           if(!confirm('Khôi phục định lượng, ghi chú và giá bán gốc của '+r.title+'?'))return;
           const data=store(key);
           data[id]=data[id]?.status?{status:data[id].status}:{};
           if(write(key,data))edit(id);
         });
-        let draft,result;
+        let draft,result,trialShots=coffee?r.shots:null;
+        if(coffee)f.shots.oninput=()=>{trialShots=num(f.shots)};
         bindChannel(recalc);
         function recalc(){
-          const shots=coffee?num(f.shots):null;
+          const shots=coffee?trialShots:null;
           draft={...r,ingredients:rows.map(core.line),note:f.note.value.trim(),costEdited:true,shots};
           if(prep)draft.yield=num(f.yield);
           else draft.sale=s.sales[id]=num(f.sale)??seed.sales[id];
           const x=result=calculate(draft,s),cups=prep?1:num(f.cups)||1;
           const multi=n=>cash(n==null?null:n*cups);
-          const validShots=!coffee||(Number.isInteger(shots)&&shots>0&&shots<=12);
+          const validShots=!coffee||core.validShots(shots);
           const warnings=[...x.missing.map(m=>m.name+' · '+m.issue)];
-          if(!validShots)warnings.unshift('Nhập số shot nguyên từ 1 đến 12.');
-          if(!prep&&!x.sale)warnings.push('Thiếu giá bán để tính chênh lệch.');
+          if(!validShots)warnings.unshift('Nhập số shot lớn hơn 0 và tối đa 12.');
+          if(rows.some(v=>v.qty===0))warnings.push('Lượng 0 chỉ dùng để thử. Xóa dòng nếu muốn bỏ nguyên liệu.');
+          if(!prep&&!x.sale)warnings.push('Chưa có giá bán.');
           if(prep&&!positive(draft.yield))warnings.push('Cân thành phẩm để tính giá theo g hoặc ml.');
           if(x.estimate)warnings.push('Tạm tính · kiểm tra '+x.parts.filter(m=>m.estimate).map(m=>m.name).join(', ')+'.');
           if(r.review&&id!=='recipe-18'&&!r.costEdited)warnings.push(r.review);
           
           const totals=core.channelTotals(x,channel),was=core.channelTotals(original,channel);
-          const n=cups>1?' · '+fmt(cups)+' ly':'';
-          const main=prep?[['Giá một mẻ',cash(x.raw)],['Mỗi '+(tea?'ml':'g'),x.raw!=null&&positive(draft.yield)?fmt(x.raw/draft.yield,2)+'đ':'—']]:
-            [['Giá vốn'+n,multi(totals.cost)],['Tỷ lệ vốn',ratio(totals.percent)],['Còn lại'+n,multi(totals.left)]];
-          $('.c-metrics').innerHTML=main.map(([label,value],i)=>`<div${i===2&&totals.left<0?' class="c-short"':''}>${label}<b>${validShots?approximate(x,value):'—'}</b></div>`).join('');
+          const base=prep?original.raw:was.cost,now=validShots?(prep?x.raw:totals.cost):null;
+          const delta=base==null||now==null?null:now-base;
+          const rawChange=x.raw==null||original.raw==null?null:x.raw-original.raw;
+          const diff=v=>v==null?'—':(v>0?'+':v<0?'−':'')+fmt(Math.abs(v),2)+'đ';
+          const itemUnit=prep?'mẻ':'ly';
+          const preview=coffee&&shots!==r.shots||rows.length!==savedRows.length||
+            rows.some((v,i)=>v.qty!==savedRows[i]?.qty||v.unit!==savedRows[i]?.unit||v.name!==savedRows[i]?.name)||
+            (prep&&draft.yield!==(r.yield??null))||x.raw!==original.raw;
+          const main=preview?
+            [['Vốn gốc/'+itemUnit,approximate(original,cash(base))],['Đang thử/'+itemUnit,approximate(x,cash(now))],['Chênh lệch',diff(delta)]]:
+            prep?[['Giá một mẻ',cash(x.raw)],['Mỗi '+(tea?'ml':'g'),x.raw!=null&&positive(draft.yield)?fmt(x.raw/draft.yield,2)+'đ':'—']]:
+            [['Giá vốn/ly',approximate(x,cash(totals.cost))],['Tỷ lệ vốn',approximate(x,ratio(totals.percent))],['Còn lại/ly',approximate(x,cash(totals.left))]];
+          const meter=$('.c-metrics');
+          meter.classList.toggle('is-trying',preview);
+          meter.innerHTML=main.map(([label,value],i)=>`<div${i===2&&(preview?delta>0:totals.left<0)?' class="c-short"':''}>${label}<b>${value}</b></div>`).join('');
+          const facts=[];
+          if(preview){
+            if(delta===0&&Math.abs(rawChange)>.0001)facts.push('Nguyên liệu '+diff(rawChange)+' · vốn làm tròn chưa đổi');
+            else if(delta===0&&rawChange===0)facts.push('Giá vốn không đổi');
+            else if(now==null)facts.push('Chưa đủ định lượng hoặc giá nhập');
+            if(validShots&&!prep&&totals.percent!=null&&totals.left>=0){
+              facts.push('Vốn '+ratio(totals.percent)+' · còn '+approximate(x,cash(totals.left))+'/ly');
+            }
+            if(prep&&now!=null&&positive(draft.yield))facts.push(fmt(now/draft.yield,2)+'đ/'+(tea?'ml':'g'));
+          }
+          if(!prep&&cups>1&&now!=null)facts.push(fmt(cups)+' ly · '+approximate(x,multi(now))+(preview&&delta!=null?' ('+diff(delta*cups)+')':''));
+          $('.c-try-info').textContent=facts.join(' · ');
           const topPart=core.leadingPart(x);
           const finding=$('[data-finding]');
           const points=[];
           if(validShots&&totals.left<0){
             points.push(`Thiếu <b>${approximate(x,cash(-totals.left))}/ly</b> để đủ vốn. Kiểm tra giá bán và định lượng.`);
           }
-          if(validShots&&totals.cost!=null&&was.cost!=null&&totals.cost!==was.cost){
-            const d=totals.cost-was.cost;
-            points.push(`Vốn ${d>0?'tăng':'giảm'} <b>${cash(Math.abs(d))}/ly</b> so với khi mở món.`);
-          }
-          if(validShots&&topPart){
+          if(validShots&&topPart&&!preview){
             const only=x.parts.filter(p=>p.cost>0).length===1;
             points.push(`<strong>${esc(topPart.name)}</strong> ${approximate(x,cash(topPart.cost))}${only?'':' · <b>'+ratio(topPart.share)+'</b> tiền nguyên liệu'}.`);
           }
-          if(validShots&&channel==='grab'&&x.net!=null&&points.length<2){
+          if(validShots&&channel==='grab'&&x.net!=null&&points.length<2&&!preview){
             points.push(`Grab trả <b>${cash(x.net)}/ly</b> sau phí ${o.grab}%.`);
           }
           finding.innerHTML=points.slice(0,2).join(' ');
           $('[data-warning]').textContent=warnings.join(' • ');
-
+          $('.c-undo').hidden=!preview;
+          $('.c-math').hidden=!validShots;
+          const moving=coffee&&document.activeElement===f.beans;
+          if(coffee&&!moving)f.beans.value=validShots?decimalText(x.parts[0].qty):'';
           all('[data-part]').forEach((box,i)=>{
-            const v=x.parts[i];
-            box.classList.toggle('c-key-part',validShots&&topPart?.name===v.name);
-            box.querySelector('output').textContent=core.free(v.name)?'—':cash(v.cost);
-            box.querySelector('small').textContent=[v.issue||v.detail,v.per!=null?fmt(v.per,2)+'đ/'+v.unit:'',v.estimate?'Tạm tính':''].filter(Boolean).join(' · ');
-            if(coffee&&i===0)box.querySelector('[data-dose]').textContent=validShots?fmt(v.qty,2)+' g → '+fmt(shots*o.brew,2)+' g chiết':'—';
+            const v=x.parts[i],beans=coffee&&i===0;
+            const before=beans?original.parts[0]:v.name===original.parts[i]?.name?original.parts[i]:null;
+            const modified=before&&v.cost!=null&&before.cost!=null&&Math.abs(v.cost-before.cost)>.0001;
+            box.classList.toggle('c-key-part',validShots&&(preview?!!modified:topPart?.name===v.name));
+            box.querySelector('output').textContent=core.free(v.name)||beans&&!validShots?'—':cash(v.cost);
+            const detail=beans?(validShots?fmt(shots*o.brew,2)+' g chiết':'Kiểm tra lượng hạt'):v.detail;
+            box.querySelector('small').textContent=[v.issue||detail,modified&&validShots?diff(v.cost-before.cost):v.per!=null?fmt(v.per,2)+'đ/'+v.unit:'',v.estimate?'Tạm tính':''].filter(Boolean).join(' · ');
           });
+
           const prev=seed.previous[id];
           const breakdown=[[x.raw==null?'Phần đã có giá':'Nguyên liệu',cash(x.subtotal)]];
           if(!prep){
@@ -271,14 +318,20 @@
           $('.c-parts').innerHTML=(coffee?[{name:'Hạt cà phê'},...rows]:rows).map((v,i)=>{
             const fixed=coffee&&i===0,n=v.name;
             const label=core.free(n)?esc(n):`<button type="button" data-price>${esc(n)} <span>↗</span></button>`;
-            return `<div data-part><div>${label}<small></small></div>${fixed?'<b data-dose></b>':
-              `<input aria-label="Lượng ${esc(n)}" type="number" min="0" step="any" inputmode="decimal" placeholder="?" value="${esc(v.qty)}">
+            return `<div data-part><div>${label}<small></small></div>${fixed?'<input name="beans" aria-label="Lượng Hạt cà phê" type="text" inputmode="decimal" maxlength="12"><span data-dose>g</span>':
+              `<input aria-label="Lượng ${esc(n)}" type="text" inputmode="decimal" maxlength="12" placeholder="?" value="${decimalText(v.qty)}">
               <select aria-label="Đơn vị ${esc(n)}">${opts(units,v.unit)}</select>`}
               <output></output>${fixed?'<span></span>':`<button type="button" data-delete aria-label="Xóa ${esc(n)}">×</button>`}</div>`
           }).join('');
           all('[data-part]').forEach((box,i)=>{
             const idx=coffee?i-1:i,v=idx<0?{name:'Hạt cà phê'}:rows[idx];
-            if(idx>=0){
+            if(idx<0){
+              box.querySelector('input').oninput=e=>{
+                const g=num(e.target);
+                trialShots=g==null?null:g/o.bean;
+                f.shots.value=decimalText(trialShots);
+              };
+            }else{
               box.querySelector('input').oninput=e=>{v.qty=num(e.target)};
               box.querySelector('select').onchange=e=>{v.unit=e.target.value;dirty=true;recalc()};
               box.querySelector('[data-delete]').onclick=()=>{rows.splice(idx,1);dirty=true;paint()};
@@ -306,7 +359,7 @@
         form.onsubmit=e=>{
           e.preventDefault();recalc();
           if(!result.parts.length||rows.some(row=>!positive(row.qty)||!goodName(row.name)))return alert('Điền đủ định lượng dương hoặc xóa dòng chưa dùng.');
-          if(coffee&&(!Number.isInteger(draft.shots)||draft.shots<1))return alert('Kiểm tra số shot.');
+          if(coffee&&!core.validShots(draft.shots))return alert('Kiểm tra số shot.');
           if(!prep&&(!Number.isInteger(num(f.cups))||num(f.cups)<1||num(f.sale)===0))return alert('Kiểm tra số ly và giá bán.');
           if(prep&&draft.yield===0)return alert('Thành phẩm phải lớn hơn 0.');
           const data=store(key);
@@ -426,7 +479,7 @@
             for(const [id,item] of Object.entries(edits)){
               if(!Object.hasOwn(byId,id)||!item||Object.keys(item).some(k=>!['ingredients','note','costEdited','shots','yield','sale','status'].includes(k)))throw Error();
               if(item.ingredients&&(!Array.isArray(item.ingredients)||item.ingredients.some(t=>typeof t!=='string'||t.length>300||/[<>]/.test(t))))throw Error();
-              if(item.note!=null&&typeof item.note!=='string'||item.sale!=null&&!positive(item.sale)||item.yield!=null&&!positive(item.yield)||item.shots!=null&&!(Number.isInteger(item.shots)&&item.shots>0&&item.shots<=12))throw Error();
+              if(item.note!=null&&typeof item.note!=='string'||item.sale!=null&&!positive(item.sale)||item.yield!=null&&!positive(item.yield)||item.shots!=null&&!core.validShots(item.shots))throw Error();
             }
             if(!confirm('Thay các thay đổi trên trình duyệt này bằng bản sao đã chọn?'))return;
             const old=store(settings);

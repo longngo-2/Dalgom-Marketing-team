@@ -38,11 +38,11 @@ window.createInsightRoom = function({reports,element:e,renderSources,openInsight
     const meta=[item.region,item.period,item.status].filter(Boolean).join(' · ');
     if(meta)card.append(e('small',meta));
     note(card,'',item.signal);
-    const details=fold('Phân tích và nguồn');
+    const details=fold('Phân tích');
     for(const [key,label] of [['why','Vì sao'],['pros','Điểm mạnh'],['cons','Giới hạn'],['recipe','Gợi ý thử'],['poster','Hướng hình ảnh']])note(details,label,item[key]);
     note(details,'Đề xuất',item.action||item.short_action);
     const sources=renderSources({sources:list(item.sources)});
-    if(sources){sources.open=true;details.append(sources)}
+    if(sources)card.append(sources);
     const actions=e('div','','ins-actions');
     actions.append(btn('Hỏi thêm',()=>openInsight('Dựa vào bản tin '+date(day)+' về '+(item.brand||'')+' – '+item.title+'. '+(item.status||'')+' '+(item.period||'')+'. '+(item.signal||'')+' Phân tích rủi ro và cách thử ở dalgom coffee. Phân biệt dữ kiện với giả thuyết.')),
       btn('Thêm vào lịch quay',()=>sendToWeekly([{title:item.title,source:item.brand,date:day}])));

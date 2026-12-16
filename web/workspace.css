@@ -167,7 +167,13 @@ body:not(.ui-off) #recipe-entry { bottom: var(--workspace-bottom); }
   gap: 8px;
   margin-block: 6px;
 }
-.market-source input { max-width: 100%; font: inherit; }
+.market-source a, .market-news a {
+  color: #823146;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  text-underline-offset: 3px;
+  padding: 5px 0;
+}
 @media (max-width: 400px) {
   #workspace-nav { width: calc(100% - 16px); }
   #workspace-nav a { flex: 1; padding-inline: 5px; font-size: .8125rem; }

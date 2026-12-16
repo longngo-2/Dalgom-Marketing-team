@@ -76,33 +76,18 @@
   }
 
   function renderSources(item) {
-    const details = element("details");
-    details.append(element("summary", "Nguồn"));
+    const rows = element("div");
     for (const source of item.sources || []) {
-      let url;
-      try { url = new URL(source.url); } catch { continue; }
-      if (url.protocol !== "https:" && url.protocol !== "http:") continue;
+      const link = window.dalgomSourceLink(source?.url, source?.title || source?.name);
+      if (!link) continue;
       const row = element("div", "", "market-source");
-      const copy = element("button", "Sao chép liên kết");
-      copy.type = "button";
-      copy.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(url.href);
-          copy.textContent = "Đã sao chép";
-        } catch {
-          const field = element("input");
-          field.readOnly = true;
-          field.value = url.href;
-          field.setAttribute("aria-label", "Liên kết nguồn");
-          copy.replaceWith(field);
-          field.select();
-        }
-      });
-      const title = source.title || source.name || url.hostname;
-      row.append(element("span", [title, source.date, source.source].filter(Boolean).join(" · ")), copy);
-      details.append(row);
+      link.textContent = "Mở nguồn · " + link.textContent + " ↗";
+      row.append(link);
+      const meta = [source.date, source.source].filter(Boolean).join(" · ");
+      if (meta) row.append(element("small", meta));
+      rows.append(row);
     }
-    return details.children.length > 1 ? details : null;
+    return rows.childElementCount ? rows : null;
   }
 
   const room = window.createInsightRoom({reports, element, renderSources, openInsight, sendToWeekly});
@@ -193,7 +178,9 @@
         ask.onclick=()=>openInsight("Dựa vào tiêu đề “"+row.title+"” ("+row.source+", "+source.date+"), đề xuất một món thử tại Hà Nội, ưu nhược điểm và một góc quay. Phân biệt giả thuyết với thông tin đã xác nhận.");
         add.onclick=()=>sendToWeekly([source]);
         actions.append(ask,add);
-        item.append(element("small",[row.region_label,row.source,source.date].join(" · ")),element("p",row.title),actions,renderSources({sources:[source]}));
+        const heading=element("p");
+        heading.append(window.dalgomSourceLink(row.url,row.title+" ↗") || row.title);
+        item.append(element("small",[row.region_label,row.source,source.date].join(" · ")),heading,actions);
         list.append(item);
       }
     }
@@ -220,7 +207,6 @@
       scanResult.replaceChildren(window.dalgomAnswer(answer));
       const details = renderSources({sources});
       if (details) {
-        details.open = true;
         const use = element("button", "Đưa vào brief tuần");
         use.type = "button";
         use.onclick = () => sendToWeekly(sources);
@@ -316,7 +302,8 @@
     if (active === market) {room.navigate(location.hash);loadMarket();}
     else clearTimeout(retry);
     if (active === menu) loadMenu();
-    if (hash === "#cost") window.dalgomOpenRecipeReader("cost");
+    const cost = hash.match(/^#cost(?:\/(recipe-(?:\d+|cafe-muoi)))?$/);
+    if (cost) window.dalgomOpenRecipeReader("cost", cost[1] || null);
     if (active === poster && !poster.hasAttribute("src")) poster.src = "/studio?embed=1";
     scroll.scrollTop = 0;
     if (moveFocus && active) title.focus({ preventScroll: true });

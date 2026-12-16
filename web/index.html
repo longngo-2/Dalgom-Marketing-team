@@ -895,7 +895,7 @@ function readerParse(line){const m=String(line).match(/^(.+?):\s*(\d+(?:[.,]\d+)
 function houseBrew(r){
  const raw=r.raw||r.ingredients||[],rows=raw.map(readerParse),ingredients=rows.filter(Boolean),category=r.category,prep=category==="Sơ chế",n=norm(r.name||r.title),isCoffee=category==="Cà phê",isMatcha=category==="Matcha",isSmooth=category==="Sinh tố",isCream=(/kem|foam/.test(n)||r.id==="recipe-cafe-muoi")&&!isSmooth,isCreamPrep=prep&&/kem/.test(n);
  const shots=x=>/shot cf|espresso|cot ca phe|shot ca phe/.test(norm(x[0])),match=x=>/^bot matcha$|^matcha$/.test(norm(x[0])),ice=x=>/^da( vien)?$/.test(norm(x[0])),cream=x=>!prep&&/^(kem |kem$|whisping|whinping|whipping|whip|rich|zig)/.test(norm(x[0]));
- const dose=ingredients.find(x=>/^hat ca phe \(\d+ shot\)$/.test(norm(x[0]))),shot=ingredients.find(shots),powder=ingredients.find(match),waterRow=powder?ingredients.find(x=>/^nuoc(?!\s*dua)/.test(norm(x[0]))):null,iceRow=ingredients.find(ice),creamRows=isCream?ingredients.filter(x=>cream(x)&&(r.id!=="recipe-cafe-muoi"||/^kem muoi$/.test(norm(x[0])))):[],base=ingredients.filter(x=>x!==shot&&x!==dose&&x!==powder&&x!==waterRow&&x!==iceRow&&!creamRows.includes(x));
+ const dose=ingredients.find(x=>/^hat ca phe \(\d+(?:[.,]\d+)? shot\)$/.test(norm(x[0]))),shot=ingredients.find(shots),powder=ingredients.find(match),waterRow=powder?ingredients.find(x=>/^nuoc(?!\s*dua)/.test(norm(x[0]))):null,iceRow=ingredients.find(ice),creamRows=isCream?ingredients.filter(x=>cream(x)&&(r.id!=="recipe-cafe-muoi"||/^kem muoi$/.test(norm(x[0])))):[],base=ingredients.filter(x=>x!==shot&&x!==dose&&x!==powder&&x!==waterRow&&x!==iceRow&&!creamRows.includes(x));
  const primary=isMatcha?"#71964d":isCoffee?"#966345":isSmooth?(/dau/.test(n)?"#dc8c9c":/xoai/.test(n)?"#efc26d":"#aec47a"):category==="Milo & Chocolate"?"#89583e":category==="Soda"?"#d7d7a8":category==="Trà trái cây"||category==="Trà kem"?"#c7a15b":isCreamPrep?"#eee1cd":"#b38d58";
  const colors=isMatcha&&base.some(x=>/^sua/.test(norm(x[0])))?["#eee6d8",primary]:[primary];if(creamRows.length)colors.push("#eee1cd");
  const weights=colors.map((_,i)=>i===0?100:i===colors.length-1&&creamRows.length?35:45),timeline=[],put=(kind,layer,desc,extra={})=>timeline.push([kind,layer,desc,actionMeta[kind]?.[2]||4,extra]),measure=(kind,row,layer,where)=>put(kind,layer,"Định lượng "+row[1]+" "+row[2]+" "+row[0]+(where?" vào "+where:"")+".",{ingredient:row[0],amount:row[1],unit:row[2],where,suggested:(r.suggested||[]).some(line=>{const a=readerParse(line);return a&&a[0]===row[0]&&a[1]===row[1]&&a[2]===row[2]})});
@@ -930,7 +930,7 @@ window.dalgomOpenRecipeReader=function(mode="house",initialId=null){
  el.innerHTML='<div class="rr-shell"><header class="rr-head"><div class="rr-flex"><div><div class="rr-brand">dalgom coffee</div><h1>Sổ công thức</h1></div><button type="button" data-close>← Về đảo</button></div><div class="rr-tabs"><button type="button" data-mode="house">Menu quán</button><button type="button" data-mode="cost">Bảng cost</button><button type="button" data-mode="test">Test món mới</button></div></header><main data-body></main></div>';
  const body=el.querySelector("[data-body]"),tabs=[...el.querySelectorAll("[data-mode]")];let cat="Tất cả",query="",detailId=null,guideCleanup=null;
  let costId=mode==="cost"?initialId:null;
- const close=()=>{if(!costs.leave())return;guideCleanup?.();if(location.hash==="#cost")window.history.replaceState(null,"","#dao");document.body.classList.remove("recipe-reading");app.inert=oldInert;el.remove();document.removeEventListener("keydown",onKey);document.getElementById("recipe-entry")?.focus()};const onKey=e=>{if(e.key==="Escape")close()};document.addEventListener("keydown",onKey);el.querySelector("[data-close]").onclick=close;
+ const close=()=>{if(!costs.leave())return;guideCleanup?.();if(/^#cost(?:\/|$)/.test(location.hash))window.history.replaceState(null,"","#dao");document.body.classList.remove("recipe-reading");app.inert=oldInert;el.remove();document.removeEventListener("keydown",onKey);document.getElementById("recipe-entry")?.focus()};const onKey=e=>{if(e.key==="Escape")close()};document.addEventListener("keydown",onKey);el.querySelector("[data-close]").onclick=close;
  const catalogue=()=>mode==="test"?readerCatalog():readerHouse();
  const scrollTop=()=>{el.scrollTop=0};
  function editStore(id,patch){const d=readerStore(testKey,{});d.edits={...(d.edits||{}),[id]:{...(d.edits?.[id]||{}),...patch}};return readerSave(testKey,d)}
@@ -3376,7 +3376,7 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
       const list=make("ul");
       for(const item of report.items.slice(0,3)){
         const li=make("li");
-        li.append(make("strong",item.title),make("p",item.signal));
+        li.append(window.dalgomSourceLink(item.sources?.[0]?.url,item.title+" ↗")||make("strong",item.title),make("p",item.signal));
         const action=item.short_action||item.action;
         if(action)li.append(make("p","Dalgom có thể thử: "+action));
         list.append(li);
@@ -3392,7 +3392,7 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
     for(const message of insightMessages.slice(-20)){
       const row=document.createElement("div");
       row.className="insight-msg "+(message.role==="user"?"mine":"");
-      row.textContent=insightText(message.text)
+      row.textContent=String(message.text||"")
         .replace(/Có tiêu đề nguồn phù hợp bên dưới; chưa đọc toàn văn hoặc xác nhận độ hot\./g,"Có tín hiệu ban đầu, chưa đủ để kết luận món đang hot.")
         .replace(/Các tiêu đề phù hợp được liệt kê bên dưới\. /g,"");
       if(message.role!=="user")row.replaceChildren(window.dalgomAnswer(row.textContent));

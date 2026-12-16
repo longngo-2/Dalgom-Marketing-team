@@ -53,3 +53,27 @@ assert.equal(channelTotals({...figures,net:0},'grab').percent,null);
 assert.equal(channelTotals({...figures,net:0},'grab').left,-3300);
 assert.equal(leadingPart({raw:null,parts:[{cost:300}]}),null);
 assert.deepEqual(leadingPart({raw:400,parts:[{cost:80},{cost:320}]}),{cost:320,share:80});
+
+// A preview edits quantities, including fractions, without mutating its baseline.
+const {measure,validShots,line}=require('../web/cost-core.js');
+assert.equal(measure(' 2,75 '),2.75);
+assert.equal(measure('.125'),0.125);
+assert.equal(measure('1,'),1);
+for(const invalid of ['', '  ', '-5','3.4.5','3,5 g','0x12','Infinity'])assert.equal(measure(invalid),null);
+assert.ok(validShots(measure('1,25')));
+for(const invalid of [0,-1,12.01,null,NaN,Infinity])assert.equal(validShots(invalid),false);
+const draftOptions={...options,bean:10,brew:25,reserve:5};
+const testState={...state,options:draftOptions,prices:{'Hạt cà phê':{size:1000,price:200000,unit:'g'},'Sữa tươi':{size:1000,price:40000,unit:'ml'}}};
+const base=normalize({...drink,ingredients:['Sữa tươi: 25 ml']},draftOptions);
+const amountFor=qty=>calculate({...base,ingredients:[line({name:'Sữa tươi',unit:'ml',qty:measure(qty)})]},testState);
+assert.equal(amountFor('30,25').raw,3210);
+assert.equal(amountFor('0').raw,2000);
+assert.equal(amountFor('').raw,null);
+assert.equal(amountFor('24.9').shop,amountFor('25').shop);
+assert.notEqual(amountFor('24.9').raw,amountFor('25').raw);
+const trial=normalize({...base,shots:measure('1,25')},draftOptions);
+assert.deepEqual(normalize(trial,draftOptions),trial);
+assert.equal(trial.ingredients.length,3);
+assert.equal(calculate(trial,testState).raw,3500);
+assert.equal(calculate(base,testState).raw,3000);
+assert.equal(base.shots,1);

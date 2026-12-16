@@ -4,6 +4,13 @@
   const fold = s => String(s).toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/đ/g,'d').trim();
   const amount = n => +n.toFixed(5);
   const positive = n => Number.isFinite(n) && n > 0;
+  const validShots=n=>positive(n)&&n<=12;
+  const measure=value=>{
+    const text=String(value??'').trim().replace(',','.');
+    if(!/^(?:\d+(?:\.\d{0,5})?|\.\d{1,5})$/.test(text))return null;
+    const n=Number(text);
+    return Number.isFinite(n)?n:null;
+  };
   const aliases = {
     '2 qua cam':'Cam','nc dua':'Nước dừa','sua':'Sữa tươi','suc sua':'Sữa tươi','sdac':'Sữa đặc',
     'zig lun':'Rich lùn','zig':'Rich lùn','whisping':'Whipping','whinping':'Whipping','whip':'Whipping',
@@ -22,15 +29,15 @@
     return {name:name.charAt(0).toUpperCase()+name.slice(1),qty:Number(m[2].replace(',','.')),unit:key==='pack dau'?'gói':unit};
   }
   function rows(recipe) {
-    return recipe.ingredients.filter(t=>recipe.category!=='Cà phê'||!/^(hat ca phe|bot ca phe|espresso|cot ca phe|(?:\d+ )?shot (cf|ca phe))\b/.test(fold(t))).map(parse);
+    return recipe.ingredients.filter(t=>recipe.category!=='Cà phê'||!/^(hat ca phe|bot ca phe|espresso|cot ca phe|(?:\d+(?:[.,]\d+)? )?shot (cf|ca phe))\b/.test(fold(t))).map(parse);
   }
-  const line = r => positive(r.qty)?r.name+': '+r.qty+' '+r.unit:r.name;
+  const line = r => validNumber(r.qty)?r.name+': '+r.qty+' '+r.unit:r.name;
   function normalize(recipe,options={}) {
     const ingredients=rows(recipe).map(line);
     let shots=0;
     if (recipe.category==='Cà phê') {
-      shots=Number.isInteger(recipe.shots)&&recipe.shots>0?recipe.shots:(['recipe-11','recipe-12'].includes(recipe.id)?2:1);
-      ingredients.unshift('Hạt cà phê ('+shots+' shot): '+amount(shots*(options.bean||10))+' g',
+      shots=validShots(recipe.shots)?recipe.shots:(['recipe-11','recipe-12'].includes(recipe.id)?2:1);
+      ingredients.unshift('Hạt cà phê ('+String(amount(shots)).replace('.',',')+' shot): '+amount(shots*(options.bean||10))+' g',
                            'Espresso chiết: '+amount(shots*(options.brew||25))+' g');
     }
     return {...recipe,ingredients,shots,coffee_shots:shots};
@@ -53,6 +60,7 @@
     function value(row) {
       const {name,qty,unit}=row;
       const fail=issue=>({...row,cost:null,issue});
+      if(qty===0) return {...row,cost:0,detail:'Tạm bỏ khi thử'};
       if(!positive(qty)) return fail('Thiếu lượng');
       if(free(name)) return {...row,cost:0,detail:'Bỏ qua'};
       if(Object.hasOwn(batch,name)) {
@@ -101,7 +109,7 @@
     const top=x.parts.reduce((a,b)=>b.cost>a.cost?b:a);
     return {...top,share:100*top.cost/x.raw};
   }
-  const api={channelTotals,leadingPart,parse,normalize,rows,line,free,batch,rate,calculate,fold,positive,validNumber};
+  const api={validShots,measure,channelTotals,leadingPart,parse,normalize,rows,line,free,batch,rate,calculate,fold,positive,validNumber};
   if(typeof module!=='undefined'&&module.exports) module.exports=api;
   else global.dalgomCostCore=api;
 })(globalThis);
