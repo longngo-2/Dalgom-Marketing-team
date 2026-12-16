@@ -296,7 +296,7 @@
   }
 
   function showPage(moveFocus = false) {
-    const hash = location.hash;
+    const hash = location.hash==="#doanh-so"?"#ban-tin":location.hash;
     const active = Object.hasOwn(tabs, hash) ? tabs[hash] : null;
     const wasOpen = !panel.hidden;
     panel.hidden = !active;
@@ -312,7 +312,7 @@
     if (active === commands && !chat.childElementCount) mountChat();
     if (active === commands) chat.firstElementChild?.dalgomActivate?.();
     if (!active) document.querySelector("#card .dalgom-ai-chat")?.dalgomActivate?.();
-    if (active === market) loadMarket();
+    if (active === market) {room.navigate(location.hash);loadMarket();}
     else clearTimeout(retry);
     if (active === menu) loadMenu();
     if (active === poster && !poster.hasAttribute("src")) poster.src = "/studio?embed=1";

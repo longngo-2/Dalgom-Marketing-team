@@ -412,3 +412,51 @@ body.workspace-open #workspace-panel,body.workspace-open #workspace-nav {visibil
  .ins-table td,.ins-table th{font-size:13px;padding:6px}
 }
 #workspace-panel #workspace-market .ins-roles button[aria-pressed="true"]{background:#843142;color:white;border-color:#843142}
+#sales-entry{color:#843142;font-size:.92rem;font-weight:700;text-underline-offset:3px}
+.market-controls {flex-wrap:wrap;gap:6px}
+#workspace-market:has(.sales-desk) #sales-entry{display:none}
+#market-reports .sales-desk{display:grid;min-width:0}
+.sales-desk .market-item h2{margin-bottom:8px}
+.sales-desk .market-item small,.sales-desk label{font-size:.85rem;line-height:1.45}
+#workspace-market .sales-desk .sales-upload{padding:14px;background:#fffaf1}
+#workspace-panel #workspace-market .sales-desk button.sales-drop{display:block;width:100%;background:#f3e5d9;border:1.5px dashed #ad7965;font-size:1rem;line-height:1.5;padding:13px;margin:7px 0;color:#712e3a}
+#workspace-panel #workspace-market .sales-desk button.sales-drop.dragging{background:#e0f2de}
+#workspace-market .sales-desk .sales-chat{background:#fffdfb;border-color:#d7bca6}
+.sales-desk textarea{width:100%;display:block;min-height:62px;padding:12px;font:inherit;font-size:16px;line-height:1.45;color:#422f20;border-radius:12px;background:white;border:1px solid #d7c2b3;resize:vertical}
+.sales-desk :is(textarea,input,select):focus{outline:2px solid #984059;outline-offset:1px}
+.sales-desk .sales-status:not(:empty),.sales-error:not(:empty){display:block;font-weight:600;margin:10px 0;color:#8a3043}
+.sales-preview:not(:empty){border-top:1px solid #e1ccc1;padding-top:10px}
+.sales-toggle{display:flex;align-items:center;gap:6px;cursor:pointer}
+.sales-toggle input{width:19px;height:19px;accent-color:#843142;margin:4px 0}
+#workspace-panel #workspace-market button.sales-primary{color:white;background:#843142;padding-inline:20px;border-color:#843142}
+#workspace-panel #workspace-market button:disabled{cursor:default;opacity:.65}
+.sales-chat .ins-actions{justify-content:space-between}
+#workspace-panel #workspace-market .sales-chat button:not(.sales-primary){background:transparent;border:none;font-size:.83rem;padding:4px}
+.sales-log:not(:empty){overflow-y:auto;max-height:48dvh;display:grid;gap:8px;margin:8px 0 14px;position:relative}
+.sales-log>div{padding:10px 12px;border-radius:13px;white-space:pre-wrap}
+.sales-log>div>small{font-weight:700}
+.sales-log .sales-me{justify-self:end;background:#f5e6db;max-width:92%}
+.sales-log .sales-bear{background:#f0f4e9;justify-self:start}
+.sales-kpi .ins-metrics{gap:6px}
+.sales-kpi .ins-metrics>div{padding:10px;background:#f7eee4;border-radius:10px}
+.sales-kpi .ins-metrics>div strong{font-size:1.23rem}
+#workspace-market .sales-desk .sales-up{color:#286548}
+#workspace-market .sales-desk .sales-down{color:#a33744}
+#workspace-market .sales-desk .sales-item{background:transparent;border:0;text-align:left;padding:0;text-decoration:underline;text-underline-offset:3px}
+#workspace-market .sales-desk .sales-filter input{max-width:100%;flex:1}
+#workspace-market .sales-filter select{padding-inline:6px}
+@media(max-width:440px){
+ .sales-chat .ins-actions{gap:2px}
+ #workspace-panel #workspace-market .sales-chat button.sales-primary{padding:7px 13px}
+ .sales-chat .sales-toggle{font-size:.8rem}
+ #workspace-market .sales-filter input{padding-inline:4px}
+ #workspace-market .sales-filter select,#workspace-market .sales-filter input{font-size:15px}
+ .sales-desk .ins-actions select{max-width:100%;flex:1 1 120px}
+ .sales-desk .sales-filter select{flex:0 1 90px}
+}
+#market-reports .sales-toggle input[type=checkbox]{flex:0 0 18px;width:18px;height:18px;padding:0}
+#market-reports .sales-chat .sales-toggle{white-space:nowrap}
+#market-reports .sales-upload a{display:inline-block;color:#843142;padding:.5em 0;font-weight:600}
+#workspace-title:focus{outline:none}
+#market-reports .sales-chat .sales-error{color:#86283c}
+#market-reports .sales-filter input[type=date]{min-width:130px}

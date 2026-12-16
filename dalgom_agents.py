@@ -57,7 +57,7 @@ def brief_context(report, question):
     return "\n".join(lines)[:8500]
 
 
-def generate(role, question, context="", history=None, skill="", image=None, report=None):
+def generate(role, question, context="", history=None, skill="", image=None, report=None, discussion=False):
     if role not in ROLE:
         raise AgentError("Gấu không hợp lệ.")
     if not configured():
@@ -88,6 +88,19 @@ def generate(role, question, context="", history=None, skill="", image=None, rep
                        "Viết tiếng Việt như người ở quầy, cụ thể, ít tính từ và không sáo rỗng. Khi được nhờ viết bài, giao bản có thể đăng ngay. "
                        "Khi viết kịch bản, chỉ rõ số giây, góc máy, tay làm gì, âm thanh, chữ trên hình và câu kết. "
                        "Không thêm lời dẫn hoặc Markdown khi được yêu cầu trả JSON.")
+        if discussion:
+            system += (
+                "\nBạn đang trò chuyện trực tiếp với chủ quán trong phòng Insight. Đây là câu hỏi mở. "
+                "Hãy giải quyết đúng điều người dùng hỏi, kể cả chủ đề mới, yêu cầu sáng tạo, tình huống giả định, "
+                "câu hỏi ngoài kinh doanh và câu hỏi nối tiếp. Không ép vào mẫu phân tích bán hàng. "
+                "Chỉ dùng bảng số bán hoặc bản tin nếu liên quan. Tôn trọng mốc thời gian và điều kiện trong câu hỏi. "
+                "Nếu phân tích kinh doanh, kiểm tra phép tính, so sánh cùng thứ, phân biệt lượng đơn với giá trị mỗi đơn "
+                "và số lượng món trên 100 đơn. Nêu căn cứ, phản biện cách giải thích dễ nhầm và đề xuất việc cụ thể có cách đo. "
+                "Không đoán nguyên nhân, lãi, chi phí, tỷ lệ quay lại, món mua kèm hoặc hành vi từng khách từ dữ liệu tổng hợp. "
+                "Gọi rõ giả định và độ bất định. Khi thiếu số, đưa cách kiểm chứng hoặc công thức và chỉ hỏi lại nếu cần. "
+                "Không tự nhận đang đọc Internet, không tiết lộ dữ liệu nội bộ trong bài viết công khai. Trả lời văn bản dễ đọc. "
+                "Nếu kỳ số liệu hiện tại khác lịch sử, ưu tiên số liệu kèm câu hỏi này."
+            )
         # Put the task first so context can be bounded independently.
         prompt = "\n\n".join((
             "Ngày Hà Nội: " + datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).date().isoformat(),
@@ -110,7 +123,7 @@ def generate(role, question, context="", history=None, skill="", image=None, rep
             "temperature": .4,
         }
         if not image:
-            payload["reasoning_effort"] = "low"
+            payload["reasoning_effort"] = "medium" if discussion else "low"
         data = cloudflare_request("/v1/chat/completions", json=payload, timeout=(5, 60))
         try:
             answer = data["choices"][0]["message"]["content"]

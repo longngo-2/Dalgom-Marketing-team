@@ -26,7 +26,7 @@ def headers(r):
     r.headers['X-Content-Type-Options']='nosniff'; r.headers['Referrer-Policy']='same-origin';r.headers['Cache-Control']='no-store'; return r
 @app.route('/health')
 def health():
-    return jsonify(status="ok", release="studio-20261216.2")
+    return jsonify(status="ok", release="studio-20261216.3")
 @app.route('/login',methods=['GET','POST'])
 def login():
     error=''
@@ -763,6 +763,60 @@ def valid_csrf():
     return bool(expected and hmac.compare_digest(request.headers.get('X-CSRF-Token',''),expected))
 
 
+
+@app.get("/api/insight/ledger")
+def sales_seed():
+    import zlib
+    raw=os.environ.get('INSIGHT_SALES_V2')
+    if not raw:
+        return jsonify(version=2,days={},catalog={},hours=[])
+    try:
+        data=json.loads(zlib.decompress(base64.b64decode(raw,validate=True)))
+        if data.get('version')!=2:
+            raise ValueError()
+    except (ValueError,TypeError,zlib.error):
+        return jsonify(error="Chưa đọc được số liệu gốc."),503
+    return jsonify(data)
+
+
+@app.post("/api/insight/import")
+def import_excel():
+    if not valid_csrf():
+        return jsonify(error="Hãy đăng nhập lại để nhập Excel."),403
+    from sales_excel import parse_workbooks, InvalidReport
+    files=request.files.getlist('files')
+    if not 1<=len(files)<=2:
+        return jsonify(error="Chọn một file doanh thu, một file mặt hàng hoặc cả hai."),400
+    try:
+        return jsonify(parse_workbooks(files))
+    except InvalidReport as err:
+        return jsonify(error=str(err)),422
+
+
+@app.post("/api/insight/discuss")
+def discuss_sales():
+    if not valid_csrf():
+        return jsonify(error="Phiên hết hạn. Hãy đăng nhập lại."),403
+    d=request.get_json(silent=True)
+    if not isinstance(d,dict) or not isinstance(d.get('question'),str) or not d['question'].strip():
+        return jsonify(error="Nhập câu hỏi cho Gấu."),400
+    question=d['question'].strip()
+    context=d.get('analysis','')
+    if len(question)>5000 or not isinstance(context,str) or len(context)>16400:
+        return jsonify(error="Câu hỏi hoặc bảng phân tích quá dài. Hãy chọn kỳ ngắn hơn."),400
+    hist=d.get('history',[])
+    history=[{'role':row['role'],'text':row['text'][:1700]}
+             for row in (hist[-10:] if isinstance(hist,list) else [])
+             if isinstance(row,dict) and row.get('role') in ('user','assistant') and isinstance(row.get('text'),str)]
+    with _daily_lock:
+        report=_daily_cache.get('report')
+    try:
+        answer=agent_generate("insight",question,context,history,report=report,discussion=True)
+        return jsonify(answer=answer)
+    except AgentError as err:
+        return jsonify(error=str(err)),err.code
+
+
 @app.route('/api/agents/ask', methods=['POST'])
 def agents_ask():
     if not valid_csrf():
@@ -892,7 +946,7 @@ def department_script():
 def agent_chat_script():
     return send_from_directory(WEB,'agent-chat.js')
 
-@app.get('/<any("workspace.js","insight-room.js","workspace.css","weekly-content.js","studio.css","studio-cutout.js"):asset>')
+@app.get('/<any("workspace.js","sales.js","sales-analysis.js","insight-room.js","workspace.css","weekly-content.js","studio.css","studio-cutout.js"):asset>')
 def workspace_asset(asset):
     return send_from_directory(WEB, asset)
 
