@@ -5,11 +5,17 @@ const source=fs.readFileSync(path.join(__dirname,'../web/widget-template.txt'),'
   .replace('__DALGOM_MOMENT__',()=>dalgomMoment.toString());
 const Run=Object.getPrototypeOf(async function(){}).constructor;
 let total=0;
+const home='webapp://dalgom-ai-studio.onrender.com/';
+const shortcut='shortcuts://run-shortcut?name=dalgom%20coffee';
 async function run(style,size='medium',choice=null,offline=false,tap=false,time='2026-12-17T09:10',files={}){
   const isSale=style==='sales',scheduled=[],removed=[],words=[],requests=[],links=[];
   const cfg={style,brief:style==='news'?{date:'2026-12-16',title:'Bản lưu',count:1}:null,
      sales:isSale?{date:'2026-12-16',revenue:'123đ',orders:'2 đơn'}:null,
      art:Array.from({length:style==='mini'?6:5},(_,i)=>({wide:'wide'+i,square:'square'+i}))};
+  const picks=Array.isArray(choice)?[...choice]:[choice],alerts=[],clipboard=[];
+  const pref='dalgom-open-v1-'+style+'.json';
+  const target=()=>files[pref]==='"shortcut"'?shortcut:files[pref]==='"browser"'?
+   'https://dalgom-ai-studio.onrender.com/'+(isSale?'#doanh-so':'#ban-tin'):home;
   class Row{
     addText(v){words.push(v);return {centerAlignText(){}}}
     addSpacer(){}setPadding(){}async presentMedium(){}
@@ -22,23 +28,28 @@ async function run(style,size='medium',choice=null,offline=false,tap=false,time=
     Notification:class{static async removePending(list){removed.push(...list)}setWeeklyTrigger(...args){this.trigger=args}async schedule(){scheduled.push(this)}},
     URLScheme:{forRunningScript:()=>'scriptable:///run?scriptName=demo'},Safari:{open(url){links.push(url)}},
     Request:class{constructor(url){requests.push(url)} async loadJSON(){if(offline)throw Error();return {version:1,date:'2026-12-17',title:'Bản mới',items:[{},{}]}}},
-    Alert:class{addAction(){}addCancelAction(){}async presentAlert(){return choice}},
+    Pasteboard:{copyString:s=>clipboard.push(s)},
+    Alert:class{addAction(){}addCancelAction(){}async presentAlert(){alerts.push(this.title);return picks.shift()??-1}},
     ListWidget:Row,Font:{boldSystemFont:x=>x,mediumSystemFont:x=>x},Color:class{},Data:{fromBase64String:x=>x},Image:{fromData:x=>x},
     Script:{setWidget(w){output=w},complete(){}}
   };
   await new Run(...Object.keys(ctx),source.replace('__DALGOM_WIDGET_CONFIG__',()=>JSON.stringify(cfg)))(...Object.values(ctx));
   total++;
   if(tap){
-    assert.deepEqual(links,['https://dalgom-ai-studio.onrender.com/#ban-tin']);
+    assert.deepEqual(links,[target()]);
     assert.equal(scheduled.length,0);assert.equal(requests.length,0);
     return JSON.parse(files['dalgom-visits-v1.json']);
   }
+  if(choice===0||Array.isArray(choice)&&choice[0]===1){
+    assert.equal(scheduled.length+removed.length,0);
+    return {links,alerts,clipboard,output};
+  }
   if(style==='mini')assert.equal(output.url,'scriptable:///run?scriptName=demo&bean=1');
-  else assert.equal(output.url.split('#')[1],isSale?'doanh-so':'ban-tin');
+  else assert.equal(output.url,target());
   assert.equal(requests.length,style==='news'?1:0);
   assert.equal(words.includes('123đ'),isSale);
-  assert.equal(scheduled.length,choice===0?7:0);
-  assert.equal(removed.length,choice===0||choice===1?7:0);
+  assert.equal(scheduled.length,choice===2?7:0);
+  assert.equal(removed.length,choice===2||choice===3?7:0);
   scheduled.forEach((n,i)=>{assert.deepEqual(n.trigger,[i+1,9,0,true]);assert.ok(!n.body.includes('123đ'));assert.equal(n.openURL,output.url)});
   if(style==='news'){
     assert.match(words[0],offline?/1 tin · 16\/12/:/2 tin/);
@@ -51,7 +62,26 @@ async function run(style,size='medium',choice=null,offline=false,tap=false,time=
 (async()=>{
  for(const m of ['mini','news','sales']){
    for(const size of ['small','medium','large'])for(const offline of [true,false])await run(m,size,null,offline);
-   for(const choice of [-1,0,1])await run(m,'medium',choice,false);
+   for(const choice of [-1,2,3])await run(m,'medium',choice,false);
+   const prefs={'dalgom-visits-v1.json':'{"date":"2026-12-16","count":8}'};
+   const visit=prefs['dalgom-visits-v1.json'];
+   const settings=arr=>run(m,'medium',arr,false,false,undefined,prefs);
+   assert.deepEqual((await settings(0)).links,[home]);
+   assert.deepEqual((await settings([1,1,1])).clipboard,[home]);
+   assert.deepEqual((await settings([1,1,-1])).links,[]);
+   assert.deepEqual((await settings([1,1,0])).links,[shortcut]);
+   assert.deepEqual((await settings(0)).links,[shortcut]);
+   await settings(2);
+   assert.deepEqual((await settings([1,2])).links,['https://dalgom-ai-studio.onrender.com/'+(m==='sales'?'#doanh-so':'#ban-tin')]);
+   assert.deepEqual((await settings([1,0])).links,[home]);
+   assert.equal(prefs['dalgom-visits-v1.json'],visit);
+   prefs['dalgom-open-v1-'+m+'.json']='"https://untrusted.example/"';
+   assert.deepEqual((await settings(0)).links,[home]);
+   if(m==='mini'){
+     assert.equal((await run('mini','medium',null,false,true,undefined,prefs)).count,9);
+     await settings([1,1,0]);
+     assert.equal((await run('mini','medium',null,false,true,undefined,prefs)).count,9);
+   }
    const poses=new Set();
    for(const [i,h] of ['05','09','12','17','22'].entries()){
      const {output}=await run(m,'medium',null,false,false,'2026-12-17T'+h+':00');

@@ -1,11 +1,11 @@
 // Build everything locally. The iPhone needs neither a login token nor a server for the art.
 (() => {
  const models=[
-  ['mini','Giữ chuỗi','Gấu giữ chuỗi','Mỗi ngày chạm Gấu một lần để nối chuỗi và mở bản tin. Đến ngày 3, 7, 14… Gấu tặng bạn một trái tim.'],
-  ['news','Hóng tin','Gấu hóng tin','Nhìn số tin, chạm để xem từng quán đang bán món gì. Tin cũ có ngày đi kèm.'],
-  ['sales','Thủ quỹ','Gấu thủ quỹ','Gấu ôm đồng xu, giữ số bán của ngày đã chốt gần nhất. Chạm vào để mở sổ quán.']
+  ['mini','Giữ chuỗi','Gấu giữ chuỗi','Chạm mỗi ngày để nối chuỗi và mở app ở Màn hình chính. Đến ngày 3, 7, 14… Gấu tặng bạn một trái tim.'],
+  ['news','Hóng tin','Gấu hóng tin','Nhìn số tin, chạm để mở app rồi vào Insight. Tin cũ có ngày đi kèm.'],
+  ['sales','Thủ quỹ','Gấu thủ quỹ','Gấu ôm đồng xu, giữ số bán của ngày đã chốt gần nhất. Chạm để mở app rồi chọn Số bán.']
  ];
- const names=Object.fromEntries(models.map(([k,,name])=>[k,'dalgom coffee · '+name.toLowerCase()]));
+ const names={mini:'dalgom coffee · mở app',news:'dalgom coffee · hóng tin (app)',sales:'dalgom coffee · thủ quỹ (app)'};
  const previewHours=[6,9,12,17,22,9],assets=new Map();
  let selected='mini',last=0,templateJob;
  const uri=svg=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
@@ -64,12 +64,16 @@
    </div>
    <section class="wg-guide"><h3>Cài trên iPhone</h3>
     <ol><li>Cài <a href="https://apps.apple.com/vn/app/scriptable/id1405459188" target="_blank" rel="noopener noreferrer">Scriptable</a>. Mở trang này trong Safari rồi bấm <b>Tải mẫu cho iPhone</b>.</li>
-    <li>Trong Tệp → Tải về, mở file <b>.scriptable</b> bằng Scriptable. Thêm script rồi bấm ▶ một lần. Bạn có thể bật nhắc 9h hoặc chỉ xem mẫu.</li>
-    <li>Nhấn giữ nền màn hình chính → <b>Sửa → Thêm tiện ích</b> → Scriptable. Chọn <b>cỡ vừa, hình ngang</b> rồi thêm.</li>
-    <li>Nhấn giữ widget → <b>Sửa tiện ích → Script</b>. Chọn <strong data-script></strong>. Để phần tương tác theo script.</li></ol>
+    <li>Trong Tệp → Tải về, mở file <b>.scriptable</b> bằng Scriptable. Chạy ▶ rồi chọn <b>Mở thử dalgom coffee</b>. Kiểm tra app mở đúng và không có thanh Safari.</li>
+    <li>Đã có widget thì bỏ qua bước này. Nếu chưa, nhấn giữ nền màn hình chính → <b>Sửa → Thêm tiện ích</b> → Scriptable. Chọn <b>cỡ vừa, hình ngang</b> rồi thêm.</li>
+    <li>Nhấn giữ widget → <b>Sửa tiện ích → Script</b>. Chọn <strong data-script></strong>. Giữ tương tác theo script. Muốn chuyển cả thông báo cũ, chạy lại script mới và chọn <b>Bật nhắc lúc 9h</b>.</li></ol>
     <p>Trên web Gấu có chuyển động. Trên iPhone Gấu đổi dáng theo từng khung giờ khi iOS làm mới widget.</p>
-    <details><summary>Đã cài mẫu cũ hoặc không mở được file?</summary>
-    <p>Chọn mẫu mới, bấm <b>Sao chép mã</b>, vào Scriptable → +, dán rồi đặt tên như bước 4. Đổi mẫu trong Sửa tiện ích. Nếu đã bật nhắc ở mẫu cũ, chạy mẫu cũ để tắt trước khi bật lại.</p></details>
+    <details><summary>iPhone mở sai app hoặc vẫn ra Safari?</summary>
+    <p>Kiểm tra bạn đã chọn đúng script mới và mở được biểu tượng dalgom coffee ở Màn hình chính. iOS có thể bỏ qua trang đích hoặc mở nhầm app. Đừng xóa app đang dùng.</p>
+    <p>Thử cách khác trong Phím tắt → +. Đặt tên <b>dalgom coffee</b>, thêm tác vụ <b>URL</b> với địa chỉ <code style="overflow-wrap:anywhere">webapp://dalgom-ai-studio.onrender.com/</code> rồi thêm <b>Mở URL</b>. Chạy thử. Nếu đúng app, mở script mới → <b>Đổi cách mở → Phím tắt → Đã tạo, dùng thử</b>.</p>
+    <p>Nếu cả hai cách đều không đúng, dùng biểu tượng ở Màn hình chính. Trong <b>Đổi cách mở</b> bạn cũng có thể chọn <b>Trình duyệt</b> để vào thẳng báo cáo trên web.</p></details>
+    <details><summary>Không mở được file?</summary>
+    <p>Chọn mẫu mới, bấm <b>Sao chép mã</b>, vào Scriptable → +, dán rồi đặt tên như bước 4. Đổi mẫu trong Sửa tiện ích.</p></details>
     <details><summary>Chuỗi ngày và số liệu được tính thế nào?</summary><p>Giữ chuỗi tính một lần mỗi ngày theo giờ Việt Nam khi bạn chạm widget hoặc thông báo của Gấu giữ chuỗi. Gấu lưu ngày và độ dài chuỗi trên máy. Bỏ qua một ngày, chuỗi bắt đầu lại. Số trên màn hình có thể cập nhật chậm. Các nút giờ và mốc 7 ngày trên web chỉ để xem thử.</p><p>Hóng tin đọc bản tin công khai. Thủ quỹ lấy số tổng từ trình duyệt hiện tại lúc tải mẫu. Lịch nhắc 9h dùng giờ điện thoại, dùng chung cho ba mẫu và không hiện doanh thu.</p>
     <a href="#doanh-so">Mở dữ liệu bán hàng</a></details>
    </section>`;
@@ -129,7 +133,7 @@
        code=template.replace('__DALGOM_WIDGET_CONFIG__',()=>JSON.stringify(cfg));
        const pack={name:names[key],icon:{color:priv?'orange':key==='news'?'pink':'teal',glyph:'coffee'},always_run_in_app:false,share_sheet_inputs:[],script:code};
        blobURL=URL.createObjectURL(new Blob([JSON.stringify(pack)],{type:'application/octet-stream'}));
-       get.download='dalgom-coffee-'+key+'.scriptable';get.href=blobURL;get.removeAttribute('aria-disabled');copy.disabled=false;status.textContent='';
+       get.download=key==='mini'?'dalgom-coffee-mo-app.scriptable':'dalgom-coffee-'+key+'-app.scriptable';get.href=blobURL;get.removeAttribute('aria-disabled');copy.disabled=false;status.textContent='';
      }catch{
        if(away()||job!==token)return;
        status.textContent='Chưa tạo được mẫu. ';const b=document.createElement('button');b.type='button';b.textContent='Thử lại';b.onclick=build;status.append(b);

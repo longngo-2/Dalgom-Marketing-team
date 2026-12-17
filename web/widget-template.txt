@@ -4,14 +4,16 @@ const momentForBear = __DALGOM_MOMENT__
 const app='https://dalgom-ai-studio.onrender.com/'
 const market='https://raw.githubusercontent.com/longngo-2/Dalgom-Marketing-team/insight-daily-data/insight_daily.json'
 const now=Date.now(),mini=cfg.style==='mini',isSales=cfg.style==='sales'
-const target=app+(isSales?'#doanh-so':'#ban-tin')
+// Use only the installed origin. iOS may ignore paths or pick a different web app.
+// Never put the session, revenue or check-in state into a launch URL.
+const homeURL='webapp://dalgom-ai-studio.onrender.com/'
+const shortcutURL='shortcuts://run-shortcut?name=dalgom%20coffee'
+const browserURL=app+(isSales?'#doanh-so':'#ban-tin')
 const small=config.widgetFamily==='small'
 const large=config.widgetFamily==='large'||config.widgetFamily==='extraLarge'
 const checkedIn=mini&&config.runsInApp&&!config.runsInWidget&&args.queryParameters.bean==='1'
 const preview=config.runsInApp&&!config.runsInWidget&&!checkedIn
 const ids=Array.from({length:7},(_,i)=>'dalgom.insight.day.'+i)
-const tapUrl=mini?URLScheme.forRunningScript():target
-const link=mini?tapUrl+(tapUrl.includes('?')?'&':'?')+'bean=1':target
 const store=FileManager.local()
 function saved(name){
  try{return JSON.parse(store.readString(store.joinPath(store.documentsDirectory(),name)))}catch(_){return null}
@@ -19,28 +21,79 @@ function saved(name){
 function save(name,data){
  try{store.writeString(store.joinPath(store.documentsDirectory(),name),JSON.stringify(data));return true}catch(_){return false}
 }
+const prefFile='dalgom-open-v1-'+cfg.style+'.json'
+const modes=['home','shortcut','browser']
+const labels=['App ở Màn hình chính','Phím tắt','Trình duyệt']
+const urls=[homeURL,shortcutURL,browserURL]
+let mode=Math.max(0,modes.indexOf(saved(prefFile)))
+const runURL=mini?URLScheme.forRunningScript():''
+const checkURL=runURL+(runURL.includes('?')?'&':'?')+'bean=1'
+const destination=()=>mini?checkURL:urls[mode]
+
+async function openTarget(){
+ try{
+   // Scriptable dispatches custom schemes through iOS using this API.
+   const result=await Safari.open(urls[mode])
+   if(result===false)throw Error()
+ }catch(_){
+   const a=new Alert()
+   a.title='iPhone chưa mở được app'
+   a.message='Thử mở biểu tượng dalgom coffee ở Màn hình chính. Nếu app đã có, chạy lại script rồi chọn Đổi cách mở để thử Phím tắt.'
+   a.addAction('Đóng');await a.presentAlert()
+ }
+}
+async function chooseTarget(){
+ const a=new Alert()
+ a.title='Đổi cách mở'
+ a.message='Thử cách đầu tiên trước. Nếu iPhone mở nhầm app, dùng Phím tắt. Chọn Trình duyệt nếu bạn muốn vào thẳng trang báo cáo trên web.'
+ labels.forEach((label,i)=>a.addAction((i===mode?'✓ ':'')+label))
+ a.addCancelAction('Hủy')
+ const i=await a.presentAlert()
+ if(i<0)return false
+ if(i===1){
+   const help=new Alert()
+   help.title='Tạo Phím tắt một lần'
+   help.message='Trong Phím tắt, tạo phím tên dalgom coffee. Thêm tác vụ URL với địa chỉ bên dưới, sau đó thêm Mở URL. Hãy chạy thử trước khi chọn dùng.\n\n'+homeURL
+   help.addAction('Đã tạo, dùng thử')
+   help.addAction('Sao chép địa chỉ')
+   help.addCancelAction('Hủy')
+   const ready=await help.presentAlert()
+   if(ready===1)Pasteboard.copyString(homeURL)
+   if(ready!==0)return false
+ }
+ if(!save(prefFile,modes[i])){
+   const err=new Alert();err.title='Chưa lưu được cách mở';err.addAction('Đóng');await err.presentAlert()
+   return false
+ }
+ mode=i
+ return true
+}
 const messages={
   mini:['Tui pha rồi. Bạn đâu?','Khởi động tuần mới với Gấu nha!','Chạm một cái, chuỗi ấm lại liền.','Tui pha một ly cho bạn rồi nè.','Hôm nay tới lượt bạn gọi món!','Cà phê chưa nguội, mình điểm danh đi.','Thứ bảy vẫn hẹn nhau chứ?'],
   news:['Chủ nhật rồi, soi món tuần tới nha!','Đầu tuần hóng món gì đây?','Tui mang kính lúp tới rồi.','Nửa tuần rồi, có gì mới ta?','Nghía xem quán nào ra món mới nha.','Mở bản tin, kiếm ý quay nào!','Cuối tuần mình hóng gì đây?'],
   sales:['Cùng Gấu xem sổ quán nha.','Đầu tuần, xem số ngày đã chốt nào.','Tui giữ sổ cho bạn đây!','Ghé sổ quán một chút nha.','Đơn nào làm mình vui nhất ta?','Chốt sổ cùng Gấu nha!','Cuối tuần rồi, cùng xem lại số bán!']
 }
-async function reminders(){
+async function settings(){
  const ask=new Alert()
  ask.title='dalgom coffee'
- ask.message='Một lịch nhắc chung lúc 9h theo giờ điện thoại. Thông báo không chứa số bán.'
+ ask.message='Đang dùng '+labels[mode]+'. Mở thử không tính điểm danh. Nếu mở nhầm app, chọn Đổi cách mở.'
+ ask.addAction('Mở thử dalgom coffee')
+ ask.addAction('Đổi cách mở')
  ask.addAction('Bật nhắc lúc 9h')
  ask.addAction('Tắt nhắc của Gấu')
  ask.addCancelAction('Chỉ xem mẫu')
- const mode=await ask.presentAlert()
- if(mode<0)return
+ const action=await ask.presentAlert()
+ if(action<0)return false
+ if(action===0)return true
+ if(action===1)return await chooseTarget()
  try{
    await Notification.removePending(ids)
-   if(mode===0){
+   if(action===2){
      for(let i=0;i<7;i++){
        const n=new Notification()
        n.identifier=ids[i];n.title='🐻 dalgom coffee'
        n.body=messages[cfg.style][i]
-       n.openURL=link;n.sound='default';n.setWeeklyTrigger(i+1,9,0,true)
+       n.openURL=destination();n.sound='default';n.setWeeklyTrigger(i+1,9,0,true)
        await n.schedule()
      }
    }
@@ -50,20 +103,22 @@ async function reminders(){
    fail.addAction('Đóng');await fail.presentAlert()
  }
 }
-if(preview)await reminders()
+const testing=preview&&await settings()
 const streakFile='dalgom-visits-v1.json'
 let visits=mini?saved(streakFile):null
 const clock=momentForBear(cfg.style,now,null,cfg.sales,visits,false)
-if(checkedIn){
+if(testing){
+ await openTarget()
+}else if(checkedIn){
  if(!clock.checked&&(!visits||!visits.date||visits.date<=clock.day)){
    visits={date:clock.day,count:clock.count+1}
    if(!save(streakFile,visits)){
      const fail=new Alert();fail.title='Gấu chưa lưu được chuỗi'
      fail.message='Thử chạm lại khi iPhone còn dung lượng lưu trữ nhé.'
-     fail.addAction('Mở bản tin');await fail.presentAlert()
+     fail.addAction('Mở dalgom coffee');await fail.presentAlert()
    }
  }
- await Safari.open(target)
+ await openTarget()
 }else{
  let report=cfg.brief,offline=false
  if(cfg.style==='news'){
@@ -84,7 +139,7 @@ if(checkedIn){
  }
  const scene=momentForBear(cfg.style,now,report,cfg.sales,visits,offline)
  const w=new ListWidget()
- w.url=link
+ w.url=destination()
  const family=small||large?'square':'wide'
  const photo=cfg.art[scene.special?5:scene.phase][family]
  w.backgroundImage=Image.fromData(Data.fromBase64String(photo))
