@@ -499,7 +499,7 @@ body.island-working #card.live-role .card-top .card-close{background:#f2e5d6;col
  body.island-working #card.live-role .dalgom-ai-chat .ai-log{max-height:25dvh}
  body.island-working #card.live-role .dalgom-ai-chat textarea{font-size:16px}
 }
-</style><link rel="stylesheet" href="/workspace.css"><link rel="stylesheet" href="/island-ui.css"><script src="/island-ui.js"></script></head><body><div id="app"><nav id="agentTabs" aria-label="Gọi đội Gấu làm việc"><span class="tab-heading">QUẦY R&D</span><button type="button" id="v9studio" aria-haspopup="dialog" aria-controls="v9studioDialog">🎨 Gấu Họa<small>Chỉnh ảnh Feed</small></button></nav>
+</style><link rel="stylesheet" href="/workspace.css"><link rel="stylesheet" href="/island-ui.css"><script src="/island-ui.js"></script><script src="/island-performance.js"></script></head><body><div id="app"><nav id="agentTabs" aria-label="Gọi đội Gấu làm việc"><span class="tab-heading">QUẦY R&D</span><button type="button" id="v9studio" aria-haspopup="dialog" aria-controls="v9studioDialog">🎨 Gấu Họa<small>Chỉnh ảnh Feed</small></button></nav>
   <style id="rd-focus-style">#v9studio,#dock,#toggle-dock,#go-output,#content-studio-entry,#builder-toggle,.switch,.floor-btn[data-view="f2"],.department-tab,#legend{display:none!important}#agentTabs{width:auto!important;max-width:unset!important;left:12px!important;right:auto!important;bottom:12px!important;top:auto!important;padding:5px!important}#agentTabs button[data-bear="owner"],#agentTabs button[data-bear="barista"]{display:flex!important;flex-direction:row!important;gap:7px!important;width:auto!important;min-width:148px!important;height:49px!important;padding:8px 12px!important}body.island-working #agentTabs{bottom:12px!important}#rd-camera-help{position:absolute;z-index:7;left:12px;bottom:76px;max-width:320px;padding:8px 11px;background:#fff8edeb;color:#50392d;border:1px solid #d4bca1;border-radius:10px;font:12px/1.4 system-ui;pointer-events:none}#rd-camera-help button{pointer-events:auto;border:1px solid #c9b296;background:#fff8ed;color:#50392d;border-radius:7px;padding:5px 8px;cursor:pointer}body.ui-off #rd-camera-help{display:none}body.island-working #rd-camera-help{bottom:76px}@media(max-width:760px){#agentTabs{bottom:max(10px,env(safe-area-inset-bottom))!important}body.island-working #agentTabs{inset:var(--island-height) 0 auto!important;width:100%!important;max-width:100%!important;height:var(--bear-row)!important}body.island-working #rd-camera-help{bottom:auto;top:5px;left:5px;font-size:10px;max-width:160px}#rd-camera-help{max-width:230px;font-size:11px}}</style><div id="rd-camera-help">Kéo trái: xoay · Kéo phải: di chuyển · Cuộn: zoom · Chụm 2 ngón: zoom/di chuyển <button type="button" id="rd-home">Xem toàn đảo</button></div>
   <canvas id="scene" aria-label="Mô hình đảo bay một tầng dalgom coffee"></canvas>
   <div id="tags"></div>
@@ -3128,7 +3128,7 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
     [1, "Góc ghế bành", -7.5, 4.75, -4.0],
     [2, "Bảng kế hoạch tháng", -3.4, 4.3, FL.z0 + 0.2],
     [2, "Góc nghỉ", -5.6, 1.7, 6.6]
-  ].map(([floor, text, x, y, z]) => { const d = document.createElement("div"); d.className = "tag prop"; d.textContent = text; tagsEl.appendChild(d); return { el: d, floor, pos: new THREE.Vector3(x, y, z) }; });
+  ].map(([floor, text, x, y, z]) => { const d = document.createElement("div"); d.className = "tag prop"; d.style.visibility="hidden"; d.textContent = text; tagsEl.appendChild(d); return { el: d, floor, pos: new THREE.Vector3(x, y, z) }; });
   const FLOOR_TAGS = [1, 2].map(f => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "tag floor-tag";
@@ -3151,14 +3151,10 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
   function placeTags(w, h) {
     const f2Settled = Math.abs(F2.position.y - f2Target) < 0.6;
     const shown = f => floorShown(f) && (f === 1 || (F2.visible && f2Settled));
-    AGENTS.forEach(a => {
-      const act = actors[a.id];
-      wp.set(a.x, floorY(a.floor) + act.group.position.y + (a.human ? 2.75 : 1.65) + act.body.position.y, a.z);
-      placeEl(tagEls[a.id], wp, w, h, shown(a.floor)&&!(trainingOn&&a.id==="owner"));
-    });
+    // Agent nameplates are hidden by the island toolbar on every viewport.
     if(!bearCallAlert.hidden&&workingId&&actors[workingId]){const act=actors[workingId];act.group.updateWorldMatrix(true,false);wp.set(0,2.85+act.body.position.y,0);act.group.localToWorld(wp);placeEl(bearCallAlert,wp,w,h,shown(BY_ID[workingId].floor)&&!(trainingOn&&workingId==="owner")&&!document.body.classList.contains("builder-on"));}
     if(!insightAlert.hidden){const act=actors.insight;act.group.updateWorldMatrix(true,false);wp.set(0,2.7+act.body.position.y,0);act.group.localToWorld(wp);placeEl(insightAlert,wp,w,h,!selected&&shown(BY_ID.insight.floor)&&!document.body.classList.contains("builder-on"));}
-    PROP_TAGS.forEach(p => { wp.copy(p.pos); wp.y += floorY(p.floor); placeEl(p.el, wp, w, h, !selected && view !== "all" && shown(p.floor)); });
+    if(view!=="all")PROP_TAGS.forEach(p => { wp.copy(p.pos); wp.y += floorY(p.floor); placeEl(p.el, wp, w, h, !selected && view !== "all" && shown(p.floor)); });
     FLOOR_TAGS.forEach(p => { wp.copy(p.pos); wp.y += floorY(p.floor); placeEl(p.el, wp, w, h, !selected && shown(p.floor)); });
   }
 
@@ -4118,7 +4114,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     framePane.hidden=true;
     if(workingId&&workingId!==id)releaseBear(workingId);
     selected=id;occlusionId=null;
-    if(!id){if(workingId)releaseBear(workingId);controls.enablePan=true;renderIntro();const h=viewHome(view);focusOn(h.target,h.dist);return}
+    if(!id){if(workingId)releaseBear(workingId);controls.enablePan=true;renderIntro();cameraHome();return}
     if(AI[id])callBear(id);tagEls[id]?.classList.add("is-selected");
     const a=BY_ID[id],team=TEAMS[a.team];card.classList.remove("is-intro","chat","wide");card.classList.add("live-role");card.style.setProperty("--c",team.css);
     card.ondragover=card.ondragleave=card.ondrop=null;
@@ -4152,19 +4148,39 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
   renderIntro();
 
   /* ================= CAMERA FOCUS ================= */
-  let focus = null;
-  function focusOn(target, dist, direction) {
-    const v=camera.position.clone().sub(controls.target);
-    const start=v.length(),dir=direction||v;
-    const a=new THREE.Spherical().setFromVector3(v);
-    const b=new THREE.Spherical().setFromVector3(dir);
-    const turn=Math.atan2(Math.sin(b.theta-a.theta),Math.cos(b.theta-a.theta));
-    focus={from:controls.target.clone(),target:target.clone(),start,dist,a,b,turn,
-      at:performance.now(),duration:Math.abs(start-dist)>20?630:400};
+  let focus=null, movingUntil=0, orbiting=false;
+  // Release any pan/rotation still stored in OrbitControls before taking over.
+  function stopInertia(){
+    const pos=camera.position.clone(),target=controls.target.clone(),damp=controls.enableDamping;
+    controls.enableDamping=false;controls.update();
+    camera.position.copy(pos);controls.target.copy(target);controls.enableDamping=damp;
+    camera.lookAt(target);
   }
-  controls.addEventListener("start", () => { focus = null; controls.enablePan=true; });
-  canvas.addEventListener("wheel",()=>{focus=null;},{passive:true});
-  const cameraHome=()=>{controls.enablePan=true;const h=viewHome(view);focusOn(h.target,h.dist,VIEW_DIR)};document.getElementById("reset").addEventListener("click",cameraHome);document.getElementById("rd-home").addEventListener("click",cameraHome);
+  function focusOn(target,dist,direction,home=false){
+    if(window.dalgomBuilder?.locked())return;
+    stopInertia();
+    const v=camera.position.clone().sub(controls.target);
+    const a=new THREE.Spherical().setFromVector3(v);
+    const b=new THREE.Spherical().setFromVector3(direction||v);
+    const turn=Math.atan2(Math.sin(b.theta-a.theta),Math.cos(b.theta-a.theta));
+    const span=controls.target.distanceTo(target);
+    // Pull back a little on lateral trips instead of flying right through tables.
+    const lift=!home&&a.radius<12&&dist<12?Math.min(5,span*.32):0;
+    focus={home,from:controls.target.clone(),target:target.clone(),start:a.radius,dist,a,b,turn,lift,
+      last:null,elapsed:0,duration:Math.abs(a.radius-dist)>20?590:Math.min(490,320+span*11)};
+  }
+  function cameraHome(){
+    controls.enablePan=true;
+    const h=viewHome(view);
+    focusOn(h.target,h.dist,VIEW_DIR,true);
+  }
+  function interruptFlight(){focus=null;movingUntil=performance.now()+160}
+  controls.addEventListener("start",()=>{orbiting=true;interruptFlight();controls.enablePan=true});
+  controls.addEventListener("end",()=>{orbiting=false;movingUntil=performance.now()+160});
+  controls.addEventListener("change",()=>{if(!focus)movingUntil=performance.now()+100});
+  canvas.addEventListener("wheel",interruptFlight,{passive:true});
+  document.getElementById("reset").addEventListener("click",cameraHome);
+  document.getElementById("rd-home").addEventListener("click",cameraHome);
 
   /* ================= PICKING ================= */
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -4187,7 +4203,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     if (id && !document.body.classList.contains("ui-off") && !document.body.classList.contains("builder-on")) {select(id,true);}
   });
   canvas.addEventListener("pointermove", e => {
-    if (e.pointerType !== "mouse" || down) return;
+    if (e.pointerType !== "mouse" || down || orbiting || focus) return;
     canvas.classList.toggle("is-hover", !!pick(e));
   });
 
@@ -4306,21 +4322,18 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
 
   /* ================= LOOP ================= */
   let W = 0, H = 0;
-  let splitView = false;
   function resize() {
-    const r = canvas.getBoundingClientRect();
+    const r=canvas.getBoundingClientRect();
     if(!r.width||!r.height||(W===r.width&&H===r.height))return;
-    W = r.width; H = r.height;
-    renderer.setSize(W, H, false);
-    camera.aspect = W / H;
-    homeDist = camera.aspect < 0.8 ? 165 : camera.aspect < 1.2 ? 122 : 91;
-    camera.fov = camera.aspect < 0.8 ? 41 : 36;
+    W=r.width;H=r.height;
+    renderer.setSize(W,H,false);
+    camera.aspect=W/H;
+    homeDist=camera.aspect<.8?165:camera.aspect<1.2?122:91;
+    camera.fov=camera.aspect<.8?41:36;
     camera.updateProjectionMatrix();
-    const split = document.body.classList.contains("island-working");
-    if (split !== splitView) {
-      splitView = split;
-      // Resize only adjusts projection; do not reset a manually moved camera.
-    }
+    // The observer for the panel runs after the tap. Use the final viewport
+    // for a return flight, never the old, much smaller view above the chat.
+    if(focus?.home)focus.dist=homeDist;
   }
   window.addEventListener("resize", resize);
   if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
@@ -4336,15 +4349,21 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
 
   const clock = new THREE.Clock();
   const camDir = new THREE.Vector3();
-  let lastDraw=0,lastShadow=-1000;
+  let lastDraw=0,lastShadow=-1000,quality;
+  const isFlying=now=>focus||down||orbiting||now<movingUntil;
+  const compact=()=>matchMedia("(max-width:760px)").matches;
   function tick(now) {
     const panelOpen=document.body.classList.contains("workspace-open");
     const typing=card.contains(document.activeElement)&&document.activeElement?.matches("input,textarea");
-    if(document.hidden || document.body.classList.contains("recipe-reading") || panelOpen || (typing && !focus && now-lastDraw<125)){
+    if(document.hidden||document.body.classList.contains("recipe-reading")||panelOpen){
+      if(focus)focus.last=null;
       requestAnimationFrame(tick);
       return;
     }
-    if (now-lastDraw < (focus||down?12:innerWidth<761?30:15)){
+    // OrbitControls also moves during two-finger gestures, wheel and inertia.
+    // Only cap idle animation. Always give camera motion the next display frame.
+    const moving=isFlying(now);
+    if(!moving&&now-lastDraw<(typing?125:compact()?30:15)){
       requestAnimationFrame(tick);
       return;
     }
@@ -4361,16 +4380,27 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     if (view === "f1" && F2.position.y > F2_Y.f1 - 0.5 && F2.visible) { F2.visible = false; refreshLines(); }
 
     if (focus && !window.dalgomBuilder?.locked()) {
-      // Interpolate the orbit independently. Crossing opposite directions must never cut through a bear.
-      const f=focus,t=reduceMotion?1:THREE.MathUtils.clamp((now-f.at)/f.duration,0,1);
+      const f=focus;
+      if(f.last===null)resize();
+      // Start on the first *paintable* frame. A long frame from opening a
+      // panel or resuming the tab must not teleport the camera to its endpoint.
+      f.elapsed+=f.last===null?0:Math.min(64,Math.max(0,now-f.last));f.last=now;
+      const t=reduceMotion?1:Math.min(1,f.elapsed/f.duration);
       const p=t*t*(3-2*t);
-      const distance=f.start*Math.pow(f.dist/f.start,p);
-      controls.target.lerpVectors(f.from,f.target,f.start>f.dist?1-(1-p)**2:p);
+      const scale=f.start*Math.pow(f.dist/f.start,p);
+      const distance=scale+f.lift*4*p*(1-p);
+      // Move the target proportionally to the zoom. At close range, equal
+      // world-space displacements otherwise produce a large sideways jump.
+      const weight=Math.abs(f.dist-f.start)<.01?p:(scale-f.start)/(f.dist-f.start);
+      controls.target.lerpVectors(f.from,f.target,t===1?1:weight);
       camDir.setFromSphericalCoords(distance,f.a.phi+(f.b.phi-f.a.phi)*p,f.a.theta+f.turn*p);
       camera.position.copy(controls.target).add(camDir);
-      if(t===1)focus=null;
+      camera.lookAt(controls.target);
+      if(t===1){focus=null;controls.update()}
+    }else if(!window.dalgomBuilder?.locked()){
+      controls.dampingFactor=1-Math.pow(.88,Math.min(3,dt*60));
+      controls.update();
     }
-    if (!window.dalgomBuilder?.locked()) controls.update();
 
     stepRun(dt);
     if (!reduceMotion) updateTraffic(dt);
@@ -4443,10 +4473,13 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
       bulbs.forEach((b, i) => { b.material.color.setHSL(i % 3 === 0 ? 0.95 : 0.11, 0.9, 0.62 + 0.12 * Math.sin(time * 2 + i * 0.7)); });
     }
 
-    if(window.dalgomBuilder)window.dalgomBuilder.updateOutline();
-    // Reuse the light-space texture during camera motion. Moving objects still cast shadows.
+    if(inBuilder)window.dalgomBuilder.updateOutline();
+    quality?.(camera,H,inBuilder);
+    // A camera turn doesn't change the sun or scenery. Reuse the shadow
+    // texture through each short flight. Refresh once settled or while editing.
     renderer.shadowMap.autoUpdate=false;
-    if(inBuilder||now-lastShadow>(innerWidth<761?105:66)){
+    if(lastShadow<0||inBuilder||(!moving&&now-lastShadow>(compact()?140:100))||
+       (!focus&&now-lastShadow>500)){
       lastShadow=now;renderer.shadowMap.needsUpdate=true;
     }
     renderer.render(scene,camera);
@@ -4563,6 +4596,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     try{if(window.__DALGOM_LAYOUT_V7__)apply(window.__DALGOM_LAYOUT_V7__);baseline=snapshot();const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved)apply(saved);}catch(e){status('Không đọc được bố cục: '+e.message);console.error(e);}if(!baseline)baseline=snapshot();commit();window.dalgomBuilder={snapshot,updateOutline,editing:()=>editing,locked:()=>locked,parsePrompt};
   })();
 
+  quality=window.dalgomPrepareIsland?.({scene,actors,service:serviceCameos,lab:trainingLab.group,birds,traffic,bulbs,F2});
   requestAnimationFrame(tick);
 
   if (document.fonts && document.fonts.load) {
@@ -4678,7 +4712,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
         <div class="market-scan-tools">
           <label for="market-scope">Phạm vi</label>
           <select id="market-scope">
-            <option value="world">Tổng hợp 20 tin từ 6 thị trường</option>
+            <option value="world">Tối đa 20 tin từ 6 thị trường</option>
           <option value="social">Facebook và TikTok đối thủ</option>
           <option value="hanoi">Món mới và ưu đãi · Hà Nội</option>
             <option value="korea">Món theo mùa · Hàn Quốc</option>
@@ -4686,6 +4720,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
           </select>
           <button type="submit">Quét nguồn công khai</button>
         </div>
+        <small>Quét nguồn ngoại ngữ có thể dùng một lượt AI để dịch chung. Đọc bản tin 9h không tốn lượt.</small>
         <p id="market-scan-state" role="status"></p>
         <div id="market-scan-result" hidden></div>
       </form>

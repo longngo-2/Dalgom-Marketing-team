@@ -27,7 +27,7 @@ def headers(r):
     r.headers['X-Content-Type-Options']='nosniff'; r.headers['Referrer-Policy']='same-origin';r.headers['Cache-Control']='no-store'; return r
 @app.route('/health')
 def health():
-    return jsonify(status="ok", release="studio-20261217.3")
+    return jsonify(status="ok", release="studio-20261217.4")
 @app.route('/login',methods=['GET','POST'])
 def login():
     error=''
@@ -185,10 +185,21 @@ def edit():
 @app.errorhandler(413)
 def too_big(e): return jsonify(error='Tổng dung lượng tải lên tối đa 25 MB.'),413
 from insight import snapshot as insight_snapshot, answer as insight_answer
+from insight_vi import localize, selection, validated_articles, SCRIPT
 
 @app.route('/api/insight/feed')
 def insight_feed():
     return jsonify(insight_snapshot())
+
+
+@app.post('/api/insight/feed')
+def insight_feed_vi():
+    if not valid_csrf():
+        return jsonify(error='Phiên đăng nhập không hợp lệ. Hãy tải lại trang.'),403
+    data=insight_snapshot()
+    rows=localize(selection(data['items']),agent_generate)
+    return jsonify(items=[x for x in rows if x['title']],untranslated=sum(not x['title'] for x in rows),
+                   errors=data['errors'],running=data['running'],updated=data['updated'])
 
 @app.route('/api/insight/ask', methods=['POST'])
 def insight_ask():
@@ -225,6 +236,7 @@ def _compact_report(report):
                    "behavior", "gaps", "note", "commentary_metrics")
     return {
         **{k: report[k] for k in root_fields if k in report},
+        "articles_vi": validated_articles(report),
         "items": [{k: row[k] for k in fields if k in row}
                   for row in report["items"][:40] if isinstance(row, dict)]
     }
@@ -250,6 +262,7 @@ try:
     with open(os.path.join(os.path.dirname(__file__), "insight_daily.json"), encoding="utf-8") as f:
         seed = report_copy(json.load(f))
     previous_reports = seed.pop("archive", [])
+    seed["articles_vi"] = validated_articles(seed)
     _compact_report(seed)
     _daily_cache["report"] = seed
     for previous_report in previous_reports:
@@ -304,6 +317,7 @@ def _pull_daily():
         report=report_copy(json.loads(data))
         if report.get("version")!=1 or not isinstance(report.get("items"),list) or len(report["items"])>40 or not isinstance(report.get("date"),str): raise ValueError("invalid report")
         datetime.strptime(report["date"],"%Y-%m-%d")
+        report["articles_vi"]=validated_articles(report)
         with _daily_lock:
             old=_daily_cache["report"]
             if not old or report["date"] >= old["date"]:
@@ -331,6 +345,8 @@ def insight_daily():
         now=datetime.now(timezone(timedelta(hours=7)))
         expected=(now if now.hour>=9 else now-timedelta(days=1)).date().isoformat()
         report=_daily_cache["report"]
+        if request.args.get("latest")=="1":
+            return jsonify(report=report,expected=expected,stale=not report or report["date"]<expected,checking=_daily_cache["busy"],error=_daily_cache["error"])
         history = dict(_archive)
         if report:
             history[report["date"]] = _compact_report(report)
@@ -498,14 +514,29 @@ def _competitor_research(q, synthesize=True):
         results=[j.result() for j in jobs]
         try: discovered=discovery.result() if discovery else []
         except Exception:discovered=[]
-    lines=['GẤU INSIGHT · THEO DÕI THƯƠNG HIỆU','Đọc nguồn công khai theo yêu cầu (cache tối đa 10 phút). Phân biệt menu hiện có và chiến dịch mới.']
+    known=[a for c in chosen for a in c[1]]
+    extra=[x for x in discovered if not any(a in _market_norm(x['title']) for a in known)][:5]
+    pages=[]
+    for row in results:
+        if row['name'] in _KOREAN_NAMES and not row.get('products'):
+            for item in row['evidence']:
+                pages.append(dict(region='kr',title='Trích trang',url=item['url'],excerpt=' '.join(item['excerpts'][:4])))
+    news=[x for row in results for x in row['news'][:4]]+extra
+    translated={x['url']:x for x in localize(pages+news,agent_generate)}
+    def append_news(item):
+        article=translated[item['url']]
+        if article['title']:
+            lines.append('• '+article['title']+' ('+article['published'][:10]+').')
+            if article['summary']:lines.append('Đoạn trích · '+article['summary'])
+            refs.append({'title':article['title'],'url':article['url']})
+    lines=['GẤU INSIGHT · THEO DÕI THƯƠNG HIỆU' ,'Đọc nguồn công khai theo yêu cầu (cache tối đa 10 phút). Phân biệt menu hiện có và chiến dịch mới.']
     refs=[]
     for row in results:
         lines.append('\n'+row['name']+' · kiểm tra '+row['checked'])
         if row.get('products'):
             lines.append('Món được giới thiệu trên trang chủ chính thức (không phải xếp hạng doanh số):')
             for p in row['products']:
-                lines.append('• '+p['name']+' ('+p['original']+'): '+p['description'])
+                lines.append('• '+p['description'])
             lines.append('Nhận định: '+('tập trung vào trải nghiệm dessert và topping, đồng thời có lựa chọn trà trái cây và ít đường.' if len(row['products'])>=4 else 'nhóm món trên là tín hiệu sản phẩm từ trang chủ, cần thêm dữ liệu để đánh giá xu hướng.'))
             lines.append('Áp dụng cho dalgom coffee:')
             for p in row['products'][:3]:lines.append('• '+p['action'])
@@ -515,34 +546,37 @@ def _competitor_research(q, synthesize=True):
             refs.append({'title':event['name'],'url':event['source']})
         if row['evidence'] and not row.get('products'):
             for item in row['evidence']:
-                lines.append(item['label']+' — nội dung hiển thị:')
-                for excerpt in item['excerpts'][:5]:lines.append('• '+excerpt)
+                if row['name'] in _KOREAN_NAMES:
+                    page=translated[item['url']]
+                    if not page['title']:continue
+                    lines.append(item['label']+' · '+page['title'])
+                    if page['summary']:lines.append('Đoạn trích · '+page['summary'])
+                else:
+                    lines.append(item['label']+' · Nội dung hiển thị')
+                    for excerpt in item['excerpts'][:5]:
+                        if not SCRIPT.search(excerpt):lines.append('• '+excerpt)
                 refs.append({'title':item['label'],'url':item['url']})
         elif not row.get('products'):lines.append('Chưa đọc được menu hoặc nội dung sản phẩm đủ rõ.')
         if row['news']:
-            lines.append('Tin có tên thương hiệu trong 30 ngày gần nhất:')
-            for news in row['news'][:4]:
-                lines.append('• '+news['title']+' ('+news['published'][:10]+', '+news['source']+').')
-                refs.append({'title':news['title'],'url':news['url']})
+            if any(translated[x['url']]['title'] for x in row['news'][:4]):lines.append('Tin có tên thương hiệu trong 30 ngày gần nhất')
+            for item in row['news'][:4]:append_news(item)
         else:lines.append('Chưa tìm được tin gần đây khớp tên thương hiệu.')
         if row['errors']:lines.append('Nguồn chưa đọc được: '+', '.join(row['errors'])+'.')
     if korean:
         lines.append('\nKhám phá thêm thị trường Hàn Quốc (không giới hạn hãng theo dõi):')
-        known=[a for c in chosen for a in c[1]]
-        extra=[x for x in discovered if not any(a in _market_norm(x['title']) for a in known)]
-        if not extra:lines.append('Chưa có tin mới ngoài nhóm hãng đã theo dõi.')
-        for x in extra[:5]:
-            lines.append('• '+x['title']+' ('+x['published'][:10]+', '+x['source']+').')
-            refs.append({'title':x['title'],'url':x['url']})
+        if not any(translated[x['url']]['title'] for x in extra):lines.append('Chưa có tin tiếng Việt mới ngoài nhóm hãng đã theo dõi.')
+        for x in extra:append_news(x)
+    if any(not x['title'] for x in translated.values()):
+        lines.append('Đã ẩn các tiêu đề và đoạn trích chưa dịch được. Xem thêm bài đã đọc ở mục Báo quốc tế.')
     lines.append('\nGợi ý cho dalgom coffee: đối chiếu món có nhãn mới hoặc theo mùa với nguyên liệu đang có; thử 1–2 biến thể trước khi triển khai rộng. Chưa đủ bằng chứng để khẳng định doanh số hay món đang viral. Chưa đọc bài đăng Facebook/TikTok trực tiếp.')
     raw='\n'.join(lines)
     # Optional synthesis uses the existing free text provider; failure returns real extracted evidence.
     try:
-        if not synthesize or (len(results)==1 and results[0].get('products')) or time.monotonic()-started>16:raise RuntimeError('Use direct verified structured report')
+        if korean or not synthesize or (len(results)==1 and results[0].get('products')) or time.monotonic()-started>16:raise RuntimeError('Use direct verified structured report')
         brief={'date':datetime.now(timezone(timedelta(hours=7))).date().isoformat(),'source_type':'live public pages and indexed news','competitors':results,'discovery':discovered[:6]}
-        prompt='Tổng hợp báo cáo đối thủ từ dữ liệu vừa truy xuất. '+q+' . Trả lời theo từng hãng: món được đánh dấu mới, món chỉ có trong menu, tin chiến dịch có ngày, giá nếu nguồn nêu rõ, bài học cụ thể cho dalgom coffee. Không gọi một món là đang promote nếu chỉ có tên trong menu. Dịch tên món và tin tiếng Hàn sang tiếng Việt, giữ tên gốc trong ngoặc khi cần. Tóm tắt các hãng mới xuất hiện trong mục khám phá nếu có. Không bịa dữ liệu, không liệt kê đường link trong nội dung chính.'
+        prompt='Tổng hợp báo cáo đối thủ từ dữ liệu vừa truy xuất. '+q+' . Trả lời theo từng hãng: món được đánh dấu mới, món chỉ có trong menu, tin chiến dịch có ngày, giá nếu nguồn nêu rõ, bài học cụ thể cho dalgom coffee. Không gọi một món là đang promote nếu chỉ có tên trong menu. Trình bày tên món và tin bằng tiếng Việt. Tóm tắt các hãng mới xuất hiện trong mục khám phá nếu có. Không bịa dữ liệu, không liệt kê đường link trong nội dung chính.'
         answer=agent_generate('insight',prompt,raw[:10000],[], 'competitor-profiling',None,brief)
-        if answer and answer.strip():raw=answer+'\n\nPhạm vi: nguồn công khai vừa truy xuất; chưa đọc trực tiếp Facebook/TikTok. '+('; '.join(r['name']+': '+', '.join(r['errors']) for r in results if r['errors']) or 'Không ghi nhận lỗi truy xuất.') 
+        if answer and answer.strip() and not SCRIPT.search(answer):raw=answer+'\n\nPhạm vi: nguồn công khai vừa truy xuất; chưa đọc trực tiếp Facebook/TikTok. '+('; '.join(r['name']+': '+', '.join(r['errors']) for r in results if r['errors']) or 'Không ghi nhận lỗi truy xuất.')
     except Exception:
         pass
     return {'answer':raw,'model':'competitor_public_research','sources':refs[:30],'remaining':max(0,30-agent_status()['used'])}
@@ -750,17 +784,36 @@ def _promotion_research(q, region_key=None):
            'Phạm vi: '+('Hà Nội ưu tiên, bổ sung chuỗi tại Việt Nam' if key=='hn' else region[1])+'. Rà soát tin công khai trong 30 ngày gần nhất lúc '+checked+' (giờ Việt Nam).']
     if hits:
         lines.append('Tín hiệu tìm được: '+str(len(hits))+' tiêu đề có dấu hiệu ra mắt hoặc ưu đãi. Đây không phải thống kê doanh số hay độ viral.')
-        for label,entries in sorted(groups.items(),key=lambda p:len(p[1]),reverse=True)[:5]:
+        sections=sorted(groups.items(),key=lambda p:len(p[1]),reverse=True)[:5]
+        sample=[x for _,entries in sections for x in entries[:2]]
+        sample.extend(x for x in hits[:10] if x not in sample)
+        vi={x['url']:x for x in localize(sample,agent_generate)}
+        for label,entries in sections:
             lines.append('\n'+label+' — '+str(len(entries))+' tiêu đề')
-            for x in entries[:2]:
-                lines.append('• '+x['title']+' ('+x['published'][:10]+', '+x['source']+').')
+            for entry in entries[:2]:
+                x=vi[entry['url']]
+                if x['title']:
+                    lines.append('• '+x['title']+' ('+x['published'][:10]+').')
+                    if x['summary']:lines.append('Đoạn trích · '+x['summary'])
+        if any(not x['title'] for x in vi.values()):
+            lines.append('Một số tiêu đề chưa dịch được. Có thể đọc các bài đã phân tích trong mục Báo quốc tế.')
         lines.append('\nÁp dụng cho dalgom coffee: ưu tiên thử truyền thông món đã có trong menu thuộc nhóm trên; đo số khách hỏi và số ly bán trước khi nhập nguyên liệu mới. Chưa đủ dữ liệu để khẳng định món nào bán chạy nhất.')
     else:
         lines.append('Chưa tìm được tin công khai đủ rõ để xác nhận món nào đang được quảng bá. Không tự gán matcha, cacao hay món mùa lễ hội là xu hướng đã kiểm chứng.')
         lines.append('Gợi ý thử nghiệm riêng cho dalgom coffee (không phải kết quả nghiên cứu): thử truyền thông Matcha Caramel, Orange Americano hoặc combo Original Croffle với đồ uống đã có trong menu.')
     if errors:lines.append('Có '+str(errors)+'/'+str(len(queries))+' truy vấn nguồn tin không phản hồi; độ bao phủ bị hạn chế.')
-    lines.append('Giới hạn: chỉ đọc tiêu đề tin được lập chỉ mục; chưa kiểm tra trực tiếp Facebook/TikTok hoặc toàn bộ đối thủ quanh quán.')
-    refs=[{'title':x['title'],'source':x['source'],'date':x['published'][:10],'url':x['url']} for x in hits[:10]]
+    lines.append('Lượt quét chỉ có tiêu đề và trích đoạn nếu được cung cấp. Chưa kiểm tra Facebook, TikTok hoặc toàn bộ đối thủ quanh quán.')
+    refs=[{'title':x['title'],'source':x['source'],'date':x['published'][:10],'url':x['url']} for x in (vi.values() if hits else []) if x['title']][:10]
+    if key!='hn':
+        with _daily_lock:
+            articles=(_daily_cache.get('report') or {}).get('articles_vi',[])
+        article=next((a for a in articles if a.get('region')==region[1] and a.get('scope')=='article'),None)
+        if article:
+            lines.extend(['\nBẢN TIN ĐÃ LƯU · '+article['source']+' · '+article['date'],article['title'],article['summary']])
+            lines.extend('• '+point for point in article['points'])
+            for label in ('analysis','limits','action'):
+                if article[label]:lines.append({'analysis':'Nhận định','limits':'Giới hạn','action':'Cách thử'}[label]+' · '+article[label])
+            refs.insert(0,{k:article[k] for k in ('title','source','date','url')})
     return {'answer':'\n'.join(lines),'model':'live_public_rss','sources':refs,'checked_at':checked,'fallback':False,'remaining':max(0,30-agent_status()['used'])}
 
 
@@ -958,7 +1011,7 @@ def department_script():
 def agent_chat_script():
     return send_from_directory(WEB,'agent-chat.js')
 
-@app.get('/<any("island-ui.js","island-ui.css","widget-bear.js","widget-gallery.js","widget-template.txt","answer.js","answer.css","cost.js","cost-core.js","cost.css","workspace.js","sales.js","sales-analysis.js","insight-room.js","workspace.css","weekly-content.js","studio.css","studio-cutout.js"):asset>')
+@app.get('/<any("island-ui.js","island-performance.js","island-ui.css","widget-bear.js","widget-gallery.js","widget-template.txt","answer.js","answer.css","cost.js","cost-core.js","cost.css","workspace.js","sales.js","sales-analysis.js","insight-room.js","workspace.css","weekly-content.js","studio.css","studio-cutout.js"):asset>')
 def workspace_asset(asset):
     return send_from_directory(WEB, asset)
 

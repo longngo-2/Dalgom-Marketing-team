@@ -2,6 +2,7 @@
 import concurrent.futures, datetime as dt, email.utils, hashlib, re, threading, time, unicodedata
 from urllib.parse import urlparse
 import xml.etree.ElementTree as ET
+from html import unescape
 import requests
 
 REGIONS=[
@@ -19,6 +20,19 @@ TTL=1800
 
 def clean(s):
     return re.sub(r"\s+"," ",s or "").strip()[:600]
+def excerpt(item, title, source):
+    # Google often returns a single link repeating the title or a list of OTHER articles.
+    raw=(item.findtext('description') or '')[:6000]
+    if re.search(r'<(?:ol|ul|li)\b',raw,re.I) or len(re.findall(r'<a\b',raw,re.I))>1:
+        return ''
+    body=clean(unescape(re.sub(r'<[^>]*>', ' ',raw)))
+    body=body.removesuffix(source).rstrip(' -–·')
+    title=title.removesuffix(' - '+source).strip()
+    body=body.removeprefix(title).strip(' -–·')
+    if len(body)<36 or body in title or re.search(r'https?://|<[^>]+>',body,re.I):
+        return ''
+    return body
+
 def get_feed(region,q):
     key,label,lang,country,ceid,_=region
     # Public discovery feed; locale is not proof of geographic relevance.
@@ -44,7 +58,7 @@ def get_feed(region,q):
         except Exception: continue
         source=clean(x.findtext("source")) or "Google News RSS"
         uid=hashlib.sha256((source+"|"+title).encode()).hexdigest()[:20]
-        rows.append(dict(id=uid,title=title,url=link,source=source,region=key,region_label=label,published=published))
+        rows.append(dict(id=uid,title=title,excerpt=excerpt(x,title,source),url=link,source=source,region=key,region_label=label,published=published))
     return rows
 
 def refresh():

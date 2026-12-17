@@ -154,42 +154,47 @@
   }
 
   async function showNews() {
+    const state=await window.dalgomJSON('/api/agents/status');
+    const opts={method:'POST',headers:{'X-CSRF-Token':state.csrf||''}};
     let data;
     for(let i=0;i<13;i++){
-      data=await window.dalgomJSON("/api/insight/feed");
-      if(data.items?.length||!data.running)break;
-      scanState.textContent="Đang đọc tin công khai của sáu thị trường…";
+      scanState.textContent='Đang đọc tin và dịch sang tiếng Việt…';
+      data=await window.dalgomJSON('/api/insight/feed',opts);
+      if(data.items?.length||data.untranslated||!data.running)break;
       await new Promise(resolve=>setTimeout(resolve,1750));
     }
-    const names=["hn","kr","cn","tw","sea","world"];
-    const seen=new Set(), pools=names.map(key=>(data.items||[]).filter(x=>x.region===key));
-    const list=element("ol","","market-news");
-    // Reserve more space for Hanoi and Korea, then fill available slots by region.
-    const order=[0,0,1,0,1,2,3,4,5];
-    while(pools.some(p=>p.length)&&list.children.length<20){
-      for(const index of order){
-        const row=pools[index].shift();
-        if(!row || list.children.length>=20 || !/^https:\/\//i.test(row.url))continue;
-        const key=normalize(row.title).split(" - ")[0].trim();
-        if(!key||seen.has(key)||seen.has(row.url))continue;
-        seen.add(key);seen.add(row.url);
-        const source={title:row.title,url:row.url,source:row.source,date:row.published.slice(0,10)};
-        const item=element("li"),actions=element("div","","weekly-actions");
-        const ask=element("button","Phân tích"),add=element("button","Thêm vào lịch");
-        ask.type=add.type="button";
-        ask.onclick=()=>openInsight("Dựa vào tiêu đề “"+row.title+"” ("+row.source+", "+source.date+"), đề xuất một món thử tại Hà Nội, ưu nhược điểm và một góc quay. Phân biệt giả thuyết với thông tin đã xác nhận.");
-        add.onclick=()=>sendToWeekly([source]);
-        actions.append(ask,add);
-        const heading=element("p");
-        heading.append(window.dalgomSourceLink(row.url,window.dalgomBrand(row.title)+" ↗") || row.title);
-        item.append(element("small",[row.region_label,row.source,source.date].join(" · ")),heading,actions);
-        list.append(item);
+    const list=element('ol','','market-news');
+    for(const row of data.items||[]){
+      const link=window.dalgomSourceLink(row.url,'Bản gốc ↗');
+      if(!link||!row.title)continue;
+      const date=(row.published||'').slice(0,10).split('-').reverse().join('/');
+      const item=element('li'),actions=element('div','','weekly-actions');
+      const excerpt=row.scope==='excerpt'&&row.summary;
+      const label=excerpt?'Có đoạn trích':'Chỉ có tiêu đề';
+      item.append(element('small',[row.region_label,date,label].filter(Boolean).join(' · ')),element('p',row.title));
+      if(excerpt){
+        item.append(element('p',row.summary));
+        const ask=element('button','Hỏi về đoạn trích');
+        ask.type='button';
+        ask.onclick=()=>openInsight(['Bản tin '+date+' · '+row.title,row.summary,
+          'Chỉ có đoạn trích. Phân tích dữ kiện, giới hạn và điều cần kiểm chứng ở Hà Nội.'].join('\n'));
+        actions.append(ask);
+        const add=element('button','Thêm vào lịch');add.type='button';
+        add.onclick=()=>sendToWeekly([{title:row.title,source:row.source,date}]);
+        actions.append(add);
       }
+      if(row.source)item.append(element('small',row.source));
+      actions.append(link);item.append(actions);list.append(item);
     }
-    scanState.textContent=list.children.length+" tin khác nhau trong 30 ngày. Ưu tiên Hà Nội và Hàn Quốc. Đây là tiêu đề báo, chưa có số đo độ viral."+
-      (data.errors?.length?" Có "+data.errors.length+" khu vực chưa đọc đủ dữ liệu.":"")+
-      (data.running?" Nguồn đang cập nhật. Hãy quét lại sau ít giây.":"");
-    scanResult.replaceChildren(list);scanResult.hidden=false;
+    scanState.textContent=(list.children.length?list.children.length+' tin bằng tiếng Việt trong 30 ngày qua.':'Chưa có tin mới đọc được.')+
+      (data.untranslated?' Có '+data.untranslated+' tin chưa dịch được, đã ẩn tiêu đề gốc.':'')+
+      (data.errors?.length?' Có '+data.errors.length+' thị trường chưa đọc đủ dữ liệu.':'')+
+      (data.running?' Nguồn đang cập nhật.':'');
+    const reader=element('a','Đọc các bài quốc tế đã phân tích');
+    reader.href='#quoc-te';
+    reader.onclick=()=>{scanForm.closest('details').open=false;
+      if(location.hash==='#quoc-te')reports.scrollIntoView({block:'start'})};
+    scanResult.replaceChildren(reader,list);scanResult.hidden=false;
   }
 
   scanForm.onsubmit = async event => {
@@ -289,7 +294,7 @@
   }
 
   function showPage(moveFocus = false) {
-    const hash = location.hash==="#doanh-so"?"#ban-tin":location.hash;
+    const hash = ["#doanh-so","#quoc-te"].includes(location.hash)?"#ban-tin":location.hash;
     const reader=document.getElementById("recipe-reader");
     if(reader&&window.dalgomLastPane?.startsWith("#cost")&&!hash.startsWith("#cost")){
       reader.querySelector("[data-close]").click();
@@ -315,7 +320,11 @@
     if (active === commands && !chat.childElementCount) mountChat();
     if (active === commands) chat.firstElementChild?.dalgomActivate?.();
     if (!active) document.querySelector("#card .dalgom-ai-chat")?.dalgomActivate?.();
-    if (active === market) {room.navigate(location.hash);loadMarket();}
+    if (active === market) {
+      if(location.hash==='#quoc-te')title.textContent='Báo quốc tế';
+      market.classList.toggle('reading-world',location.hash==='#quoc-te');
+      room.navigate(location.hash);loadMarket();
+    }
     else clearTimeout(retry);
     if (active === menu) loadMenu();
     const cost = hash.match(/^#cost(?:\/(recipe-(?:\d+|cafe-muoi)))?$/);

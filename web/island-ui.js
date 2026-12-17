@@ -30,6 +30,7 @@
   dao:'M3 10 12 3l9 7v10H3Z M9 20v-7h6v7',
   'giao-viec':'M3 4h18v13H10l-6 4v-4H3Z M7 9h10M7 13h6',
   'noi-dung':'M4 6h16v15H4ZM8 3v6m8-6v6M4 11h16m-12 5h4',
+  'quoc-te':'M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18M3 12h18M12 3q-8 9 0 18 8-9 0-18Z',
   'ban-tin':'M4 20V11h3v9zm6 0V4h3v16zm6 0V8h3v12z',
   poster:'M3 5h18v15H3Zm0 12 5-5 4 4 4-5 5 5 M15 9h.1',
   menu:'M4 4h12v15H4ZM8 9h5m-5 4h5M20 7v14H7',
@@ -43,7 +44,7 @@
  const line=k=>`<svg class="d-line" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`;
  const tasks={
    hoa:[['poster','Chỉnh ảnh'],['library','Ảnh mẫu']],
-   insight:[['ban-tin','Bản tin 9h'],['sales','Số bán'],['widget','Widget']],
+   insight:[['ban-tin','Bản tin 9h'],['quoc-te','Báo quốc tế'],['sales','Số bán'],['widget','Widget']],
    truong:[['noi-dung','Lịch quay'],['sales','Doanh số'],['library','Tư liệu']],
    viet:[['noi-dung','Lịch quay'],['library','Tư liệu']],
    kiem:[['noi-dung','Bài trong tuần'],['menu','Menu quán']],
@@ -85,7 +86,7 @@
       card.append(link);
     }
     if(key==='insight'){
-      window.dalgomJSON('/api/insight/daily').then(({report:r})=>{
+      window.dalgomJSON('/api/insight/daily?latest=1').then(({report:r})=>{
         if(r?.date&&r.items?.length)fill('Bản tin '+r.date.split('-').reverse().slice(0,2).join('/')+' · '+r.items.length+' ghi nhận',r.title);
       }).catch(()=>{});
     }else{

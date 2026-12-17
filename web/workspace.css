@@ -474,3 +474,30 @@ body.workspace-open #workspace-panel,body.workspace-open #workspace-nav {visibil
 .sales-desk .bear-answer .insight-more summary{font-weight:700;padding:6px 0}
 .sales-desk .sales-evidence{margin-top:4px;color:#7d2936;font-weight:650;font-variant-numeric:tabular-nums}
 .sales-desk .ins-private>.insight-more{margin:9px 0}
+
+/* International reader */
+.reader-bar,.reader-heading,.reader-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#workspace-market .reader-bar a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:7px 12px;background:#843142;color:white;border-radius:13px;font-size:.91rem;font-weight:650;text-decoration:none}
+#market-reports .reader-bar select {font-size:14px;flex:1 0 auto;max-width:265px}
+#market-reports .reader-heading h2{font-size:1.22rem;margin:0}
+#market-reports .reader-heading select{padding:8px;font-size:15px}
+#market-reports .reader-meta{font-size:.83rem;color:#644d3e;line-height:1.5;margin:2px 0 9px}
+#market-reports .reader-meta strong{display:inline-block;background:#e9f1e4;color:#345035;border-radius:14px;padding:3px 11px}
+#market-reports .ins-article h2{font-size:1.08rem;letter-spacing:-.01em;margin:0 0 4px}
+#market-reports .ins-article h3{font-size:.98rem;color:#793246;margin:16px 0 4px}
+#market-reports .ins-article p{margin:7px 0;line-height:1.62}
+#market-reports .ins-article small{font-size:.82rem;color:#6d584c}
+#market-reports .ins-article ul{padding-left:20px;margin:4px 0 12px}
+#market-reports .ins-article li{padding:0 0 7px 3px;line-height:1.58}
+#market-reports .ins-article li::marker{color:#913c4e}
+#market-reports .ins-article summary{line-height:1.6;padding:6px 0;cursor:pointer;color:#843142}
+#market-reports .ins-article.insight-more[open]{border-top:1px solid #e6d7c6;padding-top:6px}
+#market-reports .reader-action{background:#eef4e9;border-radius:14px;padding:12px 14px;margin:14px 0}
+#market-reports .reader-action h3{margin:0;color:#335837}
+#market-reports .reader-action p{margin:5px 0 0}
+#market-reports .ins-article a,#market-scan-result a{font-size:.89rem;text-underline-offset:3px;color:#803048}
+#market-reports .ins-article .ins-actions{gap:12px}
+
+#workspace-market.reading-world #sales-entry{display:none}
+#market-scan-result .weekly-actions{align-items:center}
+#workspace-market.reading-world .reader-bar select{flex:0 1 auto}

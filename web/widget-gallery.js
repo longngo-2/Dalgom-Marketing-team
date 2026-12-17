@@ -44,7 +44,7 @@
    return Promise.all([templateJob,assets.get(key)]);
  }
  async function brief(){
-   const {report:r}=await window.dalgomJSON('/api/insight/daily');
+   const {report:r}=await window.dalgomJSON('/api/insight/daily?latest=1');
    if(!r||!r.date||!r.title||!r.items?.length)return null;
    return {date:r.date,title:window.dalgomBrand(r.title).slice(0,105),count:r.items.length};
  }

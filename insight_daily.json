@@ -1,671 +1,306 @@
 {
   "version": 1,
-  "date": "2026-12-16",
-  "title": "Matcha mùa lễ và cách các quán kéo thêm đơn",
-  "summary": "6/8 thương hiệu trong mẫu món mùa lễ có matcha, nhưng chỉ 2 hãng ghép matcha với dâu. Ưu đãi mua hai món có nơi chỉ tặng đồ ăn vặt. Với khung giờ sáng, nên đo đơn tăng thêm trước khi giảm giá.",
-  "coverage": "22 ghi nhận gồm ưu đãi, sản phẩm và hành vi. Có 12 thương hiệu đồ uống tại Việt Nam, 2 đối chiếu ở Hàn Quốc và Mỹ. Có nguồn đăng lại và ghi nhận đã hết hạn. Mẫu chọn theo chủ đề, chưa bao phủ mọi quán.",
+  "date": "2026-12-17",
+  "title": "Bánh kèm cà phê, matcha và đơn nhóm",
+  "summary": "Thử gợi ý croffle cùng cà phê trước khi nhập thêm bánh. Với matcha, nên thử riêng độ đậm và kết cấu để biết khách thích gì. Tại Hà Nội, cần xác nhận điều kiện voucher với điểm bán.",
+  "coverage": "9 ghi nhận, trong đó 7 ghi nhận quốc tế từ 3 bài báo. Đã tìm theo danh sách 20 thương hiệu, chưa xác minh đủ cả 20. Chưa có tin mới đủ căn cứ trong 24 giờ qua ở Đống Đa và Đông Nam Á.",
   "items": [
     {
-      "id": "dec16-1",
-      "brand": "Hồng Trà Tuổi Thơ",
-      "market": "VN",
-      "region": "Việt Nam",
-      "segment": "Matcha",
-      "kind": "Ưu đãi",
-      "category": "competitor",
-      "priority": "1",
-      "title": "Hai món mới cùng giảm 9.000đ",
-      "status": "Trong kỳ",
-      "period": "15–27/12/2026",
-      "signal": "Matcha Trà Trái Cây từ 30.000đ còn 21.000đ. Matcha Cà Phê từ 40.000đ còn 31.000đ. Cheese Matcha thêm 7.000đ.",
-      "why": "Mức giảm tuyệt đối bằng nhau nhưng tương ứng 30% và 22,5%. Thêm cheese vào ly 21.000đ vẫn thấp hơn giá gốc của ly cơ bản.",
-      "pros": "Giá vào thấp, có đường nâng cấp rõ.",
-      "cons": "Không biết số khách mua thêm hay quay lại khi hết ưu đãi.",
-      "action": "Thử mô tả hai lựa chọn vị, hỏi người mua chọn vì giá hay vì muốn thử món.",
-      "short_action": "Thử mô tả hai lựa chọn vị, hỏi người mua chọn vì giá hay vì muốn thử món.",
-      "recipe": "",
-      "poster": "",
-      "sources": [
-        {
-          "name": "huiyitea.vn",
-          "url": "https://huiyitea.vn/2026/12/14/noel-co-hoi-matcha-co-doi/"
-        }
-      ]
-    },
-    {
-      "id": "dec16-2",
-      "brand": "Mixue",
-      "market": "VN",
-      "region": "Hào Nam · Đống Đa, Hà Nội",
-      "segment": "Matcha",
-      "kind": "Ưu đãi",
-      "category": "competitor",
-      "priority": "1",
-      "title": "Khoai môn nghiền dùng chung cho bốn món",
-      "status": "Cần xác minh tại quầy",
-      "period": "01–31/12/2026",
-      "signal": "Bài đăng lại từ 43 Hào Nam nêu matcha khoai môn, sữa tươi xoài, sữa tươi trân châu và sundae cùng dùng khoai môn. Mua hai món thuộc dòng này được tặng một gói hạt hướng dương.",
-      "why": "Quà ăn kèm giúp tạo lý do mua hai món nhưng không tăng khối lượng pha thêm một ly.",
-      "pros": "Một thành phần triển khai được ở nhiều nền.",
-      "cons": "Nguồn đăng lại ghi toàn quốc, chưa đối chiếu từng chi nhánh. Quà có thể hết.",
-      "action": "Ghi chính xác quà ngay trên hình. Đo tỷ lệ đơn hai ly và chi phí quà trên đơn tăng thêm.",
-      "short_action": "Ghi chính xác quà ngay trên hình. Đo tỷ lệ đơn hai ly và chi phí quà trên đơn tăng thêm.",
-      "recipe": "",
-      "poster": "",
-      "sources": [
-        {
-          "name": "findglocal.com",
-          "url": "https://www.findglocal.com/VN/Hanoi/107408062071887/Mixue-43-H%C3%A0o-Nam"
-        }
-      ]
-    },
-    {
-      "id": "dec16-3",
-      "brand": "Phúc Long",
-      "market": "VN",
-      "region": "Toàn quốc",
-      "segment": "Cà phê",
-      "kind": "Ưu đãi",
-      "category": "competitor",
-      "priority": "1",
-      "title": "Cà phê kèm bữa sáng trước 10h",
-      "status": "Đã công bố · chưa rõ ngày kết thúc",
-      "period": "Từ 01/12/2026 · trước 10h",
-      "signal": "Cà phê đen L đi cùng bánh mì que gà 49.000đ thay vì 61.000đ, croissant 59.000đ thay vì 74.000đ hoặc bánh chuối 69.000đ thay vì 78.000đ. Một combo mỗi đơn, đổi một số món thêm 5.000đ.",
-      "why": "Cùng một nền cà phê, mức tiết kiệm lần lượt khoảng 19,7%, 20,3% và 11,5%. Mốc đắt nhất có mức giảm thấp nhất.",
-      "pros": "Mỗi lựa chọn gắn với một nhu cầu ăn sáng cụ thể.",
-      "cons": "Không suy ra khách muốn ăn bánh vào buổi sáng chỉ từ việc quán bán combo.",
-      "action": "So hai tuần cùng thứ, gợi ý món ăn kèm trước 10h và giữ giá. Ghi số đơn, tỷ lệ mua bánh và thời gian ra món.",
-      "short_action": "So hai tuần cùng thứ, gợi ý món ăn kèm trước 10h và giữ giá. Ghi số đơn, tỷ lệ mua bánh và thời gian ra món.",
-      "recipe": "",
-      "poster": "",
-      "sources": [
-        {
-          "name": "phuclong.com.vn",
-          "url": "https://phuclong.com.vn/khuyen-mai/-20261130032446"
-        }
-      ]
-    },
-    {
-      "id": "dec16-4",
+      "id": "dec17-1",
       "brand": "Highlands Coffee",
       "market": "VN",
-      "region": "Việt Nam · cửa hàng áp dụng",
+      "region": "Việt Nam",
       "segment": "Cà phê",
       "kind": "Ưu đãi",
       "category": "competitor",
-      "priority": "2",
-      "title": "HSBC Visa tặng ly nhỏ cùng dòng",
-      "status": "Chỉ cuối tuần · kỳ tới 18/12",
-      "period": "04/12/2026–28/03/2027 · thứ Sáu đến Chủ nhật",
-      "signal": "Mua một ly M hoặc L, tặng một ly S cùng dòng. Dùng thẻ tín dụng HSBC Visa vật lý thuộc danh sách. Có cửa hàng loại trừ.",
-      "why": "Khác với hai ly đồng cỡ, chi phí quà được giới hạn theo size. Không áp dụng ngày 16/12.",
-      "pros": "Thông điệp dễ hiểu cho hai người đi cùng.",
-      "cons": "Quyền lợi thẻ có thể do đối tác hỗ trợ, không suy ra mức quán tự chịu.",
-      "action": "So sánh lượng đơn tăng thêm với chi phí ly tặng, tách ngày cuối tuần.",
-      "short_action": "So sánh lượng đơn tăng thêm với chi phí ly tặng, tách ngày cuối tuần.",
-      "recipe": "",
-      "poster": "",
-      "sources": [
-        {
-          "name": "highlandscoffee.com.vn",
-          "url": "https://www.highlandscoffee.com.vn/vn/mua-1-tang-1-khi-thanh-toan-bang-the-tin-dung-hsbc-visa.html"
-        }
-      ]
-    },
-    {
-      "id": "dec16-5",
-      "brand": "Highlands Coffee",
-      "market": "VN",
-      "region": "Việt Nam · cửa hàng áp dụng",
-      "segment": "Cà phê",
-      "kind": "Ưu đãi",
-      "category": "competitor",
-      "priority": "2",
-      "title": "Sacombank Visa tặng bánh khi mua ly lớn",
-      "status": "Trong kỳ · có điều kiện",
-      "period": "01/10–31/12/2026",
-      "signal": "Mua nước cỡ L, được tặng bánh giá không quá 45.000đ khi thanh toán bằng thẻ tín dụng Sacombank Visa đủ điều kiện. Kiểm tra danh sách thẻ và cửa hàng.",
-      "why": "Gắn quà với nâng cỡ, khác cơ chế mua hai ly. Có thể thu hút cả người đi một mình.",
-      "pros": "Có trần giá trị quà.",
-      "cons": "Khách vốn đã mua bánh có thể chuyển sang nhận miễn phí.",
-      "action": "Thử mời khách chọn một loại bánh phù hợp trước khi cân nhắc trợ giá.",
-      "short_action": "Thử mời khách chọn một loại bánh phù hợp trước khi cân nhắc trợ giá.",
-      "recipe": "",
-      "poster": "",
-      "sources": [
-        {
-          "name": "highlandscoffee.com.vn",
-          "url": "https://www.highlandscoffee.com.vn/en/thanh-toan-sacombank-visa-tang-banh-ngon-khi-mua-nuoc-co-lon-209.html"
-        }
-      ]
-    },
-    {
-      "id": "dec16-6",
-      "brand": "Highlands Coffee",
-      "market": "VN",
-      "region": "Việt Nam · thẻ và điểm bán đủ điều kiện",
-      "segment": "Cà phê",
-      "kind": "Ưu đãi",
-      "category": "competitor",
-      "priority": "3",
-      "title": "Hai thể lệ Vietcombank JCB cần đọc riêng",
-      "status": "Trong kỳ · giới hạn suất",
-      "period": "Đến 31/12/2026",
-      "signal": "Từ 08/08, Apple Pay giảm 30% cho hóa đơn từ 100.000đ. Từ 01/07, một nhóm thẻ JCB thanh toán vật lý hoặc Apple Pay có thể giảm 50%. Mỗi chương trình tối đa 100.000đ.",
-      "why": "Đơn 120.000đ có thể giảm 36.000đ hoặc 60.000đ nếu đáp ứng thể lệ tương ứng. Không cộng hai mức.",
-      "pros": "Ngưỡng hóa đơn có thể khuyến khích chọn thêm món.",
-      "cons": "Cần đối chiếu đầu thẻ, hạn mức, kênh bán và số suất. Không lấy mức giảm thẻ làm giá menu.",
-      "action": "Ghi giá niêm yết và giá đủ điều kiện ở hai cột riêng khi so đối thủ.",
-      "short_action": "Ghi giá niêm yết và giá đủ điều kiện ở hai cột riêng khi so đối thủ.",
-      "recipe": "",
-      "poster": "",
-      "sources": [
-        {
-          "name": "highlandscoffee.com.vn",
-          "url": "https://www.highlandscoffee.com.vn/vn/uu-dai-30-khi-thanh-toan-qua-apple-pay-bang-the-tin-dung-vietcombank-jcb.html"
-        },
-        {
-          "name": "highlandscoffee.com.vn",
-          "url": "https://www.highlandscoffee.com.vn/vn/uu-dai-50-khi-thanh-toan-bang-the-tin-dung-vietcombank-jcb.html"
-        }
-      ]
-    },
-    {
-      "id": "dec16-7",
-      "brand": "Phúc Long",
-      "market": "VN",
-      "region": "Việt Nam · Vietcombank",
-      "segment": "Khác",
-      "kind": "Ưu đãi",
-      "category": "competitor",
-      "priority": "2",
-      "title": "Hoàn tiền cho nhiều lần ghé qua Apple Pay",
-      "status": "Trong kỳ · có điều kiện",
-      "period": "18/11/2026–17/02/2027",
-      "signal": "Giao dịch từ 65.000đ bằng Vietcombank Visa/JCB qua Apple Pay. Người dùng mới theo thể lệ được hoàn 30.000đ lần đầu và 15.000đ cho tối đa 5 lần sau. Người đã dùng được tối đa 5 lần × 15.000đ.",
-      "why": "105.000đ là trần nhiều giao dịch. Cơ chế tạo lý do quay lại khác với giảm ngay ở lần đầu.",
-      "pros": "Có thể đo số lần sử dụng tiếp theo.",
-      "cons": "Chưa xác nhận cộng dồn với combo sáng hoặc số lần quay lại thực tế.",
-      "action": "Nếu thử phiếu quay lại, tính tỷ lệ phiếu đổi trong 7 ngày và trừ chi phí từng lần.",
-      "short_action": "Nếu thử phiếu quay lại, tính tỷ lệ phiếu đổi trong 7 ngày và trừ chi phí từng lần.",
-      "recipe": "",
-      "poster": "",
-      "sources": [
-        {
-          "name": "vietcombank.com.vn",
-          "url": "https://www.vietcombank.com.vn/vi-VN/KHCN/Truy-cap-nhanh/KHCN---Danh-sach-uu-dai/KHCN---18112026---Cham-Apple-Pay-tai-Phuc-Long?promotion-product-type=Th%E1%BA%BB"
-        }
-      ]
-    },
-    {
-      "id": "dec16-8",
-      "brand": "The Coffee House",
-      "market": "VN",
-      "region": "Việt Nam · nguồn tổng hợp mã",
-      "segment": "Cà phê",
-      "kind": "Ưu đãi",
-      "category": "competitor",
-      "priority": "3",
-      "title": "Hai ngưỡng cho đơn nhỏ và đơn nhóm",
-      "status": "Cần kiểm tra mã",
-      "period": "01–31/12/2026 theo nguồn ngày 15/12",
-      "signal": "Trang tổng hợp nêu giảm 20% tối đa 40.000đ từ 90.000đ và giảm 50.000đ từ 180.000đ. Có loại trừ theo cửa hàng, sản phẩm và kênh.",
-      "why": "Ở 180.000đ, 20% tương ứng 36.000đ. Nếu đủ điều kiện mã thứ hai thì khoản giảm cao hơn 14.000đ.",
-      "pros": "Phân bậc cho giỏ hàng khác nhau.",
-      "cons": "Nguồn thứ cấp có lợi ích liên kết. Chưa kiểm tra được mã trong ứng dụng, không coi là giá chắc chắn.",
-      "action": "Chỉ ghi nhận giá thanh toán khi đã kiểm tra đúng chi nhánh và kênh.",
-      "short_action": "Chỉ ghi nhận giá thanh toán khi đã kiểm tra đúng chi nhánh và kênh.",
-      "recipe": "",
-      "poster": "",
-      "sources": [
-        {
-          "name": "magiam24h.com",
-          "url": "https://magiam24h.com/huong-dan/ma-giam-gia-the-coffee-house/"
-        }
-      ]
-    },
-    {
-      "id": "dec16-9",
-      "brand": "Ding Tea",
-      "market": "VN",
-      "region": "Trương Định · Hà Nội",
-      "segment": "Trà sữa",
-      "kind": "Ưu đãi",
-      "category": "competitor",
-      "priority": "3",
-      "title": "Sinh nhật 13 năm, bán 13.000đ trong 13 phút",
-      "status": "Đã kết thúc",
-      "period": "18/11–16/12/2026 · thứ Hai, Tư, Sáu, 13h–13h13",
-      "signal": "Bài đăng lại ghi 31 ly mỗi ngày áp dụng, Hồng Trà Sữa hoặc Nhài Sữa tại cửa hàng. Khung giờ cuối đã qua.",
-      "why": "Một con số gắn giá và thời điểm giúp dễ nhớ. Số suất giới hạn tạo lý do đến đúng giờ.",
-      "pros": "Giới hạn được số ly ưu đãi.",
-      "cons": "Dồn đơn trong 13 phút dễ làm chậm cả khách trả đủ giá. Nguồn đăng lại.",
-      "action": "Đo thời gian chờ và số đơn trong cả buổi, tránh kết luận từ một đợt đông ngắn.",
-      "short_action": "Đo thời gian chờ và số đơn trong cả buổi, tránh kết luận từ một đợt đông ngắn.",
-      "recipe": "",
-      "poster": "",
-      "sources": [
-        {
-          "name": "enbizopedia.com",
-          "url": "https://www.enbizopedia.com/VN/Hanoi/1787314091577835/DING-TEA-TR%C6%AF%C6%A0NG-%C4%90%E1%BB%8ANH"
-        }
-      ]
-    },
-    {
-      "id": "dec16-10",
-      "brand": "Guta Cafe",
-      "market": "VN",
-      "region": "40 Ấp Bắc · TP.HCM",
-      "segment": "Cà phê",
-      "kind": "Ưu đãi",
-      "category": "competitor",
-      "priority": "3",
-      "title": "Mở lại điểm bán với hai ly M tự chọn",
-      "status": "Đã kết thúc",
-      "period": "10–13/12/2026",
-      "signal": "Chọn hai trong bảy thức uống cỡ M, thanh toán ly đắt hơn. Có cà phê, cold brew cam, matcha latte và trà sữa nguyên lá. Không cộng khuyến mãi khác.",
-      "why": "Giảm 50% chỉ khi hai ly cùng giá. Phạm vi bảy món giúp giới hạn nguyên liệu cần chuẩn bị.",
-      "pros": "Hai người có thể chọn hai vị khác nhau.",
-      "cons": "Trang ghi 10–13/12 nhưng chú thích ghi ba ngày đầu. Cả hai mốc đều đã qua.",
-      "action": "Tách kết quả của đợt mở lại khỏi dữ liệu bán thường lệ.",
-      "short_action": "Tách kết quả của đợt mở lại khỏi dữ liệu bán thường lệ.",
-      "recipe": "",
-      "poster": "",
-      "sources": [
-        {
-          "name": "gutacafe.com",
-          "url": "https://gutacafe.com/post/guta-40-ap-bac-tro-lai-voi-dien-mao-moi-cung-uu-dai-xin-qua-to"
-        }
-      ]
-    },
-    {
-      "id": "dec16-11",
-      "brand": "Trung Nguyên Legend Café",
-      "market": "VN",
-      "region": "Việt Nam · nguồn tổng hợp",
-      "segment": "Cà phê",
-      "kind": "Ưu đãi",
-      "category": "competitor",
-      "priority": "3",
-      "title": "Giảm cố định hoặc theo phần trăm tùy thẻ",
-      "status": "Cần đối chiếu ngân hàng",
-      "period": "Nguồn ngày 09/12/2026",
-      "signal": "2ly nêu giảm 30.000đ cho đơn từ 100.000đ khi dùng VietinBank Visa qua Apple Pay đến 31/12/2026 và giảm 10–20% với thẻ quốc tế BIDV đến 25/01/2027.",
-      "why": "Giảm 30.000đ ở đơn 100.000đ tương đương 30%, ở đơn 200.000đ chỉ còn 15%.",
-      "pros": "Dễ truyền thông số tiền tiết kiệm.",
-      "cons": "Chưa xác minh hết loại thẻ, chi nhánh và hạn mức.",
-      "action": "So cùng giá trị giỏ và phương thức thanh toán khi khảo sát giá.",
-      "short_action": "So cùng giá trị giỏ và phương thức thanh toán khi khảo sát giá.",
-      "recipe": "",
-      "poster": "",
-      "sources": [
-        {
-          "name": "2ly.vn",
-          "url": "https://2ly.vn/huong-dan/khuyen-mai-trung-nguyen-legend-thang-12-2026"
-        }
-      ]
-    },
-    {
-      "id": "dec16-12",
-      "brand": "Highlands Coffee",
-      "market": "VN",
-      "region": "Menu Việt Nam",
-      "segment": "Matcha",
-      "kind": "Sản phẩm",
-      "category": "drink",
       "priority": "1",
-      "title": "MatchaĐI Latte Dâu Tây với kem dâu",
-      "status": "Đã thấy trên menu",
-      "period": "Ghi nhận 16/12/2026",
-      "signal": "Menu niêm yết 59.000đ. Bài tổng hợp mùa lễ mô tả dâu tây và kem dâu trên nền matcha latte.",
-      "why": "Màu đỏ và xanh truyền tải chủ đề Giáng sinh ngay cả khi ảnh không có trang trí.",
-      "pros": "Người mua dễ hình dung vị và lớp kem.",
-      "cons": "Mức giá trên trang có thể thay đổi theo cỡ và cửa hàng. Không có số bán.",
-      "action": "Nếu thử cặp vị này, tách đánh giá độ ngọt của kem và độ rõ vị trà sau khi khuấy.",
-      "short_action": "Nếu thử cặp vị này, tách đánh giá độ ngọt của kem và độ rõ vị trà sau khi khuấy.",
+      "title": "Voucher Zalo tháng 12",
+      "status": "Chưa thử mã",
+      "period": "Đến 31/12 theo trang tổng hợp",
+      "signal": "Mua hai ly L trà/Freeze/MatchaĐI tặng PhinĐI hoặc cà phê S. Có các ngưỡng giảm 30k/135k, 40k/169k, 50k/199k.",
+      "why": "Tách quà và giảm trực tiếp. Ngưỡng đơn tạo động lực mua thêm.",
+      "pros": "Có giới hạn size quà.",
+      "cons": "Nguồn thứ cấp, không áp dụng giao hàng, có điểm bán loại trừ.",
+      "action": "Kiểm tra mã tại quầy trước khi so giá.",
+      "short_action": "Kiểm tra mã tại quầy trước khi so giá.",
       "recipe": "",
-      "poster": "",
+      "poster": "Dùng ảnh sản phẩm thật với bố cục tối giản. Tránh sao chép nhận diện đối thủ.",
       "sources": [
         {
-          "name": "order.highlandscoffee.com.vn",
-          "url": "https://order.highlandscoffee.com.vn/matcha-latte-dau-tay"
-        },
-        {
-          "name": "chinmedia.vn",
-          "url": "https://chinmedia.vn/tu-san-pham-mua-vu-den-trai-nghiem-mua-le-hoi-cuoc-choi-moi-cua-thuong-hieu-fb-dip-giang-sinh/"
+          "name": "2ly, truy cập 17/12/2026 (tổng hợp mã)",
+          "url": "https://2ly.vn/"
         }
       ]
     },
     {
-      "id": "dec16-13",
-      "brand": "BeKind Coffee",
-      "market": "VN",
-      "region": "Linh Xuân · TP.HCM",
-      "segment": "Matcha",
-      "kind": "Sản phẩm",
-      "category": "drink",
-      "priority": "2",
-      "title": "Christmas Matcha đá xay, dâu và kem muối",
-      "status": "Trong kỳ công bố",
-      "period": "25/11–25/12/2026",
-      "signal": "Cỡ L giá 60.000đ. Đáy dâu, giữa là matcha đá xay, trên cùng là kem muối.",
-      "why": "Chung matcha và dâu với Highlands nhưng có đá xay và vị mặn. Chênh 1.000đ trên bảng giá chưa chứng minh giá trị tương đương.",
-      "pros": "Ba lớp giúp giải thích món bằng một cảnh quay.",
-      "cons": "Khi đá tan, kết cấu thay đổi. Chưa có bằng chứng nhu cầu tại Hà Nội.",
-      "action": "Chấm điểm sau 0 và 20 phút nếu cân nhắc bán mang đi.",
-      "short_action": "Chấm điểm sau 0 và 20 phút nếu cân nhắc bán mang đi.",
-      "recipe": "",
-      "poster": "",
-      "sources": [
-        {
-          "name": "coffee.bekind.vn",
-          "url": "https://coffee.bekind.vn/tin-quan/christmas-matcha-da-xay"
-        }
-      ]
-    },
-    {
-      "id": "dec16-14",
-      "brand": "CHAGEE",
-      "market": "VN",
-      "region": "Toàn quốc",
-      "segment": "Matcha",
-      "kind": "Sản phẩm",
-      "category": "drink",
-      "priority": "1",
-      "title": "Tea’ramisu trên hai nền trà",
-      "status": "Ra mắt · chưa rõ ngày kết thúc",
-      "period": "Từ 04/12/2026",
-      "signal": "Chiến dịch Take Me Away cùng SOOBIN giới thiệu hai phiên bản matcha và Đại Hồng Bào, gợi vị tiramisu bằng mascarpone, cacao và cà phê. Quà lưu niệm giới hạn.",
-      "why": "Một ý tưởng tráng miệng phục vụ người thích trà xanh và trà rang. Sức hút người đại diện có thể ảnh hưởng lượt thử.",
-      "pros": "Dễ tạo nội dung so sánh hai vị.",
-      "cons": "Tương tác của người hâm mộ không cho biết ý định mua lại.",
-      "action": "Nếm ẩn tên để tách đánh giá hương vị khỏi tác động hình ảnh.",
-      "short_action": "Nếm ẩn tên để tách đánh giá hương vị khỏi tác động hình ảnh.",
-      "recipe": "",
-      "poster": "",
-      "sources": [
-        {
-          "name": "tuoitre.vn",
-          "url": "https://tuoitre.vn/cung-soobin-txt-kham-pha-dong-tearamisu-moi-cua-chagee-100261204180359607.htm"
-        }
-      ]
-    },
-    {
-      "id": "dec16-15",
-      "brand": "Phúc Long",
+      "id": "dec17-2",
+      "brand": "Starbucks",
       "market": "VN",
       "region": "Việt Nam",
-      "segment": "Matcha",
-      "kind": "Sản phẩm",
-      "category": "drink",
+      "segment": "Cà phê",
+      "kind": "Ưu đãi",
+      "category": "competitor",
       "priority": "1",
-      "title": "Matcha Bơ và Trà Dâu Ô Long Khói",
-      "status": "Nguồn thứ cấp · chưa rõ tồn món",
-      "period": "Bài ngày 10/12/2026",
-      "signal": "Bơ tạo độ sánh cho matcha, còn dâu đi với ô long khói. Bộ nhận diện dùng họa tiết Đông Hồ cho mùa Giáng sinh.",
-      "why": "Giao với Highlands ở nguyên liệu nhưng dâu và matcha nằm trên hai món khác nhau. Không tính là một cặp matcha dâu.",
-      "pros": "Tạo lựa chọn béo và thanh trong cùng bộ.",
-      "cons": "Độ chín của bơ ảnh hưởng độ ngọt và chi phí hủy.",
-      "action": "Nếu muốn thử vị béo, kiểm tra độ ổn định của từng mẻ trước khi mở bán.",
-      "short_action": "Nếu muốn thử vị béo, kiểm tra độ ổn định của từng mẻ trước khi mở bán.",
+      "title": "Giảm qua Visa Click to Pay",
+      "status": "Chưa thử mã",
+      "period": "01/12/2026–31/01/2027",
+      "signal": "Trang tổng hợp nêu giảm 20.000đ từ đơn 50.000đ trên app qua Payoo Visa Click to Pay.",
+      "why": "Ưu đãi theo kênh thanh toán, không phải giá menu.",
+      "pros": "Có thể thúc đẩy đặt trước.",
+      "cons": "Chưa đối chiếu thể lệ gốc và hạn mức.",
+      "action": "Không lấy giá ưu đãi làm giá chuẩn.",
+      "short_action": "Không lấy giá ưu đãi làm giá chuẩn.",
       "recipe": "",
-      "poster": "",
+      "poster": "Dùng ảnh sản phẩm thật với bố cục tối giản. Tránh sao chép nhận diện đối thủ.",
       "sources": [
         {
-          "name": "chinmedia.vn",
-          "url": "https://chinmedia.vn/tu-san-pham-mua-vu-den-trai-nghiem-mua-le-hoi-cuoc-choi-moi-cua-thuong-hieu-fb-dip-giang-sinh/"
+          "name": "2ly, truy cập 17/12/2026 (tổng hợp mã)",
+          "url": "https://2ly.vn/"
         }
       ]
     },
     {
-      "id": "dec16-16",
-      "brand": "KATINAT",
-      "market": "VN",
-      "region": "Việt Nam",
-      "segment": "Khác",
-      "kind": "Sản phẩm",
-      "category": "drink",
-      "priority": "2",
-      "title": "Chocomint Mây Hồng và ly đổi màu theo góc nhìn",
-      "status": "Theo bài tổng hợp mùa lễ",
-      "period": "Ghi nhận 10/12/2026",
-      "signal": "Chocolate, dâu tây, marshmallow và bạc hà trắng. Bộ Katicat Diệu Kỳ có bốn thiết kế ly hologram. Thương hiệu cũng giới thiệu dòng nóng Yên Khởi Ngày Đông.",
-      "why": "Mùi bạc hà có thể tạo dấu hiệu mùa lễ, còn ly tạo lý do chụp ảnh. Chưa có dữ liệu cho biết yếu tố nào thúc đẩy mua.",
-      "pros": "Có cả lựa chọn cho thời tiết lạnh.",
-      "cons": "Nhiều thành phần có thể che mất vị nền và tăng thời gian pha.",
-      "action": "So hai video cùng một món, một quay kết cấu và một quay cách phục vụ. So lượt hỏi giá cùng số đơn.",
-      "short_action": "So hai video cùng một món, một quay kết cấu và một quay cách phục vụ. So lượt hỏi giá cùng số đơn.",
-      "recipe": "",
-      "poster": "",
-      "sources": [
-        {
-          "name": "chinmedia.vn",
-          "url": "https://chinmedia.vn/tu-san-pham-mua-vu-den-trai-nghiem-mua-le-hoi-cuoc-choi-moi-cua-thuong-hieu-fb-dip-giang-sinh/"
-        }
-      ]
-    },
-    {
-      "id": "dec16-17",
-      "brand": "Gong Cha",
-      "market": "VN",
-      "region": "Việt Nam",
-      "segment": "Trà sữa",
-      "kind": "Sản phẩm",
-      "category": "drink",
-      "priority": "1",
-      "title": "Mint Series trở lại với hai kiểu kết cấu",
-      "status": "Món quay lại",
-      "period": "Từ 13/11/2026 · chưa rõ ngày kết thúc",
-      "signal": "Mint Milk Tea có nền trà xanh với bạc hà và trân châu đen. Creamy Mint Milk Tea thêm kem sữa và vụn Oreo.",
-      "why": "Cùng mùi bạc hà với KATINAT, nền và kết cấu khác. Phiên bản nhiều lớp tạo lựa chọn nâng cấp.",
-      "pros": "Dễ giải thích qua mức béo và độ giòn.",
-      "cons": "Ít căn cứ để gọi đây là hương vị hoàn toàn mới hay món bán chạy.",
-      "action": "Cho khách chọn giữa vị thanh và có kem, đếm tỷ lệ chọn từng phiên bản theo ca.",
-      "short_action": "Cho khách chọn giữa vị thanh và có kem, đếm tỷ lệ chọn từng phiên bản theo ca.",
-      "recipe": "",
-      "poster": "",
-      "sources": [
-        {
-          "name": "gongcha.com.vn",
-          "url": "https://gongcha.com.vn/%EF%BF%BC-mint-series-huong-vi-the-mat-tro-lai-%EF%BF%BC/"
-        }
-      ]
-    },
-    {
-      "id": "dec16-18",
-      "brand": "Gong Cha",
-      "market": "VN",
-      "region": "Việt Nam",
-      "segment": "Trà sữa",
-      "kind": "Sản phẩm",
-      "category": "cake",
-      "priority": "1",
-      "title": "Croffle Noel với kem sữa bạc hà và Oreo",
-      "status": "Nguồn thứ cấp",
-      "period": "Ghi nhận 10/12/2026",
-      "signal": "Bánh croffle kết hợp Mint Milk Foam và Oreo. Dòng ly giấy cỡ L đưa hình Người Tuyết và Tuần Lộc vào trải nghiệm mùa lễ.",
-      "why": "Dùng lại vị trên đồ uống cho bánh giúp kể một câu chuyện chung thay vì thêm nhiều nguyên liệu.",
-      "pros": "Cơ hội gọi kèm bánh dễ minh họa.",
-      "cons": "Chưa có số liệu khách gọi chung. Cần kiểm tra tình trạng bánh và ly tại điểm bán.",
-      "action": "So ảnh bánh đứng riêng với ảnh bánh cạnh đồ uống, giữ giá. Đếm số đơn có cả hai.",
-      "short_action": "So ảnh bánh đứng riêng với ảnh bánh cạnh đồ uống, giữ giá. Đếm số đơn có cả hai.",
-      "recipe": "",
-      "poster": "",
-      "sources": [
-        {
-          "name": "chinmedia.vn",
-          "url": "https://chinmedia.vn/tu-san-pham-mua-vu-den-trai-nghiem-mua-le-hoi-cuoc-choi-moi-cua-thuong-hieu-fb-dip-giang-sinh/"
-        }
-      ]
-    },
-    {
-      "id": "dec16-19",
-      "brand": "Blue Bottle",
+      "id": "dec17-8",
+      "brand": "Compose Coffee",
       "market": "INT",
       "region": "Hàn Quốc",
+      "segment": "Khác",
+      "kind": "Sản phẩm",
+      "category": "cake",
+      "priority": "2",
+      "title": "Bánh sừng bò bơ",
+      "status": "Theo bài báo",
+      "period": "16/12/2026",
+      "signal": "Hãng ra mắt bánh 27 lớp và tiếp tục bán bánh mì sô cô la sau đợt bán theo mùa.",
+      "why": "Thêm dịp mua bánh cùng cà phê.",
+      "pros": "Có thể kiểm tra bằng bánh đang bán.",
+      "cons": "Chưa có tỷ lệ mua kèm.",
+      "action": "Đo số đơn kèm croffle trên 100 đơn cà phê.",
+      "short_action": "Đo số đơn kèm croffle trên 100 đơn cà phê.",
+      "recipe": "",
+      "poster": "",
+      "sources": [
+        {
+          "name": "Asia Times Hàn Quốc",
+          "date": "2026-12-16",
+          "url": "https://www.asiatime.co.kr/article/20261216500080"
+        }
+      ]
+    },
+    {
+      "id": "dec17-9",
+      "brand": "ChaPanda",
+      "market": "INT",
+      "region": "Trung Quốc",
+      "segment": "Khác",
+      "kind": "Sản phẩm",
+      "category": "cake",
+      "priority": "2",
+      "title": "Táo bọc đường và thời gian chờ",
+      "status": "Theo bài báo",
+      "period": "16/12/2026",
+      "signal": "Một nhân viên cho biết nấu đường cho khoảng 10 phần mất 20–30 phút. Một số điểm đã ngừng bán món này.",
+      "why": "Khâu nấu theo mẻ diễn ra cùng lúc với pha chế.",
+      "pros": "Nhìn rõ điểm mới của món trên ảnh.",
+      "cons": "Chưa rõ mức ảnh hưởng ở từng điểm bán.",
+      "action": "Đo thời gian trả đơn đồ uống khi quầy làm thêm món phụ.",
+      "short_action": "Đo thời gian trả đơn đồ uống khi quầy làm thêm món phụ.",
+      "recipe": "",
+      "poster": "",
+      "sources": [
+        {
+          "name": "Chuyên mục Trà và cà phê trên The Paper",
+          "date": "2026-12-16",
+          "url": "https://www.thepaper.cn/newsDetail_forward_34704132?commTag=true"
+        }
+      ]
+    },
+    {
+      "id": "dec17-3",
+      "brand": "Wanpo",
+      "market": "INT",
+      "region": "Đài Loan",
+      "segment": "Khác",
+      "kind": "Sản phẩm",
+      "category": "drink",
+      "priority": "2",
+      "title": "Sữa dâu mochi trở lại",
+      "status": "Món quay lại",
+      "period": "Từ 11/12, voucher từ 14 đến 20/12",
+      "signal": "Sữa dâu mochi 95 TWD, sữa dâu 85, trà xanh dâu 75. Voucher LINE tối đa hai mỗi món, chưa rõ giá giảm.",
+      "why": "Kết cấu nhai tạo khác biệt.",
+      "pros": "Có lựa chọn trà thanh.",
+      "cons": "Chưa có doanh số. Mochi cần kiểm tra khi giao.",
+      "action": "Thử kết cấu trước khi thêm topping.",
+      "short_action": "Thử kết cấu trước khi thêm topping.",
+      "recipe": "",
+      "poster": "Dùng ảnh sản phẩm thật với bố cục tối giản. Tránh sao chép nhận diện đối thủ.",
+      "sources": [
+        {
+          "name": "UDN, 14/12/2026 (báo chí, ảnh ghi nguồn hãng)",
+          "url": "https://woman.udn.com/woman/story/123162/9938421"
+        }
+      ]
+    },
+    {
+      "id": "dec17-4",
+      "brand": "Fafa",
+      "market": "INT",
+      "region": "Đài Loan",
+      "segment": "Khác",
+      "kind": "Sản phẩm",
+      "category": "drink",
+      "priority": "2",
+      "title": "Dâu sữa chua kem mặn",
+      "status": "Trong kỳ công bố",
+      "period": "02–20/12 ưu đãi",
+      "signal": "Sữa chua dâu 99 TWD hoặc sữa tươi dâu 85 TWD cỡ M, có thạch và kem. Mua sáu tặng một.",
+      "why": "Kết hợp món tráng miệng với đơn nhóm.",
+      "pros": "Hình ảnh phân tầng.",
+      "cons": "Kem có thể tách. Chưa rõ món tặng.",
+      "action": "Kiểm tra độ ổn định sau 20 phút.",
+      "short_action": "Kiểm tra độ ổn định sau 20 phút.",
+      "recipe": "",
+      "poster": "Dùng ảnh sản phẩm thật với bố cục tối giản. Tránh sao chép nhận diện đối thủ.",
+      "sources": [
+        {
+          "name": "UDN, 14/12/2026 (báo chí, ảnh ghi nguồn hãng)",
+          "url": "https://woman.udn.com/woman/story/123162/9938421"
+        }
+      ]
+    },
+    {
+      "id": "dec17-5",
+      "brand": "CoCo",
+      "market": "INT",
+      "region": "Đài Loan",
+      "segment": "Trà sữa",
+      "kind": "Sản phẩm",
+      "category": "drink",
+      "priority": "2",
+      "title": "Khoai lang tím ba nền",
+      "status": "Mới trong 7 ngày",
+      "period": "Từ 14/12",
+      "signal": "Sữa khoai và ô long sữa khoai L 75 TWD. Trà sữa khoai topping L 70 TWD. Một số điểm bán loại trừ.",
+      "why": "Một nguyên liệu dùng nhiều nền.",
+      "pros": "Có lựa chọn không caffeine.",
+      "cons": "Hao hụt khoai và độ sánh.",
+      "action": "Thử một nền trước. Không nhập nhiều.",
+      "short_action": "Thử một nền trước. Không nhập nhiều.",
+      "recipe": "",
+      "poster": "Dùng ảnh sản phẩm thật với bố cục tối giản. Tránh sao chép nhận diện đối thủ.",
+      "sources": [
+        {
+          "name": "UDN, 14/12/2026 (báo chí, ảnh ghi nguồn hãng)",
+          "url": "https://woman.udn.com/woman/story/123162/9938421"
+        }
+      ]
+    },
+    {
+      "id": "dec17-6",
+      "brand": "Qingshan",
+      "market": "INT",
+      "region": "Đài Loan",
+      "segment": "Khác",
+      "kind": "Sản phẩm",
+      "category": "drink",
+      "priority": "2",
+      "title": "Trà ổi và na",
+      "status": "Đã công bố",
+      "period": "Từ 09/12, ưu đãi từ 23 đến 31/12",
+      "signal": "Trà ổi na cỡ M/L giá 85/95 Đài tệ, trà ổi 59/69. Từ 23 đến 31/12, mua tại quầy theo cặp quy định được giảm 50% ly rẻ hơn, tối đa hai cặp.",
+      "why": "Trái cây nhiệt đới đi với trà hoa.",
+      "pros": "Khác nhóm matcha kem.",
+      "cons": "Ưu đãi chưa bắt đầu. Không áp dụng giao hàng.",
+      "action": "Thử vị ổi trên nền trà trước.",
+      "short_action": "Thử vị ổi trên nền trà trước.",
+      "recipe": "",
+      "poster": "Dùng ảnh sản phẩm thật với bố cục tối giản. Tránh sao chép nhận diện đối thủ.",
+      "sources": [
+        {
+          "name": "UDN, 14/12/2026 (báo chí, ảnh ghi nguồn hãng)",
+          "url": "https://woman.udn.com/woman/story/123162/9938421"
+        }
+      ]
+    },
+    {
+      "id": "dec17-7",
+      "brand": "Chatime",
+      "market": "INT",
+      "region": "Đài Loan",
       "segment": "Matcha",
       "kind": "Sản phẩm",
       "category": "drink",
       "priority": "2",
-      "title": "Winter Matcha Latte đi cùng bánh",
-      "status": "Tham khảo quốc tế",
-      "period": "Tin ngày 15/12/2026",
-      "signal": "Matcha latte dùng siro bách xù và tiêu hồng. Bài giới thiệu gợi ý bánh financier mâm xôi và hạt dẻ cười.",
-      "why": "Điểm khác biệt nằm ở hậu hương và cách ghép với bánh, không cần hai lớp kem.",
-      "pros": "Có thể thử ghép món trước khi bổ sung thành phần mới.",
-      "cons": "Bài viết không xác nhận một combo giảm giá hay nhu cầu của khách Việt Nam.",
-      "action": "Gợi ý hai món hợp vị, hỏi riêng mức độ thấy ngọt sau khi dùng cả hai.",
-      "short_action": "Gợi ý hai món hợp vị, hỏi riêng mức độ thấy ngọt sau khi dùng cả hai.",
+      "title": "Matcha đậm với viên nếp trắng",
+      "status": "Trong kỳ hợp tác",
+      "period": "25/11/2026–26/01/2027",
+      "signal": "Chatime ra bốn món matcha Shizuoka. Món chủ lực có viên nếp trắng và dùng lượng bột gấp ba so với latte matcha của hãng.",
+      "why": "Độ đậm là thông điệp khác biệt.",
+      "pros": "Có thể thử mù độ đậm.",
+      "cons": "Chưa biết lượng bột gốc. Chưa có số liệu tách riêng tác động của quà tặng MINITEEN.",
+      "action": "So hai mức đậm với cùng độ ngọt.",
+      "short_action": "So hai mức đậm với cùng độ ngọt.",
       "recipe": "",
-      "poster": "",
+      "poster": "Dùng ảnh sản phẩm thật với bố cục tối giản. Tránh sao chép nhận diện đối thủ.",
       "sources": [
         {
-          "name": "etnews.com",
-          "url": "https://www.etnews.com/20261215000113"
-        }
-      ]
-    },
-    {
-      "id": "dec16-20",
-      "brand": "Starbucks",
-      "market": "INT",
-      "region": "Mỹ",
-      "segment": "Cà phê",
-      "kind": "Sản phẩm",
-      "category": "drink",
-      "priority": "3",
-      "title": "Tiramisu Velvet Latte và Cold Brew",
-      "status": "Tham khảo quốc tế",
-      "period": "Menu từ 05/11/2026",
-      "signal": "Cùng cảm hứng tiramisu được áp dụng cho latte và cold brew tại Mỹ.",
-      "why": "CHAGEE dùng nền trà, Starbucks dùng cà phê. Điểm giao là cảm hứng bánh, chưa thể gọi là công thức trùng.",
-      "pros": "Có thể giữ một ý tưởng khi thay đổi nền.",
-      "cons": "Không suy rộng menu Mỹ sang cửa hàng Việt Nam.",
-      "action": "Thử diễn tả món qua mùi và kết cấu, sau đó kiểm tra xem khách có đoán đúng vị.",
-      "short_action": "Thử diễn tả món qua mùi và kết cấu, sau đó kiểm tra xem khách có đoán đúng vị.",
-      "recipe": "",
-      "poster": "",
-      "sources": [
-        {
-          "name": "about.starbucks.com",
-          "url": "https://about.starbucks.com/stories/2026/starbucks-holiday-menu-arrives-nov-5-with-new-and-returning-drinks-treats-holiday-cups-and-merchandise/"
-        }
-      ]
-    },
-    {
-      "id": "dec16-21",
-      "brand": "iPOS.vn và Nestlé Professional",
-      "market": "VN",
-      "region": "Việt Nam",
-      "segment": "Khác",
-      "kind": "Hành vi",
-      "category": "drink",
-      "priority": "2",
-      "title": "Mức chi cho một món uống và giá trị hóa đơn",
-      "status": "Dữ liệu khảo sát",
-      "period": "6 tháng đầu 2026",
-      "signal": "Tỷ trọng mức chi 36.000–70.000đ cho đồ uống tăng từ 48,29% lên 61,78%, chênh 13,49 điểm phần trăm. Nhóm dưới 35.000đ giảm từ 41,64% còn 29,44%.",
-      "why": "Vùng giá giữa có cơ sở để khảo sát nhiều hơn, nhưng giá mỗi ly và giá trị đơn có nhiều món là hai thước đo khác nhau.",
-      "pros": "Đặt giá thử trong bối cảnh thị trường Việt Nam.",
-      "cons": "Không đại diện khách của từng quán hay riêng Hà Nội. Chưa xác minh cỡ mẫu riêng của câu hỏi.",
-      "action": "So giá bán thực thu mỗi ly trong cùng nhóm, không dùng hóa đơn trung bình để định giá một ly.",
-      "short_action": "So giá bán thực thu mỗi ly trong cùng nhóm, không dùng hóa đơn trung bình để định giá một ly.",
-      "recipe": "",
-      "poster": "",
-      "sources": [
-        {
-          "name": "ipos.vn",
-          "url": "https://ipos.vn/ipos-vn-va-nestle-professional-cong-bo-bao-cao-thi-truong-kinh-doanh-am-thuc-tai-viet-nam-6-thang-dau-nam-2026/"
-        }
-      ]
-    },
-    {
-      "id": "dec16-22",
-      "brand": "Các quán phố Đặng Văn Ngữ",
-      "market": "VN",
-      "region": "Hà Nội",
-      "segment": "Khác",
-      "kind": "Hành vi",
-      "category": "drink",
-      "priority": "2",
-      "title": "Lý do đi cùng bạn dịp lễ",
-      "status": "Quan sát định tính",
-      "period": "Phóng sự 01/12/2026",
-      "signal": "Phóng sự tại Hà Nội ghi nhận nhiều quán trang trí từ đầu tháng và có người được phỏng vấn đi chụp ảnh với bạn.",
-      "why": "Có thể xuất hiện một dịp ghé theo nhóm, chưa xác định được mức chi hoặc tỷ lệ mua.",
-      "pros": "Một góc chụp hiện có thể dùng để thử thông điệp.",
-      "cons": "Vài cuộc phỏng vấn không đại diện cho khách tại quán.",
-      "action": "Trong bảy ngày, hỏi tự nguyện lý do ghé. Chỉ ghi số lượt theo lý do, không lấy danh tính hay ảnh khách.",
-      "short_action": "Trong bảy ngày, hỏi tự nguyện lý do ghé. Chỉ ghi số lượt theo lý do, không lấy danh tính hay ảnh khách.",
-      "recipe": "",
-      "poster": "",
-      "sources": [
-        {
-          "name": "songtre.com.vn",
-          "url": "https://songtre.com.vn/nhieu-quan-ca-phe-tai-ha-noi-%E2%80%9Cthay-ao%E2%80%9D-don-giang-sinh-p37115.html"
+          "name": "UDN, 14/12/2026 (báo chí, ảnh ghi nguồn hãng)",
+          "url": "https://woman.udn.com/woman/story/123162/9938421"
         }
       ]
     }
   ],
   "plan": [
-    "Thử trong 14 ngày trước 10h. Tuần một, giới thiệu Americano kèm croffle theo giá lẻ vào các ngày lẻ trong tuần thử. Tuần sau đảo ngày để mỗi thứ có một ngày đối chứng. Ghi số người ghé, số hóa đơn, số đơn có cả bánh và nước, doanh thu sau giảm và thời gian chờ. Dừng nếu lãi gộp mỗi ca giảm hoặc thời gian chờ tăng quá 2 phút. Nếu lượng khách thấp, kéo dài trước khi kết luận.",
-    "Thử mù vị matcha. Mời 20 người tự nguyện so hai ngụm cùng lượng trà và độ ngọt, chỉ đổi phần kem. Đảo thứ tự phục vụ. Ghi lựa chọn và mức sẵn sàng mua khi thấy giá. Dưới 12/20 người chọn bản mới ở giá dự kiến thì chưa mở bán. Kiểm tra lại bằng đơn trả tiền nếu vượt ngưỡng.",
-    "Góc quay 15 giây · 0–3 giây bẻ đôi croffle để nghe độ giòn, 3–9 giây rót Americano cạnh bánh, 9–15 giây quay cả hai trên bàn và hỏi “Buổi sáng bạn thích cà phê riêng hay thêm một miếng bánh?”"
+    "Trong 14 ngày, luân phiên theo cùng thứ giữa gợi ý bánh kèm cà phê trước 10h và không gợi ý, giữ giá. Đo tỷ lệ đơn có bánh, lãi gộp mỗi ca, thời gian chờ. Dừng nếu lãi gộp giảm hoặc chờ tăng quá 2 phút.",
+    "Thử mù 20 người tự nguyện với hai mức độ đậm matcha, giữ sữa và độ ngọt. Đảo thứ tự, đo lựa chọn và ý định mua ở giá dự kiến. Chưa mở bán nếu dưới 12/20 chọn bản mới. Quay 15 giây hai ly cạnh nhau, rót và khuấy."
   ],
-  "note": "Nguồn được ghi riêng bên dưới mỗi phát hiện. Giá và tình trạng món có thể khác giữa điểm bán. Chưa có mẫu bình luận đủ điều kiện để tính tỷ lệ phản hồi.",
-  "changes": "Mới ghi nhận ngày 15/12 có hai vị matcha giá thử của Hồng Trà Tuổi Thơ. Khung 13.000đ của Ding Tea đã kết thúc chiều 16/12. Chưa đủ hai bản cùng phạm vi để so thay đổi qua 24 giờ và 7 ngày.",
+  "note": "Không có số liệu bán hàng, bình luận hay giá vốn nội bộ. Chưa xác minh poster gốc độc lập.",
+  "changes": "Bổ sung cách bán bánh ở Hàn Quốc và rủi ro khi làm kẹo táo tại quầy ở Trung Quốc. Hai ưu đãi của Highlands và Starbucks được ghi nhận qua trang tổng hợp. Đã loại các chương trình hết hạn ngày 16/12. Chưa đủ mẫu cùng phạm vi để so với 10/12.",
   "overlaps": [
     {
-      "title": "6/8 thương hiệu có matcha trong mẫu",
-      "brands": "Highlands, BeKind, CHAGEE, Phúc Long, Hồng Trà Tuổi Thơ, Mixue",
-      "analysis": "Mẫu gồm tám thương hiệu có mô tả món mới hoặc món quay lại tại Việt Nam từ 13/11 đến 16/12, gồm cả Gong Cha và KATINAT. Mỗi thương hiệu chỉ tính một lần. Matcha là nền chung. Chưa có bằng chứng về công thức trùng hoàn toàn. Đây không phải thị phần."
-    },
-    {
-      "title": "2/6 thương hiệu có matcha ghép thêm dâu",
-      "brands": "Highlands và BeKind",
-      "analysis": "Highlands dùng latte và kem dâu. BeKind dùng đá xay và kem muối. Cùng cặp vị, khác kết cấu và cách kết thúc vị. Phúc Long dùng dâu với ô long và bơ với matcha nên không tính. Nếu thử món mới, hãy kiểm tra hậu vị sau 20 phút thay vì chỉ so màu lúc mới rót."
-    },
-    {
-      "title": "2/8 thương hiệu dùng bạc hà",
-      "brands": "KATINAT và Gong Cha",
-      "analysis": "Bạc hà đi với chocolate, dâu và marshmallow ở KATINAT. Gong Cha ghép với trà sữa, trân châu hoặc kem và Oreo, rồi dùng tiếp trên bánh. Ý tưởng có điểm chung về hương, khác nền. Có thể thử dùng cùng một thành phần cho đồ uống và bánh để hạn chế tồn kho."
-    },
-    {
-      "title": "Cùng gợi tiramisu, khác thị trường",
-      "brands": "CHAGEE Việt Nam và Starbucks Mỹ",
-      "analysis": "Một bên dùng nền trà, một bên cà phê. Không cộng Starbucks vào mẫu Việt Nam. Đây là tín hiệu về cách diễn tả món qua một loại bánh quen thuộc, chưa cho biết nhu cầu ở Hà Nội."
+      "title": "Hai trong năm thương hiệu Đài Loan cùng kết hợp dâu và sữa",
+      "brands": "Wanpo, Fafa",
+      "analysis": "Mẫu năm thương hiệu có mô tả sản phẩm trong bài UDN 14/12. Wanpo dùng mochi, Fafa dùng thạch và kem mặn. Trùng cặp vị, không trùng công thức. Không đại diện thị trường."
     }
   ],
   "behavior": [
     {
-      "title": "Mua buổi sáng vì tiện hay vì rẻ?",
-      "evidence": "Phúc Long ghép cà phê với ba loại bánh trước 10h. Thể lệ chỉ cho biết quán đang mời mua theo cách nào.",
-      "hypothesis": "Một gợi ý chọn sẵn có thể rút ngắn thời gian quyết định. Giảm giá ngay sẽ làm khó tách hiệu ứng tiện lợi.",
-      "test": "Giữ giá cố định, ghi số người ghé, tỷ lệ mua và số đơn có bánh trên tổng đơn trong cùng khung giờ."
+      "title": "Đơn nhóm và ngưỡng chi",
+      "evidence": "Highlands có ngưỡng voucher theo nguồn tổng hợp. Fafa công bố mua sáu tặng một qua báo chí.",
+      "hypothesis": "Có thể nhắm tới đơn nhiều người, chưa biết khách thực sự đi nhóm hay mua giao hàng.",
+      "test": "Đếm số ly mỗi đơn, tách kênh và khung giờ. Không suy ra số người từ số ly."
     },
     {
-      "title": "Có quay lại hay chỉ thử một lần?",
-      "evidence": "Phúc Long và Vietcombank chia hoàn tiền ra nhiều giao dịch. Hồng Trà Tuổi Thơ giảm trực tiếp cho hai vị mới.",
-      "hypothesis": "Giá thử có thể kéo lần đầu trong khi ưu đãi lần sau nhắm tới việc quay lại. Chưa có số liệu chuyển đổi.",
-      "test": "Phát mã một lần không chứa tên hay số điện thoại. Đo số mã dùng lại trong 7 ngày trên tổng mã đã phát. Không đồng nhất tỷ lệ đổi mã với tỷ lệ khách quay lại."
+      "title": "Gọi kèm bánh và quay lại",
+      "evidence": "Compose mở rộng nhóm bánh, còn ChaPanda thử bán cà phê kèm bánh ở bảy thành phố. Chưa có dữ liệu khách quay lại.",
+      "hypothesis": "Gợi ý bánh có thể tăng tỷ lệ mua kèm mà không cần giảm giá.",
+      "test": "So ca cùng thứ, ghi tỷ lệ mua kèm và lãi gộp. Đo mã quay lại 7 ngày nếu triển khai riêng."
     }
   ],
   "gaps": [
     "Phê La",
     "MONO Coffee Lab",
     "SOLUS",
+    "KATINAT",
+    "Phúc Long",
+    "The Coffee House",
     "Cộng",
     "AHA",
     "KAFA",
+    "CHAGEE",
+    "Gong Cha",
     "KOI Thé",
+    "Ding Tea",
+    "Mixue",
     "ToCoToCo",
     "Bobapop",
-    "Starbucks Việt Nam"
+    "Hồng Trà Tuổi Thơ",
+    "Mega Coffee"
   ],
   "commentary_metrics": {
     "status": "unavailable",
-    "scope": "Chưa có mẫu bình luận kiểm chứng",
+    "scope": "Không có mẫu bình luận đọc được",
     "sample": null,
     "positive": null,
     "neutral": null,
@@ -673,9 +308,758 @@
     "replied": null,
     "eligible": null,
     "source": null,
-    "note": "Chưa tính tỷ lệ phản hồi."
+    "note": "Không tính tỷ lệ."
   },
+  "report": {
+    "commentary_metrics": {
+      "status": "unavailable",
+      "scope": "Không có mẫu bình luận đọc được",
+      "sample": null,
+      "positive": null,
+      "neutral": null,
+      "negative": null,
+      "replied": null,
+      "eligible": null,
+      "source": null,
+      "note": "Không tính tỷ lệ."
+    }
+  },
+  "articles_vi": [
+    {
+      "url": "https://www.asiatime.co.kr/article/20261216500080",
+      "source": "Asia Times Hàn Quốc",
+      "region": "Hàn Quốc",
+      "language": "tiếng Hàn",
+      "date": "2026-12-16",
+      "scope": "article",
+      "title": "Các chuỗi cà phê Hàn Quốc thu hút khách cuối năm bằng món theo mùa",
+      "summary": "The Venti và Ediya chọn dâu làm điểm nhấn. Compose Coffee lại tập trung vào món bánh ăn cùng cà phê.",
+      "points": [
+        "The Venti ra bốn đồ uống từ dâu và một loại bánh rán nhân kem dâu. Cùng một loại quả, hãng phối với cam, trà sữa hoặc sữa chua để tạo các vị khác nhau.",
+        "Ngày 16/12, Compose giới thiệu bánh sừng bò bơ 27 lớp. Hãng cũng chuyển bánh mì dài vị sô cô la từ món theo mùa thành món bán thường xuyên và đặt thêm tiramisu hạt dẻ ba đợt.",
+        "Ediya dùng thịt quả dâu, sữa và matcha để tạo màu đỏ và xanh cho dịp Giáng sinh. Món thứ hai là thức uống táo với việt quất và lát táo sấy."
+      ],
+      "analysis": "Hai cách bán giải quyết hai nhu cầu khác nhau. Dâu giúp khách nhìn ra ngay điểm mới của ly quen thuộc. Bánh tạo cơ hội tăng giá trị đơn khi khách đã chọn cà phê. Với quán đã có croffle, thay đổi cách giới thiệu ở quầy sẽ giúp kiểm tra nhu cầu mua kèm mà chưa phải thêm nguyên liệu.",
+      "limits": "Bài dựa trên thông tin từ các hãng. Số đợt đặt thêm bánh chưa cho biết số bánh mỗi đợt, tỷ lệ mua kèm hay lợi nhuận.",
+      "action": "Trong hai tuần, so các ca sáng cùng thứ, luân phiên có và không gợi ý croffle, giữ nguyên giá. Đếm số đơn có bánh trên 100 đơn cà phê, ghi lãi gộp và thời gian chờ. Dừng nếu khách phải chờ thêm hơn 2 phút hoặc lãi gộp giảm."
+    },
+    {
+      "url": "https://www.thepaper.cn/newsDetail_forward_34704132?commTag=true",
+      "source": "Chuyên mục Trà và cà phê trên The Paper",
+      "region": "Trung Quốc",
+      "language": "tiếng Trung giản thể",
+      "date": "2026-12-16",
+      "scope": "article",
+      "title": "Các hãng trà đua nhau ra mắt táo bọc đường, Luckin Coffee chụp ảnh thời trang cho nhân viên vệ sinh",
+      "summary": "Táo bọc đường thu hút sự chú ý nhưng đòi hỏi nhân viên vừa làm đồ uống vừa nấu đường theo mẻ. Một số cửa hàng đã ngừng bán.",
+      "points": [
+        "Đầu tháng 12, bốn thương hiệu, trong đó có ChaPanda và Shuyi, cùng giới thiệu các phiên bản táo bọc đường.",
+        "Một nhân viên cho biết nấu đường mất khoảng 20–30 phút cho một mẻ làm được khoảng 10 phần. Giờ cao điểm, khâu này chiếm thời gian của người đang làm đồ uống.",
+        "ChaPanda cũng đang thử bán cà phê kèm bánh nhẹ tại bảy thành phố, gồm Bắc Kinh và Thượng Hải.",
+        "Luckin Coffee tiếp nối câu chuyện được người dùng mạng chia sẻ bằng một bộ ảnh thời trang cho nhân viên vệ sinh ở Thẩm Dương."
+      ],
+      "analysis": "Một món có thể trông đơn giản trên ảnh nhưng cần người trông bếp đúng lúc quầy đông nhất. Chia thời gian nấu cho số phần sẽ bỏ sót việc cả mẻ phải chờ cùng lúc. Với quán ở Hà Nội, cần đo cả tốc độ trả các đơn cà phê khi có người làm món phụ.",
+      "limits": "Đây là bài tổng hợp có dẫn lời nhân viên. Thời gian tính theo mẻ, chưa có số liệu toàn chuỗi hoặc căn cứ kết luận mọi cửa hàng đều dừng vì chậm.",
+      "action": "Trước khi bán món cần sơ chế, chạy thử một ca với lượng đơn tương đương ca thường. Ghi thời gian trả 10 đơn liên tiếp và số phần tồn cuối ca. Nếu chậm, thử chuẩn bị trước giờ đông rồi đo lại."
+    },
+    {
+      "url": "https://woman.udn.com/woman/story/123162/9938421",
+      "source": "UDN",
+      "region": "Đài Loan",
+      "language": "tiếng Trung phồn thể",
+      "date": "2026-12-14",
+      "scope": "article",
+      "title": "Đồ uống mới tháng 12, sữa dâu mochi của Wanpo trở lại, trà ổi có thêm thịt quả na",
+      "summary": "Các hãng tạo khác biệt bằng độ dai, độ béo và độ đậm của trà trên những nền vị quen thuộc.",
+      "points": [
+        "Wanpo bán sữa dâu có mochi giá 95 Đài tệ và bản thường giá 85 Đài tệ. Fafa kết hợp sữa chua dâu với lớp kem mặn ngọt.",
+        "Qingshan thêm thịt quả na vào trà ổi. Từ 23 đến 31/12, khách mua đúng cặp đồ uống quy định được giảm nửa giá ly rẻ hơn.",
+        "Chatime giới thiệu bốn món matcha. Món chủ lực có viên nếp trắng và dùng lượng bột gấp ba so với latte matcha Shizuoka hiện có của hãng."
+      ],
+      "analysis": "Độ đậm của trà và cảm giác nhai là hai lý do mua khác nhau. Nếu tăng bột và thêm mochi cùng lúc, quán khó biết yếu tố nào khiến khách thích. Với đơn giao đi, viên nếp còn có thể đổi độ mềm sau khi ngâm lâu.",
+      "limits": "Bài tổng hợp sản phẩm và giá công bố. Chưa có lượng bột tính theo gam hoặc số ly bán ra. Không thể lấy hệ số ba để quy đổi trực tiếp sang công thức của quán.",
+      "action": "Thử mù hai ly khác nhau về độ đậm, giữ nguyên sữa và vị ngọt. Ghi lựa chọn của 20 người và mức sẵn sàng mua. Chỉ sau đó mới thử thêm viên nếp trên cùng một nền, nếm ngay và sau 20 phút."
+    }
+  ],
   "archive": [
+    {
+      "version": 1,
+      "date": "2026-12-16",
+      "title": "Matcha mùa lễ và cách các quán kéo thêm đơn",
+      "summary": "6/8 thương hiệu trong mẫu món mùa lễ có matcha, nhưng chỉ 2 hãng ghép matcha với dâu. Ưu đãi mua hai món có nơi chỉ tặng đồ ăn vặt. Với khung giờ sáng, nên đo đơn tăng thêm trước khi giảm giá.",
+      "coverage": "22 ghi nhận gồm ưu đãi, sản phẩm và hành vi. Có 12 thương hiệu đồ uống tại Việt Nam, 2 đối chiếu ở Hàn Quốc và Mỹ. Có nguồn đăng lại và ghi nhận đã hết hạn. Mẫu chọn theo chủ đề, chưa bao phủ mọi quán.",
+      "items": [
+        {
+          "id": "dec16-1",
+          "brand": "Hồng Trà Tuổi Thơ",
+          "market": "VN",
+          "region": "Việt Nam",
+          "segment": "Matcha",
+          "kind": "Ưu đãi",
+          "category": "competitor",
+          "priority": "1",
+          "title": "Hai món mới cùng giảm 9.000đ",
+          "status": "Trong kỳ",
+          "period": "15–27/12/2026",
+          "signal": "Matcha Trà Trái Cây từ 30.000đ còn 21.000đ. Matcha Cà Phê từ 40.000đ còn 31.000đ. Cheese Matcha thêm 7.000đ.",
+          "why": "Mức giảm tuyệt đối bằng nhau nhưng tương ứng 30% và 22,5%. Thêm cheese vào ly 21.000đ vẫn thấp hơn giá gốc của ly cơ bản.",
+          "pros": "Giá vào thấp, có đường nâng cấp rõ.",
+          "cons": "Không biết số khách mua thêm hay quay lại khi hết ưu đãi.",
+          "action": "Thử mô tả hai lựa chọn vị, hỏi người mua chọn vì giá hay vì muốn thử món.",
+          "short_action": "Thử mô tả hai lựa chọn vị, hỏi người mua chọn vì giá hay vì muốn thử món.",
+          "recipe": "",
+          "poster": "",
+          "sources": [
+            {
+              "name": "huiyitea.vn",
+              "url": "https://huiyitea.vn/2026/12/14/noel-co-hoi-matcha-co-doi/"
+            }
+          ]
+        },
+        {
+          "id": "dec16-2",
+          "brand": "Mixue",
+          "market": "VN",
+          "region": "Hào Nam · Đống Đa, Hà Nội",
+          "segment": "Matcha",
+          "kind": "Ưu đãi",
+          "category": "competitor",
+          "priority": "1",
+          "title": "Khoai môn nghiền dùng chung cho bốn món",
+          "status": "Cần xác minh tại quầy",
+          "period": "01–31/12/2026",
+          "signal": "Bài đăng lại từ 43 Hào Nam nêu matcha khoai môn, sữa tươi xoài, sữa tươi trân châu và sundae cùng dùng khoai môn. Mua hai món thuộc dòng này được tặng một gói hạt hướng dương.",
+          "why": "Quà ăn kèm giúp tạo lý do mua hai món nhưng không tăng khối lượng pha thêm một ly.",
+          "pros": "Một thành phần triển khai được ở nhiều nền.",
+          "cons": "Nguồn đăng lại ghi toàn quốc, chưa đối chiếu từng chi nhánh. Quà có thể hết.",
+          "action": "Ghi chính xác quà ngay trên hình. Đo tỷ lệ đơn hai ly và chi phí quà trên đơn tăng thêm.",
+          "short_action": "Ghi chính xác quà ngay trên hình. Đo tỷ lệ đơn hai ly và chi phí quà trên đơn tăng thêm.",
+          "recipe": "",
+          "poster": "",
+          "sources": [
+            {
+              "name": "findglocal.com",
+              "url": "https://www.findglocal.com/VN/Hanoi/107408062071887/Mixue-43-H%C3%A0o-Nam"
+            }
+          ]
+        },
+        {
+          "id": "dec16-3",
+          "brand": "Phúc Long",
+          "market": "VN",
+          "region": "Toàn quốc",
+          "segment": "Cà phê",
+          "kind": "Ưu đãi",
+          "category": "competitor",
+          "priority": "1",
+          "title": "Cà phê kèm bữa sáng trước 10h",
+          "status": "Đã công bố · chưa rõ ngày kết thúc",
+          "period": "Từ 01/12/2026 · trước 10h",
+          "signal": "Cà phê đen L đi cùng bánh mì que gà 49.000đ thay vì 61.000đ, croissant 59.000đ thay vì 74.000đ hoặc bánh chuối 69.000đ thay vì 78.000đ. Một combo mỗi đơn, đổi một số món thêm 5.000đ.",
+          "why": "Cùng một nền cà phê, mức tiết kiệm lần lượt khoảng 19,7%, 20,3% và 11,5%. Mốc đắt nhất có mức giảm thấp nhất.",
+          "pros": "Mỗi lựa chọn gắn với một nhu cầu ăn sáng cụ thể.",
+          "cons": "Không suy ra khách muốn ăn bánh vào buổi sáng chỉ từ việc quán bán combo.",
+          "action": "So hai tuần cùng thứ, gợi ý món ăn kèm trước 10h và giữ giá. Ghi số đơn, tỷ lệ mua bánh và thời gian ra món.",
+          "short_action": "So hai tuần cùng thứ, gợi ý món ăn kèm trước 10h và giữ giá. Ghi số đơn, tỷ lệ mua bánh và thời gian ra món.",
+          "recipe": "",
+          "poster": "",
+          "sources": [
+            {
+              "name": "phuclong.com.vn",
+              "url": "https://phuclong.com.vn/khuyen-mai/-20261130032446"
+            }
+          ]
+        },
+        {
+          "id": "dec16-4",
+          "brand": "Highlands Coffee",
+          "market": "VN",
+          "region": "Việt Nam · cửa hàng áp dụng",
+          "segment": "Cà phê",
+          "kind": "Ưu đãi",
+          "category": "competitor",
+          "priority": "2",
+          "title": "HSBC Visa tặng ly nhỏ cùng dòng",
+          "status": "Chỉ cuối tuần · kỳ tới 18/12",
+          "period": "04/12/2026–28/03/2027 · thứ Sáu đến Chủ nhật",
+          "signal": "Mua một ly M hoặc L, tặng một ly S cùng dòng. Dùng thẻ tín dụng HSBC Visa vật lý thuộc danh sách. Có cửa hàng loại trừ.",
+          "why": "Khác với hai ly đồng cỡ, chi phí quà được giới hạn theo size. Không áp dụng ngày 16/12.",
+          "pros": "Thông điệp dễ hiểu cho hai người đi cùng.",
+          "cons": "Quyền lợi thẻ có thể do đối tác hỗ trợ, không suy ra mức quán tự chịu.",
+          "action": "So sánh lượng đơn tăng thêm với chi phí ly tặng, tách ngày cuối tuần.",
+          "short_action": "So sánh lượng đơn tăng thêm với chi phí ly tặng, tách ngày cuối tuần.",
+          "recipe": "",
+          "poster": "",
+          "sources": [
+            {
+              "name": "highlandscoffee.com.vn",
+              "url": "https://www.highlandscoffee.com.vn/vn/mua-1-tang-1-khi-thanh-toan-bang-the-tin-dung-hsbc-visa.html"
+            }
+          ]
+        },
+        {
+          "id": "dec16-5",
+          "brand": "Highlands Coffee",
+          "market": "VN",
+          "region": "Việt Nam · cửa hàng áp dụng",
+          "segment": "Cà phê",
+          "kind": "Ưu đãi",
+          "category": "competitor",
+          "priority": "2",
+          "title": "Sacombank Visa tặng bánh khi mua ly lớn",
+          "status": "Trong kỳ · có điều kiện",
+          "period": "01/10–31/12/2026",
+          "signal": "Mua nước cỡ L, được tặng bánh giá không quá 45.000đ khi thanh toán bằng thẻ tín dụng Sacombank Visa đủ điều kiện. Kiểm tra danh sách thẻ và cửa hàng.",
+          "why": "Gắn quà với nâng cỡ, khác cơ chế mua hai ly. Có thể thu hút cả người đi một mình.",
+          "pros": "Có trần giá trị quà.",
+          "cons": "Khách vốn đã mua bánh có thể chuyển sang nhận miễn phí.",
+          "action": "Thử mời khách chọn một loại bánh phù hợp trước khi cân nhắc trợ giá.",
+          "short_action": "Thử mời khách chọn một loại bánh phù hợp trước khi cân nhắc trợ giá.",
+          "recipe": "",
+          "poster": "",
+          "sources": [
+            {
+              "name": "highlandscoffee.com.vn",
+              "url": "https://www.highlandscoffee.com.vn/en/thanh-toan-sacombank-visa-tang-banh-ngon-khi-mua-nuoc-co-lon-209.html"
+            }
+          ]
+        },
+        {
+          "id": "dec16-6",
+          "brand": "Highlands Coffee",
+          "market": "VN",
+          "region": "Việt Nam · thẻ và điểm bán đủ điều kiện",
+          "segment": "Cà phê",
+          "kind": "Ưu đãi",
+          "category": "competitor",
+          "priority": "3",
+          "title": "Hai thể lệ Vietcombank JCB cần đọc riêng",
+          "status": "Trong kỳ · giới hạn suất",
+          "period": "Đến 31/12/2026",
+          "signal": "Từ 08/08, Apple Pay giảm 30% cho hóa đơn từ 100.000đ. Từ 01/07, một nhóm thẻ JCB thanh toán vật lý hoặc Apple Pay có thể giảm 50%. Mỗi chương trình tối đa 100.000đ.",
+          "why": "Đơn 120.000đ có thể giảm 36.000đ hoặc 60.000đ nếu đáp ứng thể lệ tương ứng. Không cộng hai mức.",
+          "pros": "Ngưỡng hóa đơn có thể khuyến khích chọn thêm món.",
+          "cons": "Cần đối chiếu đầu thẻ, hạn mức, kênh bán và số suất. Không lấy mức giảm thẻ làm giá menu.",
+          "action": "Ghi giá niêm yết và giá đủ điều kiện ở hai cột riêng khi so đối thủ.",
+          "short_action": "Ghi giá niêm yết và giá đủ điều kiện ở hai cột riêng khi so đối thủ.",
+          "recipe": "",
+          "poster": "",
+          "sources": [
+            {
+              "name": "highlandscoffee.com.vn",
+              "url": "https://www.highlandscoffee.com.vn/vn/uu-dai-30-khi-thanh-toan-qua-apple-pay-bang-the-tin-dung-vietcombank-jcb.html"
+            },
+            {
+              "name": "highlandscoffee.com.vn",
+              "url": "https://www.highlandscoffee.com.vn/vn/uu-dai-50-khi-thanh-toan-bang-the-tin-dung-vietcombank-jcb.html"
+            }
+          ]
+        },
+        {
+          "id": "dec16-7",
+          "brand": "Phúc Long",
+          "market": "VN",
+          "region": "Việt Nam · Vietcombank",
+          "segment": "Khác",
+          "kind": "Ưu đãi",
+          "category": "competitor",
+          "priority": "2",
+          "title": "Hoàn tiền cho nhiều lần ghé qua Apple Pay",
+          "status": "Trong kỳ · có điều kiện",
+          "period": "18/11/2026–17/02/2027",
+          "signal": "Giao dịch từ 65.000đ bằng Vietcombank Visa/JCB qua Apple Pay. Người dùng mới theo thể lệ được hoàn 30.000đ lần đầu và 15.000đ cho tối đa 5 lần sau. Người đã dùng được tối đa 5 lần × 15.000đ.",
+          "why": "105.000đ là trần nhiều giao dịch. Cơ chế tạo lý do quay lại khác với giảm ngay ở lần đầu.",
+          "pros": "Có thể đo số lần sử dụng tiếp theo.",
+          "cons": "Chưa xác nhận cộng dồn với combo sáng hoặc số lần quay lại thực tế.",
+          "action": "Nếu thử phiếu quay lại, tính tỷ lệ phiếu đổi trong 7 ngày và trừ chi phí từng lần.",
+          "short_action": "Nếu thử phiếu quay lại, tính tỷ lệ phiếu đổi trong 7 ngày và trừ chi phí từng lần.",
+          "recipe": "",
+          "poster": "",
+          "sources": [
+            {
+              "name": "vietcombank.com.vn",
+              "url": "https://www.vietcombank.com.vn/vi-VN/KHCN/Truy-cap-nhanh/KHCN---Danh-sach-uu-dai/KHCN---18112026---Cham-Apple-Pay-tai-Phuc-Long?promotion-product-type=Th%E1%BA%BB"
+            }
+          ]
+        },
+        {
+          "id": "dec16-8",
+          "brand": "The Coffee House",
+          "market": "VN",
+          "region": "Việt Nam · nguồn tổng hợp mã",
+          "segment": "Cà phê",
+          "kind": "Ưu đãi",
+          "category": "competitor",
+          "priority": "3",
+          "title": "Hai ngưỡng cho đơn nhỏ và đơn nhóm",
+          "status": "Cần kiểm tra mã",
+          "period": "01–31/12/2026 theo nguồn ngày 15/12",
+          "signal": "Trang tổng hợp nêu giảm 20% tối đa 40.000đ từ 90.000đ và giảm 50.000đ từ 180.000đ. Có loại trừ theo cửa hàng, sản phẩm và kênh.",
+          "why": "Ở 180.000đ, 20% tương ứng 36.000đ. Nếu đủ điều kiện mã thứ hai thì khoản giảm cao hơn 14.000đ.",
+          "pros": "Phân bậc cho giỏ hàng khác nhau.",
+          "cons": "Nguồn thứ cấp có lợi ích liên kết. Chưa kiểm tra được mã trong ứng dụng, không coi là giá chắc chắn.",
+          "action": "Chỉ ghi nhận giá thanh toán khi đã kiểm tra đúng chi nhánh và kênh.",
+          "short_action": "Chỉ ghi nhận giá thanh toán khi đã kiểm tra đúng chi nhánh và kênh.",
+          "recipe": "",
+          "poster": "",
+          "sources": [
+            {
+              "name": "magiam24h.com",
+              "url": "https://magiam24h.com/huong-dan/ma-giam-gia-the-coffee-house/"
+            }
+          ]
+        },
+        {
+          "id": "dec16-9",
+          "brand": "Ding Tea",
+          "market": "VN",
+          "region": "Trương Định · Hà Nội",
+          "segment": "Trà sữa",
+          "kind": "Ưu đãi",
+          "category": "competitor",
+          "priority": "3",
+          "title": "Sinh nhật 13 năm, bán 13.000đ trong 13 phút",
+          "status": "Đã kết thúc",
+          "period": "18/11–16/12/2026 · thứ Hai, Tư, Sáu, 13h–13h13",
+          "signal": "Bài đăng lại ghi 31 ly mỗi ngày áp dụng, Hồng Trà Sữa hoặc Nhài Sữa tại cửa hàng. Khung giờ cuối đã qua.",
+          "why": "Một con số gắn giá và thời điểm giúp dễ nhớ. Số suất giới hạn tạo lý do đến đúng giờ.",
+          "pros": "Giới hạn được số ly ưu đãi.",
+          "cons": "Dồn đơn trong 13 phút dễ làm chậm cả khách trả đủ giá. Nguồn đăng lại.",
+          "action": "Đo thời gian chờ và số đơn trong cả buổi, tránh kết luận từ một đợt đông ngắn.",
+          "short_action": "Đo thời gian chờ và số đơn trong cả buổi, tránh kết luận từ một đợt đông ngắn.",
+          "recipe": "",
+          "poster": "",
+          "sources": [
+            {
+              "name": "enbizopedia.com",
+              "url": "https://www.enbizopedia.com/VN/Hanoi/1787314091577835/DING-TEA-TR%C6%AF%C6%A0NG-%C4%90%E1%BB%8ANH"
+            }
+          ]
+        },
+        {
+          "id": "dec16-10",
+          "brand": "Guta Cafe",
+          "market": "VN",
+          "region": "40 Ấp Bắc · TP.HCM",
+          "segment": "Cà phê",
+          "kind": "Ưu đãi",
+          "category": "competitor",
+          "priority": "3",
+          "title": "Mở lại điểm bán với hai ly M tự chọn",
+          "status": "Đã kết thúc",
+          "period": "10–13/12/2026",
+          "signal": "Chọn hai trong bảy thức uống cỡ M, thanh toán ly đắt hơn. Có cà phê, cold brew cam, matcha latte và trà sữa nguyên lá. Không cộng khuyến mãi khác.",
+          "why": "Giảm 50% chỉ khi hai ly cùng giá. Phạm vi bảy món giúp giới hạn nguyên liệu cần chuẩn bị.",
+          "pros": "Hai người có thể chọn hai vị khác nhau.",
+          "cons": "Trang ghi 10–13/12 nhưng chú thích ghi ba ngày đầu. Cả hai mốc đều đã qua.",
+          "action": "Tách kết quả của đợt mở lại khỏi dữ liệu bán thường lệ.",
+          "short_action": "Tách kết quả của đợt mở lại khỏi dữ liệu bán thường lệ.",
+          "recipe": "",
+          "poster": "",
+          "sources": [
+            {
+              "name": "gutacafe.com",
+              "url": "https://gutacafe.com/post/guta-40-ap-bac-tro-lai-voi-dien-mao-moi-cung-uu-dai-xin-qua-to"
+            }
+          ]
+        },
+        {
+          "id": "dec16-11",
+          "brand": "Trung Nguyên Legend Café",
+          "market": "VN",
+          "region": "Việt Nam · nguồn tổng hợp",
+          "segment": "Cà phê",
+          "kind": "Ưu đãi",
+          "category": "competitor",
+          "priority": "3",
+          "title": "Giảm cố định hoặc theo phần trăm tùy thẻ",
+          "status": "Cần đối chiếu ngân hàng",
+          "period": "Nguồn ngày 09/12/2026",
+          "signal": "2ly nêu giảm 30.000đ cho đơn từ 100.000đ khi dùng VietinBank Visa qua Apple Pay đến 31/12/2026 và giảm 10–20% với thẻ quốc tế BIDV đến 25/01/2027.",
+          "why": "Giảm 30.000đ ở đơn 100.000đ tương đương 30%, ở đơn 200.000đ chỉ còn 15%.",
+          "pros": "Dễ truyền thông số tiền tiết kiệm.",
+          "cons": "Chưa xác minh hết loại thẻ, chi nhánh và hạn mức.",
+          "action": "So cùng giá trị giỏ và phương thức thanh toán khi khảo sát giá.",
+          "short_action": "So cùng giá trị giỏ và phương thức thanh toán khi khảo sát giá.",
+          "recipe": "",
+          "poster": "",
+          "sources": [
+            {
+              "name": "2ly.vn",
+              "url": "https://2ly.vn/huong-dan/khuyen-mai-trung-nguyen-legend-thang-12-2026"
+            }
+          ]
+        },
+        {
+          "id": "dec16-12",
+          "brand": "Highlands Coffee",
+          "market": "VN",
+          "region": "Menu Việt Nam",
+          "segment": "Matcha",
+          "kind": "Sản phẩm",
+          "category": "drink",
+          "priority": "1",
+          "title": "MatchaĐI Latte Dâu Tây với kem dâu",
+          "status": "Đã thấy trên menu",
+          "period": "Ghi nhận 16/12/2026",
+          "signal": "Menu niêm yết 59.000đ. Bài tổng hợp mùa lễ mô tả dâu tây và kem dâu trên nền matcha latte.",
+          "why": "Màu đỏ và xanh truyền tải chủ đề Giáng sinh ngay cả khi ảnh không có trang trí.",
+          "pros": "Người mua dễ hình dung vị và lớp kem.",
+          "cons": "Mức giá trên trang có thể thay đổi theo cỡ và cửa hàng. Không có số bán.",
+          "action": "Nếu thử cặp vị này, tách đánh giá độ ngọt của kem và độ rõ vị trà sau khi khuấy.",
+          "short_action": "Nếu thử cặp vị này, tách đánh giá độ ngọt của kem và độ rõ vị trà sau khi khuấy.",
+          "recipe": "",
+          "poster": "",
+          "sources": [
+            {
+              "name": "order.highlandscoffee.com.vn",
+              "url": "https://order.highlandscoffee.com.vn/matcha-latte-dau-tay"
+            },
+            {
+              "name": "chinmedia.vn",
+              "url": "https://chinmedia.vn/tu-san-pham-mua-vu-den-trai-nghiem-mua-le-hoi-cuoc-choi-moi-cua-thuong-hieu-fb-dip-giang-sinh/"
+            }
+          ]
+        },
+        {
+          "id": "dec16-13",
+          "brand": "BeKind Coffee",
+          "market": "VN",
+          "region": "Linh Xuân · TP.HCM",
+          "segment": "Matcha",
+          "kind": "Sản phẩm",
+          "category": "drink",
+          "priority": "2",
+          "title": "Christmas Matcha đá xay, dâu và kem muối",
+          "status": "Trong kỳ công bố",
+          "period": "25/11–25/12/2026",
+          "signal": "Cỡ L giá 60.000đ. Đáy dâu, giữa là matcha đá xay, trên cùng là kem muối.",
+          "why": "Chung matcha và dâu với Highlands nhưng có đá xay và vị mặn. Chênh 1.000đ trên bảng giá chưa chứng minh giá trị tương đương.",
+          "pros": "Ba lớp giúp giải thích món bằng một cảnh quay.",
+          "cons": "Khi đá tan, kết cấu thay đổi. Chưa có bằng chứng nhu cầu tại Hà Nội.",
+          "action": "Chấm điểm sau 0 và 20 phút nếu cân nhắc bán mang đi.",
+          "short_action": "Chấm điểm sau 0 và 20 phút nếu cân nhắc bán mang đi.",
+          "recipe": "",
+          "poster": "",
+          "sources": [
+            {
+              "name": "coffee.bekind.vn",
+              "url": "https://coffee.bekind.vn/tin-quan/christmas-matcha-da-xay"
+            }
+          ]
+        },
+        {
+          "id": "dec16-14",
+          "brand": "CHAGEE",
+          "market": "VN",
+          "region": "Toàn quốc",
+          "segment": "Matcha",
+          "kind": "Sản phẩm",
+          "category": "drink",
+          "priority": "1",
+          "title": "Tea’ramisu trên hai nền trà",
+          "status": "Ra mắt · chưa rõ ngày kết thúc",
+          "period": "Từ 04/12/2026",
+          "signal": "Chiến dịch Take Me Away cùng SOOBIN giới thiệu hai phiên bản matcha và Đại Hồng Bào, gợi vị tiramisu bằng mascarpone, cacao và cà phê. Quà lưu niệm giới hạn.",
+          "why": "Một ý tưởng tráng miệng phục vụ người thích trà xanh và trà rang. Sức hút người đại diện có thể ảnh hưởng lượt thử.",
+          "pros": "Dễ tạo nội dung so sánh hai vị.",
+          "cons": "Tương tác của người hâm mộ không cho biết ý định mua lại.",
+          "action": "Nếm ẩn tên để tách đánh giá hương vị khỏi tác động hình ảnh.",
+          "short_action": "Nếm ẩn tên để tách đánh giá hương vị khỏi tác động hình ảnh.",
+          "recipe": "",
+          "poster": "",
+          "sources": [
+            {
+              "name": "tuoitre.vn",
+              "url": "https://tuoitre.vn/cung-soobin-txt-kham-pha-dong-tearamisu-moi-cua-chagee-100261204180359607.htm"
+            }
+          ]
+        },
+        {
+          "id": "dec16-15",
+          "brand": "Phúc Long",
+          "market": "VN",
+          "region": "Việt Nam",
+          "segment": "Matcha",
+          "kind": "Sản phẩm",
+          "category": "drink",
+          "priority": "1",
+          "title": "Matcha Bơ và Trà Dâu Ô Long Khói",
+          "status": "Nguồn thứ cấp · chưa rõ tồn món",
+          "period": "Bài ngày 10/12/2026",
+          "signal": "Bơ tạo độ sánh cho matcha, còn dâu đi với ô long khói. Bộ nhận diện dùng họa tiết Đông Hồ cho mùa Giáng sinh.",
+          "why": "Giao với Highlands ở nguyên liệu nhưng dâu và matcha nằm trên hai món khác nhau. Không tính là một cặp matcha dâu.",
+          "pros": "Tạo lựa chọn béo và thanh trong cùng bộ.",
+          "cons": "Độ chín của bơ ảnh hưởng độ ngọt và chi phí hủy.",
+          "action": "Nếu muốn thử vị béo, kiểm tra độ ổn định của từng mẻ trước khi mở bán.",
+          "short_action": "Nếu muốn thử vị béo, kiểm tra độ ổn định của từng mẻ trước khi mở bán.",
+          "recipe": "",
+          "poster": "",
+          "sources": [
+            {
+              "name": "chinmedia.vn",
+              "url": "https://chinmedia.vn/tu-san-pham-mua-vu-den-trai-nghiem-mua-le-hoi-cuoc-choi-moi-cua-thuong-hieu-fb-dip-giang-sinh/"
+            }
+          ]
+        },
+        {
+          "id": "dec16-16",
+          "brand": "KATINAT",
+          "market": "VN",
+          "region": "Việt Nam",
+          "segment": "Khác",
+          "kind": "Sản phẩm",
+          "category": "drink",
+          "priority": "2",
+          "title": "Chocomint Mây Hồng và ly đổi màu theo góc nhìn",
+          "status": "Theo bài tổng hợp mùa lễ",
+          "period": "Ghi nhận 10/12/2026",
+          "signal": "Chocolate, dâu tây, marshmallow và bạc hà trắng. Bộ Katicat Diệu Kỳ có bốn thiết kế ly hologram. Thương hiệu cũng giới thiệu dòng nóng Yên Khởi Ngày Đông.",
+          "why": "Mùi bạc hà có thể tạo dấu hiệu mùa lễ, còn ly tạo lý do chụp ảnh. Chưa có dữ liệu cho biết yếu tố nào thúc đẩy mua.",
+          "pros": "Có cả lựa chọn cho thời tiết lạnh.",
+          "cons": "Nhiều thành phần có thể che mất vị nền và tăng thời gian pha.",
+          "action": "So hai video cùng một món, một quay kết cấu và một quay cách phục vụ. So lượt hỏi giá cùng số đơn.",
+          "short_action": "So hai video cùng một món, một quay kết cấu và một quay cách phục vụ. So lượt hỏi giá cùng số đơn.",
+          "recipe": "",
+          "poster": "",
+          "sources": [
+            {
+              "name": "chinmedia.vn",
+              "url": "https://chinmedia.vn/tu-san-pham-mua-vu-den-trai-nghiem-mua-le-hoi-cuoc-choi-moi-cua-thuong-hieu-fb-dip-giang-sinh/"
+            }
+          ]
+        },
+        {
+          "id": "dec16-17",
+          "brand": "Gong Cha",
+          "market": "VN",
+          "region": "Việt Nam",
+          "segment": "Trà sữa",
+          "kind": "Sản phẩm",
+          "category": "drink",
+          "priority": "1",
+          "title": "Mint Series trở lại với hai kiểu kết cấu",
+          "status": "Món quay lại",
+          "period": "Từ 13/11/2026 · chưa rõ ngày kết thúc",
+          "signal": "Mint Milk Tea có nền trà xanh với bạc hà và trân châu đen. Creamy Mint Milk Tea thêm kem sữa và vụn Oreo.",
+          "why": "Cùng mùi bạc hà với KATINAT, nền và kết cấu khác. Phiên bản nhiều lớp tạo lựa chọn nâng cấp.",
+          "pros": "Dễ giải thích qua mức béo và độ giòn.",
+          "cons": "Ít căn cứ để gọi đây là hương vị hoàn toàn mới hay món bán chạy.",
+          "action": "Cho khách chọn giữa vị thanh và có kem, đếm tỷ lệ chọn từng phiên bản theo ca.",
+          "short_action": "Cho khách chọn giữa vị thanh và có kem, đếm tỷ lệ chọn từng phiên bản theo ca.",
+          "recipe": "",
+          "poster": "",
+          "sources": [
+            {
+              "name": "gongcha.com.vn",
+              "url": "https://gongcha.com.vn/%EF%BF%BC-mint-series-huong-vi-the-mat-tro-lai-%EF%BF%BC/"
+            }
+          ]
+        },
+        {
+          "id": "dec16-18",
+          "brand": "Gong Cha",
+          "market": "VN",
+          "region": "Việt Nam",
+          "segment": "Trà sữa",
+          "kind": "Sản phẩm",
+          "category": "cake",
+          "priority": "1",
+          "title": "Croffle Noel với kem sữa bạc hà và Oreo",
+          "status": "Nguồn thứ cấp",
+          "period": "Ghi nhận 10/12/2026",
+          "signal": "Bánh croffle kết hợp Mint Milk Foam và Oreo. Dòng ly giấy cỡ L đưa hình Người Tuyết và Tuần Lộc vào trải nghiệm mùa lễ.",
+          "why": "Dùng lại vị trên đồ uống cho bánh giúp kể một câu chuyện chung thay vì thêm nhiều nguyên liệu.",
+          "pros": "Cơ hội gọi kèm bánh dễ minh họa.",
+          "cons": "Chưa có số liệu khách gọi chung. Cần kiểm tra tình trạng bánh và ly tại điểm bán.",
+          "action": "So ảnh bánh đứng riêng với ảnh bánh cạnh đồ uống, giữ giá. Đếm số đơn có cả hai.",
+          "short_action": "So ảnh bánh đứng riêng với ảnh bánh cạnh đồ uống, giữ giá. Đếm số đơn có cả hai.",
+          "recipe": "",
+          "poster": "",
+          "sources": [
+            {
+              "name": "chinmedia.vn",
+              "url": "https://chinmedia.vn/tu-san-pham-mua-vu-den-trai-nghiem-mua-le-hoi-cuoc-choi-moi-cua-thuong-hieu-fb-dip-giang-sinh/"
+            }
+          ]
+        },
+        {
+          "id": "dec16-19",
+          "brand": "Blue Bottle",
+          "market": "INT",
+          "region": "Hàn Quốc",
+          "segment": "Matcha",
+          "kind": "Sản phẩm",
+          "category": "drink",
+          "priority": "2",
+          "title": "Winter Matcha Latte đi cùng bánh",
+          "status": "Tham khảo quốc tế",
+          "period": "Tin ngày 15/12/2026",
+          "signal": "Matcha latte dùng siro bách xù và tiêu hồng. Bài giới thiệu gợi ý bánh financier mâm xôi và hạt dẻ cười.",
+          "why": "Điểm khác biệt nằm ở hậu hương và cách ghép với bánh, không cần hai lớp kem.",
+          "pros": "Có thể thử ghép món trước khi bổ sung thành phần mới.",
+          "cons": "Bài viết không xác nhận một combo giảm giá hay nhu cầu của khách Việt Nam.",
+          "action": "Gợi ý hai món hợp vị, hỏi riêng mức độ thấy ngọt sau khi dùng cả hai.",
+          "short_action": "Gợi ý hai món hợp vị, hỏi riêng mức độ thấy ngọt sau khi dùng cả hai.",
+          "recipe": "",
+          "poster": "",
+          "sources": [
+            {
+              "name": "etnews.com",
+              "url": "https://www.etnews.com/20261215000113"
+            }
+          ]
+        },
+        {
+          "id": "dec16-20",
+          "brand": "Starbucks",
+          "market": "INT",
+          "region": "Mỹ",
+          "segment": "Cà phê",
+          "kind": "Sản phẩm",
+          "category": "drink",
+          "priority": "3",
+          "title": "Tiramisu Velvet Latte và Cold Brew",
+          "status": "Tham khảo quốc tế",
+          "period": "Menu từ 05/11/2026",
+          "signal": "Cùng cảm hứng tiramisu được áp dụng cho latte và cold brew tại Mỹ.",
+          "why": "CHAGEE dùng nền trà, Starbucks dùng cà phê. Điểm giao là cảm hứng bánh, chưa thể gọi là công thức trùng.",
+          "pros": "Có thể giữ một ý tưởng khi thay đổi nền.",
+          "cons": "Không suy rộng menu Mỹ sang cửa hàng Việt Nam.",
+          "action": "Thử diễn tả món qua mùi và kết cấu, sau đó kiểm tra xem khách có đoán đúng vị.",
+          "short_action": "Thử diễn tả món qua mùi và kết cấu, sau đó kiểm tra xem khách có đoán đúng vị.",
+          "recipe": "",
+          "poster": "",
+          "sources": [
+            {
+              "name": "about.starbucks.com",
+              "url": "https://about.starbucks.com/stories/2026/starbucks-holiday-menu-arrives-nov-5-with-new-and-returning-drinks-treats-holiday-cups-and-merchandise/"
+            }
+          ]
+        },
+        {
+          "id": "dec16-21",
+          "brand": "iPOS.vn và Nestlé Professional",
+          "market": "VN",
+          "region": "Việt Nam",
+          "segment": "Khác",
+          "kind": "Hành vi",
+          "category": "drink",
+          "priority": "2",
+          "title": "Mức chi cho một món uống và giá trị hóa đơn",
+          "status": "Dữ liệu khảo sát",
+          "period": "6 tháng đầu 2026",
+          "signal": "Tỷ trọng mức chi 36.000–70.000đ cho đồ uống tăng từ 48,29% lên 61,78%, chênh 13,49 điểm phần trăm. Nhóm dưới 35.000đ giảm từ 41,64% còn 29,44%.",
+          "why": "Vùng giá giữa có cơ sở để khảo sát nhiều hơn, nhưng giá mỗi ly và giá trị đơn có nhiều món là hai thước đo khác nhau.",
+          "pros": "Đặt giá thử trong bối cảnh thị trường Việt Nam.",
+          "cons": "Không đại diện khách của từng quán hay riêng Hà Nội. Chưa xác minh cỡ mẫu riêng của câu hỏi.",
+          "action": "So giá bán thực thu mỗi ly trong cùng nhóm, không dùng hóa đơn trung bình để định giá một ly.",
+          "short_action": "So giá bán thực thu mỗi ly trong cùng nhóm, không dùng hóa đơn trung bình để định giá một ly.",
+          "recipe": "",
+          "poster": "",
+          "sources": [
+            {
+              "name": "ipos.vn",
+              "url": "https://ipos.vn/ipos-vn-va-nestle-professional-cong-bo-bao-cao-thi-truong-kinh-doanh-am-thuc-tai-viet-nam-6-thang-dau-nam-2026/"
+            }
+          ]
+        },
+        {
+          "id": "dec16-22",
+          "brand": "Các quán phố Đặng Văn Ngữ",
+          "market": "VN",
+          "region": "Hà Nội",
+          "segment": "Khác",
+          "kind": "Hành vi",
+          "category": "drink",
+          "priority": "2",
+          "title": "Lý do đi cùng bạn dịp lễ",
+          "status": "Quan sát định tính",
+          "period": "Phóng sự 01/12/2026",
+          "signal": "Phóng sự tại Hà Nội ghi nhận nhiều quán trang trí từ đầu tháng và có người được phỏng vấn đi chụp ảnh với bạn.",
+          "why": "Có thể xuất hiện một dịp ghé theo nhóm, chưa xác định được mức chi hoặc tỷ lệ mua.",
+          "pros": "Một góc chụp hiện có thể dùng để thử thông điệp.",
+          "cons": "Vài cuộc phỏng vấn không đại diện cho khách tại quán.",
+          "action": "Trong bảy ngày, hỏi tự nguyện lý do ghé. Chỉ ghi số lượt theo lý do, không lấy danh tính hay ảnh khách.",
+          "short_action": "Trong bảy ngày, hỏi tự nguyện lý do ghé. Chỉ ghi số lượt theo lý do, không lấy danh tính hay ảnh khách.",
+          "recipe": "",
+          "poster": "",
+          "sources": [
+            {
+              "name": "songtre.com.vn",
+              "url": "https://songtre.com.vn/nhieu-quan-ca-phe-tai-ha-noi-%E2%80%9Cthay-ao%E2%80%9D-don-giang-sinh-p37115.html"
+            }
+          ]
+        }
+      ],
+      "plan": [
+        "Thử trong 14 ngày trước 10h. Tuần một, giới thiệu Americano kèm croffle theo giá lẻ vào các ngày lẻ trong tuần thử. Tuần sau đảo ngày để mỗi thứ có một ngày đối chứng. Ghi số người ghé, số hóa đơn, số đơn có cả bánh và nước, doanh thu sau giảm và thời gian chờ. Dừng nếu lãi gộp mỗi ca giảm hoặc thời gian chờ tăng quá 2 phút. Nếu lượng khách thấp, kéo dài trước khi kết luận.",
+        "Thử mù vị matcha. Mời 20 người tự nguyện so hai ngụm cùng lượng trà và độ ngọt, chỉ đổi phần kem. Đảo thứ tự phục vụ. Ghi lựa chọn và mức sẵn sàng mua khi thấy giá. Dưới 12/20 người chọn bản mới ở giá dự kiến thì chưa mở bán. Kiểm tra lại bằng đơn trả tiền nếu vượt ngưỡng.",
+        "Góc quay 15 giây · 0–3 giây bẻ đôi croffle để nghe độ giòn, 3–9 giây rót Americano cạnh bánh, 9–15 giây quay cả hai trên bàn và hỏi “Buổi sáng bạn thích cà phê riêng hay thêm một miếng bánh?”"
+      ],
+      "note": "Nguồn được ghi riêng bên dưới mỗi phát hiện. Giá và tình trạng món có thể khác giữa điểm bán. Chưa có mẫu bình luận đủ điều kiện để tính tỷ lệ phản hồi.",
+      "changes": "Mới ghi nhận ngày 15/12 có hai vị matcha giá thử của Hồng Trà Tuổi Thơ. Khung 13.000đ của Ding Tea đã kết thúc chiều 16/12. Chưa đủ hai bản cùng phạm vi để so thay đổi qua 24 giờ và 7 ngày.",
+      "overlaps": [
+        {
+          "title": "6/8 thương hiệu có matcha trong mẫu",
+          "brands": "Highlands, BeKind, CHAGEE, Phúc Long, Hồng Trà Tuổi Thơ, Mixue",
+          "analysis": "Mẫu gồm tám thương hiệu có mô tả món mới hoặc món quay lại tại Việt Nam từ 13/11 đến 16/12, gồm cả Gong Cha và KATINAT. Mỗi thương hiệu chỉ tính một lần. Matcha là nền chung. Chưa có bằng chứng về công thức trùng hoàn toàn. Đây không phải thị phần."
+        },
+        {
+          "title": "2/6 thương hiệu có matcha ghép thêm dâu",
+          "brands": "Highlands và BeKind",
+          "analysis": "Highlands dùng latte và kem dâu. BeKind dùng đá xay và kem muối. Cùng cặp vị, khác kết cấu và cách kết thúc vị. Phúc Long dùng dâu với ô long và bơ với matcha nên không tính. Nếu thử món mới, hãy kiểm tra hậu vị sau 20 phút thay vì chỉ so màu lúc mới rót."
+        },
+        {
+          "title": "2/8 thương hiệu dùng bạc hà",
+          "brands": "KATINAT và Gong Cha",
+          "analysis": "Bạc hà đi với chocolate, dâu và marshmallow ở KATINAT. Gong Cha ghép với trà sữa, trân châu hoặc kem và Oreo, rồi dùng tiếp trên bánh. Ý tưởng có điểm chung về hương, khác nền. Có thể thử dùng cùng một thành phần cho đồ uống và bánh để hạn chế tồn kho."
+        },
+        {
+          "title": "Cùng gợi tiramisu, khác thị trường",
+          "brands": "CHAGEE Việt Nam và Starbucks Mỹ",
+          "analysis": "Một bên dùng nền trà, một bên cà phê. Không cộng Starbucks vào mẫu Việt Nam. Đây là tín hiệu về cách diễn tả món qua một loại bánh quen thuộc, chưa cho biết nhu cầu ở Hà Nội."
+        }
+      ],
+      "behavior": [
+        {
+          "title": "Mua buổi sáng vì tiện hay vì rẻ?",
+          "evidence": "Phúc Long ghép cà phê với ba loại bánh trước 10h. Thể lệ chỉ cho biết quán đang mời mua theo cách nào.",
+          "hypothesis": "Một gợi ý chọn sẵn có thể rút ngắn thời gian quyết định. Giảm giá ngay sẽ làm khó tách hiệu ứng tiện lợi.",
+          "test": "Giữ giá cố định, ghi số người ghé, tỷ lệ mua và số đơn có bánh trên tổng đơn trong cùng khung giờ."
+        },
+        {
+          "title": "Có quay lại hay chỉ thử một lần?",
+          "evidence": "Phúc Long và Vietcombank chia hoàn tiền ra nhiều giao dịch. Hồng Trà Tuổi Thơ giảm trực tiếp cho hai vị mới.",
+          "hypothesis": "Giá thử có thể kéo lần đầu trong khi ưu đãi lần sau nhắm tới việc quay lại. Chưa có số liệu chuyển đổi.",
+          "test": "Phát mã một lần không chứa tên hay số điện thoại. Đo số mã dùng lại trong 7 ngày trên tổng mã đã phát. Không đồng nhất tỷ lệ đổi mã với tỷ lệ khách quay lại."
+        }
+      ],
+      "gaps": [
+        "Phê La",
+        "MONO Coffee Lab",
+        "SOLUS",
+        "Cộng",
+        "AHA",
+        "KAFA",
+        "KOI Thé",
+        "ToCoToCo",
+        "Bobapop",
+        "Starbucks Việt Nam"
+      ],
+      "commentary_metrics": {
+        "status": "unavailable",
+        "scope": "Chưa có mẫu bình luận kiểm chứng",
+        "sample": null,
+        "positive": null,
+        "neutral": null,
+        "negative": null,
+        "replied": null,
+        "eligible": null,
+        "source": null,
+        "note": "Chưa tính tỷ lệ phản hồi."
+      }
+    },
     {
       "version": 1,
       "date": "2026-12-03",
