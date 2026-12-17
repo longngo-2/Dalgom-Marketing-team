@@ -11,7 +11,9 @@
 
     // Bake position, transformed normal and linear albedo only for plain opaque
     // surfaces sharing the same shader. Keep tiles small for frustum culling.
-    function bake(nodes){
+    function coloredMesh(nodes,localTo){
+      const inverse=localTo?localTo.matrixWorld.clone().invert():null;
+      const relative=new T.Matrix4();
       const count=nodes.reduce((n,o)=>n+o.geometry.attributes.position.count,0);
       const total=nodes.reduce((n,o)=>n+(o.geometry.index||o.geometry.attributes.position).count,0);
       const pos=new Float32Array(count*3), normal=new Float32Array(count*3), color=new Float32Array(count*3);
@@ -19,10 +21,11 @@
       let offset=0,index=0;
       for(const node of nodes){
         const g=node.geometry, {position:p,normal:n}=g.attributes;
-        normalMatrix.getNormalMatrix(node.matrixWorld);
+        const transform=inverse?relative.multiplyMatrices(inverse,node.matrixWorld):node.matrixWorld;
+        normalMatrix.getNormalMatrix(transform);
         for(let i=0;i<p.count;i++){
           const j=(offset+i)*3;
-          v.fromBufferAttribute(p,i).applyMatrix4(node.matrixWorld).toArray(pos,j);
+          v.fromBufferAttribute(p,i).applyMatrix4(transform).toArray(pos,j);
           v.fromBufferAttribute(n,i).applyNormalMatrix(normalMatrix).toArray(normal,j);
           node.material.color.toArray(color,j);
         }
@@ -40,6 +43,10 @@
       const batch=new T.Mesh(geo,material);
       batch.castShadow=first.castShadow;batch.receiveShadow=first.receiveShadow;
       batch.matrixAutoUpdate=false;
+      return batch;
+    }
+    function bake(nodes){
+      const batch=coloredMesh(nodes);
       batches.push(batch);scene.add(batch);
       // Preserve the original object tree for bounds, navigation and the editor.
       for(const node of nodes){
@@ -76,34 +83,58 @@
       collect(scene);
       for(const nodes of groups.values())if(nodes.length>1)bake(nodes);
     }
-    // At island scale a bear fits in a few pixels. Keep the real skeleton,
-    // shirt, movement and selection volume, restoring fine details up close.
+    // Each head carries one permanent face mesh in its own coordinate system.
+    // LOD can simplify the body, but never controls the eyes, nose, brows or mouth.
+    let faceTemplate,lightFace;
+    function keepFace(face){
+      if(!face)return;
+      if(!faceTemplate){
+        face.updateWorldMatrix(true,true);
+        const features=[];
+        face.traverse(o=>{if(o.isMesh)features.push(o)});
+        if(!features.length)return;
+        faceTemplate=coloredMesh(features,face);
+        faceTemplate.name='Mắt, mũi, chân mày và miệng';
+        const simple=features.map(o=>{
+          if(o.geometry.type!=='SphereGeometry')return o;
+          return {geometry:oval,matrixWorld:o.matrixWorld,material:o.material};
+        });
+        const reduced=coloredMesh(simple,face);
+        lightFace=reduced.geometry;reduced.material.dispose();
+      }
+      const copy=faceTemplate.clone();
+      face.clear();face.add(copy);return copy;
+    }
     const oval=new T.SphereGeometry(1,9,6);
     const rigs=people.filter(a=>a.mascot).map(a=>{
+      let face;
+      try{face=keepFace(a.face)}catch(e){console.warn("Giữ nét mặt gốc",e)}
       const parts=[],fine=[];
-      a.body.traverse(obj=>{
+      function collectBody(obj,onHead=false){
+        if(obj===a.face)return;
+        const protectedPart=onHead||obj===a.head;
+        for(const child of obj.children)collectBody(child,protectedPart);
         if(!obj.isMesh)return;
         const p=obj.geometry.parameters;
         if(obj.geometry.type==='SphereGeometry'&&p.radius===1&&p.widthSegments===22){
           parts.push([obj,obj.geometry]);
-          if(Math.max(...obj.scale.toArray())<.18)fine.push(obj);
-        }else if(obj.geometry.type==='TubeGeometry'||obj.geometry.type==='TorusGeometry')fine.push(obj);
-      });
-      return {a,parts,fine,far:false,hideFine:false};
+          if(!protectedPart&&Math.max(...obj.scale.toArray())<.18)fine.push(obj);
+        }else if(!protectedPart&&(obj.geometry.type==='TubeGeometry'||obj.geometry.type==='TorusGeometry'))fine.push(obj);
+      }
+      collectBody(a.body);
+      return {a,parts,fine,face,far:false};
     });
-    function detail(camera,height,editing,atDesk){
+    function detail(camera,height,editing){
       const focal=height/(2*Math.tan(camera.fov*Math.PI/360));
       for(const rig of rigs){
         const {a,parts,fine}=rig;
         const pixels=focal*a.group.scale.y/Math.max(.1,camera.position.distanceTo(a.group.position));
         const far=!editing&&pixels<(rig.far?30:24);
-        // At a desk keep the eyes and mouth visible, even on the low-poly rig.
-        const hideFine=far&&!atDesk?.(a);
-        if(far===rig.far&&hideFine===rig.hideFine)continue;
-        rig.hideFine=hideFine;
+        if(far===rig.far)continue;
         rig.far=far;
+        if(rig.face)rig.face.geometry=far?lightFace:faceTemplate.geometry;
         for(const [o,geo] of parts)o.geometry=far?oval:geo;
-        for(const o of fine)hideFine?o.layers.disable(0):o.layers.enable(0);
+        for(const o of fine)far?o.layers.disable(0):o.layers.enable(0);
       }
     }
     let editing=false;
@@ -111,9 +142,9 @@
       try{build()}catch(error){clear();console.warn('Giữ cảnh gốc',error)}
     }
     refresh();
-    return (camera,height,edit,atDesk)=>{
+    return (camera,height,edit)=>{
       if(editing!==edit){editing=edit;if(editing)clear();else refresh()}
-      detail(camera,height,editing,atDesk);
+      detail(camera,height,editing);
     };
   }
   window.dalgomPrepareIsland=prepareIsland;

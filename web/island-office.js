@@ -143,11 +143,11 @@
       const dist=Math.max(x.distance,y.distance);
       return {dir,dist,target:mid.addScaledVector(side,x.offset(dist)).addScaledVector(up,y.offset(dist))};
     }
-    function pose(id,time){
+    function pose(id,time,close){
       const a=actors[id],phase=time*(busy(id)?10:6.5)+a.phase;
       const tap=Math.sin(phase),look=Math.sin(time*1.2+a.phase);
-      a.head.rotation.x=-.48+.12*look;
-      a.head.rotation.y=.13*Math.cos(phase*.27);
+      a.head.rotation.x=(close ? .09 : -.62)+.085*look;
+      a.head.rotation.y=.11*Math.cos(phase*.27)+(id==="owner"&&!portrait ? .66 : 0);
       if(id==='owner'){
         a.armL.rotation.x=-.85+.09*tap;a.armR.rotation.set(-.93+.17*tap,.16*look,.12*look);
         return;
@@ -157,7 +157,6 @@
       a.body.rotation.x=.045+.028*look;
     }
     const point=new T.Vector3();
-    const staff=new Set(people.map(([id])=>actors[id]));
     function project(w,h,hide){
       if(labels.hidden!==hide)labels.hidden=hide;
       if(hide)return;
@@ -177,6 +176,6 @@
         }
       }
     }
-    return {enter,leave,frame,pose,project,has:id=>seats.has(id),isStaff:a=>staff.has(a),get active(){return office.visible}};
+    return {enter,leave,frame,pose,project,has:id=>seats.has(id),get active(){return office.visible}};
   };
 })();

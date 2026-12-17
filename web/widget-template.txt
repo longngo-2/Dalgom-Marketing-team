@@ -25,8 +25,8 @@ const modes=['home','shortcut']
 const labels=['App ở Màn hình chính','Phím tắt']
 const urls=[homeURL,shortcutURL]
 let mode=Math.max(0,modes.indexOf(saved(prefFile)))
-const runURL=mini?URLScheme.forRunningScript():''
-const checkURL=runURL+(runURL.includes('?')?'&':'?')+'bean=1'
+// Running a named script is different from opening it in the editor.
+const checkURL=mini?'scriptable:///run/'+encodeURIComponent(Script.name())+'?openEditor=false&bean=1':''
 const destination=()=>mini?checkURL:urls[mode]
 
 async function openTarget(){

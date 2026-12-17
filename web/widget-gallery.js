@@ -2,17 +2,17 @@
 (() => {
  const models=[
   ['mini','Giữ chuỗi','Gấu giữ chuỗi','Chạm để giữ chuỗi. Scriptable ghi ngày ghé rồi yêu cầu iPhone mở app. Đến ngày 3, 7, 14… Gấu tặng bạn một trái tim.'],
-  ['news','Hóng tin','Gấu hóng tin','Chạm để yêu cầu iPhone mở trực tiếp app dalgom coffee. Tin cũ có ngày đi kèm.'],
+  ['news','Hóng tin','Gấu hóng tin','Xem số tin và ngày cập nhật. Chạm vào Gấu để yêu cầu iPhone mở app dalgom coffee.'],
   ['sales','Thủ quỹ','Gấu thủ quỹ','Gấu hiển thị số bán của ngày đã chốt gần nhất. Mở app rồi chọn Số bán để xem chi tiết.']
  ];
- const names={mini:'dalgom coffee · giữ chuỗi 7 cỡ',news:'dalgom coffee · hóng tin 7 cỡ',sales:'dalgom coffee · thủ quỹ 7 cỡ'};
+ const names={mini:'dalgom coffee - chuoi',news:'dalgom coffee - tin',sales:'dalgom coffee - so ban'};
  const sizes={
    home:[['small','Nhỏ'],['medium','Vừa'],['large','Lớn'],['extraLargePortrait','Dọc XL']],
    lock:[['accessoryCircular','Tròn'],['accessoryRectangular','Chữ nhật'],['accessoryInline','Một dòng']]
  };
  const lastSize={home:'medium',lock:'accessoryRectangular'};
  const previewHours=[6,9,12,17,22,9],assets=new Map();
- let selected='mini',last=0,templateJob;
+ let selected='news',last=0,templateJob;
  const uri=svg=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
  async function prepare(){
    const response=await fetch('/widget-template.txt');
@@ -55,7 +55,7 @@
  }
  window.openDalgomWidgets=host=>{
    const current=++last,initial=dalgomMoment('mini',Date.now());
-   let sales=null,report=null,phase=initial.phase,job=0,blobURL,code='',screen='home',family=lastSize.home,readId=0;
+   let sales=null,report=null,phase=initial.phase,job=0,blobURL,archive=null,screen='home',family=lastSize.home,readId=0;
    const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
    host.innerHTML=`<div class="wg-head"><h2>Chọn Gấu về máy</h2>
    <p>Một mẫu dùng được cho nhiều cỡ. Chạm vào Gấu để đổi biểu cảm.</p></div>
@@ -71,26 +71,28 @@
      <h3></h3><p data-about></p>
      <label hidden><input type="checkbox"> Cho phép đưa số tổng hợp của ngày đã chốt vào file và màn hình iPhone.</label>
      <p data-private hidden>Chỉ dùng riêng. Mỗi lần cập nhật Excel, tải lại mẫu để đổi số. Đừng gửi file cho người khác.</p>
-     <div class="wg-buttons"><a class="wg-load" aria-disabled="true">Tải mẫu cho iPhone</a><button type="button" data-copy disabled>Sao chép mã</button></div>
+     <div class="wg-buttons"><a class="wg-load" aria-disabled="true">Tải gói ZIP</a><button type="button" data-save disabled hidden>Lưu vào Tệp</button></div>
      <p role="status"></p>
    </div>
-   <section class="wg-guide"><h3>Cài trên iPhone</h3>
-    <p class="wg-installed">${standalone?'Bạn đang dùng app từ Màn hình chính. Giữ nguyên biểu tượng này.':'Bạn đang xem qua trình duyệt. Nếu đã thêm app vào Màn hình chính, hãy giữ nguyên biểu tượng đó.'}</p>
-    <ol><li>Mở file vừa tải bằng <a href="https://apps.apple.com/vn/app/scriptable/id1405459188" target="_blank" rel="noopener noreferrer">Scriptable</a>. Chạy ▶ và chọn <b>Mở thử dalgom coffee</b>. Kiểm tra đúng quán và không có thanh địa chỉ.</li>
+   <section class="wg-guide"><h3>Cài widget trên iPhone</h3>
+    <p class="wg-installed">${standalone?'Bạn đang dùng app từ Màn hình chính. Giữ nguyên biểu tượng này.':'Nếu đã thêm dalgom coffee vào Màn hình chính, hãy giữ nguyên biểu tượng đó.'}</p>
+    <ol><li>Mở <a href="https://apps.apple.com/vn/app/scriptable/id1405459188" target="_blank" rel="noopener noreferrer">Scriptable</a> một lần. Trong ứng dụng <b>Tệp</b>, kiểm tra có thư mục <b>iCloud Drive → Scriptable</b>.</li>
+    <li>Chọn <b>Tải gói ZIP</b>. Trong Tệp, chạm vào ZIP để giải nén. Nhấn giữ <strong data-js></strong> rồi chọn <b>Di chuyển → iCloud Drive → Scriptable</b>. Đặt tệp ngay trong thư mục này.</li>
     <li data-install></li>
-    <li>Trong <b>Sửa tiện ích → Script</b>, chọn <strong data-script></strong>. Giữ tương tác mặc định của script. Xóa URL tự đặt trong widget cũ, nếu có.</li>
-    <li>Chạm widget để kiểm tra. Để đổi thông báo cũ, chạy lại script mới và chọn <b>Bật nhắc lúc 9h</b>.</li></ol>
-    <p>Chọn cỡ ở đây để xem thử. Khi thêm widget, iPhone quyết định cỡ hiển thị. Gấu đổi dáng theo giờ khi iOS làm mới tiện ích.</p>
-    <details><summary>Vẫn ra Safari hoặc mở nhầm app?</summary>
-    <p>Mở biểu tượng dalgom coffee trên Màn hình chính một lần. Kiểm tra đã chọn đúng script mới. Script chỉ yêu cầu iOS mở app, không tự chuyển sang trang web. Gấu giữ chuỗi đi qua Scriptable để ghi nhận ngày ghé.</p>
+    <li>Trong <b>Sửa tiện ích → Script</b>, chọn <strong data-script></strong>. Để tương tác mặc định. Xóa địa chỉ tự đặt của widget cũ nếu có.</li></ol>
+    <p class="wg-reminder">Nếu thấy chữ và mã, hãy đóng phần xem trước. Chỉ cần di chuyển tệp .js, không cần mở tệp hay dán mã.</p>
+    <a class="wg-test" data-test>Chạy thử trong Scriptable</a>
+    <p>Chọn “Mở thử dalgom coffee” để kiểm tra trên máy. Để chuyển lịch nhắc cũ, chạy lại và chọn “Bật nhắc lúc 9h”.</p>
+    <details><summary>Chưa thấy tên Gấu khi sửa widget?</summary>
+    <p>Kiểm tra iCloud Drive và quyền dùng iCloud của Scriptable. Trong Tệp, mở iCloud Drive → Scriptable. Nếu gói ZIP tạo thêm thư mục con, hãy di chuyển riêng tệp .js ra ngoài thư mục con đó. Mở lại Scriptable và đợi iCloud đồng bộ.</p></details>
+    <details><summary>Chạm widget thấy mã hoặc mở nhầm app?</summary>
+    <p>Nhấn giữ widget, chọn Sửa tiện ích rồi kiểm tra đã chọn đúng script mới. Không chọn mở trình soạn thảo. Gấu hóng tin gọi app trực tiếp. Gấu giữ chuỗi chạy Scriptable để điểm danh trước.</p>
     <p>Nếu iPhone có liệt kê dalgom coffee trong <b>Phím tắt → Mở ứng dụng</b>, tạo phím tên <b>dalgom coffee</b> và chọn đúng app. Chạy thử. Khi mở đúng, chọn <b>Đổi cách mở → Phím tắt</b> trong script.</p>
-    <p>iOS có thể không nhận diện web app đã cài. Khi cả hai cách đều không đúng, dùng biểu tượng cũ trên Màn hình chính. Đừng xóa app hoặc dữ liệu quán.</p></details>
-    <details><summary>Không mở được file?</summary>
-    <p>Chọn mẫu mới, bấm <b>Sao chép mã</b>, vào Scriptable → +, dán rồi đặt tên như bước 3. Đổi mẫu trong Sửa tiện ích.</p></details>
+    <p>iOS có thể không nhận diện web app đã cài. Nếu cả hai cách đều không đúng, dùng biểu tượng cũ trên Màn hình chính. Đừng xóa app hoặc dữ liệu quán.</p></details>
     <details><summary>Chuỗi ngày và số liệu được tính thế nào?</summary><p>Giữ chuỗi tính một lần mỗi ngày theo giờ Việt Nam khi bạn chạm widget hoặc thông báo của Gấu giữ chuỗi. Gấu lưu ngày và độ dài chuỗi trên máy. Bỏ qua một ngày, chuỗi bắt đầu lại. Số trên màn hình có thể cập nhật chậm. Các nút giờ và mốc 7 ngày trên web chỉ để xem thử.</p><p>Hóng tin đọc bản tin công khai. Thủ quỹ lấy số tổng từ trình duyệt hiện tại lúc tải mẫu. Lịch nhắc 9h dùng giờ điện thoại, dùng chung cho ba mẫu và không hiện doanh thu.</p>
     <a href="#doanh-so">Mở dữ liệu bán hàng</a></details>
    </section>`;
-   const $=s=>host.querySelector(s),box=$('.wg-list'),ok=$('input'),status=$('[role=status]'),get=$('.wg-load'),copy=$('[data-copy]');
+   const $=s=>host.querySelector(s),box=$('.wg-list'),ok=$('input'),status=$('[role=status]'),get=$('.wg-load'),save=$('[data-save]');
    const cards=new Map(),times=[];
    const screenButtons=[...host.querySelectorAll('[data-screen]')];
    function sizeOptions(){
@@ -108,7 +110,7 @@
      sizeOptions();paint();build();
    };
    sizeOptions();
-   const revoke=()=>{if(blobURL)URL.revokeObjectURL(blobURL);blobURL=null;code='';get.removeAttribute('href');get.setAttribute('aria-disabled','true');copy.disabled=true};
+   const revoke=()=>{if(blobURL)URL.revokeObjectURL(blobURL);blobURL=null;archive=null;get.removeAttribute('href');get.setAttribute('aria-disabled','true');save.disabled=true;save.hidden=true};
    const away=()=>current!==last||host.hidden||location.hash!=='#widget';
    const onLeave=()=>{if(location.hash==='#widget')return;job++;revoke();sales=null;host.replaceChildren();window.removeEventListener('hashchange',onLeave)};
    window.addEventListener('hashchange',onLeave);
@@ -146,6 +148,8 @@
        'Nhấn giữ Màn hình khóa → Tùy chỉnh. '+(single?'Chạm dòng ngày phía trên đồng hồ':'Chạm vùng tiện ích dưới đồng hồ')+' → Scriptable. Thêm mẫu rồi chạm vào mẫu để chọn script.':
        'Đã có widget thì nhấn giữ và chọn Sửa tiện ích. Để thêm cỡ khác, nhấn giữ Màn hình chính → Sửa → Thêm tiện ích → Scriptable rồi chọn cỡ.';
      $('h3').textContent=choice[2];$('[data-about]').textContent=lock&&selected==='sales'?'Nhắc mở sổ quán. Mẫu tải ở đây không chứa dữ liệu bán hàng.':choice[3];$('[data-script]').textContent=names[selected];
+     $('[data-js]').textContent=names[selected]+'.js';
+     $('[data-test]').href='scriptable:///run/'+encodeURIComponent(names[selected])+'?openEditor=false';
      $('label').hidden=!priv;$('[data-private]').hidden=!priv;
      times.forEach((b,i)=>{b.hidden=i===5&&selected!=='mini';b.setAttribute('aria-pressed',String(i===phase))});
      const ms=Date.parse(initial.day+'T'+String(previewHours[phase]).padStart(2,'0')+':00:00+07:00');
@@ -175,10 +179,18 @@
        const [template,art]=await load(key);
        if(away()||job!==token)return;
        const cfg={style:key,previewSize:family,brief:key==='news'?report:null,sales:priv?sales:null,art};
-       code=template.replace('__DALGOM_WIDGET_CONFIG__',()=>JSON.stringify(cfg));
-       const pack={name:names[key],icon:{color:priv?'orange':key==='news'?'pink':'teal',glyph:'coffee'},always_run_in_app:false,share_sheet_inputs:[],script:code};
-       blobURL=URL.createObjectURL(new Blob([JSON.stringify(pack)],{type:'application/octet-stream'}));
-       get.download='dalgom-coffee-'+(key==='mini'?'gau':key)+'-7-co.scriptable';get.href=blobURL;get.removeAttribute('aria-disabled');copy.disabled=false;status.textContent='';
+       const code=template.replace('__DALGOM_WIDGET_CONFIG__',()=>JSON.stringify(cfg));
+       const bytes=dalgomInstallZip(names[key],code);
+       const filename='dalgom-widget-'+({mini:'chuoi',news:'tin',sales:'so-ban'})[key]+'.zip';
+       archive=new File([bytes],filename,{type:'application/zip'});
+       blobURL=URL.createObjectURL(archive);
+       get.download=filename;get.href=blobURL;get.removeAttribute('aria-disabled');
+       status.textContent='';
+       try{
+         if(navigator.share&&navigator.canShare?.({files:[archive]})){
+           save.hidden=false;save.disabled=false;
+         }
+       }catch{/* The download also works in browsers without file sharing. */}
      }catch{
        if(away()||job!==token)return;
        status.textContent='Chưa tạo được mẫu. ';const b=document.createElement('button');b.type='button';b.textContent='Thử lại';b.onclick=build;status.append(b);
@@ -196,12 +208,17 @@
        if(away()||request!==readId)return;ok.checked=false;paint();status.textContent='Chưa có số liệu đã chốt. Kiểm tra file Excel trong mục Số bán.';
      }
    };
-   copy.onclick=async()=>{
+   save.onclick=async()=>{
+     if(!archive)return;
      const id=job;
-     try{await navigator.clipboard.writeText(code);if(job===id)status.textContent='Đã chép. Mở Scriptable, bấm + để dán mã.'}
-     catch{if(job!==id)return;const field=document.createElement('textarea');field.value=code;field.readOnly=true;field.setAttribute('aria-label','Mã Scriptable');status.textContent='Nhấn giữ để sao chép mã.';status.append(field);field.select()}
+     try{
+       await navigator.share({files:[archive]});
+       if(job===id)status.textContent='Trong Tệp, chạm gói ZIP để giải nén. Sau đó nhấn giữ tệp .js để di chuyển.';
+     }catch(e){
+       if(job===id&&e.name!=='AbortError')status.textContent='Hãy chọn Tải gói ZIP rồi mở mục Tải về trong Tệp.';
+     }
    };
-   get.onclick=()=>{if(code)status.textContent='Mở file trong Tệp → Tải về. Nếu Safari không tải được, dùng Sao chép mã.'};
+   get.onclick=()=>{if(archive)status.textContent='Mở Tệp → Tải về. Chạm gói ZIP, rồi nhấn giữ tệp .js để di chuyển vào iCloud Drive → Scriptable.'};
    paint();build();
    brief().then(data=>{if(away()||!data)return;report=data;paint();if(selected==='news')build()}).catch(()=>{});
  };

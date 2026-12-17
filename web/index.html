@@ -352,7 +352,7 @@ h1 span { color: var(--honey); }
 
 #insight-alert{position:absolute;top:0;left:0;z-index:20;pointer-events:auto;width:29px;height:29px;border:2px solid white;border-radius:50%;background:#b32236;color:white;font:900 21px/1 system-ui;box-shadow:0 2px 7px #55322675;cursor:pointer}#insight-alert[data-busy="true"]{background:#ba7117}#agentTabs button[data-notice="true"]::before{content:"!";float:right;border-radius:50%;width:17px;height:17px;line-height:17px;text-align:center;background:#b32236;color:#fff}#in-live-chat{max-height:42vh;overflow:auto;display:grid;gap:8px}#insight-pane .insight-msg{padding:9px;border-radius:9px;background:#f2e7d9;color:#543b32;white-space:pre-wrap;overflow-wrap:anywhere}#insight-pane .mine{background:#e9d0b7;margin-left:12%}#insight-pane .insight-source{display:block;font-size:12px;margin:5px 0;overflow-wrap:anywhere;white-space:normal}#insight-pane .insight-entry{border-top:1px solid #dcc6af;padding:9px 0}#insight-pane .insight-entry small{display:block;color:#962e40;font-weight:600}#insight-pane .insight-quick{display:flex;flex-wrap:wrap;gap:5px}#insight-pane .insight-quick button{border:1px solid #cfb299;border-radius:8px;background:#fff;color:#543b32;padding:6px;cursor:pointer}#insight-pane #in-send{width:100%}#insight-pane #in-send:disabled{opacity:.5}
 
-#bear-call-alert{position:absolute;top:0;left:0;z-index:21;pointer-events:auto;border:2px solid #fff;border-radius:12px;background:#e6aa36;color:#4b281d;font:900 20px/1 system-ui;padding:5px 8px;box-shadow:0 3px 8px #55322675;cursor:pointer}#bear-call-alert[hidden],#insight-alert[hidden]{display:none!important}.daily-wrap{display:grid;gap:11px;color:#543b32}.daily-hero{padding:17px;border-radius:15px;background:#962e40;color:#fffaf3}.daily-hero h2{font-size:24px;margin:7px 0}.daily-hero p{font-size:14px;line-height:1.5}.daily-hero small{color:#f1d7bf;font-size:11px}.daily-nav{display:flex;flex-wrap:wrap;gap:5px}.daily-nav button{border:1px solid #d8bba0;border-radius:20px;background:#fff9ed;color:#74364a;padding:6px 10px;cursor:pointer}.daily-item{background:#fffaf3;border:1px solid #d9c1a9;border-radius:14px;padding:13px;display:grid;gap:9px;scroll-margin-top:8px}.daily-kicker{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#962e40;font-weight:700}.daily-item h3{font-size:19px;color:#543b32;margin:0;line-height:1.2}.daily-section strong,.daily-procon strong,.daily-action strong,.daily-links strong{font-size:12px;color:#79513e}.daily-item p,.daily-action p{font-size:13px;line-height:1.5;margin:3px 0!important}.daily-procon{display:grid;grid-template-columns:1fr 1fr;gap:7px}.daily-pro,.daily-con,.daily-action{padding:10px;border-radius:9px;background:#eaeedc}.daily-con{background:#f5e3d9}.daily-action{background:#f2e1cc}.daily-links a{display:block;font-size:12px;overflow-wrap:anywhere;margin:5px 0}.daily-wrap .fine{font-size:11px;color:#795f52;line-height:1.5}@media(max-width:420px){.daily-procon{grid-template-columns:1fr}.daily-hero h2{font-size:21px}}
+#bear-call-alert[hidden],#insight-alert[hidden]{display:none!important}.daily-wrap{display:grid;gap:11px;color:#543b32}.daily-hero{padding:17px;border-radius:15px;background:#962e40;color:#fffaf3}.daily-hero h2{font-size:24px;margin:7px 0}.daily-hero p{font-size:14px;line-height:1.5}.daily-hero small{color:#f1d7bf;font-size:11px}.daily-nav{display:flex;flex-wrap:wrap;gap:5px}.daily-nav button{border:1px solid #d8bba0;border-radius:20px;background:#fff9ed;color:#74364a;padding:6px 10px;cursor:pointer}.daily-item{background:#fffaf3;border:1px solid #d9c1a9;border-radius:14px;padding:13px;display:grid;gap:9px;scroll-margin-top:8px}.daily-kicker{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#962e40;font-weight:700}.daily-item h3{font-size:19px;color:#543b32;margin:0;line-height:1.2}.daily-section strong,.daily-procon strong,.daily-action strong,.daily-links strong{font-size:12px;color:#79513e}.daily-item p,.daily-action p{font-size:13px;line-height:1.5;margin:3px 0!important}.daily-procon{display:grid;grid-template-columns:1fr 1fr;gap:7px}.daily-pro,.daily-con,.daily-action{padding:10px;border-radius:9px;background:#eaeedc}.daily-con{background:#f5e3d9}.daily-action{background:#f2e1cc}.daily-links a{display:block;font-size:12px;overflow-wrap:anywhere;margin:5px 0}.daily-wrap .fine{font-size:11px;color:#795f52;line-height:1.5}@media(max-width:420px){.daily-procon{grid-template-columns:1fr}.daily-hero h2{font-size:21px}}
 
 .daily-details{font-size:12px;color:#795f52}.daily-details summary,#insight-pane details>summary{cursor:pointer;font-weight:700;padding:6px 0}.daily-details .daily-section{padding:5px 0}.daily-item{gap:6px!important;padding:11px!important}.daily-hero{padding:12px!important}.daily-hero h2{font-size:20px!important}#in-live-chat{max-height:24vh!important}#in-metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px}#in-metrics label:first-child{grid-column:1/-1}#in-metrics input{width:100%;box-sizing:border-box;padding:7px;border:1px solid #cdb59d;border-radius:6px;background:white;color:#543b32}#m-state{white-space:pre-line;font-size:12px}.daily-item p{white-space:pre-line}
 </style>
@@ -1826,7 +1826,8 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
     const fur=mat(0xb77d4b,{roughness:.81,metalness:0}),dark=mat(0x35180b,{roughness:.74,metalness:0}),eye=mat(0x30180d,{roughness:.24,metalness:0}),white=mat(0xfff5e6,{roughness:.36}),black=mat(0x222327,{roughness:.85}),red=mat(0xc52532,{roughness:.73});
     const oval=(p,m,x,y,z,sx,sy,sz)=>{const o=mesh(sph(1,22,15),m,x,y,z,p);o.scale.set(sx,sy,sz);return o};
     const head=new THREE.Group();head.position.set(0,1.67,0);body.add(head);
-    const expression={brows:[],rest:[]};
+    // The frown belongs to the bear, including while listening or working.
+    const face=new THREE.Group();face.name="Mặt Gấu";head.add(face);
     // Full depth (.62) close to width (.67), not a flat disk.
     const hg=new THREE.SphereGeometry(1,48,32),pos=hg.attributes.position;
     const sp=(x,e)=>Math.sign(x)*Math.pow(Math.abs(x),e);
@@ -1835,18 +1836,16 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
       oval(head,fur,side*.475,.435,-.10,.226,.225,.201);
       oval(head,dark,side*.475,.448,.072,.103,.110,.045);
       // Slightly inset dark rim, white sclera slivers, chocolate pupil.
-      const eg=new THREE.Group();eg.position.set(side*.248,.018,.574);eg.rotation.y=side*.32;head.add(eg);
+      const eg=new THREE.Group();eg.position.set(side*.248,.018,.574);eg.rotation.y=side*.32;face.add(eg);
       oval(eg,dark,0,0,0,.167,.093,.054);oval(eg,white,0,0,.024,.148,.077,.044);oval(eg,eye,-side*.008,0,.050,.111,.079,.041);
-      const bg=new THREE.Group();bg.position.set(side*.248,.190,.551);bg.rotation.y=side*.30;bg.rotation.z=side*.45;expression.brows.push({bg,side});head.add(bg);oval(bg,dark,0,0,0,.17,.043,.034);
+      const bg=new THREE.Group();bg.position.set(side*.248,.190,.551);bg.rotation.y=side*.30;bg.rotation.z=side*.45;face.add(bg);oval(bg,dark,0,0,0,.17,.043,.034);
     }
-    oval(head,dark,0,-.026,.623,.056,.039,.034);
-    const stroke=(points,r)=>mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))),12,r,8,false),dark,0,0,0,head);
+    oval(face,dark,0,-.026,.623,.056,.039,.034);
+    const stroke=(points,r)=>mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))),12,r,8,false),dark,0,0,0,face);
     stroke([[0,-.045,.638],[0,-.125,.613],[0,-.183,.595]],.013);
-    expression.rest.push(stroke([[-.112,-.184,.585],[0,-.183,.606],[.112,-.184,.585]],.016),
-      stroke([[-.025,-.228,.584],[.025,-.228,.584]],.010));
-    for(const side of [-1,1])expression.rest.push(stroke([[side*.035,.145,.612],[side*.030,.103,.625]],.012));
-    expression.smile=stroke([[-.137,-.137,.607],[-.075,-.177,.612],[0,-.184,.612],[.075,-.177,.612],[.137,-.137,.607]],.015);
-    expression.smile.visible=false;
+    stroke([[-.112,-.184,.585],[0,-.183,.606],[.112,-.184,.585]],.016);
+    stroke([[-.025,-.228,.584],[.025,-.228,.584]],.010);
+    for(const side of [-1,1])stroke([[side*.035,.145,.612],[side*.030,.103,.625]],.012);
     oval(body,fur,0,.40,0,.40,.31,.35);
     const staff=!!a.stationary||!!a.cameo;
     const name=T1_MARKINGS[Math.floor(Math.random()*T1_MARKINGS.length)];
@@ -1862,7 +1861,7 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
       return p;
     }
     function leg(side){const p=new THREE.Group();p.position.set(side*.228,.16,0);body.add(p);oval(p,fur,0,.075,-.02,.208,.225,.237);oval(p,fur,0,-.035,.06,.221,.133,.275);return p;}
-    const act={group,body,head,expression,armL:arm(-1),armR:arm(1),footL:leg(-1),footR:leg(1),mascot:true};if(staff)staffTools(act,a.acc);return act;
+    const act={group,body,head,face,armL:arm(-1),armR:arm(1),footL:leg(-1),footR:leg(1),mascot:true};if(staff)staffTools(act,a.acc);return act;
   }
 
   function staffTools(act,kind){
@@ -2507,19 +2506,18 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
     if(workingId)releaseBear(workingId);
     dropMeet(a);workingId=id;
     if(ai.pop&&ai.pop.scale)act.group.scale.copy(ai.pop.scale);
-    ai.pop=null;ai.seg=null;ai.route=[];ai.ri=0;ai.partner=null;ai.state="hold";ai.task={kind:"hold"};ai.timer=0;act.walk=0;act.talk=0;act.speech.visible=false;act.jump=0;act.surprise=reduceMotion?0:1.48;
+    ai.pop=null;ai.seg=null;ai.route=[];ai.ri=0;ai.partner=null;ai.state="hold";ai.task={kind:"hold"};ai.timer=0;act.walk=0;act.talk=0;act.speech.visible=false;act.jump=0;
     for(const [key,b] of Object.entries(tabEls)){
       b.dataset.active=String(key===id);
       b.setAttribute("aria-pressed",String(key===id));
       
     }
-    bearCallAlert.hidden=false;
     if(id==="insight")insightNotify();
   }
   function releaseBear(id){
-    if(workingId!==id)return;workingId=null;const a=BY_ID[id],act=actors[id];if(a){dropMeet(a);rest(a);AI[id].timer=2;act.surprise=0;act.body.rotation.set(0,0,0);}
+    if(workingId!==id)return;workingId=null;const a=BY_ID[id],act=actors[id];if(a){dropMeet(a);rest(a);AI[id].timer=2;act.body.rotation.set(0,0,0);}
     if(tabEls[id]){tabEls[id].dataset.active="false";tabEls[id].setAttribute("aria-pressed","false")}
-    bearCallAlert.hidden=true;if(id==="insight"){insightCalled=false;insightNotify()}
+    clearBearReaction();if(id==="insight"){insightCalled=false;insightNotify()}
   }
   window.dalgomCallBear=id=>{if(selected)select(null);callBear(id);};window.dalgomReleaseBear=releaseBear;window.dalgomPhotoBusy=v=>{photoBusy=!!v;if(!photoBusy&&!document.getElementById("v9studioDialog")?.open&&workingId==="hoa")releaseBear("hoa");};
   function startRoute(a, goal, task) {
@@ -3087,7 +3085,7 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
     b.style.setProperty("--c", TEAMS[a.team].css);
     b.textContent = a.emoji + " " + a.name;
     b.setAttribute("aria-label", a.name + ", " + a.role + ", tầng " + a.hfloor);
-    b.addEventListener("click", () => select(a.id, true));
+    b.addEventListener("click", () => tapBear(a.id));
     tagsEl.appendChild(b); tagEls[a.id] = b;
   });
   const tabEls = {};
@@ -3112,7 +3110,7 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
     button.addEventListener("click", () => {
       const studio = document.getElementById("v9studioDialog");
       if (studio?.open) studio.close();
-      select(bear.id, true);
+      tapBear(bear.id);
     });
     if(bear.id==="owner")tabNav.prepend(button);else tabNav.append(button);
     tabEls[bear.id] = button;
@@ -3153,7 +3151,22 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
     const f2Settled = Math.abs(F2.position.y - f2Target) < 0.6;
     const shown = f => floorShown(f) && (f === 1 || (F2.visible && f2Settled));
     // Agent nameplates are hidden by the island toolbar on every viewport.
-    if(!bearCallAlert.hidden&&workingId&&actors[workingId]){const act=actors[workingId];act.group.updateWorldMatrix(true,false);wp.set(0,2.85+act.body.position.y,0);act.group.localToWorld(wp);placeEl(bearCallAlert,wp,w,h,shown(BY_ID[workingId].floor)&&!(trainingOn&&workingId==="owner")&&!document.body.classList.contains("builder-on"));}
+    if(!bearCallAlert.hidden&&selected&&workingId===selected){
+      const act=actors[selected];
+      wp.setFromMatrixPosition(act.head.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
+      const depth=-wp.z;
+      const radius=.67*act.group.scale.x*h/(2*Math.tan(camera.fov*Math.PI/360)*Math.max(.1,depth));
+      wp.applyMatrix4(camera.projectionMatrix);
+      const x=(1+wp.x)*w/2,y=(1-wp.y)*h/2;
+      const left=x+radius+62>w;
+      const bx=Math.max(5,Math.min(w-57,left?x-radius-56:x+radius+4));
+      const by=Math.max(6,Math.min(h-48,y-radius*.82-28));
+      const visible=depth>0&&x>0&&x<w&&y>0&&y<h&&!(trainingOn&&selected==="owner");
+      bearCallAlert.style.visibility=visible?"visible":"hidden";
+      bearCallAlert.classList.toggle("on-left",left);
+      bearCallAlert.style.transform="translate3d("+Math.round(bx)+"px,"+Math.round(by)+"px,0)";
+      if(!focus&&!reactionTimer)reactionTimer=setTimeout(clearBearReaction,1350);
+    }
     if(!insightAlert.hidden){const act=actors.insight;act.group.updateWorldMatrix(true,false);wp.set(0,2.7+act.body.position.y,0);act.group.localToWorld(wp);placeEl(insightAlert,wp,w,h,!selected&&shown(BY_ID.insight.floor)&&!document.body.classList.contains("builder-on"));}
     if(view!=="all")PROP_TAGS.forEach(p => { wp.copy(p.pos); wp.y += floorY(p.floor); placeEl(p.el, wp, w, h, !selected && view !== "all" && shown(p.floor)); });
     FLOOR_TAGS.forEach(p => { wp.copy(p.pos); wp.y += floorY(p.floor); placeEl(p.el, wp, w, h, !selected && shown(p.floor)); });
@@ -3347,12 +3360,26 @@ window.dalgomBaristaTest=()=>defaults.length===6&&recipes.length===6&&findRecipe
     ].join("\n\n");
   }
   // Insight notification is attached to the bear's world position, not a fixed toolbar.
-  const bearCallAlert=document.createElement("button");bearCallAlert.id="bear-call-alert";bearCallAlert.type="button";bearCallAlert.textContent="?!";bearCallAlert.hidden=true;bearCallAlert.title="Gấu đang nghe bạn";tagsEl.appendChild(bearCallAlert);
-  bearCallAlert.onclick=()=>{if(workingId)select(workingId,true)};
+  const bearCallAlert=document.createElement("span");
+  bearCallAlert.id="bear-call-alert";bearCallAlert.textContent="!?";bearCallAlert.hidden=true;
+  bearCallAlert.setAttribute("aria-hidden","true");tagsEl.appendChild(bearCallAlert);
+  let reactionTimer=0;
+  function clearBearReaction(){
+    clearTimeout(reactionTimer);
+    reactionTimer=0;bearCallAlert.hidden=true;
+  }
+  function tapBear(id){
+    select(id,true);
+    clearBearReaction();
+    if(workingId!==id||selected!==id)return;
+    bearCallAlert.style.visibility="hidden";bearCallAlert.hidden=false;
+  }
+  document.addEventListener("visibilitychange",clearBearReaction);
+  window.addEventListener("hashchange",clearBearReaction);
   const insightAlert=document.createElement("button");
   insightAlert.id="insight-alert";insightAlert.type="button";insightAlert.textContent="!";insightAlert.setAttribute("aria-label","Gấu Insight có thông báo");insightAlert.hidden=true;
   tagsEl.appendChild(insightAlert);
-  insightAlert.onclick=()=>{select("insight",false);callBear("insight")};
+  insightAlert.onclick=()=>tapBear("insight");
   let insightBusy=false,insightCalled=false,insightFetchBusy=false,insightCsrf=null,insightTimer=0;
   let dailyState={report:null,stale:false,checking:true},dailySeen="",insightMessages=[];
   try{
@@ -4090,6 +4117,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     if(id&&id===selected&&card.classList.contains("live-role")&&card.dataset.role===role&&framePane.hidden){
       focusBear(id);return;
     }
+    if(!id||selected!==id)clearBearReaction();
     if(!id || (selected==="owner" && id!=="owner")){window.dalgomBaristaUnmount?.();window.dalgomBrewReset?.();}
     if(selected==="insight"&&id!=="insight"){insightCalled=false;insightNotify()}
     if(selected&&tagEls[selected])tagEls[selected].classList.remove("is-selected");
@@ -4109,7 +4137,6 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
       window.mountDalgomChat(host,role);
     }else card.insertAdjacentHTML("beforeend",infoBody(a));
     if(!floorShown(a.floor))setView(a.floor===1?"f1":"f2",true);
-    bearCallAlert.textContent=busyRoles.has(role)?"…":"?!";
     focusBear(id);
     requestAnimationFrame(()=>{if(selected===id)card.scrollTop=0});
   }
@@ -4124,7 +4151,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
   window.dalgomOpenRole=role=>select(role==="barista"?"owner":role==="team"?"truong":role,true,role);
   window.dalgomCloseRole=()=>select(null);
   window.dalgomOpenFrame=kind=>openIslandFrame(kind);
-  window.dalgomRoleBusy=(role,on)=>{if(on)busyRoles.add(role);else busyRoles.delete(role);if(workingId===(role==="team"?"truong":role))bearCallAlert.textContent=on?"…":"?!"};
+  window.dalgomRoleBusy=(role,on)=>{if(on)busyRoles.add(role);else busyRoles.delete(role)};
   document.getElementById("content-studio-entry")?.addEventListener("click",e=>{e.preventDefault();openIslandFrame("work")});
   document.getElementById("go-output")?.addEventListener("click",e=>{e.preventDefault();openIslandFrame("work")});
   renderIntro();
@@ -4211,7 +4238,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     down = null;
     if (moved > 6 || e.button!==0 || !e.isPrimary) return;
     const id = pick(e);
-    if (id && !document.body.classList.contains("ui-off") && !document.body.classList.contains("builder-on")) {select(id,true);}
+    if (id && !document.body.classList.contains("ui-off") && !document.body.classList.contains("builder-on")) {tapBear(id);}
   });
   canvas.addEventListener("pointermove", e => {
     if (e.pointerType !== "mouse" || down || orbiting || focus) return;
@@ -4425,9 +4452,8 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
 
     const inBuilder=!!window.dalgomBuilder?.editing();
     if(inBuilder&&!builderWas){office?.leave();workingId=null;BEARS.forEach(a=>{const act=actors[a.id];act.group.position.set(a.hx,a.homeY||0,a.hz);a.x=a.hx;a.z=a.hz;act.group.rotation.y=a.hrot;rest(a);act.walk=0;act.talk=0;});}
-    if(inBuilder)bearCallAlert.hidden=true;if(!inBuilder&&builderWas)navDirty=true;builderWas=inBuilder;
+    if(inBuilder&&!bearCallAlert.hidden)clearBearReaction();if(!inBuilder&&builderWas)navDirty=true;builderWas=inBuilder;
     if(!inBuilder&&!office?.active){if(navDirty)refreshWalkGrid();updateWalkers(dt);}
-    if(office?.active&&workingId)stepAI(BY_ID[workingId],dt);
     birds.forEach((b,i)=>{const p=time*.14+b.phase;b.g.position.set(Math.cos(p)*(19+i*.7),7.5+i*.65+Math.sin(p*2)*.65,Math.sin(p)*(14+i*.45));b.g.rotation.y=Math.atan2(-Math.sin(p)*(19+i*.7),Math.cos(p)*(14+i*.45));const flap=Math.sin(time*8+b.phase)*.8;b.l.rotation.z=flap;b.r.rotation.z=-flap;});
     navTick+=dt;if(navTick>.5){navTick=0;for(const a of BEARS){const ai=AI[a.id],b=tabEls[a.id];if(!b)continue;const k=ai.task.kind, label=workingId===a.id?(a.id==="hoa"&&photoBusy?"Đang chỉnh ảnh":"?! Đang nghe"):ai.state==="chat"?"Trò chuyện":k==="drink"?"Uống nước":ai.state==="walk"?"Đi dạo":"Sẵn sàng";b.dataset.state=workingId===a.id?"work":"";const sm=b.querySelector("small");if(sm)sm.textContent=label;}}
     // Walk, chat, sip and work animations
@@ -4465,24 +4491,12 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
           if(working){act.armL.rotation.x=-1.24;act.armL.rotation.z=.43;act.armR.rotation.x=-1.24+.14*Math.sin(time*(photoBusy?12:5));act.armR.rotation.z=-.43;act.head.rotation.y=.12*Math.sin(time*2);act.head.rotation.x=.12;}
         }
       }
-      if(atDesk){act.pad.visible=false;office.pose(a.id,time)}
+      if(atDesk){act.pad.visible=false;office.pose(a.id,time,!!selected)}
       const listening=workingId===a.id;
-      if(act.expression){
-        const {brows,smile,rest}=act.expression;
-        for(const {bg,side} of brows)bg.rotation.z+=((listening||atDesk?-.085:.45)*side-bg.rotation.z)*(reduceMotion?1:1-Math.exp(-12*dt));
-        const happy=listening||atDesk;
-        if(smile.visible!==happy){smile.visible=happy;for(const line of rest)line.visible=!happy}
-      }
       if(listening&&act.mascot){
-        act.surprise=Math.max(0,(act.surprise||0)-dt);
-        const u=1-act.surprise/1.48, wave=reduceMotion?0:Math.sin(u*Math.PI)**2;
-        act.body.position.y=.035*wave;act.body.rotation.x=-.035*wave;act.body.rotation.z=0;
-        act.head.rotation.x=-.08;act.head.rotation.y=reduceMotion?0:.05*Math.sin(time*1.6);
-        act.head.rotation.z=reduceMotion?0:-.07*wave+.028*Math.sin(time*1.5);
-        if(!working&&!drinking&&!(a.id==="owner"&&brew.active)){
-          act.armL.rotation.set(-.05,0,-.13);
-          act.armR.rotation.set(-.5*wave,0,.13+wave*(1.62+.23*Math.sin(5*Math.PI*u)));
-        }
+        // No smile, jump or wave on selection. Keep the existing breathing motion.
+        act.head.rotation.x=-.08;
+        act.head.rotation.z=reduceMotion?0:.022*Math.sin(time*1.5+act.phase);
       }
       const targetOp = (act.active||working) ? 0.6 + Math.sin(time * 5) * 0.3 : (selected === a.id ? 0.45 : 0);
       act.ring.material.opacity += (targetOp - act.ring.material.opacity) * 0.15;
@@ -4496,7 +4510,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     }
 
     if(inBuilder)window.dalgomBuilder.updateOutline();
-    quality?.(camera,H,inBuilder,office?.active&&!moving?office.isStaff:null);
+    quality?.(camera,H,inBuilder);
     // A camera turn doesn't change the sun or scenery. Reuse the shadow
     // texture through each short flight. Refresh once settled or while editing.
     renderer.shadowMap.autoUpdate=false;
@@ -4621,7 +4635,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
 
   quality=window.dalgomPrepareIsland?.({scene,actors,service:serviceCameos,lab:trainingLab.group,birds,traffic,bulbs,F2});
   if(window.createDalgomOffice){
-    office=window.createDalgomOffice({scene,camera,canvas,actors,select,bounds:{...FL,home:id=>BY_ID[id]},
+    office=window.createDalgomOffice({scene,camera,canvas,actors,select:tapBear,bounds:{...FL,home:id=>BY_ID[id]},
       busy:id=>busyRoles.has(id)||busyRoles.has(id==="owner"?"barista":id==="truong"?"team":id),
       unread:()=>!insightAlert.hidden});
     officeBtn.hidden=false;
@@ -4793,6 +4807,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
 <script src="/sales.js" defer></script>
 <script src="/insight-room.js" defer></script>
 <script src="/widget-bear.js" defer></script>
+<script src="/widget-install.js" defer></script>
 <script src="/widget-gallery.js" defer></script>
 <script src="/workspace.js" defer></script>
 <script src="/weekly-content.js" defer></script>

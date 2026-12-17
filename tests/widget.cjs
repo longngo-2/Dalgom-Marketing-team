@@ -1,6 +1,23 @@
 // Run the actual exported Scriptable program against a local in-memory iOS stub.
 const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
 const {dalgomMoment,dalgomBearScene}=require('../web/widget-bear.js');
+const {dalgomInstallZip}=require('../web/widget-install.js');
+// Files must extract a single Scriptable script, preserving UTF-8 content.
+{
+ const name='dalgom coffee - tin',filename=name+'.js',body='Gấu !?';
+ const zip=Buffer.from(dalgomInstallZip(name,body)),end=zip.length-22;
+ assert.equal(zip.readUInt32LE(0),0x04034b50);
+ assert.equal(zip.readUInt32LE(14),0xbe6eb75b);
+ assert.equal(zip.readUInt32LE(18),Buffer.byteLength(body));
+ assert.equal(zip.readUInt32LE(end),0x06054b50);
+ assert.equal(zip.readUInt16LE(end+10),1);
+ const dir=zip.readUInt32LE(end+16);
+ assert.equal(zip.readUInt32LE(dir),0x02014b50);
+ assert.equal(zip.subarray(30,30+filename.length).toString(),filename);
+ assert.equal(zip.subarray(30+filename.length,dir).toString(),body);
+ assert.equal(zip.subarray(dir+46,end).toString(),filename);
+ assert.throws(()=>dalgomInstallZip('../file',body));
+}
 const source=fs.readFileSync(path.join(__dirname,'../web/widget-template.txt'),'utf8')
   .replace('__DALGOM_MOMENT__',()=>dalgomMoment.toString());
 const Run=Object.getPrototypeOf(async function(){}).constructor;
@@ -29,12 +46,12 @@ async function run(style,size='medium',choice=null,offline=false,tap=false,time=
     args:{queryParameters:tap?{bean:'1'}:{}},Date:class extends Date{static now(){return Date.parse(time+':00+07:00')}},
     FileManager:{local:()=>({joinPath:(d,f)=>f,documentsDirectory:()=>'',readString:f=>files[f],writeString:(f,v)=>files[f]=v})},
     Notification:class{static async removePending(list){removed.push(...list)}setWeeklyTrigger(...args){this.trigger=args}async schedule(){scheduled.push(this)}},
-    URLScheme:{forRunningScript:()=>'scriptable:///run?scriptName=demo'},Safari:{open(url){links.push(url)}},
+    Safari:{open(url){links.push(url)}},
     Request:class{constructor(url){requests.push(url)} async loadJSON(){if(offline)throw Error();return {version:1,date:'2026-12-17',title:'Bản mới',items:[{},{}]}}},
     Pasteboard:{copyString:s=>clipboard.push(s)},
     Alert:class{addAction(){}addCancelAction(){}async presentAlert(){alerts.push(this.title);return picks.shift()??-1}},
     ListWidget:Row,Font:{boldSystemFont:x=>x,mediumSystemFont:x=>x},Color:class{},Data:{fromBase64String:x=>x},Image:{fromData:x=>x},
-    Script:{setWidget(w){output=w},complete(){}}
+    Script:{name:()=> 'dalgom coffee - chuoi',setWidget(w){output=w},complete(){}}
   };
   await new Run(...Object.keys(ctx),source.replace('__DALGOM_WIDGET_CONFIG__',()=>JSON.stringify(cfg)))(...Object.values(ctx));
   total++;
@@ -47,7 +64,7 @@ async function run(style,size='medium',choice=null,offline=false,tap=false,time=
     assert.equal(scheduled.length+removed.length,0);
     return {links,alerts,clipboard,output};
   }
-  if(style==='mini')assert.equal(output.url,'scriptable:///run?scriptName=demo&bean=1');
+  if(style==='mini')assert.equal(output.url,'scriptable:///run/dalgom%20coffee%20-%20chuoi?openEditor=false&bean=1');
   else assert.equal(output.url,target());
   assert.equal(requests.length,style==='news'?1:0);
   assert.equal(words.includes('123đ'),isSale&&!locked);

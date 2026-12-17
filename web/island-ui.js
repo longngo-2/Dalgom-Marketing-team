@@ -22,10 +22,11 @@
  <rect width="64" height="64" rx="23" fill="${bg}"/><g stroke="#5b3829" stroke-width="2.1" fill="${fur}">
  <circle cx="13" cy="21" r="10"/><circle cx="51" cy="21" r="10"/>
  <path d="M32 14C9 13 6 30 6 40C6 52 16 57 32 57S58 52 58 40C58 30 55 13 32 14Z"/></g>
- <g fill="#38241f"><ellipse cx="21" cy="34" rx="2.25" ry="3"/><ellipse cx="43" cy="34" rx="2.25" ry="3"/></g>
+ <g fill="#38241f"><ellipse cx="21" cy="34" rx="2.8" ry="2.6"/><ellipse cx="43" cy="34" rx="2.8" ry="2.6"/></g>
+ <path d="M16 27l10 4m12 0 10-4" stroke="#38241f" stroke-linecap="round" stroke-width="3.3" fill="none"/>
  <g fill="#f9b19a"><ellipse cx="15" cy="41" rx="4" ry="2.5"/><ellipse cx="49" cy="41" rx="4" ry="2.5"/></g>
  <ellipse cx="32" cy="43" rx="10.5" ry="8.4" fill="#ffe7c4"/><ellipse cx="32" cy="40" rx="4" ry="2.8" fill="#3b2721"/>
- <path d="M32 42v3m-5 0q2 3 5 0 3 3 5 0" stroke-linecap="round" stroke-width="1.8" stroke="#3b2721" fill="none"/>${hats[id]||''}</svg>`};
+ <path d="M32 42v3m-5 1q5-1 10 0" stroke-linecap="round" stroke-width="1.8" stroke="#3b2721" fill="none"/>${hats[id]||''}</svg>`};
  const paths={
   dao:'M3 10 12 3l9 7v10H3Z M9 20v-7h6v7',
   'giao-viec':'M3 4h18v13H10l-6 4v-4H3Z M7 9h10M7 13h6',
