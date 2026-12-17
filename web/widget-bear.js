@@ -35,7 +35,18 @@ function dalgomMoment(style,ms,report,sales,visits,offline) {
     message=sales?stamp(sales.date)+' · '+(sales.orders||'Đã chốt'):['Dậy đếm xu nào!','Két của tui đó!','Bán được mấy ly ta?','Cùng chốt sổ nha!','Đếm xu trong mơ…'][phase];
     detail=sales&&sales.compare||'';
   }
-  return {phase,day,yesterday,count,checked,special,title,message,detail,next};
+  const mini=style==='mini',news=style==='news';
+  if(mini){
+    const milestone=[3,7,14,30,60,100,180,365].find(n=>count<n);
+    detail=special?'♥ Đã chạm mốc '+count+' ngày':milestone?'Còn '+(milestone-count)+' ngày tới mốc '+milestone+' ♥':'♥ Giữ nhịp mỗi ngày';
+  }
+  const heading=mini?'Gấu giữ chuỗi':news?'Gấu hóng tin':'Gấu thủ quỹ';
+  // No sales amounts, order counts or comparison data on the Lock Screen.
+  const lock=mini?{top:String(count),unit:'ngày',title:count+' ngày',line:checked?'Đã điểm danh':'Chạm để giữ chuỗi'}:
+    news?{top:title.split(' ')[0],unit:title==='09:00'?'hẹn Gấu':'tin',title:heading,line:title==='09:00'?'Hẹn bạn lúc 9h':title}:
+    {top:'🐻',unit:'Sổ quán',title:heading,line:'Mở sổ bán hàng'};
+  lock.inline=mini?'🐻 '+lock.title+' · '+(checked?'Đã ghé':'Giữ chuỗi'):news?'🐻 '+lock.line:'🐻 Mở sổ quán';
+  return {phase,day,yesterday,count,checked,special,title,message,detail,next,lock,heading,date:stamp(day)};
 }
 
 // Original vector character. Live SVG in the browser. Each exported pose is self-contained.
@@ -49,7 +60,7 @@ function dalgomBearScene(style,phase,square=false,live=false,celebrate=false){
     sales:[['#995200','#f1a725','#ffed84'],['#a94c0c','#ff9932','#ffed7b'],['#056770','#1cb2a3','#d8f77c'],['#ab4907','#ff862c','#ffdf6f'],['#162e61','#236398','#65d6cb']]
   };
   const colors=palettes[style][phase];
-  const box=square?'96 0 168 168':'0 0 360 168';
+  const tall=square==='tall',box=tall?'96 -84 168 252':square?'96 0 168 168':'0 0 360 168';
   const dark='#48221b',fur='url(#fur)',cream='#ffe3b6',ink='#371711';
   const g=(t,c,attr='')=>`<g transform="${t}" ${attr}>${c}</g>`;
   const path=(d,f='none',s='none',w=2.65,other='')=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" ${other}/>`;
@@ -147,13 +158,13 @@ function dalgomBearScene(style,phase,square=false,live=false,celebrate=false){
    @keyframes drift{50%{transform:translateY(-3px)}}
    @keyframes wisp{0%,100%{opacity:.5}50%{opacity:1;transform:translate(220px,129px)}}
   }</style>`:'';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" width="${square?420:900}" height="420" stroke-linejoin="round" stroke-linecap="round">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" width="${tall?560:square?640:900}" height="${tall?840:square?640:420}" stroke-linejoin="round" stroke-linecap="round">
   ${css}<defs>
    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${colors[0]}"/><stop offset=".68" stop-color="${colors[1]}"/><stop offset="1" stop-color="${colors[2]}"/></linearGradient>
    <linearGradient id="shade" x1="0" x2="0" y2="1"><stop stop-color="#351021" stop-opacity=".04"/><stop offset=".54" stop-color="#351021" stop-opacity=".2"/><stop offset="1" stop-color="#351021" stop-opacity="0"/></linearGradient>
    <linearGradient id="fur" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="#e79b5d"/><stop offset=".48" stop-color="#c57a41"/><stop offset="1" stop-color="#bb6033"/></linearGradient>
   </defs>
-  <rect width="360" height="168" fill="url(#sky)"/><rect width="360" height="94" fill="url(#shade)"/>
+  <rect y="${tall?-84:0}" width="360" height="${tall?252:168}" fill="url(#sky)"/><rect y="${tall?-84:0}" width="360" height="${tall?178:94}" fill="url(#shade)"/>
   <g fill="#fff" opacity=".22">${[[23,90,3],[18,155,7],[341,69,2],[304,154,3],[46,47,1.7],[286,33,1.6],[117,82,1.4],[324,91,2.3],[246,62,1.5],[69,145,2.3]].map(a=>spot(...a,'white')).join('')}</g>
   ${wake}<g class="float">${floaty}</g>
   <g class="alive">${at(x,y,angle,k,face)}</g>${prop}

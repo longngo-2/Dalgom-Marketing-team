@@ -89,18 +89,21 @@
           if(Math.max(...obj.scale.toArray())<.18)fine.push(obj);
         }else if(obj.geometry.type==='TubeGeometry'||obj.geometry.type==='TorusGeometry')fine.push(obj);
       });
-      return {a,parts,fine,far:false};
+      return {a,parts,fine,far:false,hideFine:false};
     });
-    function detail(camera,height,editing){
+    function detail(camera,height,editing,atDesk){
       const focal=height/(2*Math.tan(camera.fov*Math.PI/360));
       for(const rig of rigs){
         const {a,parts,fine}=rig;
         const pixels=focal*a.group.scale.y/Math.max(.1,camera.position.distanceTo(a.group.position));
         const far=!editing&&pixels<(rig.far?30:24);
-        if(far===rig.far)continue;
+        // At a desk keep the eyes and mouth visible, even on the low-poly rig.
+        const hideFine=far&&!atDesk?.(a);
+        if(far===rig.far&&hideFine===rig.hideFine)continue;
+        rig.hideFine=hideFine;
         rig.far=far;
         for(const [o,geo] of parts)o.geometry=far?oval:geo;
-        for(const o of fine)far?o.layers.disable(0):o.layers.enable(0);
+        for(const o of fine)hideFine?o.layers.disable(0):o.layers.enable(0);
       }
     }
     let editing=false;
@@ -108,9 +111,9 @@
       try{build()}catch(error){clear();console.warn('Giữ cảnh gốc',error)}
     }
     refresh();
-    return (camera,height,edit)=>{
+    return (camera,height,edit,atDesk)=>{
       if(editing!==edit){editing=edit;if(editing)clear();else refresh()}
-      detail(camera,height,editing);
+      detail(camera,height,editing,atDesk);
     };
   }
   window.dalgomPrepareIsland=prepareIsland;

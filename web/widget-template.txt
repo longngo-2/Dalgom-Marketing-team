@@ -1,16 +1,15 @@
 // dalgom coffee · Mở trong Scriptable để xem trước hoặc bật nhắc 9h.
 const cfg = __DALGOM_WIDGET_CONFIG__
 const momentForBear = __DALGOM_MOMENT__
-const app='https://dalgom-ai-studio.onrender.com/'
 const market='https://raw.githubusercontent.com/longngo-2/Dalgom-Marketing-team/insight-daily-data/insight_daily.json'
-const now=Date.now(),mini=cfg.style==='mini',isSales=cfg.style==='sales'
+const now=Date.now(),mini=cfg.style==='mini'
 // Use only the installed origin. iOS may ignore paths or pick a different web app.
 // Never put the session, revenue or check-in state into a launch URL.
 const homeURL='webapp://dalgom-ai-studio.onrender.com/'
 const shortcutURL='shortcuts://run-shortcut?name=dalgom%20coffee'
-const browserURL=app+(isSales?'#doanh-so':'#ban-tin')
-const small=config.widgetFamily==='small'
-const large=config.widgetFamily==='large'||config.widgetFamily==='extraLarge'
+const size=config.widgetFamily||cfg.previewSize||'medium'
+const locked=!!config.runsInAccessoryWidget||size.startsWith('accessory')
+const small=size==='small',tall=size==='extraLargePortrait',large=size==='large'||size==='extraLarge'||tall
 const checkedIn=mini&&config.runsInApp&&!config.runsInWidget&&args.queryParameters.bean==='1'
 const preview=config.runsInApp&&!config.runsInWidget&&!checkedIn
 const ids=Array.from({length:7},(_,i)=>'dalgom.insight.day.'+i)
@@ -22,9 +21,9 @@ function save(name,data){
  try{store.writeString(store.joinPath(store.documentsDirectory(),name),JSON.stringify(data));return true}catch(_){return false}
 }
 const prefFile='dalgom-open-v1-'+cfg.style+'.json'
-const modes=['home','shortcut','browser']
-const labels=['App ở Màn hình chính','Phím tắt','Trình duyệt']
-const urls=[homeURL,shortcutURL,browserURL]
+const modes=['home','shortcut']
+const labels=['App ở Màn hình chính','Phím tắt']
+const urls=[homeURL,shortcutURL]
 let mode=Math.max(0,modes.indexOf(saved(prefFile)))
 const runURL=mini?URLScheme.forRunningScript():''
 const checkURL=runURL+(runURL.includes('?')?'&':'?')+'bean=1'
@@ -45,15 +44,15 @@ async function openTarget(){
 async function chooseTarget(){
  const a=new Alert()
  a.title='Đổi cách mở'
- a.message='Thử cách đầu tiên trước. Nếu iPhone mở nhầm app, dùng Phím tắt. Chọn Trình duyệt nếu bạn muốn vào thẳng trang báo cáo trên web.'
+ a.message='Thử app ở Màn hình chính trước. Chỉ chọn Phím tắt khi đã chạy thử đúng app. Widget sẽ không tự chuyển sang đường dẫn web.'
  labels.forEach((label,i)=>a.addAction((i===mode?'✓ ':'')+label))
  a.addCancelAction('Hủy')
  const i=await a.presentAlert()
- if(i<0)return false
+ if(!Number.isInteger(i)||i<0||i>=urls.length)return false
  if(i===1){
    const help=new Alert()
    help.title='Tạo Phím tắt một lần'
-   help.message='Trong Phím tắt, tạo phím tên dalgom coffee. Thêm tác vụ URL với địa chỉ bên dưới, sau đó thêm Mở URL. Hãy chạy thử trước khi chọn dùng.\n\n'+homeURL
+   help.message='Tạo phím tên dalgom coffee. Trong tác vụ Mở ứng dụng, chọn dalgom coffee nếu có trong danh sách. Chạy thử và chỉ dùng khi mở đúng app. Nếu không có tên, có thể thử tác vụ Mở URL với địa chỉ bên dưới.\n\n'+homeURL
    help.addAction('Đã tạo, dùng thử')
    help.addAction('Sao chép địa chỉ')
    help.addCancelAction('Hủy')
@@ -106,7 +105,8 @@ async function settings(){
 const testing=preview&&await settings()
 const streakFile='dalgom-visits-v1.json'
 let visits=mini?saved(streakFile):null
-const clock=momentForBear(cfg.style,now,null,cfg.sales,visits,false)
+const sales=locked?null:cfg.sales
+const clock=momentForBear(cfg.style,now,null,sales,visits,false)
 if(testing){
  await openTarget()
 }else if(checkedIn){
@@ -137,32 +137,62 @@ if(testing){
      }else offline=true
    }catch(_){offline=true}
  }
- const scene=momentForBear(cfg.style,now,report,cfg.sales,visits,offline)
+ const scene=momentForBear(cfg.style,now,report,sales,visits,offline)
  const w=new ListWidget()
  w.url=destination()
- const family=small||large?'square':'wide'
- const photo=cfg.art[scene.special?5:scene.phase][family]
- w.backgroundImage=Image.fromData(Data.fromBase64String(photo))
- w.backgroundColor=new Color('#613440')
  w.spacing=0
- w.setPadding(large?20:small?10:8,small?6:12,0,small?6:12)
- function center(value,pt,bold){
+ function center(value,pt,bold,lines=1){
    const row=w.addText(value)
    row.font=bold?Font.boldSystemFont(pt):Font.mediumSystemFont(pt)
-   row.textColor=new Color('#ffffff');row.lineLimit=1
-   row.minimumScaleFactor=.63;row.centerAlignText()
-   row.shadowColor=new Color('#361222',.18);row.shadowRadius=2
+   row.lineLimit=lines;row.minimumScaleFactor=.66;row.centerAlignText()
+   if(!locked){
+     row.textColor=new Color('#ffffff')
+     row.shadowColor=new Color('#361222',.18);row.shadowRadius=2
+   }
  }
- center(scene.title,large?33:small?19:23,true)
- w.addSpacer(1)
- center(scene.message,large?16:small?11:13,false)
- if(large&&scene.detail){
-   w.addSpacer(5)
-   center(scene.detail,13,false)
+ if(locked){
+   w.setPadding(0,0,0,0)
+   if(size==='accessoryInline'){
+     center(scene.lock.inline,13,false)
+   }else{
+     const round=size==='accessoryCircular'
+     w.addSpacer()
+     center(round?scene.lock.top:scene.lock.title,round?19:15,true)
+     w.addSpacer(1)
+     center(round?scene.lock.unit:scene.lock.line,round?10:13,false)
+     w.addSpacer()
+   }
+ }else{
+   const frame=cfg.art[scene.special?5:scene.phase]
+   const photo=tall?frame.tall:small||size==='large'?frame.square:frame.wide
+   w.backgroundImage=Image.fromData(Data.fromBase64String(photo))
+   w.backgroundColor=new Color('#613440')
+   w.setPadding(tall?32:large?18:small?10:8,small?6:12,0,small?6:12)
+   if(tall){
+      center(scene.heading+'  ·  '+scene.date,16,true)
+      w.addSpacer(16)
+   }
+   center(scene.title,tall?38:large?31:small?18:23,true)
+   w.addSpacer(tall?8:large?4:2)
+   center(scene.message,large?16:small?10:13,false)
+   if(large&&scene.detail){
+     w.addSpacer(tall?16:5)
+     center(scene.detail,tall?17:13,false,tall?4:2)
+   }
+   w.addSpacer()
  }
- w.addSpacer()
  w.refreshAfterDate=new Date(scene.next)
- if(preview)await w.presentMedium()
+ if(preview){
+   const method={small:'presentSmall',medium:'presentMedium',large:'presentLarge',extraLarge:'presentExtraLarge',
+     extraLargePortrait:'presentExtraLargePortrait',accessoryCircular:'presentAccessoryCircular',
+     accessoryRectangular:'presentAccessoryRectangular',accessoryInline:'presentAccessoryInline'}[size]
+   if(method&&typeof w[method]==='function')await w[method]()
+   else if(locked||tall){
+     const a=new Alert();a.title='Chưa xem thử được cỡ này'
+     a.message='Kiểm tra phiên bản iOS và Scriptable. Cỡ widget trên máy do iOS cung cấp.'
+     a.addAction('Đóng');await a.presentAlert()
+   }else await w.presentMedium()
+ }
  Script.setWidget(w)
 }
 Script.complete()

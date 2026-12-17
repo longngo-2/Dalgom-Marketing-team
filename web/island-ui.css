@@ -227,3 +227,109 @@ body.flat-island #app .brand{display:none!important}
 
 #menu-results a{color:#843548;text-decoration:underline;text-underline-offset:3px;padding:8px 0}
 #menu-results small{display:block;color:#756658;font-weight:400}
+
+/* Preview the same family and art that will be used on the iPhone. */
+#workspace-widget{--wg-width:100%;--wg-aspect:15/7;--wg-curve:24px}
+#workspace-widget[data-family=small]{--wg-width:min(100%,164px);--wg-aspect:1;--wg-curve:24px}
+#workspace-widget[data-family=large]{--wg-width:min(100%,324px);--wg-aspect:1;--wg-curve:30px}
+#workspace-widget[data-family=extraLargePortrait]{--wg-width:min(100%,244px);--wg-aspect:2/3;--wg-curve:24px}
+#workspace-widget[data-family=accessoryCircular]{--wg-width:86px;--wg-aspect:1;--wg-curve:50%}
+#workspace-widget[data-family=accessoryRectangular]{--wg-width:min(100%,205px);--wg-aspect:2.35;--wg-curve:18px}
+#workspace-widget[data-family=accessoryInline]{--wg-width:min(100%,243px);--wg-aspect:5.8;--wg-curve:22px}
+#workspace-widget :is(.wg-size,.wg-screen){margin:0 auto 12px;display:flex;max-width:610px;gap:5px}
+#workspace-widget .wg-screen{padding:4px;border-radius:16px;background:#ede4da}
+#workspace-panel #workspace-widget :is(.wg-size,.wg-screen) button{
+ display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:7px 3px;
+ flex:1;min-width:0;border-radius:12px;color:#614338;cursor:pointer;
+ background:transparent;border:1px solid transparent;font:650 14px system-ui
+}
+#workspace-panel #workspace-widget .wg-screen button[aria-pressed=true]{background:#fffcf8;color:var(--berry);box-shadow:0 2px 4px #5323171a}
+#workspace-panel #workspace-widget .wg-size button{background:#fffaf5;border-color:#e1d2c7}
+#workspace-panel #workspace-widget .wg-size button[aria-pressed=true]{color:white;background:var(--berry);border-color:var(--berry)}
+.wg-size i{width:13px;height:13px;border:1.6px solid currentColor;box-sizing:border-box;border-radius:3px}
+.wg-size :is([data-size=medium],[data-size=accessoryRectangular]) i{width:21px}
+.wg-size [data-size=large] i{width:18px;height:18px;border-radius:5px}
+.wg-size [data-size=extraLargePortrait] i{width:14px;height:20px}
+.wg-size [data-size=accessoryInline] i{width:24px;height:8px}
+.wg-size [data-size=accessoryCircular] i{width:17px;height:17px;border-radius:50%}
+#workspace-widget .wg-size-note{font-size:13px;text-align:center;margin:-3px 0 12px}
+#workspace-widget .wg-size-note[hidden],#workspace-widget[data-placement=lock] :is(.wg-times,.wg-preview img){display:none}
+#workspace-widget .wg-preview{width:var(--wg-width);aspect-ratio:var(--wg-aspect);border-radius:var(--wg-curve);align-self:center;box-sizing:border-box}
+.wg-preview :is(strong,.wg-tail,.wg-kicker,.wg-detail){max-width:94%;left:3%;width:94%;overflow:hidden;text-overflow:ellipsis}
+.wg-preview .wg-kicker,.wg-preview .wg-detail{position:absolute;display:block;font-weight:600;line-height:1.32;font-size:4cqw}
+.wg-preview .wg-detail{top:24.4%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal}
+[data-family=small] .wg-preview strong{font-size:11cqw;top:6%}
+[data-family=small] .wg-preview.wg-long strong{font-size:8.1cqw}
+[data-family=small] .wg-preview .wg-tail{font-size:6cqw;top:21%}
+[data-family=large] .wg-preview strong{font-size:9.5cqw}
+[data-family=large] .wg-preview .wg-tail{font-size:4.9cqw;top:17.5%}
+[data-family=extraLargePortrait] .wg-kicker{top:6%;font-size:5cqw}
+[data-family=extraLargePortrait] .wg-preview strong{top:13%;font-size:11cqw}
+[data-family=extraLargePortrait] .wg-preview .wg-tail{top:24%;font-size:5.2cqw}
+[data-family=extraLargePortrait] .wg-preview .wg-detail{top:33%;font-size:5cqw;-webkit-line-clamp:4}
+[data-placement=lock] .wg-preview{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;background:linear-gradient(135deg,#695776,#2a3448);color:white}
+[data-placement=lock] .wg-preview :is(strong,.wg-tail){position:static;font-size:15px}
+[data-placement=lock] .wg-preview strong{font-size:18px}
+[data-family=accessoryInline] .wg-preview strong{font-size:14px}
+[data-family=accessoryCircular] .wg-preview .wg-tail{font-size:12px}
+[data-placement=lock] .wg-preview :empty{display:none}
+@media(min-width:851px){
+ #workspace-widget .wg-head{text-align:center}
+ #workspace-widget .wg-head p{margin-top:4px}
+}
+@media(max-width:850px){
+ #workspace-widget .wg-list:after{width:var(--wg-width);aspect-ratio:var(--wg-aspect);margin-inline:auto}
+ #workspace-widget .wg-card .wg-preview{left:50%;transform:translateX(-50%)}
+ #workspace-panel #workspace-widget :is(.wg-size,.wg-screen) button{font-size:13px;gap:4px}
+ #workspace-widget .wg-head p{font-size:13px;margin-top:4px}
+}
+@media(max-width:365px){
+ #workspace-panel #workspace-widget .wg-size i{display:none}
+}
+
+/* The office is a camera preset, independent of the customer's saved floor plan. */
+#app .brand .row #office-view:not([hidden]){
+ display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:6px 10px;
+ font:650 12px system-ui;color:#842f47;background:#fffaf2;border:1px solid #d3b5aa;
+ border-radius:13px;box-shadow:0 2px 4px #45322511;white-space:nowrap
+}
+body.office-view #app :is(#roam-btn,#fast-actions,#insight-alert){display:none!important}
+body.office-view:not(.island-working,.ui-off) #app #agentTabs{
+ left:50%!important;right:auto!important;transform:translateX(-50%)!important;
+ width:min(635px,calc(100% - 16px))!important;bottom:var(--workspace-bottom)!important
+}
+#office-labels{position:absolute;inset:0;z-index:4;overflow:hidden;pointer-events:none}
+#office-labels[hidden],body:is(.island-working,.ui-off) #office-labels{display:none}
+#office-labels button{
+ display:flex;align-items:center;gap:4px;position:absolute;top:0;left:0;
+ color:#3f2d28;background:#fffaf4f5;box-shadow:0 2px 6px #3b16292b;
+ border:1px solid white;border-radius:30px;padding:4px 8px;min-height:23px;white-space:nowrap;
+ pointer-events:auto;cursor:pointer;font:700 11px/1.2 system-ui
+}
+#office-labels button::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--desk)}
+#office-labels button::after{content:'';position:absolute;inset:-7px -3px}
+#office-labels button[hidden]{display:none}
+#office-labels button[data-state=busy]{color:#13704c;border-color:#349c78}
+#office-labels button[data-state=busy]::before{background:#1a9563;box-shadow:0 0 0 3px #69c69a40}
+#office-labels button[data-state=unread]::before{content:'!';background:#a52649;color:white;width:13px;height:13px}
+@media(max-width:760px){
+ #app .brand .row #office-view:not([hidden]){padding:5px 9px;font-size:11px}
+ #app .brand .toprow #roam-btn svg{display:none}
+ #office-labels button{font-size:10px;padding:3px 6px;min-height:20px}
+}
+@media(max-width:399px){
+ #app .brand .toprow #hide-ui .lbl,#app .brand .row #office-view svg{display:none}
+ #app .brand .toprow #hide-ui{width:36px;justify-content:center}
+}
+@media(max-height:520px) and (orientation:landscape){
+ body.office-view:not(.island-working,.ui-off) #app #agentTabs,body.office-view #today-strip div{display:none!important}
+ body.office-view:not(.island-working) #app .brand{flex-flow:row;left:auto;right:10px;top:7px}
+}
+#app .brand .row #office-view[aria-pressed=true]:not([hidden]){color:#fff!important;background:#842f47!important;border-color:#842f47!important}
+@media(max-height:560px),(max-width:360px){
+ #office-labels button{font-size:9px;gap:2px;padding:2px 5px;min-height:16px}
+ #office-labels button::before{width:5px;height:5px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ body.office-view:not(.island-working) #app .brand {display:flex;flex-flow:row nowrap}
+}
