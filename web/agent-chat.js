@@ -11,7 +11,7 @@ const examples={
  insight:[["Tìm ưu đãi","Dựa vào bản tin đã lưu, so sánh các ưu đãi cà phê, matcha, trà sữa ở Hà Nội. Ghi ngày, điều kiện, nguồn, phân biệt tin hết hạn và chưa rõ."],["Món trùng ý","Từ bản tin gần nhất, món mới nào của các hãng trùng hương vị hoặc cách làm? Cho số hãng, tên món, điểm khác biệt và một cách thử riêng ở dalgom coffee."]],
  kiem:[["Rà bài","Rà chính tả, tên món, cách viết dalgom coffee và thông tin chưa có căn cứ. Nêu lỗi rồi trả bản sửa ngắn, giữ đúng ý. Nội dung là "],["Rà kịch bản","Xem kịch bản có quay được bằng một điện thoại tại quầy không. Rút gọn và giữ nguyên thông tin đã chốt. Kịch bản là "]],
  ads:[["Thử quảng cáo","Gợi ý thử hai cách mở đầu quảng cáo cùng một món và cách đo. Món là "]],
- so:[["Đọc số liệu","So sánh hai kỳ theo số đơn, doanh thu thuần, giá trị trung bình đơn. Dữ liệu là "]],
+ so:[["Món tăng và giảm","Theo hai tuần FABi đã nhập, so sánh số lượng từng món, chỉ ra 2 món tăng và 2 món giảm nhiều nhất. Chọn một việc cho tuần tới."]],
  truc:[["Trả lời khách","Soạn một tin nhắn thật tự nhiên, ngắn và lịch sự, không hứa điều chưa xác nhận. Khách nhắn "]],
 };
 const marketing={
@@ -140,6 +140,7 @@ window.mountDalgomChat=(host,role,options={})=>{
    const actions=reply?[["Ngắn hơn","Rút câu trả lời vừa rồi còn 3 ý quan trọng, giữ đúng số và điều kiện."],["Cụ thể hơn","Viết lại câu vừa rồi. Dùng dữ kiện sẵn có, nêu rõ nên làm gì, khi nào và đo bằng gì. Nói rõ phần nào chưa có bằng chứng."]]:examples[role]||[];
    shortcuts.replaceChildren();
    for(const [title,txt] of actions){const b=button(title,()=>use(txt));b.title=txt;shortcuts.append(b)}
+   if(role==='so')shortcuts.prepend(button('Tóm tắt FABi · không tốn lượt',()=>use('Tóm tắt FABi')));
    if(marketing[role]){
      const [tag,txt]=marketing[role],b=button(tag,()=>use(txt));b.title=txt;shortcuts.append(b);
    }

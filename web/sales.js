@@ -1,3 +1,11 @@
+// In-memory only. The server exposes aggregates behind the studio sign-in.
+window.dalgomFabiReports=(()=>{
+  let pending;
+  return ()=>pending ||= window.dalgomJSON('/api/insight/fabi').then(data=>{
+    if(data.available)window.SalesAnalysis.check(data.ledger);
+    return data;
+  }).catch(err=>{pending=null;throw err});
+})();
 // Private sales workspace. Persist normalized days only, never the workbook.
 window.createSalesDesk=function({e,grid,box,btn,fold,drop,note}){
   const A=window.SalesAnalysis;
@@ -16,6 +24,7 @@ window.createSalesDesk=function({e,grid,box,btn,fold,drop,note}){
   const chatError=e('small','','sales-error');
   const storeStatus=e('small');
   let x=A.empty(), end, len=14, current, db, loading, loaded=false, busy=false, trail=[], pendingChat=false;
+  let storedAtLoad, fabiLatest;
   const stateKey='dalgom-ledger-v2';
   const openDB=()=>new Promise((resolve,reject)=>{
     const request=indexedDB.open(stateKey,1);
@@ -29,9 +38,10 @@ window.createSalesDesk=function({e,grid,box,btn,fold,drop,note}){
   });
   const persist=(next,previous)=>new Promise((resolve,reject)=>{
     const tx=db.transaction('desk','readwrite'),s=tx.objectStore('desk');
-    tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);
+    tx.onabort=()=>reject(tx.error);
     if(previous)s.put(previous,'previous');else s.delete('previous');
     s.put(next,'ledger');
+    tx.oncomplete=()=>{storedAtLoad=JSON.stringify(next);resolve()};
   });
   async function api(url,body){
     const options={cache:'no-store',signal:AbortSignal.timeout(80000)};
@@ -52,12 +62,21 @@ window.createSalesDesk=function({e,grid,box,btn,fold,drop,note}){
     if(err.name==='AbortError'||err.name==='TimeoutError'||err.name==='TypeError')return 'Chưa nhận được phản hồi. Kiểm tra kết nối rồi thử lại.';
     return err.message||'Chưa hoàn thành. Dữ liệu cũ vẫn được giữ.';
   }
-  const upload=box('Nhập số bán từ FABi','','sales-upload');
+  const upload=box('Báo cáo FABi','','sales-upload');
   const picker=e('input');picker.type='file';picker.multiple=true;picker.accept='.xlsx';picker.hidden=true;picker.id='fabi-files';
   const pick=btn('Chọn Excel theo ngày hoặc tuần',()=>picker.click());
   pick.className='sales-drop';
   const hint=e('small','Chọn cùng lúc file doanh thu và mặt hàng (.xlsx) hoặc nhập từng file. Có thể kéo thả vào đây.');
+  const fabiStatus=e('p','','fabi-range');
   const tools=fold('Lưu trữ, sao lưu và kết nối FABi');
+  const reports=fold('Mở báo cáo gốc trên FABi');
+  note(reports,'Chọn cùng một cửa hàng và cùng kỳ','Ở cả hai báo cáo, chọn “Xuất báo cáo theo cửa hàng đã chọn”. Mẫu B04 xuất theo ngày chỉ có doanh thu trước giảm giá.');
+  const links=e('div','','ins-actions');
+  for(const [name,url] of [['A01 · Tổng doanh thu','sale-summary'],['B04 · Mặt hàng','categories/item']]){
+    const a=e('a',name+' ↗');a.href='https://fabi.ipos.vn/report/revenue/'+url;
+    a.rel='noopener noreferrer';a.target='_blank';links.append(a);
+  }
+  reports.append(links);
   const controls=e('div','','ins-actions');
   const restore=e('input');restore.type='file';restore.accept='.json';restore.hidden=true;
   const undo=btn('Hoàn tác lần nhập cuối',async()=>{
@@ -77,14 +96,14 @@ window.createSalesDesk=function({e,grid,box,btn,fold,drop,note}){
   controls.append(download,btn('Nhập bản sao',()=>restore.click()),undo,restore);
   const guide='Chào iPOS, quán dalgom coffee muốn đồng bộ dữ liệu bán hàng vào webapp riêng. Xin xác nhận gói FABi của quán có API chỉ đọc hoặc xuất báo cáo tự động theo ngày không. Quán cần ngày giờ, mã hóa đơn ẩn danh, mã món, số lượng, doanh thu trước và sau giảm, kênh bán và trạng thái hủy. Nhờ gửi tài liệu tích hợp, quy trình cấp quyền, giới hạn và chi phí nếu có. Không cần tên hay số điện thoại khách.';
   const fabi=fold('Xin quyền đồng bộ tự động');
-  note(fabi,'','Chưa liên kết tài khoản. Gửi nội dung dưới đây cho nhân viên phụ trách iPOS. Không cung cấp mật khẩu, OTP hay token hỗ trợ.');
+  note(fabi,'','Chưa có đồng bộ tự động. Có thể hỏi iPOS về quyền tích hợp. Không cung cấp mật khẩu, OTP hay token hỗ trợ.');
   const request=e('textarea');request.value=guide;request.readOnly=true;request.rows=5;request.setAttribute('aria-label','Nội dung hỏi iPOS');
   const copy=btn('Sao chép để gửi iPOS',async()=>{try{await navigator.clipboard.writeText(guide);copy.textContent='Đã sao chép'}catch{request.select()}});
   fabi.append(request,copy);
   const fabiLogin=e('a','Mở trang đăng nhập chính thức của FABi');
   fabiLogin.href='https://fabi.ipos.vn/login';fabiLogin.rel='noopener noreferrer';fabiLogin.target='_blank';
   tools.append(storeStatus,controls,e('small','Bản sao có số liệu riêng của quán. Giữ ở nơi an toàn để đổi máy hoặc khôi phục khi xóa dữ liệu trình duyệt.'),fabiLogin,fabi);
-  upload.append(pick,picker,hint,status,preview,tools);
+  upload.append(fabiStatus,pick,picker,hint,status,preview,reports,tools);
   function lock(v){
     busy=v;pick.disabled=v;undo.disabled=v;restore.disabled=v;
   }
@@ -118,7 +137,7 @@ window.createSalesDesk=function({e,grid,box,btn,fold,drop,note}){
         try{
           if(!db)throw Error('Trình duyệt đang chặn lưu trữ. Hãy bật lưu dữ liệu trang rồi nhập lại.');
           const stored=await read('ledger');
-          if(stored&&JSON.stringify(stored)!==JSON.stringify(x))throw Error('Dữ liệu đã đổi trong tab khác. Tải lại trang trước khi nhập.');
+          if(JSON.stringify(stored)!==storedAtLoad)throw Error('Dữ liệu đã đổi trong tab khác. Tải lại trang trước khi nhập.');
           await persist(proposed.data,x);
           x=proposed.data;undo.hidden=false;preview.replaceChildren();
           chooseLatest();
@@ -161,7 +180,7 @@ window.createSalesDesk=function({e,grid,box,btn,fold,drop,note}){
   }
   function chooseLatest(){
     const all=dates(x);end=all.filter(d=>!x.days[d].partial).at(-1)||all.at(-1);
-    if(all.length<14)len=1;else if(all.length<28)len=7;else len=14;
+    if(all.length<14)len=1;else if(all.length<28||end===fabiLatest)len=7;else len=14;
   }
   function init(){
     if(loaded)return Promise.resolve();
@@ -170,7 +189,30 @@ window.createSalesDesk=function({e,grid,box,btn,fold,drop,note}){
       let previous;
       try{db=await openDB();previous=await read('ledger');undo.hidden=!(await read('previous'))}catch{db=null}
       storeStatus.textContent=db?'Số mới lưu trong trình duyệt này. File Excel được máy chủ đọc để đối chiếu rồi bỏ. Chưa tự đồng bộ giữa thiết bị.':'Trình duyệt chặn lưu trữ. Chỉ có thể xem bản gốc.';
+      storedAtLoad=JSON.stringify(previous);
       x=A.check(previous||await api('ledger'));
+      try{
+        const source=await window.dalgomFabiReports();
+        if(source.available){
+          const batch=source.ledger,ks=dates(batch);
+          // Existing user-entered closed days win conflicts. Never write to IndexedDB on load.
+          const conflicts=previous?ks.filter(d=>{
+            const local=previous.days[d],next=batch.days[d];
+            if(!local||local.partial)return false;
+            if(local.s&&local.s.some((v,i)=>v!==next.s[i]))return true;
+            const entries=x=>Object.entries(x).sort(([a],[b])=>a.localeCompare(b));
+            return local.p&&JSON.stringify(entries(local.p))!==JSON.stringify(entries(next.p));
+          }):[];
+          const incoming={...batch,days:{...batch.days},hours:batch.hours.filter(h=>!h.keys.some(d=>conflicts.includes(d)))};
+          for(const d of conflicts)delete incoming.days[d];
+          for(const k of Object.keys(incoming.days))incoming.days[k]={...incoming.days[k],partial:false};
+          if(previous)incoming.catalog={...batch.catalog,...previous.catalog};
+          x=A.merge(x,incoming).data;
+          fabiLatest=ks.at(-1);
+          fabiStatus.textContent='Báo cáo của quán · '+span(ks)+' · A01 và B04.'+
+            (conflicts.length?' Giữ số đã chốt trên máy cho '+conflicts.length+' ngày khác báo cáo.':'')+' Chưa tự đồng bộ.';
+        }else fabiStatus.hidden=true;
+      }catch(err){fabiStatus.textContent='Chưa tải được báo cáo FABi mới. Giữ nguyên dữ liệu cũ.'}
       loaded=true;chooseLatest();draw();
     })().catch(err=>{status.textContent=friendly(err);loading=null;throw err});
     return loading;

@@ -181,6 +181,8 @@ def parse_workbooks(files):
                     days=summary(sheets['doanh thu theo ngày'],obj)
                     if 'doanh thu theo giờ' in sheets:
                         hourly(sheets['doanh thu theo giờ'],days,obj)
+                elif 'số lượng' in sheets and 'doanh thu' in sheets and '(gross)' in code(sheets['doanh thu']['A1'].value):
+                    raise InvalidReport('B04 này chỉ có doanh thu trước giảm giá. Để đối chiếu tiền thuần, hãy chọn “Xuất báo cáo theo cửa hàng đã chọn” trong FABi.')
                 elif 'báo cáo mặt hàng' in code(w.worksheets[0]['A1'].value):
                     # The subsequent all-shops and rollup sheets repeat the first store.
                     stores=[s for s in w.worksheets if code(s.title) not in ('tất cả cửa hàng','tổng hợp')]

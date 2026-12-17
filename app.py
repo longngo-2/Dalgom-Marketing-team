@@ -27,7 +27,7 @@ def headers(r):
     r.headers['X-Content-Type-Options']='nosniff'; r.headers['Referrer-Policy']='same-origin';r.headers['Cache-Control']='no-store'; return r
 @app.route('/health')
 def health():
-    return jsonify(status="ok", release="studio-20261217.5")
+    return jsonify(status="ok", release="studio-20261217.6")
 @app.route('/login',methods=['GET','POST'])
 def login():
     error=''
@@ -846,6 +846,20 @@ def valid_csrf():
 
 
 
+import fabi_reports
+
+
+@app.get("/api/insight/fabi")
+def fabi_read():
+    try:
+        ledger=fabi_reports.load()
+    except ValueError:
+        return jsonify(error="Báo cáo FABi chưa khớp. Đang giữ nguyên dữ liệu trước đó."),503
+    if ledger is None:
+        return jsonify(available=False)
+    return jsonify(available=True,ledger=ledger,**fabi_reports.report(ledger))
+
+
 @app.get("/api/insight/ledger")
 def sales_seed():
     import zlib
@@ -952,8 +966,23 @@ def agents_ask():
                 img64=base64.b64encode(buf.getvalue()).decode()
         except Exception:return jsonify(error='Ảnh không hợp lệ hoặc quá lớn.'),400
     intent = _market_norm(q)
+    # Restrict private data to a direct request. A standard read uses no model quota.
+    fabi_ask=not img64 and ("fabi" in intent or "ipos" in intent or role=="so" and
+        any(k in intent for k in ("doanh thu","ban chay","so ban","so don","hoa don","ban duoc")))
+    if fabi_ask:
+        try:
+            ledger=fabi_reports.load()
+        except ValueError:
+            return jsonify(error="Chưa đối chiếu được báo cáo FABi."),503
+        if ledger:
+            summary=fabi_reports.report(ledger)
+            if intent.strip(" .?!") in ("fabi","tom tat fabi","xem bao cao fabi","so ban fabi"):
+                return jsonify(answer=fabi_reports.quick(summary),model="fabi_reports",local=True)
+            ctx=fabi_reports.for_agent(summary)+"\n"+ctx
+        else:
+            ctx="Chưa có báo cáo FABi trên máy chủ. Không tự đặt số liệu.\n"+ctx
     writing = any(w in intent for w in ("viet bai", "viet giup", "viet cho", "len bai", "tao bai", "soan bai", "viet mot", "caption", "kich ban", "viet content", "lich tuan", "lich dang", "content cho", "bai dang cho"))
-    if role in ('insight','team','truong') and not img64 and not writing and "ban tin" not in intent and "fanpage cua quan" not in intent and _social_intent(q):
+    if role in ('insight','team','truong') and not fabi_ask and not img64 and not writing and "ban tin" not in intent and "fanpage cua quan" not in intent and _social_intent(q):
         try:
             result=_social_research(q)
             app.logger.warning('DALGOM SOCIAL: fb_measured=%d tt_videos=%d tt_state=%s',result['social_status']['measured_facebook'],result['social_status']['tiktok_videos'],result['social_status']['tiktok'])
@@ -961,7 +990,7 @@ def agents_ask():
         except Exception:
             app.logger.warning('DALGOM SOCIAL: failed')
             return jsonify(error='Chưa hoàn thành nghiên cứu mạng xã hội.'),503
-    if role in ('insight','team','truong') and not img64 and not writing and "ban tin" not in intent and _competitor_intent(q):
+    if role in ('insight','team','truong') and not fabi_ask and not img64 and not writing and "ban tin" not in intent and _competitor_intent(q):
         try:
             research=_competitor_research(q)
             app.logger.warning('DALGOM COMPETITOR RESEARCH: sources=%d',len(research['sources']))
@@ -969,7 +998,7 @@ def agents_ask():
         except Exception:
             app.logger.warning('DALGOM COMPETITOR RESEARCH: failed',exc_info=True)
             return jsonify(error='Chưa hoàn thành nghiên cứu đối thủ trong app.'),503
-    if role in ('insight','team','truong') and not img64 and not writing and "ban tin" not in intent and _promotion_intent(q):
+    if role in ('insight','team','truong') and not fabi_ask and not img64 and not writing and "ban tin" not in intent and _promotion_intent(q):
         try:
             research=_promotion_research(q)
             app.logger.warning('DALGOM LIVE PROMOTION: sources=%d',len(research['sources']))

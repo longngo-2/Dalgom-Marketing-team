@@ -55,7 +55,7 @@
   };
   window.addEventListener("dalgom-login",()=>{
     if(poster.contentWindow?.location.pathname==="/login")poster.src="/studio?embed=1";
-    if(!market.hidden){if(!connection.hidden)connectPage();else loadMarket()}
+    if(!market.hidden){if(!connection.hidden){connectPage();connectFabi()}else loadMarket()}
   });
   const marketState = document.getElementById("market-state");
   const reports = document.getElementById("market-reports");
@@ -158,6 +158,27 @@
   let fbRequest=false,fbTimer;
   function act(name,fn){
     const b=element('button',name);b.type='button';b.onclick=fn;return b;
+  }
+  async function connectFabi(){
+    const box=document.getElementById('fabi-report'),A=window.SalesAnalysis;
+    try{
+      const {available,ledger,current,previous}=await window.dalgomFabiReports();
+      if(!available){box.textContent='Chưa có báo cáo FABi được nhập trên máy chủ.';return}
+      const dates=A.dates(ledger);
+      box.replaceChildren(element('p','Đã đối chiếu '+dates.length+' ngày · '+A.span(dates)));
+      if(current){
+        const amount=element('strong',A.money(current.net)+' thuần · '+A.fmt(current.orders)+' hóa đơn');
+        box.append(amount,element('div',A.short(current.start)+' – '+A.short(current.end)+(previous?.net?' · '+A.change(current.net,previous.net)+' so với 7 ngày trước':'')));
+        if(current.items.length){
+          const top=current.items[0];
+          box.append(element('p','Bán nhiều nhất · '+top.name+' × '+A.fmt(top.qty)));
+        }
+        const actions=element('div','','ins-actions');
+        actions.append(act('Xem nhanh với Gấu Số',()=>window.dalgomOpenChat('so','Tóm tắt FABi')),
+          act('Lên bài từ số bán',()=>window.dalgomOpenChat('team','Dựa trên hai tuần FABi đã nhập, chọn một món cần đẩy. Nêu lý do bằng số, đề xuất cảnh mở video 15 giây, caption và một chỉ số theo dõi. Giữ riêng số bán nội bộ, không tự thêm giá hay ưu đãi.')));
+        box.append(actions);
+      }
+    }catch(err){box.textContent=err.message}
   }
   async function connectPage(force=false){
     if(fbRequest||connection.hidden)return;
@@ -411,7 +432,7 @@
       reports.hidden=scan||connect;
       market.querySelector('.market-controls').hidden=scan||connect;
       for(const a of market.querySelectorAll('#market-links a'))a.hidden=a.hash===location.hash;
-      if(connect){title.textContent='Kết nối dữ liệu';connectPage()}
+      if(connect){title.textContent='Kết nối dữ liệu';connectPage();connectFabi()}
       else if(scan){title.textContent='Quét thêm';finder.open=true}
       else{finder.open=false;room.navigate(location.hash);loadMarket()}
       if(connect||scan)clearTimeout(retry);

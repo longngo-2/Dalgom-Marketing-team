@@ -526,3 +526,9 @@ body.workspace-open #workspace-panel,body.workspace-open #workspace-nav {visibil
 #market-scan,#market-scan-result,#market-scan *{box-sizing:border-box;min-width:0;max-width:100%}
 #market-scan{padding:12px}
 #market-scan .market-scan-tools select{flex:1 1 175px;font-size:16px}
+
+#fabi-report>strong{display:block;color:#6e243d;font-size:17px;line-height:1.45}
+#fabi-report>div:not(.ins-actions),.fabi-range{color:#6f534a;font-size:14px;line-height:1.5}
+#fabi-report .ins-actions{margin:12px 0 6px}
+#market-connect .ins-actions{gap:8px;flex-wrap:wrap}
+#market-connect .ins-actions button{white-space:normal;min-height:40px}
