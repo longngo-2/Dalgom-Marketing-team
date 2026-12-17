@@ -5,6 +5,7 @@ from cloudflare_ai import AgentError, IMAGE_MODEL, VISION_MODEL, configured as c
 from shop_menu import MENU_GROUPS
 from dalgom_agents import generate as agent_generate, status as agent_status, ROLE, brand_copy, report_copy
 import requests
+import public_fanpage
 import zipfile
 app=Flask(__name__,static_folder=None)
 app.secret_key=os.environ.get('SESSION_SECRET') or secrets.token_hex(32)
@@ -27,7 +28,7 @@ def headers(r):
     r.headers['X-Content-Type-Options']='nosniff'; r.headers['Referrer-Policy']='same-origin';r.headers['Cache-Control']='no-store'; return r
 @app.route('/health')
 def health():
-    return jsonify(status="ok", release="studio-20261217.6")
+    return jsonify(status="ok", release="studio-20261217.7")
 @app.route('/login',methods=['GET','POST'])
 def login():
     error=''
@@ -247,7 +248,7 @@ def _compact_report(report):
               "signal", "why", "short_action", "action", "recipe", "pros", "cons",
               "status", "period", "poster", "sources")
     root_fields = ("date", "title", "summary", "coverage", "changes", "overlaps", "plan",
-                   "behavior", "gaps", "note", "commentary_metrics")
+                   "behavior", "gaps", "note", "commentary_metrics", "public_page")
     return {
         **{k: report[k] for k in root_fields if k in report},
         "articles_vi": validated_articles(report),
@@ -836,8 +837,6 @@ def _promotion_research(q, region_key=None):
 
 @app.route('/api/agents/status')
 def agents_status():
-    if os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN"):
-        _fb_snapshot()
     return jsonify(**agent_status(), csrf=session.get('csrf'))
 
 def valid_csrf():
@@ -966,6 +965,14 @@ def agents_ask():
                 img64=base64.b64encode(buf.getvalue()).decode()
         except Exception:return jsonify(error='Ảnh không hợp lệ hoặc quá lớn.'),400
     intent = _market_norm(q)
+    own_page=any(w in intent for w in ('fanpage','facebook','trang fb','page cua quan')) and (
+        any(w in intent for w in ('dalgom','cua quan','quan minh','cua toi','nha minh','trang minh')) or
+        ('fanpage' in intent and not _competitor_names(q) and 'doi thu' not in intent and 'thi truong' not in intent))
+    if not img64 and intent.strip(' ?!.') in ('fanpage','fanpage dalgom','fanpage dalgom coffee',
+            'doc fanpage','doc fanpage cua quan','xem fanpage','xem fanpage dalgom coffee',
+            'facebook dalgom coffee','xem fanpage cong khai','tom tat fanpage'):
+        view=_fb_snapshot()
+        return jsonify(answer=public_fanpage.quick(view),sources=public_fanpage.sources(view),model='public_page',local=True)
     # Restrict private data to a direct request. A standard read uses no model quota.
     fabi_ask=not img64 and ("fabi" in intent or "ipos" in intent or role=="so" and
         any(k in intent for k in ("doanh thu","ban chay","so ban","so don","hoa don","ban duoc")))
@@ -982,7 +989,7 @@ def agents_ask():
         else:
             ctx="Chưa có báo cáo FABi trên máy chủ. Không tự đặt số liệu.\n"+ctx
     writing = any(w in intent for w in ("viet bai", "viet giup", "viet cho", "len bai", "tao bai", "soan bai", "viet mot", "caption", "kich ban", "viet content", "lich tuan", "lich dang", "content cho", "bai dang cho"))
-    if role in ('insight','team','truong') and not fabi_ask and not img64 and not writing and "ban tin" not in intent and "fanpage cua quan" not in intent and _social_intent(q):
+    if role in ('insight','team','truong') and not own_page and not fabi_ask and not img64 and not writing and "ban tin" not in intent and "fanpage cua quan" not in intent and _social_intent(q):
         try:
             result=_social_research(q)
             app.logger.warning('DALGOM SOCIAL: fb_measured=%d tt_videos=%d tt_state=%s',result['social_status']['measured_facebook'],result['social_status']['tiktok_videos'],result['social_status']['tiktok'])
@@ -990,7 +997,7 @@ def agents_ask():
         except Exception:
             app.logger.warning('DALGOM SOCIAL: failed')
             return jsonify(error='Chưa hoàn thành nghiên cứu mạng xã hội.'),503
-    if role in ('insight','team','truong') and not fabi_ask and not img64 and not writing and "ban tin" not in intent and _competitor_intent(q):
+    if role in ('insight','team','truong') and not own_page and not fabi_ask and not img64 and not writing and "ban tin" not in intent and _competitor_intent(q):
         try:
             research=_competitor_research(q)
             app.logger.warning('DALGOM COMPETITOR RESEARCH: sources=%d',len(research['sources']))
@@ -998,7 +1005,7 @@ def agents_ask():
         except Exception:
             app.logger.warning('DALGOM COMPETITOR RESEARCH: failed',exc_info=True)
             return jsonify(error='Chưa hoàn thành nghiên cứu đối thủ trong app.'),503
-    if role in ('insight','team','truong') and not fabi_ask and not img64 and not writing and "ban tin" not in intent and _promotion_intent(q):
+    if role in ('insight','team','truong') and not own_page and not fabi_ask and not img64 and not writing and "ban tin" not in intent and _promotion_intent(q):
         try:
             research=_promotion_research(q)
             app.logger.warning('DALGOM LIVE PROMOTION: sources=%d',len(research['sources']))
@@ -1008,23 +1015,13 @@ def agents_ask():
             return jsonify(error='Chưa truy vấn được nguồn tin công khai. Không chuyển sang tab khác.'),503
     try:
         with _daily_lock:report=_daily_cache.get('report')
-        if role in ("insight","so","truc","truong","team","viet"):
-            if os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN") and (role in ("viet","team","truong") or "fanpage" in intent or "facebook" in intent):
-                _fb_snapshot()
-            with _fb_lock:
-                fb=dict(_fb_state)
-            if fb.get("state")=="connected":
-                # Only aggregate public post metrics, never commenter identities or text.
-                metrics={"scope":"Tối đa 10 bài đăng gần nhất của Fanpage dalgom coffee, không đại diện cho đối thủ","checked_at":fb["checked_at"],"posts":[{"created_time":p["created_time"],"comments":p["comments"]} for p in fb["posts"]],"note":"Tổng bình luận theo Meta; chưa đọc nội dung, chưa đo tỷ lệ phản hồi hay cảm xúc."}
-                if role in ("viet", "team", "truong") or "fanpage" in intent:
-                    # The shop's own published captions only, no visitor comments.
-                    samples = [str(post.get('message', ''))[:420] for post in fb["posts"][:4]]
-                    ctx = "Ví dụ giọng văn fanpage của quán, chỉ học cách viết, không sao chép hay lặp ưu đãi cũ. " + json.dumps(samples, ensure_ascii=False) + "\n" + ctx
-                ctx=("Số liệu Facebook đã kiểm tra: "+json.dumps(metrics,ensure_ascii=False)+"\n"+ctx)[:16500]
-            else:
-                ctx=("Facebook chưa có dữ liệu đã kiểm tra. Không tự bịa số liệu.\n"+ctx)[:16500]
+        source_links=[]
+        if own_page or (role in ("truc","viet","team","truong") and not fabi_ask):
+            view=_fb_snapshot()
+            if own_page:source_links=public_fanpage.sources(view)
+            ctx=(public_fanpage.context(view)+"\n"+ctx)[:16500]
         result=agent_generate(role,q.strip(),ctx,hist,skill,img64,report)
-        return jsonify(answer=brand_copy(result),model=VISION_MODEL if img64 else agent_status()['model'],remaining=max(0,30-agent_status()['used']))
+        return jsonify(answer=brand_copy(result),sources=source_links,model=VISION_MODEL if img64 else agent_status()['model'],remaining=max(0,30-agent_status()['used']))
     except AgentError as e:
         # Limited offline retrieval: use the saved research brief only for an explicit
         # recommendation request, not as an invented answer to arbitrary chat.
@@ -1064,32 +1061,22 @@ def workspace_asset(asset):
 # No network calls or background threads at module import.
 
 
-# Facebook Page read-only integration. Token is kept server-side; no private comment text is sent to Gemini.
-_FB_PAGE="431024853426463"
-_fb_lock=threading.Lock()
-_fb_state={"state":"not_checked","posts":[],"checked_at":None,"busy":False,"error":None}
-_fb_last=0
+# The shop's own Page is public-only. No credential checks on login or chat.
+def _fb_snapshot():
+    # Reuse the existing brief feed on a cold direct visit. Neither this request
+    # nor the guest view calls Meta, a chat provider or a logged-in browser.
+    start=None
+    with _daily_lock:
+        if os.environ.get('RENDER') and not _daily_cache["busy"] and (
+                not _daily_cache["checked"] or time.monotonic()-_daily_cache["checked"]>120):
+            _daily_cache["busy"]=True
+            start=threading.Thread(target=_pull_daily,daemon=True)
+            start.start()
+    if start:start.join(timeout=1.2)
+    with _daily_lock:
+        reports=[_daily_cache.get("report")]+list(_archive.values())
+    return public_fanpage.snapshot(reports)
 
-def _fb_read():
-    global _fb_last
-    from facebook_link import read_page
-    try:
-        result=read_page(os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN",""),_FB_PAGE)
-    except Exception:
-        # Do not include request details or error bodies in either output channel.
-        result=dict(state="network_error",posts=[],error="Chưa lấy được bài đăng từ Meta.")
-    result["checked_at"]=datetime.now(timezone.utc).isoformat()
-    with _fb_lock:
-        _fb_state.update(result,busy=False)
-        _fb_last=time.monotonic()
-    app.logger.warning("DALGOM FACEBOOK: %s; posts=%d; comment_counts=%d",result["state"],len(result["posts"]),sum(p["comments"] is not None for p in result["posts"]))
-
-def _fb_snapshot(force=False):
-    with _fb_lock:
-        if not _fb_state["busy"] and (not _fb_last or time.monotonic()-_fb_last>=(30 if force else 180)):
-            _fb_state["busy"]=True
-            threading.Thread(target=_fb_read,daemon=True).start()
-        return dict(_fb_state)
 
 @app.get("/api/facebook/page")
 def facebook_page():
@@ -1099,7 +1086,7 @@ def facebook_page():
 def refresh_facebook_page():
     if not valid_csrf():
         return jsonify(error="Phiên đăng nhập không hợp lệ."),403
-    return jsonify(_fb_snapshot(force=True))
+    return jsonify(_fb_snapshot())
 
 # Public Page research via the official Meta API. Never scrape gated content or forward tokens.
 from urllib.parse import urlparse, parse_qs
@@ -1123,6 +1110,8 @@ def library_facebook():
         if u.scheme!='https' or u.hostname not in ('facebook.com','www.facebook.com','m.facebook.com') or u.username or u.password or u.port:
             raise ValueError()
         parts=[p for p in u.path.split('/') if p]
+        if public_fanpage.is_shop(parts,u.query):
+            return jsonify(_fb_snapshot())
         page=parts[0] if parts else ''
         if page=='profile.php': page=parse_qs(u.query).get('id',[''])[0]
         elif page=='pages' and len(parts)>=3:page=parts[-1]

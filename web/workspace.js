@@ -55,7 +55,7 @@
   };
   window.addEventListener("dalgom-login",()=>{
     if(poster.contentWindow?.location.pathname==="/login")poster.src="/studio?embed=1";
-    if(!market.hidden){if(!connection.hidden){connectPage();connectFabi()}else loadMarket()}
+    if(!market.hidden){if(!connection.hidden){connectPage();if(location.hash!=="#fanpage")connectFabi()}else loadMarket()}
   });
   const marketState = document.getElementById("market-state");
   const reports = document.getElementById("market-reports");
@@ -155,7 +155,7 @@
 
   const connection=document.getElementById('market-connect');
   const finder=document.getElementById('market-discovery');
-  let fbRequest=false,fbTimer;
+
   function act(name,fn){
     const b=element('button',name);b.type='button';b.onclick=fn;return b;
   }
@@ -180,47 +180,9 @@
       }
     }catch(err){box.textContent=err.message}
   }
-  async function connectPage(force=false){
-    if(fbRequest||connection.hidden)return;
-    clearTimeout(fbTimer);
-    const host=document.getElementById('page-status');
-    const content=document.getElementById('page-readings');
-    const retry=document.getElementById('page-retry');
-    retry.disabled=fbRequest=true;
-    host.textContent='Đang kiểm tra quyền đọc Trang…';
-    try{
-      const opts=force?{method:'POST',headers:{'X-CSRF-Token':(await window.dalgomJSON('/api/agents/status')).csrf}}:{};
-      const page=await window.dalgomJSON('/api/facebook/page',opts);
-      if(page.busy){
-        fbTimer=setTimeout(()=>connectPage(),2000);
-        return;
-      }
-      const last=page.checked_at?new Date(page.checked_at).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Ho_Chi_Minh'}):'';
-      content.replaceChildren();
-      if(page.state!=='connected'){
-        host.textContent=(page.error||'Chưa kết nối được Trang.')+(last?' · '+last:'');
-        content.append(element('small','Chỉ quản trị viên mới có thể cấp lại quyền cho Trang dalgom coffee trên Meta. Không nhập mật khẩu hay mã truy cập vào chat.'));
-        return;
-      }
-      const posts=page.posts||[];
-      host.textContent='Đã kết nối dalgom coffee · '+posts.length+' bài gần nhất · '+last;
-      if(!posts.length)return;
-      const counts=posts.filter(x=>Number.isFinite(x.comments));
-      content.append(element('p',counts.length?'Có số bình luận của '+counts.length+' bài.':'Chưa đọc được số bình luận. Vẫn có thể xem nội dung bài.'));
-      content.append(act('Hỏi Gấu về các bài này',()=>openInsight('Đọc các bài trên fanpage của quán từ dữ liệu đã kết nối. So cách mở bài và số bình luận nếu có. Nêu giới hạn nếu thiếu lượt tiếp cận. Chọn một cách viết thử cho dalgom coffee.')));
-      const feed=element('details','','insight-more');
-      feed.append(element('summary','Xem bài gần đây'));
-      posts.forEach(x=>{
-        const date=x.created_time?new Date(x.created_time).toLocaleDateString('vi-VN'):'';
-        const label=date+(Number.isFinite(x.comments)?' · '+x.comments+' bình luận':'');
-        feed.append(element('p',String(x.message||'Bài có hình ảnh hoặc video').slice(0,280)));
-        feed.append(window.dalgomSourceLink(x.url,label+' ↗')||element('small',label));
-      });
-      content.append(feed);
-    }catch(err){host.textContent=err.message}
-    finally{retry.disabled=fbRequest=false}
+  function connectPage(){
+    return window.dalgomPublicPage(document.getElementById('page-status'),document.getElementById('page-readings'));
   }
-  document.getElementById('page-retry').onclick=()=>connectPage(true);
   function renderHits(rows){
     const tools=element('div','','scan-filter'),filter=element('input');
     const list=element('ol','','market-news'),amount=element('small');
@@ -396,7 +358,7 @@
   }
 
   function showPage(moveFocus = false) {
-    const hash = ["#doanh-so","#quoc-te","#quet-them","#ket-noi"].includes(location.hash)?"#ban-tin":location.hash;
+    const hash = ["#doanh-so","#quoc-te","#quet-them","#ket-noi","#fanpage"].includes(location.hash)?"#ban-tin":location.hash;
     const reader=document.getElementById("recipe-reader");
     if(reader&&window.dalgomLastPane?.startsWith("#cost")&&!hash.startsWith("#cost")){
       reader.querySelector("[data-close]").click();
@@ -425,19 +387,23 @@
     if (active === market) {
       if(location.hash==='#quoc-te')title.textContent='Báo quốc tế';
       market.classList.toggle('reading-world',location.hash==='#quoc-te');
-      const connect=location.hash==='#ket-noi',scan=location.hash==='#quet-them';
+      const guest=location.hash==='#fanpage',connect=guest||location.hash==='#ket-noi',scan=location.hash==='#quet-them';
       const sales=location.hash==='#doanh-so';
       connection.hidden=!connect;
       finder.hidden=connect||sales||location.hash==='#quoc-te';
       reports.hidden=scan||connect;
       market.querySelector('.market-controls').hidden=scan||connect;
       for(const a of market.querySelectorAll('#market-links a'))a.hidden=a.hash===location.hash;
-      if(connect){title.textContent='Kết nối dữ liệu';connectPage();connectFabi()}
+      if(connect){
+        title.textContent=guest?'Fanpage công khai':'Kết nối dữ liệu';
+        connection.querySelector('#fabi-report').closest('article').hidden=guest;
+        connectPage();if(!guest)connectFabi();
+      }
       else if(scan){title.textContent='Quét thêm';finder.open=true}
       else{finder.open=false;room.navigate(location.hash);loadMarket()}
       if(connect||scan)clearTimeout(retry);
     }
-    else {clearTimeout(retry);clearTimeout(fbTimer)}
+    else {clearTimeout(retry)}
     if (active === menu) loadMenu();
     const cost = hash.match(/^#cost(?:\/(recipe-(?:\d+|cafe-muoi)))?$/);
     if (cost){

@@ -1,10 +1,7 @@
-"""Check the shop's existing Page authorization once when the Render worker is ready."""
+"""Validate the private reporting batch at startup without logging sales data."""
 import os
 
 def post_worker_init(worker):
-    if os.environ.get('RENDER') and os.environ.get('FACEBOOK_PAGE_ACCESS_TOKEN'):
-        from app import _fb_snapshot
-        _fb_snapshot()
     if os.environ.get('RENDER') and os.environ.get('FABI_REPORTS_V1'):
         import fabi_reports
         try:

@@ -21,7 +21,7 @@ const marketing={
  viet:["Một buổi quay","Viết 3 video quay cùng một buổi ở quầy với một điện thoại. Mỗi video có mở đầu, danh sách cảnh và một câu kết riêng. Món là "],
  ads:["So video","So hai video qua thời gian xem trung bình và tỷ lệ xem hết trong dữ liệu gửi kèm. Đề xuất hai cách mở đầu, cùng món và độ dài, chưa chạy quảng cáo. "],
  truc:["Khách hay hỏi","Nhóm phản hồi đã bỏ thông tin cá nhân dưới đây. Nêu câu hỏi hay gặp, số lần trong mẫu, cách trả lời và một thay đổi trên menu. "],
- insight:["Đọc fanpage","Phân tích fanpage của quán theo bài đã kết nối. Nêu ngày, số bình luận nếu có, giới hạn và một ý tưởng cho tuần tới."],
+ insight:["Đọc fanpage","Xem fanpage công khai"],
  pha:["Test tại quầy","Thiết kế thử mù hai mẫu với một yếu tố thay đổi, giữ các mức còn lại. Ghi định lượng, phiếu thử và tiêu chí chọn. Món là "],
  hoa:["Bộ ảnh một món","Từ ảnh đính kèm, đề xuất một góc cận, một ảnh Grab và một cảnh video. Giữ nguyên logo, dáng cốc và phần trang trí thật."],
  kiem:["Rà ưu đãi","Kiểm tra xem khách có hiểu rõ giá cuối, số ly, ngày, kênh áp dụng và điều kiện ngoại lệ không. Không điền phần còn thiếu. Nội dung là "]
@@ -73,6 +73,39 @@ async function getJSON(url,opts={}){
  }finally{clearTimeout(timer)}
 }
 window.dalgomJSON=getJSON;
+window.dalgomPublicPage=async(status,root)=>{
+ const make=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el};
+ const day=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)?v.split('-').reverse().join('/'):v;
+ status.textContent='Đang tải thông tin công khai…';
+ root.replaceChildren();
+ const pageURL='https://www.facebook.com/people/dalgom-coffee/61565981614788/';
+ const links=make('div','');links.className='ins-actions';
+ links.append(window.dalgomSourceLink(pageURL,'Mở fanpage ↗'));
+ root.append(links);
+ try{
+   const d=await getJSON('/api/facebook/page');
+   if(!root.isConnected)return;
+   if(d.state!=='public')throw Error('Chưa tải được bản công khai. Có thể mở fanpage trực tiếp.');
+   status.textContent='Xem ở chế độ khách · '+day(d.intro_date);
+   const intro=make('p',d.intro);
+   root.insertBefore(intro,links);
+   if(d.hours_note){
+     const note=make('p',d.hours_note);note.className='page-hours';root.insertBefore(note,links);
+   }
+   for(const post of d.posts){
+     const row=make('div','');row.className='guest-story';
+     row.append(make('strong','Bài ngày '+day(post.date)),make('p',post.message));
+     row.append(window.dalgomSourceLink(post.url,'Xem bài gốc ↗'),make('small','Đã xem '+day(post.checked)));
+     root.append(row);
+   }
+   root.append(make('small',d.note));
+   if(window.dalgomOpenChat){
+     const ask=make('button','Nhờ Gấu phân tích');ask.type='button';
+     ask.onclick=()=>window.dalgomOpenChat('insight','Phân tích bài công khai đã xem trên fanpage của quán dalgom coffee. Kiểm tra thông tin khách dễ hiểu nhầm, nhận xét cách mở bài và gợi ý một bài tiếp theo. Chỉ dùng dữ liệu có nguồn.');
+     links.append(ask);
+   }
+ }catch(err){status.textContent=err.message}
+};
 window.dalgomAsk=async(role,question,opts={})=>{
  if(!names[role])throw Error("Phòng ban không hợp lệ.");
  const state=await getJSON("/api/agents/status");

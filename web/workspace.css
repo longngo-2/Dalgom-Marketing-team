@@ -532,3 +532,10 @@ body.workspace-open #workspace-panel,body.workspace-open #workspace-nav {visibil
 #fabi-report .ins-actions{margin:12px 0 6px}
 #market-connect .ins-actions{gap:8px;flex-wrap:wrap}
 #market-connect .ins-actions button{white-space:normal;min-height:40px}
+
+#page-status,#guest-page small{font-size:14px;color:#71584e;line-height:1.5}
+#guest-page .page-hours{border-left:3px solid #af7244;padding:6px 12px;background:#faf1e7;border-radius:0 8px 8px 0}
+#guest-page .ins-actions{margin:12px 0;display:flex;align-items:center;justify-content:space-between}
+#guest-page button{min-height:42px}
+.guest-story{margin:12px 0 14px;padding:14px 0;border-top:1px solid #dfd2c5;border-bottom:1px solid #dfd2c5;overflow-wrap:anywhere}
+.guest-story small{display:inline-block;margin-left:12px}
