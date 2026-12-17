@@ -64,13 +64,15 @@ class ReadingTest(unittest.TestCase):
         answer=[dict(i=0,vi='Ra mắt matcha mới',key='Tự bịa',url='https://bad.invalid'),
                 dict(i=1,vi='Ra mắt trà sữa mới',key='Hương hoa quế')]
         snapshot=dict(items=[a,b],errors=[],running=False,updated=None)
-        with patch.object(app,'insight_snapshot',return_value=snapshot),patch.object(app,'agent_generate',return_value=json.dumps(answer)) as ai:
+        current=[dict(headline('Cà phê mới '+str(i),'hn'),url='https://example.org/vn/'+str(i),region_label='Hà Nội') for i in range(4)]
+        snapshot['items']=current+snapshot['items']
+        with patch.object(app,'insight_snapshot',return_value=snapshot),patch.object(app,'publisher_stories',return_value=[]),patch.object(app,'saved_news',return_value=[]),patch.object(app,'agent_generate',return_value=json.dumps(answer)) as ai:
             url='/api/insight/feed'
             self.assertEqual(self.client.post(url).status_code,403)
             ai.assert_not_called()
             for _ in range(2):
                 payload=self.client.post(url,headers={'X-CSRF-Token':'test'},json={'url':'https://bad.invalid'}).get_json()
-                one,two=payload['items']
+                one,two=payload['items'][-2:]
                 self.assertEqual(one['url'],a['url'])
                 self.assertEqual(one['scope'],'headline')
                 self.assertEqual(one['summary'],'')
@@ -108,3 +110,33 @@ class ReadingTest(unittest.TestCase):
         self.assertEqual(len(picked),20)
         self.assertEqual(len({r['region'] for r in picked}),6)
         self.assertEqual(len({r['url'] for r in picked}),20)
+
+    def test_more_local_or_local_only(self):
+        rows=[dict(headline(str(n),region),url='https://example.org/'+str(n))
+              for n,region in enumerate(['kr','cn','tw','hn','vn','world','sea']*20)]
+        results=vi.selection(rows)
+        self.assertEqual(len(results),20)
+        self.assertEqual([p['region'] in vi.LOCAL for p in results],[True]*14+[False]*6)
+        self.assertTrue(all(p['region'] in vi.LOCAL for p in vi.selection(rows,'vn')))
+        self.assertEqual(len(vi.selection(rows,'vn')),20)
+        self.assertTrue(all(p['region']=='kr' for p in vi.selection(rows,'kr')))
+        self.assertEqual(len(vi.selection(rows[:7])),3)
+
+    def test_inline_article(self):
+        from public_articles import Page,read,permitted,SITES
+        site=SITES[0]
+        self.assertFalse(permitted(site,'https://evil.invalid/article/1'))
+        self.assertFalse(permitted(site,'https://www.asiatime.co.kr/article/12?link=outside'))
+        row=dict(headline(),url='https://www.asiatime.co.kr/article/20261223000099')
+        article=Page()
+        article.feed('<meta property="article:published_time" content="'+time.strftime('%Y-%m-%d')+'"><article>'+
+                     ''.join('<p>커피 '+str(n)+' 커피'*45+'</p>' for n in range(3))+'</article>')
+        with patch('public_articles.fetch',return_value=article):
+            detail=read(row)
+        self.assertEqual(detail['scope'],'article')
+        reply=[dict(i=0,vi='Ra mắt matcha mới',key='Hãng giới thiệu món mới',points=['Có cà phê','Có trà xanh'],analysis='Cần kiểm tra nhu cầu.',action='Đo số ly bán.')]
+        result=vi.localize([detail],Mock(return_value=json.dumps(reply)))[0]
+        self.assertEqual(result['scope'],'article')
+        self.assertEqual(len(result['points']),2)
+        self.assertTrue(result['action'] and result['analysis'])
+        self.assertFalse(vi.SCRIPT.search(str(result)))

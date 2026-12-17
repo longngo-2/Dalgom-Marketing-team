@@ -6,12 +6,20 @@ from html import unescape
 import requests
 
 REGIONS=[
- ("hn","Hà Nội","vi","VN","VN:vi",["Hà Nội cà phê đồ uống món mới mùa đông","Hà Nội quán cà phê bánh ngọt menu mới ưu đãi"]),
+ ("hn","Hà Nội","vi","VN","VN:vi",['"Hà Nội" ("quán cà phê" OR "matcha" OR "trà sữa")',
+     '"Đống Đa" ("quán cà phê" OR "matcha" OR "tiệm bánh")',
+     '"Hà Nội" ("menu mới" OR "đồ uống" OR "quán cafe")']),
  ("kr","Hàn Quốc","ko","KR","KR:ko",["카페 신메뉴 커피 디저트 트렌드"]),
  ("cn","Trung Quốc","zh-CN","CN","CN:zh-Hans",["咖啡 茶饮 烘焙 新品 趋势"]),
  ("tw","Đài Loan","zh-TW","TW","TW:zh-Hant",["咖啡 手搖飲 甜點 新品"]),
  ("sea","Đông Nam Á","en","SG","SG:en",["Southeast Asia cafe new drinks dessert Singapore Thailand Malaysia Indonesia"]),
- ("world","Thế giới","en","US","US:en",["coffee shop new drinks dessert recipe trends"])
+ ("world","Thế giới","en","US","US:en",["coffee shop new drinks dessert recipe trends"]),
+ ("vn","Việt Nam","vi","VN","VN:vi",[
+    '("Highlands Coffee" OR "Phúc Long" OR "Katinat" OR "Phê La") ("ra mắt" OR "ưu đãi" OR "món mới")',
+    '("trà sữa" OR "matcha" OR "cà phê muối") ("món mới" OR "ưu đãi" OR "thực đơn") Việt Nam',
+    '("Gong Cha" OR "Hồng Trà Tuổi Thơ" OR "Mixue" OR "ToCoToCo") ("ưu đãi" OR "ra mắt") Việt Nam',
+    '("chuỗi cà phê" OR "tiệm cà phê" OR "quán trà") ("khách hàng" OR "xu hướng") Việt Nam',
+    '("bánh ngọt" OR "croissant" OR "croffle") ("quán cà phê" OR "tiệm bánh") Việt Nam'])
 ]
 _lock=threading.Lock()
 _state={"items":[],"updated":None,"errors":[],"running":False}
@@ -58,7 +66,17 @@ def get_feed(region,q):
         except Exception: continue
         source=clean(x.findtext("source")) or "Google News RSS"
         uid=hashlib.sha256((source+"|"+title).encode()).hexdigest()[:20]
-        rows.append(dict(id=uid,title=title,excerpt=excerpt(x,title,source),url=link,source=source,region=key,region_label=label,published=published))
+        place=key
+        if key in ('vn','hn'):
+            n=norm(title)
+            if re.search(r'gia ca phe|ca phe nhan|ca phe ky han|xuat khau|gia nong san',n):continue
+            if not re.search(r'ca phe|cafe|tra |matcha|do uong|thuc uong|banh|coffee|katinat|phe la|highlands|tocotoco|mixue|gong cha|phuc long|chagee|starbucks',n):continue
+            local=re.search(r'ha noi|dong da|hao nam|lang ha|thanh xuan|cau giay|tay ho',n)
+            if not local and re.search(r'trung quoc|han quoc|dai loan|nhat ban|thai lan|singapore|bac kinh|thuong hai|seoul|tokyo',n) and 'viet nam' not in n:
+                continue
+            place='hn' if local else 'vn'
+            label='Hà Nội' if local else 'Việt Nam'
+        rows.append(dict(id=uid,title=title,excerpt=excerpt(x,title,source),url=link,source=source,region=place,region_label=label,published=published))
     return rows
 
 def refresh():
@@ -73,11 +91,11 @@ def refresh():
                 except Exception: errors.append(futures[future])
         unique={}
         for x in rows:
-            if x["id"] not in unique or x["region"]=="hn": unique[x["id"]]=x
+            if x["id"] not in unique or x["region"] in ("hn","vn"): unique[x["id"]]=x
         rows=sorted(unique.values(),key=lambda x:(x["region"]=="hn",x["published"]),reverse=True)
         with _lock:
             if rows or not errors:
-                _state["items"]=rows[:80];_state["updated"]=dt.datetime.now(dt.timezone.utc).isoformat()
+                _state["items"]=rows[:180];_state["updated"]=dt.datetime.now(dt.timezone.utc).isoformat()
             _state["errors"]=sorted(set(errors))
     finally:
         with _lock: _state["running"]=False;_last=time.monotonic()

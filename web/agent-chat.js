@@ -14,6 +14,18 @@ const examples={
  so:[["Đọc số liệu","So sánh hai kỳ theo số đơn, doanh thu thuần, giá trị trung bình đơn. Dữ liệu là "]],
  truc:[["Trả lời khách","Soạn một tin nhắn thật tự nhiên, ngắn và lịch sự, không hứa điều chưa xác nhận. Khách nhắn "]],
 };
+const marketing={
+ team:["Một kế hoạch","Từ bản tin gần nhất, chọn một món sẵn có. Trong một lượt, viết kịch bản 15 giây, caption dưới 50 từ, câu gợi ý tại quầy và cách đo sau 7 ngày. Không tự đặt ưu đãi."],
+ truong:["Google Maps","So lượt xem thực đơn, yêu cầu chỉ đường và số đơn của hai tuần theo dữ liệu đính kèm. Không coi lượt chỉ đường là khách ghé. Chọn một thay đổi cho tuần tới. "],
+ so:["Rà menu Grab","Từ bảng số bán và đánh giá Grab đính kèm, chọn món đáng thử sửa ảnh, tên hoặc mô tả. Chỉ đổi một yếu tố. Nêu lý do, mốc so sánh và điều kiện dừng. "],
+ viet:["Một buổi quay","Viết 3 video quay cùng một buổi ở quầy với một điện thoại. Mỗi video có mở đầu, danh sách cảnh và một câu kết riêng. Món là "],
+ ads:["So video","So hai video qua thời gian xem trung bình và tỷ lệ xem hết trong dữ liệu gửi kèm. Đề xuất hai cách mở đầu, cùng món và độ dài, chưa chạy quảng cáo. "],
+ truc:["Khách hay hỏi","Nhóm phản hồi đã bỏ thông tin cá nhân dưới đây. Nêu câu hỏi hay gặp, số lần trong mẫu, cách trả lời và một thay đổi trên menu. "],
+ insight:["Đọc fanpage","Phân tích fanpage của quán theo bài đã kết nối. Nêu ngày, số bình luận nếu có, giới hạn và một ý tưởng cho tuần tới."],
+ pha:["Test tại quầy","Thiết kế thử mù hai mẫu với một yếu tố thay đổi, giữ các mức còn lại. Ghi định lượng, phiếu thử và tiêu chí chọn. Món là "],
+ hoa:["Bộ ảnh một món","Từ ảnh đính kèm, đề xuất một góc cận, một ảnh Grab và một cảnh video. Giữ nguyên logo, dáng cốc và phần trang trí thật."],
+ kiem:["Rà ưu đãi","Kiểm tra xem khách có hiểu rõ giá cuối, số ly, ngày, kênh áp dụng và điều kiện ngoại lệ không. Không điền phần còn thiếu. Nội dung là "]
+};
 const files=new Map();
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
@@ -128,6 +140,9 @@ window.mountDalgomChat=(host,role,options={})=>{
    const actions=reply?[["Ngắn hơn","Rút câu trả lời vừa rồi còn 3 ý quan trọng, giữ đúng số và điều kiện."],["Cụ thể hơn","Viết lại câu vừa rồi. Dùng dữ kiện sẵn có, nêu rõ nên làm gì, khi nào và đo bằng gì. Nói rõ phần nào chưa có bằng chứng."]]:examples[role]||[];
    shortcuts.replaceChildren();
    for(const [title,txt] of actions){const b=button(title,()=>use(txt));b.title=txt;shortcuts.append(b)}
+   if(marketing[role]){
+     const [tag,txt]=marketing[role],b=button(tag,()=>use(txt));b.title=txt;shortcuts.append(b);
+   }
    saved.replaceChildren();saved.hidden=!pins.length;
    const summary=document.createElement("summary");summary.textContent="Câu đã lưu · "+pins.length;saved.append(summary);
    for(const txt of pins){

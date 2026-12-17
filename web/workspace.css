@@ -501,3 +501,28 @@ body.workspace-open #workspace-panel,body.workspace-open #workspace-nav {visibil
 #workspace-market.reading-world #sales-entry{display:none}
 #market-scan-result .weekly-actions{align-items:center}
 #workspace-market.reading-world .reader-bar select{flex:0 1 auto}
+#workspace-market [hidden]{display:none!important}
+#market-links,.scan-filter{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+#market-links{margin:10px 0}
+#market-links a,#market-connect a{font-weight:650;color:#813348;text-underline-offset:3px;padding:7px 2px;font-size:15px}
+#market-links a{flex:1;text-align:center;text-decoration:none;background:#fffdfa;border-radius:12px;border:1px solid #e7d6c8}
+#market-connect{display:grid;gap:12px}
+#market-connect p{margin:9px 0}
+#market-discovery{margin:6px 0 14px}
+#market-discovery>summary{font-size:.95rem;padding:9px 0}
+#market-links:has(a[href="#quet-them"]:not([hidden]))+#market-connect+#market-discovery:not([open]){display:none}
+#market-discovery .market-news{display:grid;gap:12px;padding:0;margin:0;list-style:none}
+#market-discovery .market-news>li{padding:14px}
+#market-discovery .market-news h3{margin:6px 0 4px;line-height:1.4;font-size:1.05rem;color:#432d25}
+#market-discovery .market-news p{margin:7px 0 12px;line-height:1.55}
+#market-discovery .market-news ul{padding:0 0 0 21px;list-style:disc}
+#market-discovery .market-news ul li{border:0;padding:2px 0 7px}
+#market-discovery .market-news .ins-actions{margin:12px 0 0}
+#market-discovery .reader-meta{display:flex;gap:8px;justify-content:space-between;color:#6a5647;font-size:.84rem}
+#market-discovery .reader-meta strong{color:#3d5b39}
+#market-discovery .scan-filter :is(input,select){min-width:0;font:inherit;font-size:16px;color:#442f27;border-radius:12px;background:white;border:1px solid #dfd1c7;padding:10px}
+#market-discovery .scan-filter input{flex:2 1 145px}
+#market-discovery .scan-filter select{flex:1 0 116px}
+#market-scan,#market-scan-result,#market-scan *{box-sizing:border-box;min-width:0;max-width:100%}
+#market-scan{padding:12px}
+#market-scan .market-scan-tools select{flex:1 1 175px;font-size:16px}

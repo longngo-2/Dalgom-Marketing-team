@@ -27,7 +27,7 @@ def headers(r):
     r.headers['X-Content-Type-Options']='nosniff'; r.headers['Referrer-Policy']='same-origin';r.headers['Cache-Control']='no-store'; return r
 @app.route('/health')
 def health():
-    return jsonify(status="ok", release="studio-20261217.4")
+    return jsonify(status="ok", release="studio-20261217.5")
 @app.route('/login',methods=['GET','POST'])
 def login():
     error=''
@@ -185,7 +185,8 @@ def edit():
 @app.errorhandler(413)
 def too_big(e): return jsonify(error='Tổng dung lượng tải lên tối đa 25 MB.'),413
 from insight import snapshot as insight_snapshot, answer as insight_answer
-from insight_vi import localize, selection, validated_articles, SCRIPT
+from insight_vi import localize, selection, validated_articles, saved_news, MODES, SCRIPT
+from public_articles import stories as publisher_stories
 
 @app.route('/api/insight/feed')
 def insight_feed():
@@ -196,10 +197,23 @@ def insight_feed():
 def insight_feed_vi():
     if not valid_csrf():
         return jsonify(error='Phiên đăng nhập không hợp lệ. Hãy tải lại trang.'),403
+    options=request.get_json(silent=True) or {}
+    mode=options.get("market","world") if isinstance(options,dict) else None
+    if mode not in MODES:return jsonify(error="Phạm vi không hợp lệ."),400
     data=insight_snapshot()
-    rows=localize(selection(data['items']),agent_generate)
-    return jsonify(items=[x for x in rows if x['title']],untranslated=sum(not x['title'] for x in rows),
-                   errors=data['errors'],running=data['running'],updated=data['updated'])
+    if data["running"] and not data["items"]:
+        return jsonify(items=[],errors=[],running=True,updated=None)
+    with _daily_lock:
+        papers=[_daily_cache.get("report")]+[_archive[k] for k in sorted(_archive,reverse=True)[:7]]
+    relevant=[r for r in data['items'] if mode=='world' or r.get('region')==mode or (mode=='vn' and r.get('region')=='hn')]
+    try:sources=publisher_stories(mode)
+    except Exception:sources=[]
+    pool=sources+relevant+saved_news(papers)
+    chosen=selection(pool,mode)
+    rows=localize(chosen,agent_generate)
+    results=[x for x in rows if x['title']]
+    return jsonify(items=results,untranslated=len(rows)-len(results),errors=data['errors'],
+                   running=data['running'],updated=data['updated'])
 
 @app.route('/api/insight/ask', methods=['POST'])
 def insight_ask():
@@ -742,7 +756,7 @@ def _promotion_research(q, region_key=None):
         'tw':['咖啡 手搖飲 新品 優惠','咖啡 季節限定 飲品'],
         'sea':['Southeast Asia coffee chain new drinks seasonal menu promotion','Singapore Thailand Malaysia cafe new beverage launch'],
         'world':['coffee chains new seasonal drinks promotion menu launch','coffee shop dessert beverage new menu']
-    }[region[0]]
+    }['hn' if region[0]=='vn' else region[0]]
     key=region[0]
     with _promotion_lock:
         old=_promotion_cache.get(key)
@@ -794,7 +808,10 @@ def _promotion_research(q, region_key=None):
                 x=vi[entry['url']]
                 if x['title']:
                     lines.append('• '+x['title']+' ('+x['published'][:10]+').')
-                    if x['summary']:lines.append('Đoạn trích · '+x['summary'])
+                    if x['summary']:lines.append('Ý chính · '+x['summary'])
+                    for point in x.get('points',[]):lines.append('• '+point)
+                    if x.get('analysis'):lines.append('Gấu phân tích · '+x['analysis'])
+                    if x.get('action'):lines.append('Gợi ý thử · '+x['action'])
         if any(not x['title'] for x in vi.values()):
             lines.append('Một số tiêu đề chưa dịch được. Có thể đọc các bài đã phân tích trong mục Báo quốc tế.')
         lines.append('\nÁp dụng cho dalgom coffee: ưu tiên thử truyền thông món đã có trong menu thuộc nhóm trên; đo số khách hỏi và số ly bán trước khi nhập nguyên liệu mới. Chưa đủ dữ liệu để khẳng định món nào bán chạy nhất.')
@@ -804,7 +821,7 @@ def _promotion_research(q, region_key=None):
     if errors:lines.append('Có '+str(errors)+'/'+str(len(queries))+' truy vấn nguồn tin không phản hồi; độ bao phủ bị hạn chế.')
     lines.append('Lượt quét chỉ có tiêu đề và trích đoạn nếu được cung cấp. Chưa kiểm tra Facebook, TikTok hoặc toàn bộ đối thủ quanh quán.')
     refs=[{'title':x['title'],'source':x['source'],'date':x['published'][:10],'url':x['url']} for x in (vi.values() if hits else []) if x['title']][:10]
-    if key!='hn':
+    if key not in ('hn','vn'):
         with _daily_lock:
             articles=(_daily_cache.get('report') or {}).get('articles_vi',[])
         article=next((a for a in articles if a.get('region')==region[1] and a.get('scope')=='article'),None)
@@ -936,7 +953,7 @@ def agents_ask():
         except Exception:return jsonify(error='Ảnh không hợp lệ hoặc quá lớn.'),400
     intent = _market_norm(q)
     writing = any(w in intent for w in ("viet bai", "viet giup", "viet cho", "len bai", "tao bai", "soan bai", "viet mot", "caption", "kich ban", "viet content", "lich tuan", "lich dang", "content cho", "bai dang cho"))
-    if role in ('insight','team','truong') and not img64 and not writing and "ban tin" not in intent and _social_intent(q):
+    if role in ('insight','team','truong') and not img64 and not writing and "ban tin" not in intent and "fanpage cua quan" not in intent and _social_intent(q):
         try:
             result=_social_research(q)
             app.logger.warning('DALGOM SOCIAL: fb_measured=%d tt_videos=%d tt_state=%s',result['social_status']['measured_facebook'],result['social_status']['tiktok_videos'],result['social_status']['tiktok'])
@@ -963,14 +980,14 @@ def agents_ask():
     try:
         with _daily_lock:report=_daily_cache.get('report')
         if role in ("insight","so","truc","truong","team","viet"):
-            if role in ("viet", "team", "truong") and os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN"):
+            if os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN") and (role in ("viet","team","truong") or "fanpage" in intent or "facebook" in intent):
                 _fb_snapshot()
             with _fb_lock:
                 fb=dict(_fb_state)
             if fb.get("state")=="connected":
                 # Only aggregate public post metrics, never commenter identities or text.
                 metrics={"scope":"Tối đa 10 bài đăng gần nhất của Fanpage dalgom coffee, không đại diện cho đối thủ","checked_at":fb["checked_at"],"posts":[{"created_time":p["created_time"],"comments":p["comments"]} for p in fb["posts"]],"note":"Tổng bình luận theo Meta; chưa đọc nội dung, chưa đo tỷ lệ phản hồi hay cảm xúc."}
-                if role in ("viet", "team", "truong"):
+                if role in ("viet", "team", "truong") or "fanpage" in intent:
                     # The shop's own published captions only, no visitor comments.
                     samples = [str(post.get('message', ''))[:420] for post in fb["posts"][:4]]
                     ctx = "Ví dụ giọng văn fanpage của quán, chỉ học cách viết, không sao chép hay lặp ưu đãi cũ. " + json.dumps(samples, ensure_ascii=False) + "\n" + ctx
@@ -1026,41 +1043,21 @@ _fb_last=0
 
 def _fb_read():
     global _fb_last
-    token=os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN","").strip()
-    result={"state":"missing_token","posts":[],"checked_at":None,"error":"Chưa có FACEBOOK_PAGE_ACCESS_TOKEN trên Render."}
+    from facebook_link import read_page
     try:
-        if token:
-            headers={"Authorization":"Bearer "+token}
-            base="https://graph.facebook.com/v27.0/"
-            # Verify the token is a Page token for this specific Page.
-            identity=requests.get(base+"me",headers=headers,params={"fields":"id,name"},timeout=(5,12))
-            obj=identity.json()
-            if identity.status_code!=200 or obj.get("id")!=_FB_PAGE:
-                result.update(state="invalid_token",error="Token hết hạn, không hợp lệ hoặc không phải mã Trang dalgom coffee.")
-            else:
-                resp=requests.get(base+_FB_PAGE+"/posts",headers=headers,params={"fields":"id,message,created_time,permalink_url,comments.limit(1).summary(true){id}","limit":10},timeout=(5,15))
-                body=resp.json()
-                if resp.status_code!=200 or "error" in body:
-                    err=body.get("error",{})
-                    result.update(state="read_denied",error="Meta chưa cho đọc bài đăng/bình luận (mã "+str(err.get("code","?"))[:12]+").")
-                else:
-                    posts=[]
-                    for item in body.get("data",[])[:10]:
-                        n=item.get("comments",{}).get("summary",{}).get("total_count")
-                        posts.append({"id":str(item.get("id","")),"message":str(item.get("message",""))[:900],"created_time":item.get("created_time"),"url":item.get("permalink_url"),"comments":n if isinstance(n,int) and n>=0 else None})
-                    result.update(state="connected",page=obj.get("name","dalgom coffee"),posts=posts,error=None)
-    except (requests.RequestException,ValueError,TypeError,AttributeError):
-        result.update(state="network_error",error="Chưa đọc được Facebook. Kiểm tra lại kết nối hoặc token.")
-    finally:
-        result["checked_at"]=datetime.now(timezone.utc).isoformat()
-        with _fb_lock:
-            _fb_state.update(result,busy=False)
-            _fb_last=time.monotonic()
-        app.logger.warning("DALGOM FACEBOOK: %s; posts=%d; comment_counts=%d",result["state"],len(result["posts"]),sum(p["comments"] is not None for p in result["posts"]))
-
-def _fb_snapshot():
+        result=read_page(os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN",""),_FB_PAGE)
+    except Exception:
+        # Do not include request details or error bodies in either output channel.
+        result=dict(state="network_error",posts=[],error="Chưa lấy được bài đăng từ Meta.")
+    result["checked_at"]=datetime.now(timezone.utc).isoformat()
     with _fb_lock:
-        if not _fb_state["busy"] and (not _fb_last or time.monotonic()-_fb_last>=180):
+        _fb_state.update(result,busy=False)
+        _fb_last=time.monotonic()
+    app.logger.warning("DALGOM FACEBOOK: %s; posts=%d; comment_counts=%d",result["state"],len(result["posts"]),sum(p["comments"] is not None for p in result["posts"]))
+
+def _fb_snapshot(force=False):
+    with _fb_lock:
+        if not _fb_state["busy"] and (not _fb_last or time.monotonic()-_fb_last>=(30 if force else 180)):
             _fb_state["busy"]=True
             threading.Thread(target=_fb_read,daemon=True).start()
         return dict(_fb_state)
@@ -1069,7 +1066,11 @@ def _fb_snapshot():
 def facebook_page():
     return jsonify(_fb_snapshot())
 
-# Lazy Facebook reads start only after a request in the serving worker.
+@app.post("/api/facebook/page")
+def refresh_facebook_page():
+    if not valid_csrf():
+        return jsonify(error="Phiên đăng nhập không hợp lệ."),403
+    return jsonify(_fb_snapshot(force=True))
 
 # Public Page research via the official Meta API. Never scrape gated content or forward tokens.
 from urllib.parse import urlparse, parse_qs

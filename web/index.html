@@ -4705,26 +4705,45 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
         <div id="market-state" role="status">Đang tải bản tin…</div>
         <button id="market-refresh" type="button">Làm mới</button>
       </div>
-      <div id="market-reports"></div>
-      <details class="insight-more"><summary>Quét thêm nguồn công khai</summary>
+      <div id="market-links"><a href="#quet-them">Quét thêm</a><a href="#ket-noi">Kết nối dữ liệu</a></div>
+      <div id="market-connect" hidden>
+        <article class="market-item">
+          <h2>Fanpage Facebook</h2>
+          <p id="page-status" role="status"></p>
+          <div id="page-readings"></div>
+          <div class="ins-actions"><button id="page-retry" type="button">Kiểm tra lại</button><a href="https://business.facebook.com/" target="_blank" rel="noopener noreferrer">Mở Meta Business Suite ↗</a></div>
+          <small>Chỉ đọc bài của Trang và tổng bình luận được phép. Không đọc tin nhắn hoặc đăng bài.</small>
+        </article>
+        <article class="market-item">
+          <h2>FABi · iPOS</h2>
+          <p>Chưa có đồng bộ tự động. Có thể dùng báo cáo Excel để so sánh doanh thu và số món đã bán.</p>
+          <div class="ins-actions"><a href="#doanh-so">Nhập báo cáo FABi</a><a href="https://fabi.ipos.vn/login" target="_blank" rel="noopener noreferrer">Mở FABi ↗</a></div>
+        </article>
+      </div>
+      <details class="insight-more" id="market-discovery"><summary>Quét thêm nguồn công khai</summary>
       <form id="market-scan" class="weekly-box">
         <h2>Quét thị trường</h2>
         <div class="market-scan-tools">
           <label for="market-scope">Phạm vi</label>
           <select id="market-scope">
-            <option value="world">Tối đa 20 tin từ 6 thị trường</option>
+            <option value="world">Ưu tiên Việt Nam · tối đa 20 tin</option>
+            <option value="vn">Chỉ Việt Nam</option>
+            <option value="kr">Hàn Quốc · đọc tiếng Việt</option>
+            <option value="cn">Trung Quốc · đọc tiếng Việt</option>
+            <option value="tw">Đài Loan · đọc tiếng Việt</option>
           <option value="social">Facebook và TikTok đối thủ</option>
           <option value="hanoi">Món mới và ưu đãi · Hà Nội</option>
-            <option value="korea">Món theo mùa · Hàn Quốc</option>
+            <option value="korea">Ưu đãi theo mùa · Hàn Quốc</option>
             <option value="competitors">Đối chiếu Phê La, MONO và SOLUS</option>
           </select>
           <button type="submit">Quét nguồn công khai</button>
         </div>
-        <small>Quét nguồn ngoại ngữ có thể dùng một lượt AI để dịch chung. Đọc bản tin 9h không tốn lượt.</small>
+        <small>Ưu tiên Hà Nội. Khi đủ nguồn, chọn 14 tin trong nước và 6 tin quốc tế. Tin ngoại ngữ được dịch chung một lượt.</small>
         <p id="market-scan-state" role="status"></p>
         <div id="market-scan-result" hidden></div>
       </form>
       </details>
+      <div id="market-reports"></div>
     </section>
     <section id="workspace-menu" class="workspace-container" hidden>
       <a class="menu-cost-link" href="#cost">Bảng cost &amp; chỉnh công thức →</a>

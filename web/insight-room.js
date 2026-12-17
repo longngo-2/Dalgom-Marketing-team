@@ -181,7 +181,7 @@ window.createInsightRoom = function({reports,element:e,renderSources,openInsight
     }
     else calendar.remove();
     reports.append(body);
-    const rows=list(report.items);
+    const rows=[...list(report.items)].sort((a,b)=>Number(a.market==='INT')-Number(b.market==='INT'));
     const promos=rows.filter(x=>x.kind==='Ưu đãi');
     const index=active<0?(promos.length?0:1):active;
     roles.forEach((name,i)=>{
