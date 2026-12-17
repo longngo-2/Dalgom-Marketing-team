@@ -1,9 +1,9 @@
 {
   "version": 1,
   "date": "2026-12-17",
-  "title": "Đơn nhóm và kết cấu đồ uống",
-  "summary": "Chưa xác minh tin mới 24 giờ tại Hà Nội. Voucher theo ngưỡng cần kiểm tra tại quầy. Đài Loan có tín hiệu khoai tím, mochi và trà ổi; nên thử kết cấu thay vì chạy đua giảm giá.",
-  "coverage": "7 ghi nhận từ nguồn đọc hôm nay; truy vấn theo danh sách 20 thương hiệu Việt Nam và quốc tế, chưa kiểm tra độc lập đủ 20 thương hiệu. Không có nguồn mới đủ căn cứ tại Đống Đa, Hàn Quốc, Trung Quốc đại lục và Đông Nam Á.",
+  "title": "Bánh kèm cà phê, matcha và đơn nhóm",
+  "summary": "Thử gợi ý croffle cùng cà phê trước khi nhập thêm bánh. Với matcha, nên thử riêng độ đậm và kết cấu để biết khách thích gì. Tại Hà Nội, cần xác nhận điều kiện voucher với điểm bán.",
+  "coverage": "9 ghi nhận, trong đó 7 ghi nhận quốc tế từ 3 bài báo. Đã tìm theo danh sách 20 thương hiệu, chưa xác minh đủ cả 20. Chưa có tin mới đủ căn cứ trong 24 giờ qua ở Đống Đa và Đông Nam Á.",
   "items": [
     {
       "id": "dec17-1",
@@ -17,14 +17,14 @@
       "title": "Voucher Zalo tháng 12",
       "status": "Chưa thử mã",
       "period": "Đến 31/12 theo trang tổng hợp",
-      "signal": "Mua hai ly L trà/Freeze/MatchaĐI tặng PhinĐI hoặc cà phê S; có các ngưỡng giảm 30k/135k, 40k/169k, 50k/199k.",
-      "why": "Tách quà và giảm trực tiếp; ngưỡng đơn tạo động lực mua thêm.",
+      "signal": "Mua hai ly L trà/Freeze/MatchaĐI tặng PhinĐI hoặc cà phê S. Có các ngưỡng giảm 30k/135k, 40k/169k, 50k/199k.",
+      "why": "Tách quà và giảm trực tiếp. Ngưỡng đơn tạo động lực mua thêm.",
       "pros": "Có giới hạn size quà.",
       "cons": "Nguồn thứ cấp, không áp dụng giao hàng, có điểm bán loại trừ.",
       "action": "Kiểm tra mã tại quầy trước khi so giá.",
       "short_action": "Kiểm tra mã tại quầy trước khi so giá.",
       "recipe": "",
-      "poster": "Brief đề xuất: ảnh sản phẩm thật, bố cục tối giản; không sao chép nhận diện đối thủ.",
+      "poster": "Dùng ảnh sản phẩm thật với bố cục tối giản. Tránh sao chép nhận diện đối thủ.",
       "sources": [
         {
           "name": "2ly, truy cập 17/12/2026 (tổng hợp mã)",
@@ -51,11 +51,67 @@
       "action": "Không lấy giá ưu đãi làm giá chuẩn.",
       "short_action": "Không lấy giá ưu đãi làm giá chuẩn.",
       "recipe": "",
-      "poster": "Brief đề xuất: ảnh sản phẩm thật, bố cục tối giản; không sao chép nhận diện đối thủ.",
+      "poster": "Dùng ảnh sản phẩm thật với bố cục tối giản. Tránh sao chép nhận diện đối thủ.",
       "sources": [
         {
           "name": "2ly, truy cập 17/12/2026 (tổng hợp mã)",
           "url": "https://2ly.vn/"
+        }
+      ]
+    },
+    {
+      "id": "dec17-8",
+      "brand": "Compose Coffee",
+      "market": "INT",
+      "region": "Hàn Quốc",
+      "segment": "Khác",
+      "kind": "Sản phẩm",
+      "category": "cake",
+      "priority": "2",
+      "title": "Bánh sừng bò bơ",
+      "status": "Theo bài báo",
+      "period": "16/12/2026",
+      "signal": "Hãng ra mắt bánh 27 lớp và tiếp tục bán bánh mì sô cô la sau đợt bán theo mùa.",
+      "why": "Thêm dịp mua bánh cùng cà phê.",
+      "pros": "Có thể kiểm tra bằng bánh đang bán.",
+      "cons": "Chưa có tỷ lệ mua kèm.",
+      "action": "Đo số đơn kèm croffle trên 100 đơn cà phê.",
+      "short_action": "Đo số đơn kèm croffle trên 100 đơn cà phê.",
+      "recipe": "",
+      "poster": "",
+      "sources": [
+        {
+          "name": "Asia Times Hàn Quốc",
+          "date": "2026-12-16",
+          "url": "https://www.asiatime.co.kr/article/20261216500080"
+        }
+      ]
+    },
+    {
+      "id": "dec17-9",
+      "brand": "ChaPanda",
+      "market": "INT",
+      "region": "Trung Quốc",
+      "segment": "Khác",
+      "kind": "Sản phẩm",
+      "category": "cake",
+      "priority": "2",
+      "title": "Táo bọc đường và thời gian chờ",
+      "status": "Theo bài báo",
+      "period": "16/12/2026",
+      "signal": "Một nhân viên cho biết nấu đường cho khoảng 10 phần mất 20–30 phút. Một số điểm đã ngừng bán món này.",
+      "why": "Khâu nấu theo mẻ diễn ra cùng lúc với pha chế.",
+      "pros": "Nhìn rõ điểm mới của món trên ảnh.",
+      "cons": "Chưa rõ mức ảnh hưởng ở từng điểm bán.",
+      "action": "Đo thời gian trả đơn đồ uống khi quầy làm thêm món phụ.",
+      "short_action": "Đo thời gian trả đơn đồ uống khi quầy làm thêm món phụ.",
+      "recipe": "",
+      "poster": "",
+      "sources": [
+        {
+          "name": "Chuyên mục Trà và cà phê trên The Paper",
+          "date": "2026-12-16",
+          "url": "https://www.thepaper.cn/newsDetail_forward_34704132?commTag=true"
         }
       ]
     },
@@ -70,15 +126,15 @@
       "priority": "2",
       "title": "Sữa dâu mochi trở lại",
       "status": "Món quay lại",
-      "period": "11/12; voucher 14–20/12",
-      "signal": "Sữa dâu mochi 95 TWD, sữa dâu 85, trà xanh dâu 75; voucher LINE tối đa hai mỗi món, chưa rõ giá giảm.",
+      "period": "Từ 11/12, voucher từ 14 đến 20/12",
+      "signal": "Sữa dâu mochi 95 TWD, sữa dâu 85, trà xanh dâu 75. Voucher LINE tối đa hai mỗi món, chưa rõ giá giảm.",
       "why": "Kết cấu nhai tạo khác biệt.",
       "pros": "Có lựa chọn trà thanh.",
-      "cons": "Chưa có doanh số; mochi cần kiểm tra khi giao.",
+      "cons": "Chưa có doanh số. Mochi cần kiểm tra khi giao.",
       "action": "Thử kết cấu trước khi thêm topping.",
       "short_action": "Thử kết cấu trước khi thêm topping.",
       "recipe": "",
-      "poster": "Brief đề xuất: ảnh sản phẩm thật, bố cục tối giản; không sao chép nhận diện đối thủ.",
+      "poster": "Dùng ảnh sản phẩm thật với bố cục tối giản. Tránh sao chép nhận diện đối thủ.",
       "sources": [
         {
           "name": "UDN, 14/12/2026 (báo chí, ảnh ghi nguồn hãng)",
@@ -98,14 +154,14 @@
       "title": "Dâu sữa chua kem mặn",
       "status": "Trong kỳ công bố",
       "period": "02–20/12 ưu đãi",
-      "signal": "Sữa chua dâu 99 TWD hoặc sữa tươi dâu 85 TWD cỡ M, có thạch và kem; mua sáu tặng một.",
+      "signal": "Sữa chua dâu 99 TWD hoặc sữa tươi dâu 85 TWD cỡ M, có thạch và kem. Mua sáu tặng một.",
       "why": "Kết hợp món tráng miệng với đơn nhóm.",
       "pros": "Hình ảnh phân tầng.",
-      "cons": "Kem có thể tách; chưa rõ món tặng.",
+      "cons": "Kem có thể tách. Chưa rõ món tặng.",
       "action": "Kiểm tra độ ổn định sau 20 phút.",
       "short_action": "Kiểm tra độ ổn định sau 20 phút.",
       "recipe": "",
-      "poster": "Brief đề xuất: ảnh sản phẩm thật, bố cục tối giản; không sao chép nhận diện đối thủ.",
+      "poster": "Dùng ảnh sản phẩm thật với bố cục tối giản. Tránh sao chép nhận diện đối thủ.",
       "sources": [
         {
           "name": "UDN, 14/12/2026 (báo chí, ảnh ghi nguồn hãng)",
@@ -125,14 +181,14 @@
       "title": "Khoai lang tím ba nền",
       "status": "Mới trong 7 ngày",
       "period": "Từ 14/12",
-      "signal": "Sữa khoai và ô long sữa khoai L 75 TWD; trà sữa khoai topping L 70 TWD; một số điểm bán loại trừ.",
+      "signal": "Sữa khoai và ô long sữa khoai L 75 TWD. Trà sữa khoai topping L 70 TWD. Một số điểm bán loại trừ.",
       "why": "Một nguyên liệu dùng nhiều nền.",
       "pros": "Có lựa chọn không caffeine.",
       "cons": "Hao hụt khoai và độ sánh.",
-      "action": "Thử một nền trước; không nhập nhiều.",
-      "short_action": "Thử một nền trước; không nhập nhiều.",
+      "action": "Thử một nền trước. Không nhập nhiều.",
+      "short_action": "Thử một nền trước. Không nhập nhiều.",
       "recipe": "",
-      "poster": "Brief đề xuất: ảnh sản phẩm thật, bố cục tối giản; không sao chép nhận diện đối thủ.",
+      "poster": "Dùng ảnh sản phẩm thật với bố cục tối giản. Tránh sao chép nhận diện đối thủ.",
       "sources": [
         {
           "name": "UDN, 14/12/2026 (báo chí, ảnh ghi nguồn hãng)",
@@ -149,17 +205,17 @@
       "kind": "Sản phẩm",
       "category": "drink",
       "priority": "2",
-      "title": "Trà ổi mãng cầu",
+      "title": "Trà ổi và na",
       "status": "Đã công bố",
-      "period": "Từ 09/12; ưu đãi 23–31/12",
-      "signal": "Trà ổi mãng cầu M/L 85/95 TWD; trà ổi 59/69; từ 23/12 ghép món chỉ định giảm nửa giá ly rẻ hơn, tối đa hai cặp tại quầy.",
+      "period": "Từ 09/12, ưu đãi từ 23 đến 31/12",
+      "signal": "Trà ổi na cỡ M/L giá 85/95 Đài tệ, trà ổi 59/69. Từ 23 đến 31/12, mua tại quầy theo cặp quy định được giảm 50% ly rẻ hơn, tối đa hai cặp.",
       "why": "Trái cây nhiệt đới đi với trà hoa.",
       "pros": "Khác nhóm matcha kem.",
-      "cons": "Ưu đãi chưa bắt đầu; không áp dụng giao hàng.",
+      "cons": "Ưu đãi chưa bắt đầu. Không áp dụng giao hàng.",
       "action": "Thử vị ổi trên nền trà trước.",
       "short_action": "Thử vị ổi trên nền trà trước.",
       "recipe": "",
-      "poster": "Brief đề xuất: ảnh sản phẩm thật, bố cục tối giản; không sao chép nhận diện đối thủ.",
+      "poster": "Dùng ảnh sản phẩm thật với bố cục tối giản. Tránh sao chép nhận diện đối thủ.",
       "sources": [
         {
           "name": "UDN, 14/12/2026 (báo chí, ảnh ghi nguồn hãng)",
@@ -176,17 +232,17 @@
       "kind": "Sản phẩm",
       "category": "drink",
       "priority": "2",
-      "title": "Matcha đậm và white mochi",
+      "title": "Matcha đậm với viên nếp trắng",
       "status": "Trong kỳ hợp tác",
       "period": "25/11/2026–26/01/2027",
-      "signal": "Bốn món matcha Shizuoka; bản chủ lực tăng lượng bột gấp ba so với latte của hãng, thêm viên bột nếp; hợp tác MINITEEN.",
+      "signal": "Chatime ra bốn món matcha Shizuoka. Món chủ lực có viên nếp trắng và dùng lượng bột gấp ba so với latte matcha của hãng.",
       "why": "Độ đậm là thông điệp khác biệt.",
       "pros": "Có thể thử mù độ đậm.",
-      "cons": "Không biết số gram gốc; quà không chứng minh nhu cầu.",
+      "cons": "Chưa biết lượng bột gốc. Chưa có số liệu tách riêng tác động của quà tặng MINITEEN.",
       "action": "So hai mức đậm với cùng độ ngọt.",
       "short_action": "So hai mức đậm với cùng độ ngọt.",
       "recipe": "",
-      "poster": "Brief đề xuất: ảnh sản phẩm thật, bố cục tối giản; không sao chép nhận diện đối thủ.",
+      "poster": "Dùng ảnh sản phẩm thật với bố cục tối giản. Tránh sao chép nhận diện đối thủ.",
       "sources": [
         {
           "name": "UDN, 14/12/2026 (báo chí, ảnh ghi nguồn hãng)",
@@ -196,30 +252,30 @@
     }
   ],
   "plan": [
-    "Trong 14 ngày, luân phiên theo cùng thứ giữa gợi ý bánh kèm cà phê trước 10h và không gợi ý, giữ giá; đo tỷ lệ đơn có bánh, lãi gộp mỗi ca, thời gian chờ. Dừng nếu lãi gộp giảm hoặc chờ tăng quá 2 phút.",
-    "Thử mù 20 người tự nguyện với hai mức độ đậm matcha, giữ sữa và độ ngọt; đảo thứ tự, đo lựa chọn và ý định mua ở giá dự kiến. Chưa mở bán nếu dưới 12/20 chọn bản mới. Quay 15 giây hai ly cạnh nhau, rót và khuấy."
+    "Trong 14 ngày, luân phiên theo cùng thứ giữa gợi ý bánh kèm cà phê trước 10h và không gợi ý, giữ giá. Đo tỷ lệ đơn có bánh, lãi gộp mỗi ca, thời gian chờ. Dừng nếu lãi gộp giảm hoặc chờ tăng quá 2 phút.",
+    "Thử mù 20 người tự nguyện với hai mức độ đậm matcha, giữ sữa và độ ngọt. Đảo thứ tự, đo lựa chọn và ý định mua ở giá dự kiến. Chưa mở bán nếu dưới 12/20 chọn bản mới. Quay 15 giây hai ly cạnh nhau, rót và khuấy."
   ],
   "note": "Không có số liệu bán hàng, bình luận hay giá vốn nội bộ. Chưa xác minh poster gốc độc lập.",
-  "changes": "So với file 16/12: thêm ghi nhận voucher Zalo Highlands và Starbucks Visa từ nguồn tổng hợp, không phải mới ra mắt; bổ sung năm thương hiệu Đài Loan. Ding Tea 13k và CoCo mua một tặng một ngày 16/12 đã hết hạn, không đưa vào danh sách đang chạy. Không đủ bản cùng phạm vi ngày 10/12 để so định lượng.",
+  "changes": "Bổ sung cách bán bánh ở Hàn Quốc và rủi ro khi làm kẹo táo tại quầy ở Trung Quốc. Hai ưu đãi của Highlands và Starbucks được ghi nhận qua trang tổng hợp. Đã loại các chương trình hết hạn ngày 16/12. Chưa đủ mẫu cùng phạm vi để so với 10/12.",
   "overlaps": [
     {
-      "title": "Dâu và nền sữa: 2/5 thương hiệu Đài Loan",
+      "title": "Hai trong năm thương hiệu Đài Loan cùng kết hợp dâu và sữa",
       "brands": "Wanpo, Fafa",
-      "analysis": "Mẫu năm thương hiệu có mô tả sản phẩm trong bài UDN 14/12; Wanpo dùng mochi, Fafa dùng thạch và kem mặn. Trùng cặp vị, không trùng công thức. Không đại diện thị trường."
+      "analysis": "Mẫu năm thương hiệu có mô tả sản phẩm trong bài UDN 14/12. Wanpo dùng mochi, Fafa dùng thạch và kem mặn. Trùng cặp vị, không trùng công thức. Không đại diện thị trường."
     }
   ],
   "behavior": [
     {
       "title": "Đơn nhóm và ngưỡng chi",
-      "evidence": "Highlands có ngưỡng voucher theo nguồn tổng hợp; Fafa công bố mua sáu tặng một qua báo chí.",
+      "evidence": "Highlands có ngưỡng voucher theo nguồn tổng hợp. Fafa công bố mua sáu tặng một qua báo chí.",
       "hypothesis": "Có thể nhắm tới đơn nhiều người, chưa biết khách thực sự đi nhóm hay mua giao hàng.",
-      "test": "Đếm số ly mỗi đơn, tách kênh và khung giờ; không suy ra số người từ số ly."
+      "test": "Đếm số ly mỗi đơn, tách kênh và khung giờ. Không suy ra số người từ số ly."
     },
     {
       "title": "Gọi kèm bánh và quay lại",
-      "evidence": "Không có khảo sát mới hôm nay.",
+      "evidence": "Compose mở rộng nhóm bánh, còn ChaPanda thử bán cà phê kèm bánh ở bảy thành phố. Chưa có dữ liệu khách quay lại.",
       "hypothesis": "Gợi ý bánh có thể tăng tỷ lệ mua kèm mà không cần giảm giá.",
-      "test": "So ca cùng thứ, ghi tỷ lệ mua kèm và lãi gộp; đo mã quay lại 7 ngày nếu triển khai riêng."
+      "test": "So ca cùng thứ, ghi tỷ lệ mua kèm và lãi gộp. Đo mã quay lại 7 ngày nếu triển khai riêng."
     }
   ],
   "gaps": [
@@ -240,8 +296,7 @@
     "ToCoToCo",
     "Bobapop",
     "Hồng Trà Tuổi Thơ",
-    "Mega Coffee",
-    "Compose"
+    "Mega Coffee"
   ],
   "commentary_metrics": {
     "status": "unavailable",
@@ -268,5 +323,62 @@
       "source": null,
       "note": "Không tính tỷ lệ."
     }
-  }
+  },
+  "articles_vi": [
+    {
+      "url": "https://www.asiatime.co.kr/article/20261216500080",
+      "source": "Asia Times Hàn Quốc",
+      "region": "Hàn Quốc",
+      "language": "tiếng Hàn",
+      "date": "2026-12-16",
+      "scope": "article",
+      "title": "Các chuỗi cà phê Hàn Quốc thu hút khách cuối năm bằng món theo mùa",
+      "summary": "The Venti và Ediya chọn dâu làm điểm nhấn. Compose Coffee lại tập trung vào món bánh ăn cùng cà phê.",
+      "points": [
+        "The Venti ra bốn đồ uống từ dâu và một loại bánh rán nhân kem dâu. Cùng một loại quả, hãng phối với cam, trà sữa hoặc sữa chua để tạo các vị khác nhau.",
+        "Ngày 16/12, Compose giới thiệu bánh sừng bò bơ 27 lớp. Hãng cũng chuyển bánh mì dài vị sô cô la từ món theo mùa thành món bán thường xuyên và đặt thêm tiramisu hạt dẻ ba đợt.",
+        "Ediya dùng thịt quả dâu, sữa và matcha để tạo màu đỏ và xanh cho dịp Giáng sinh. Món thứ hai là thức uống táo với việt quất và lát táo sấy."
+      ],
+      "analysis": "Hai cách bán giải quyết hai nhu cầu khác nhau. Dâu giúp khách nhìn ra ngay điểm mới của ly quen thuộc. Bánh tạo cơ hội tăng giá trị đơn khi khách đã chọn cà phê. Với quán đã có croffle, thay đổi cách giới thiệu ở quầy sẽ giúp kiểm tra nhu cầu mua kèm mà chưa phải thêm nguyên liệu.",
+      "limits": "Bài dựa trên thông tin từ các hãng. Số đợt đặt thêm bánh chưa cho biết số bánh mỗi đợt, tỷ lệ mua kèm hay lợi nhuận.",
+      "action": "Trong hai tuần, so các ca sáng cùng thứ, luân phiên có và không gợi ý croffle, giữ nguyên giá. Đếm số đơn có bánh trên 100 đơn cà phê, ghi lãi gộp và thời gian chờ. Dừng nếu khách phải chờ thêm hơn 2 phút hoặc lãi gộp giảm."
+    },
+    {
+      "url": "https://www.thepaper.cn/newsDetail_forward_34704132?commTag=true",
+      "source": "Chuyên mục Trà và cà phê trên The Paper",
+      "region": "Trung Quốc",
+      "language": "tiếng Trung giản thể",
+      "date": "2026-12-16",
+      "scope": "article",
+      "title": "Các hãng trà đua nhau ra mắt táo bọc đường, Luckin Coffee chụp ảnh thời trang cho nhân viên vệ sinh",
+      "summary": "Táo bọc đường thu hút sự chú ý nhưng đòi hỏi nhân viên vừa làm đồ uống vừa nấu đường theo mẻ. Một số cửa hàng đã ngừng bán.",
+      "points": [
+        "Đầu tháng 12, bốn thương hiệu, trong đó có ChaPanda và Shuyi, cùng giới thiệu các phiên bản táo bọc đường.",
+        "Một nhân viên cho biết nấu đường mất khoảng 20–30 phút cho một mẻ làm được khoảng 10 phần. Giờ cao điểm, khâu này chiếm thời gian của người đang làm đồ uống.",
+        "ChaPanda cũng đang thử bán cà phê kèm bánh nhẹ tại bảy thành phố, gồm Bắc Kinh và Thượng Hải.",
+        "Luckin Coffee tiếp nối câu chuyện được người dùng mạng chia sẻ bằng một bộ ảnh thời trang cho nhân viên vệ sinh ở Thẩm Dương."
+      ],
+      "analysis": "Một món có thể trông đơn giản trên ảnh nhưng cần người trông bếp đúng lúc quầy đông nhất. Chia thời gian nấu cho số phần sẽ bỏ sót việc cả mẻ phải chờ cùng lúc. Với quán ở Hà Nội, cần đo cả tốc độ trả các đơn cà phê khi có người làm món phụ.",
+      "limits": "Đây là bài tổng hợp có dẫn lời nhân viên. Thời gian tính theo mẻ, chưa có số liệu toàn chuỗi hoặc căn cứ kết luận mọi cửa hàng đều dừng vì chậm.",
+      "action": "Trước khi bán món cần sơ chế, chạy thử một ca với lượng đơn tương đương ca thường. Ghi thời gian trả 10 đơn liên tiếp và số phần tồn cuối ca. Nếu chậm, thử chuẩn bị trước giờ đông rồi đo lại."
+    },
+    {
+      "url": "https://woman.udn.com/woman/story/123162/9938421",
+      "source": "UDN",
+      "region": "Đài Loan",
+      "language": "tiếng Trung phồn thể",
+      "date": "2026-12-14",
+      "scope": "article",
+      "title": "Đồ uống mới tháng 12, sữa dâu mochi của Wanpo trở lại, trà ổi có thêm thịt quả na",
+      "summary": "Các hãng tạo khác biệt bằng độ dai, độ béo và độ đậm của trà trên những nền vị quen thuộc.",
+      "points": [
+        "Wanpo bán sữa dâu có mochi giá 95 Đài tệ và bản thường giá 85 Đài tệ. Fafa kết hợp sữa chua dâu với lớp kem mặn ngọt.",
+        "Qingshan thêm thịt quả na vào trà ổi. Từ 23 đến 31/12, khách mua đúng cặp đồ uống quy định được giảm nửa giá ly rẻ hơn.",
+        "Chatime giới thiệu bốn món matcha. Món chủ lực có viên nếp trắng và dùng lượng bột gấp ba so với latte matcha Shizuoka hiện có của hãng."
+      ],
+      "analysis": "Độ đậm của trà và cảm giác nhai là hai lý do mua khác nhau. Nếu tăng bột và thêm mochi cùng lúc, quán khó biết yếu tố nào khiến khách thích. Với đơn giao đi, viên nếp còn có thể đổi độ mềm sau khi ngâm lâu.",
+      "limits": "Bài tổng hợp sản phẩm và giá công bố. Chưa có lượng bột tính theo gam hoặc số ly bán ra. Không thể lấy hệ số ba để quy đổi trực tiếp sang công thức của quán.",
+      "action": "Thử mù hai ly khác nhau về độ đậm, giữ nguyên sữa và vị ngọt. Ghi lựa chọn của 20 người và mức sẵn sàng mua. Chỉ sau đó mới thử thêm viên nếp trên cùng một nền, nếm ngay và sau 20 phút."
+    }
+  ]
 }
