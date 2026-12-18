@@ -146,7 +146,7 @@
     function pose(id,time,close){
       const a=actors[id],phase=time*(busy(id)?10:6.5)+a.phase;
       const tap=Math.sin(phase),look=Math.sin(time*1.2+a.phase);
-      a.head.rotation.x=(close ? .09 : -.62)+.085*look;
+      a.head.rotation.x=(close ? .09 : (portrait ? -1.00 : -1.04))+.055*look;
       a.head.rotation.y=.11*Math.cos(phase*.27)+(id==="owner"&&!portrait ? .66 : 0);
       if(id==='owner'){
         a.armL.rotation.x=-.85+.09*tap;a.armR.rotation.set(-.93+.17*tap,.16*look,.12*look);
