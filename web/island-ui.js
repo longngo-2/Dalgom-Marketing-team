@@ -30,6 +30,7 @@
  const paths={
   dao:'M3 10 12 3l9 7v10H3Z M9 20v-7h6v7',
   'giao-viec':'M3 4h18v13H10l-6 4v-4H3Z M7 9h10M7 13h6',
+  'tro-li-gau':'M4 4h16v12H10l-6 5z M8 9h8m-8 3h5',
   'noi-dung':'M4 6h16v15H4ZM8 3v6m8-6v6M4 11h16m-12 5h4',
   'quoc-te':'M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18M3 12h18M12 3q-8 9 0 18 8-9 0-18Z',
   'ban-tin':'M4 20V11h3v9zm6 0V4h3v16zm6 0V8h3v12z',
@@ -108,9 +109,14 @@
     b.innerHTML=icon(k)+'<span class="bear-name">'+data[k][0]+'</span>';
     b.setAttribute('aria-label',data[k][1]);b.title=data[k][1];
    }
-   const labels=['Đảo','Hỏi Gấu','Lịch quay','Insight','Ảnh','Menu'];
-   document.querySelectorAll('#workspace-nav a').forEach((a,i)=>{
-     a.innerHTML=line(a.hash.slice(1))+'<span>'+labels[i]+'</span>';
+   const navLabels={'dao':'Đảo','giao-viec':'Hỏi Gấu','tro-li-gau':'Trợ lí Gấu',
+     'noi-dung':'Lịch quay','ban-tin':'Insight','poster':'Ảnh','menu':'Menu'};
+   document.querySelectorAll('#workspace-nav a').forEach((a)=>{
+     const route=a.hash.slice(1);
+     const label=document.createElement('span');
+     label.textContent=navLabels[route]||a.textContent.trim();
+     a.innerHTML=paths[route]?line(route):'';
+     a.append(label);
    });
    const day=document.createElement('div');day.id='today-strip';
    const vn=new Date(Date.now()+7*3600000),h=vn.getUTCHours();

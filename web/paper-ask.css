@@ -7,4 +7,7 @@
 .paper-ask article{line-height:1.6;padding:.2rem .5rem}
 .paper-ask [data-id]{padding:.65rem 0;border-top:1px solid #d0b69f}
 
-a[href="#tro-li-gau"][hidden]{display:none!important}
+#workspace-nav a[hidden]{display:none!important}
+
+.paper-ask-dispatch{display:inline-block;margin-top:18px;font-size:.88rem}
+@media(max-width:760px){#workspace-nav a[href="#tro-li-gau"] span{white-space:normal;text-align:center;line-height:1.15}}
