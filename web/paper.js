@@ -5,6 +5,8 @@
   const edition = by('paper-edition'), badge = by('paper-unread'), article = by('paper-page');
   const status = by('paper-status'), count = by('paper-count'), latestButton = by('paper-latest');
   const prevButton = by('paper-prev'), nextButton = by('paper-next');
+  const launch = by('paper-launch'), book=by('paper-book'), gesture=by('paper-gesture');
+  let known=new Set(), turning=null;
   const key = 'dalgom-paper-read-v1';
   let read = new Set();
   try { const saved = JSON.parse(localStorage.getItem(key) || '[]'); if (Array.isArray(saved)) read = new Set(saved); } catch {}
@@ -25,7 +27,12 @@
     if (cls) node.className = cls;
     return node;
   }
-  function setBadge() { badge.hidden = !latest || read.has(latest); }
+  function setBadge() {
+    const unread=[...known].filter(date=>!read.has(date)).length;
+    badge.hidden=unread===0;
+    badge.textContent=unread;
+    launch.setAttribute('aria-label',unread ? 'Báo Gấu Insight, '+unread+' số chưa đọc' : 'Báo Gấu Insight');
+  }
   function markRead(date) {
     read.add(date);
     try { localStorage.setItem(key, JSON.stringify([...read].slice(-60))); } catch {}
@@ -178,7 +185,7 @@
       }
     }
   }
-  function render(turn=false) {
+  function render() {
     const report = editions.get(selected);
     if (!active || !report) return;
     const pages = [...marketPages(report,true),...marketPages(report,false),
@@ -193,9 +200,14 @@
       if (page.kind) {renderSales(page.kind);void loadSales(report.date);}
       else renderMarket(page.row);
     }
-    article.hidden = false;
-    article.classList.remove('turn-in');
-    if (turn) {void article.offsetWidth;article.classList.add('turn-in');}
+    book.hidden=false;
+    gesture.hidden=false;
+    book.dataset.first=String(index===0);
+    book.dataset.last=String(index===totalPages-1);
+    const corners=element('div',null,'paper-corners');
+    if(index>0){const corner=jump(index-1,'', 'paper-corner paper-corner-left');corner.setAttribute('aria-label','Giở về trang trước');corners.append(corner);}
+    if(index<totalPages-1){const corner=jump(index+1,'','paper-corner paper-corner-right');corner.setAttribute('aria-label','Giở sang trang sau');corners.append(corner);}
+    article.append(corners);
     prevButton.disabled=index===0;
     nextButton.disabled=index===totalPages-1;
     count.textContent=index===0?'Trang nhất':index+' / 10';
@@ -215,13 +227,16 @@
     if (!editions.has(date)) return;
     selected=date;index=0;edition.value=date;
     render();
-    if (active && date===latest) markRead(date);
+    if (active) markRead(date);
   }
   function sync(payload, full) {
     if (Array.isArray(payload.history)) for (const report of payload.history) if (day(report?.date) && report.date!==latest) editions.set(report.date,report);
     if (day(payload.report?.date) && payload.report.date>=latest) {
       latest=payload.report.date;editions.set(latest,payload.report);
     }
+    if (Array.isArray(payload.dates)) known=new Set(payload.dates.filter(day));
+    if (full && Array.isArray(payload.history)) known=new Set(payload.history.map(report=>report?.date).filter(day));
+    if (latest) known.add(latest);
     setBadge();
     if (!full || !active) return;
     edition.replaceChildren(...[...editions.keys()].sort().reverse().map(d=>new Option(d,d)));
@@ -236,7 +251,7 @@
     if (!full && pending) return pending;
     const work=(async()=>{
       try {
-        const response = await fetch('/api/insight/daily'+(full?'':'?latest=1'));
+        const response = await fetch('/api/insight/daily'+(full?'':'?dates=1'));
         if (!response.ok) throw Error(String(response.status));
         sync(await response.json(),full);
         if (full) fullChecked=Date.now();
@@ -248,9 +263,27 @@
   }
   function openPage(target) {
     if (!active || !selected || target<0 || target>=totalPages || target===index) return;
-    index=target;render(true);
+    const forward=target>index;
+    const animate=!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches && Boolean(article.clientHeight);
+    // Keep an inert copy of the turning leaf, so the next page is underneath throughout.
+    const oldPage=animate?article.cloneNode(true):null;
+    const height=article.clientHeight;
+    if(turning) {turning.remove();turning=null;}
+    index=target;render();
     const scroller=by('workspace-scroll');
-    if(scroller) scroller.scrollTop=0;
+    if(scroller && scroller.scrollTop>book.offsetTop) scroller.scrollTop=Math.max(0,book.offsetTop-10);
+    if(oldPage){
+      const layer=element('div',null,'paper-turn '+(forward?'turn-forward':'turn-back'));
+      layer.setAttribute('aria-hidden','true');layer.inert=true;
+      oldPage.removeAttribute('id');oldPage.removeAttribute('tabindex');oldPage.classList.add('paper-sheet-front');
+      layer.style.setProperty('--leaf-height',Math.min(height,article.clientHeight)+'px');
+      const leaf=element('div',null,'paper-sheet');
+      leaf.append(oldPage,element('div',null,'paper-sheet-back'));
+      layer.append(leaf);book.append(layer);turning=layer;
+      const done=()=>{layer.remove();if(turning===layer)turning=null;};
+      leaf.addEventListener('animationend',done,{once:true});
+      setTimeout(done,850);
+    }
     article.focus?.({preventScroll:true});
   }
   function turn(delta) {openPage(index+delta);}
@@ -269,10 +302,13 @@
   article.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turn(e.key==='ArrowRight'?1:-1);}});
   window.dalgomPaper={
     open(){active=true;if(selected)render();if(Date.now()-fullChecked>60_000)void refresh(true);},
-    close(){active=false;}
+    close(){active=false;if(turning){turning.remove();turning=null;}}
   };
   const update=()=>{if(!document.hidden) void refresh(active);};
   if(location.hash!=='#bao') update();
   document.addEventListener('visibilitychange',update);
+  window.addEventListener?.('storage',e=>{
+    if(e.key===key){try{const saved=JSON.parse(e.newValue||'[]');if(Array.isArray(saved))read=new Set(saved);}catch{}setBadge();}
+  });
   setInterval(update,120_000);
 })();

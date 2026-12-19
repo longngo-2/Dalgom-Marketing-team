@@ -4707,10 +4707,15 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
   <a href="#giao-viec" data-title="Phòng Điều phối">Giao việc</a>
   <a href="#noi-dung" data-title="Phòng Nội dung">Nội dung</a>
   <a href="#ban-tin" data-title="Gấu Insight" aria-label="Phòng nghiên cứu">Insight</a>
-  <a href="#bao" data-title="Báo"><span>Báo</span> <span id="paper-unread" hidden aria-label="1 số chưa đọc">1</span></a>
   <a href="#poster" data-title="Gấu Họa">Chỉnh ảnh</a>
   <a href="#menu" data-title="Menu dalgom coffee">Menu quán</a>
 </nav>
+<a id="paper-launch" href="#bao" aria-label="Báo Gấu Insight">
+  <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="M20.5 18.5V5H5v13a2 2 0 0 1-4 0v-8h4m-2 10h15.5a2 2 0 0 0 2-2M8.5 8.5h8.5M8.5 12h3v4h-3zm6 0H17m-2.5 4H17"/>
+  </svg>
+  <span>Báo</span><span id="paper-unread" aria-hidden="true" hidden></span>
+</a>
 <section id="workspace-panel" aria-labelledby="workspace-title" hidden>
   <header class="workspace-header">
     <div class="workspace-container">
@@ -4751,7 +4756,10 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
         <button id="paper-latest" type="button" hidden>Số mới nhất</button>
       </div>
       <p id="paper-status" role="status">Đang mở báo…</p>
-      <article class="paper-page" id="paper-page" hidden></article>
+      <div id="paper-book" class="paper-book" hidden>
+        <article class="paper-page" id="paper-page" aria-label="Trang báo"></article>
+      </div>
+      <p class="paper-hint" id="paper-gesture" hidden>Vuốt hoặc chạm mép giấy để giở trang</p>
       <nav class="paper-controls" aria-label="Lật trang báo" hidden>
         <button id="paper-prev" type="button">‹ Trang trước</button>
         <span id="paper-count" aria-live="polite"></span>

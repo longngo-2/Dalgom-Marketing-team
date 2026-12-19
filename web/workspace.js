@@ -378,6 +378,11 @@
         if (active) title.textContent = link.dataset.title || link.textContent;
       } else link.removeAttribute("aria-current");
     }
+    const paperLaunch=document.getElementById("paper-launch");
+    if(active===paper) {
+      title.textContent="Báo Gấu Insight";
+      paperLaunch?.setAttribute("aria-current","page");
+    } else paperLaunch?.removeAttribute("aria-current");
     if(active===widget){
       title.textContent="Widget iPhone";
       window.openDalgomWidgets(widget);

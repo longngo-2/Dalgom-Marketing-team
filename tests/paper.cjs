@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 class Node {
-  constructor(){this.hidden=true;this.children=[];this.classList={add(){},remove(){},toggle(){}};}
+  constructor(){this.hidden=true;this.children=[];this.dataset={};this.classList={add(){},remove(){},toggle(){}};}
   append(...items){this.children.push(...items);}
   replaceChildren(...items){this.children=items;}
   addEventListener(){}
@@ -13,13 +13,13 @@ class Node {
 const ids = new Map(), get = id => { if(!ids.has(id)) ids.set(id,new Node()); return ids.get(id); };
 get('paper-count').parentElement=new Node();
 const storage = new Map();
-let issue='2026-12-18', tick;
+let issue='2026-12-18', tick, archive=['2026-12-17','2026-12-16'];
 const report = date => ({date,items:[{title:'Tin Việt Nam',market:'VN'},{title:'Tin quốc tế',market:'INT'}]});
 const ctx = {window:{},document:{querySelector:()=>get('paper'),getElementById:get,createElement:()=>new Node(),addEventListener(){}},
   localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
   Option:class {constructor(label,value){Object.assign(this,{label,value});}},
   location:{hash:'#bao'}, setInterval:fn=>{tick=fn;}, URL,
-  fetch:async url=>({ok:true,json:async()=>url.includes('paper-sales')?{snapshot:'2026-12-17',daily:{start:'2026-12-17',end:'2026-12-17',missing:[],net:20000,orders:1,average:20000,items:[]}}:{report:report(issue),history:[report('2026-12-17')],stale:false}})
+  fetch:async url=>({ok:true,json:async()=>url.includes('paper-sales')?{snapshot:'2026-12-17',daily:{start:'2026-12-17',end:'2026-12-17',missing:[],net:20000,orders:1,average:20000,items:[]}}:{report:report(issue),history:archive.map(report),dates:[issue,...archive],stale:false}})
 };
 const turn=()=>new Promise(resolve=>setImmediate(resolve));
 (async()=>{
@@ -27,6 +27,7 @@ const turn=()=>new Promise(resolve=>setImmediate(resolve));
   ctx.window.dalgomPaper.open();await turn();
   assert.equal(get('paper-count').textContent,'Trang nhất');
   assert.match(get('paper-page').textContent,/Báo Gấu Insight/);
+  assert.equal(get('paper-unread').textContent,'2');
   get('paper-next').onclick();
   assert.equal(get('paper-count').textContent,'1 / 10');
   assert.match(get('paper-page').textContent,/Tin Việt Nam/);
@@ -39,12 +40,16 @@ const turn=()=>new Promise(resolve=>setImmediate(resolve));
   assert.equal(get('paper-count').textContent,'10 / 10');
   assert.equal(get('paper-next').disabled,true);
   get('paper-edition').value='2026-12-17';get('paper-edition').onchange();
-  issue='2026-12-19';tick();await turn();
+  assert.equal(get('paper-unread').textContent,'1','reading an old issue clears just one');
+  issue='2026-12-19';archive=['2026-12-18','2026-12-17','2026-12-16'];tick();await turn();
   assert.equal(get('paper-unread').hidden,false);
   get('paper-edition').value='2026-12-18';get('paper-edition').onchange();
   assert.equal(get('paper-unread').hidden,false,'reading old issue must not clear new one');
   get('paper-latest').onclick();
+  assert.equal(get('paper-unread').textContent,'1','opening newest preserves an older unread edition');
+  get('paper-edition').value='2026-12-16';get('paper-edition').onchange();
   assert.equal(get('paper-unread').hidden,true);
+  get('paper-latest').onclick();
   assert.match(get('paper-page').textContent,/2026-12-19/);
-  console.log('10 pages, both markets, private report, and old/new issue badge passed.');
+  console.log('10 pages, both markets, private report and exact multi-issue unread counts passed.');
 })().catch(err=>{console.error(err);process.exitCode=1;});

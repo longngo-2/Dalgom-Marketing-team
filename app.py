@@ -28,7 +28,7 @@ def headers(r):
     r.headers['X-Content-Type-Options']='nosniff'; r.headers['Referrer-Policy']='same-origin';r.headers['Cache-Control']='no-store'; return r
 @app.route('/health')
 def health():
-    return jsonify(status="ok", release="studio-20261219.fabidaily1", fabi_daily_slots=True)
+    return jsonify(status="ok", release="studio-20261219.book3", fabi_daily_slots=True)
 @app.route('/login',methods=['GET','POST'])
 def login():
     error=''
@@ -360,6 +360,11 @@ def insight_daily():
         now=datetime.now(timezone(timedelta(hours=7)))
         expected=(now if now.hour>=9 else now-timedelta(days=1)).date().isoformat()
         report=_daily_cache["report"]
+        if request.args.get("dates") == "1":
+            dates = set(_archive)
+            if report:
+                dates.add(report["date"])
+            return jsonify(dates=sorted(dates, reverse=True)[:30])
         if request.args.get("latest")=="1":
             return jsonify(report=report,expected=expected,stale=not report or report["date"]<expected,checking=_daily_cache["busy"],error=_daily_cache["error"])
         history = dict(_archive)

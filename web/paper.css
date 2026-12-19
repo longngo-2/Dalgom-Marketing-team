@@ -52,3 +52,33 @@
 .paper-engraving i{position:absolute;width:105px;border-top:1px solid currentColor;bottom:11px;transform:rotate(-7deg)}
 .paper-engraving i:nth-child(2){width:77px;bottom:7px;opacity:.55}
 .paper-engraving i:nth-child(3){width:48px;bottom:3px;opacity:.4}
+
+/* A dedicated edition launcher, not an item inside the image or workspace dock. */
+#paper-launch{position:fixed;z-index:43;right:max(13px,calc(env(safe-area-inset-right) + 10px));bottom:calc(env(safe-area-inset-bottom) + 72px);display:inline-flex;min-height:44px;align-items:center;gap:.42rem;padding:0 .78rem;border:1px solid #dec8aa;border-radius:8px;background:#5a332b;color:#fff2d8;box-shadow:0 4px 16px #3a201a40;text-decoration:none;font:700 .88rem system-ui,sans-serif}
+#paper-launch:hover{background:#75453a}
+#paper-launch:focus-visible{outline:2px solid #8d373b;outline-offset:3px}
+#paper-launch[aria-current=page],body.ui-off:not(.workspace-open) #paper-launch,body.recipe-reading #paper-launch{display:none}
+#paper-launch #paper-unread{position:absolute;right:-6px;top:-6px;display:grid;place-items:center;min-width:19px;height:19px;padding:0 .24rem;box-sizing:border-box;background:#b52d3a;color:#fff;border:1px solid #fff1df;font-size:.71rem;line-height:1}
+#paper-launch #paper-unread[hidden]{display:none}
+#workspace-paper{width:min(calc(100% - 28px),1040px)}
+.paper-book{position:relative;isolation:isolate;perspective:1500px;border-radius:8px 4px 4px 8px;margin:8px 5px 0 0;box-shadow:4px 3px 0 #e2d1b5,7px 5px 0 #c4ad8c,11px 10px 0 -2px #704e3b,0 18px 32px #43281735;background:#c6aa82}
+.paper-book .paper-page{margin:0;border-radius:8px 4px 4px 8px;background:linear-gradient(90deg,#d6bd9859 0,#fbf5e8 5%,#fdf7e9 73%,#eee0c5 100%);box-shadow:inset 4px 0 11px #84634431,inset -6px 0 14px #8b6a2f14;padding-bottom:clamp(3.1rem,6vw,4.1rem);transform:none;touch-action:pan-y}
+.paper-book:after{content:'';position:absolute;z-index:3;inset:2px auto 2px 2px;width:9px;pointer-events:none;border-radius:10px;background:linear-gradient(90deg,#67431931,transparent);box-shadow:1px 0 0 #fff7da44}
+.paper-turn{position:absolute;z-index:4;inset:0;pointer-events:none;overflow:hidden;perspective:1400px;border-radius:inherit}
+.paper-sheet{height:var(--leaf-height);width:100%;position:absolute;inset:0 auto auto 0;transform-style:preserve-3d;will-change:transform}
+.paper-sheet-front,.paper-sheet-back{position:absolute;inset:0;overflow:hidden;min-height:0!important;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.paper-sheet-back{transform:rotateY(180deg);background:linear-gradient(90deg,#a18966,#efe2c7 16%,#fcf1d6 46%,#b39b79 100%);box-shadow:inset 0 0 37px #6d4c2a3a}
+.turn-forward .paper-sheet{transform-origin:left center;animation:leaf-forward .64s cubic-bezier(.44,.08,.37,1) both}
+.turn-back .paper-sheet{transform-origin:right center;animation:leaf-back .64s cubic-bezier(.44,.08,.37,1) both}
+@keyframes leaf-forward{0%{transform:translateZ(1px) rotateY(0);filter:brightness(1)}55%{filter:brightness(.77)}100%{transform:translateZ(1px) rotateY(-174deg);filter:brightness(.94)}}
+@keyframes leaf-back{0%{transform:translateZ(1px) rotateY(0);filter:brightness(1)}55%{filter:brightness(.77)}100%{transform:translateZ(1px) rotateY(174deg);filter:brightness(.94)}}
+.paper-corners{position:absolute;inset:auto 0 0;pointer-events:none}
+#workspace-paper .paper-corner{position:absolute;bottom:0;width:46px;height:46px;border:0;padding:0;background:none;color:#7f533d;pointer-events:auto;cursor:pointer}
+.paper-corner:after{content:'';position:absolute;width:31px;height:31px;bottom:0;background:linear-gradient(135deg,#ede1c3 0,#be9d70 49%,#f7edd3 51%,#fff8e9 100%);transition:width .19s,height .19s;box-shadow:#8158353b -3px -3px 5px}
+.paper-corner:hover:after,.paper-corner:focus-visible:after{width:40px;height:40px}
+.paper-corner-right{right:0}
+.paper-corner-right:after{right:0;clip-path:polygon(100% 0,0 100%,100% 100%)}
+.paper-corner-left{left:0;transform:scaleX(-1)}
+.paper-corner-left:after{right:0;clip-path:polygon(100% 0,0 100%,100% 100%)}
+.paper-hint{text-align:center;color:#63493a;font-size:.78rem;margin:.8rem 0 0}
+@media(prefers-reduced-motion:reduce){.paper-sheet{animation:none!important}}
