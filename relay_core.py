@@ -9,7 +9,7 @@ import sqlite3
 import time
 from urllib.parse import urlsplit
 
-KINDS = frozenset(('market','sales'))
+KINDS = frozenset(('market','sales','chat'))
 ID = re.compile(r'[a-f0-9]{32}\Z')
 REPO = re.compile(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\Z')
 LABEL = 'GAU-PAPER-REQUEST-V1 '
@@ -31,8 +31,9 @@ def article(value):
         raise ValueError('article')
     title=_clean(value.get('title'),180)
     deck=_clean(value.get('deck'),700)
+    mode='chat' if value.get('mode')=='chat' else 'article'
     sections=value.get('sections')
-    if not isinstance(sections,list) or not 1<=len(sections)<=8:
+    if not isinstance(sections,list) or not (0 if mode=='chat' else 1)<=len(sections)<=8:
         raise ValueError('sections')
     clean_sections=[{'heading':_clean(x.get('heading'),130),'text':_clean(x.get('text'),2200)}
         for x in sections if isinstance(x,dict)]
@@ -49,7 +50,7 @@ def article(value):
         if parsed.scheme!='https' or not parsed.hostname or parsed.username is not None or parsed.password is not None:
             raise ValueError('source protocol')
         clean_links.append({'url':url,'label':_clean(link.get('label'),100)})
-    return {'title':title,'deck':deck,'sections':clean_sections,'sources':clean_links}
+    return {'mode':mode,'title':title,'deck':deck,'sections':clean_sections,'sources':clean_links}
 
 @dataclass(frozen=True)
 class GitHubWake:

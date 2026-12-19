@@ -41,7 +41,7 @@ class RedisQueue:
     def enqueue(self,kind,question,request_key,test=False):
         if not isinstance(kind,str) or kind not in KINDS or not isinstance(request_key,str) or not ID.fullmatch(request_key):
             raise ValueError('request')
-        question=_clean(question,2500,5)
+        question=_clean(question,2500,1 if kind=='chat' else 5)
         def put(rows,now):
             for r in rows:
                 if r['request_key']==request_key:
@@ -81,7 +81,15 @@ class RedisQueue:
             for r in rows:
                 if r['id']==job and r['attempts']<2 and (r['state']=='waiting' or (r['state']=='working' and r['updated']<now-600)):
                     r.update(state='working',updated=now,attempts=r['attempts']+1)
-                    return {k:r[k] for k in ('id','kind','question','created','attempts','test')}
+                    claimed={k:r[k] for k in ('id','kind','question','created','attempts','test')}
+                    if not r['test']:
+                        earlier=[p for p in rows if not p['test'] and p['created']<r['created']
+                                 and p['state']=='finished' and p.get('result')][-4:]
+                        claimed['context']=[{'question':p['question'][:1200],'title':p['result']['title'],
+                          'reply':p['result']['deck'][:700],
+                          'detail':' '.join(x['text'] for x in p['result']['sections'])[:900]}
+                          for p in earlier]
+                    return claimed
         return self._change(take)
 
     def finish(self,job,attempt,result):

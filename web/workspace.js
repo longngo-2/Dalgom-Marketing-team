@@ -10,10 +10,13 @@
   const menu = document.getElementById("workspace-menu");
   const poster = document.getElementById("workspace-poster");
   const widget=document.getElementById("workspace-widget");
+  const assistant=document.getElementById("workspace-gau-assistant");
+  panel.after(assistant);
+  nav.querySelector('a[href="#tro-li-gau"]')?.setAttribute('aria-haspopup','dialog');
+  document.getElementById("office-view")?.setAttribute('tabindex','-1');
   const tabs = {
     "#widget": widget,
     "#giao-viec": commands,
-    "#tro-li-gau": document.getElementById("workspace-gau-assistant"),
     "#noi-dung": document.getElementById("workspace-weekly"),
     "#ban-tin": market,
     "#bao": paper,
@@ -367,6 +370,14 @@
       reader.querySelector("[data-close]").click();
       if(reader.isConnected){window.history.replaceState(null,"",window.dalgomLastPane);return}
     }
+    const chatting=hash==="#tro-li-gau";
+    const enteringChat=chatting&&assistant.hidden;
+    assistant.hidden=!chatting;
+    if(enteringChat){
+      if(document.body.classList.contains('island-working')) window.dalgomCloseRole?.();
+      else document.getElementById('rd-home')?.click();
+    }
+    document.body.classList.toggle("gau-chat-open",chatting);
     const active = Object.hasOwn(tabs, hash) ? tabs[hash] : null;
     const wasOpen = !panel.hidden;
     panel.hidden = !active;
@@ -374,7 +385,7 @@
     document.body.classList.toggle("workspace-open", Boolean(active));
     for (const pane of Object.values(tabs)) pane.hidden = pane !== active;
     for (const link of nav.querySelectorAll("a")) {
-      if (link === (active ? nav.querySelector('a[href="' + hash + '"]') : homeLink)) {
+      if (link === (active || chatting ? nav.querySelector('a[href="' + hash + '"]') : homeLink)) {
         link.setAttribute("aria-current", "page");
         if (active) title.textContent = link.dataset.title || link.textContent;
       } else link.removeAttribute("aria-current");
@@ -426,8 +437,10 @@
     if (active === poster && !poster.hasAttribute("src")) poster.src = "/studio?embed=1";
     scroll.scrollTop = 0;
     if (moveFocus && active) title.focus({ preventScroll: true });
-    if (moveFocus && !active && wasOpen) homeLink.focus();
+    if (moveFocus && chatting) assistant.querySelector('h2')?.focus({preventScroll:true});
+    else if (moveFocus && !active && wasOpen) homeLink.focus();
   }
+  if (location.hash==='#van-phong') history.replaceState(null,"",location.pathname+location.search+"#dao");
   if (!location.hash) history.replaceState(null,"",location.pathname+location.search+"#bao");
   window.addEventListener("hashchange", () => showPage(true));
   showPage();
