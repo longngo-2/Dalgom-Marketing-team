@@ -42,7 +42,16 @@ const salesFixture={snapshot:'2026-12-18',daily:{...one,items:[]},same_weekday:c
   null,cmp(period('2026-12-01','2026-12-18',18,900000,50),period('2026-11-01','2026-11-18',18,1000000,80))
 ],intraday:{date:'2026-12-19',at:'22:00',net:140000,orders:2,qty:3,groups:[['Cà phê',3,140000]]}};
 const queue=[],timers=[];
-const ctx = {window:{requestAnimationFrame:fn=>(queue.push(fn),queue.length)},setTimeout:fn=>(timers.push(fn),timers.length),document:{querySelector:()=>get('paper'),getElementById:get,createElement:tag=>Object.assign(new Node(),{tag}),addEventListener(){}},
+let touchPhone=false;
+function mockElement(tag){
+  const n=Object.assign(new Node(),{tag});
+  Object.defineProperties(n,{
+    clientWidth:{configurable:true,get(){return n.className==='paper-leaf-flow'?320:0;}},
+    scrollWidth:{configurable:true,get(){return n.className==='paper-leaf-flow'?960:0;}}
+  });
+  return n;
+}
+const ctx = {window:{requestAnimationFrame:fn=>(queue.push(fn),queue.length),matchMedia:()=>({get matches(){return touchPhone;}})},setTimeout:fn=>(timers.push(fn),timers.length),document:{querySelector:()=>get('paper'),body,fonts:null,getElementById:get,createElement:mockElement,addEventListener(){}},
   localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
   Option:class {constructor(label,value){Object.assign(this,{label,value});}},
   location:{hash:'#bao'},URLSearchParams, setInterval:fn=>{tick=fn;}, URL,
@@ -207,5 +216,29 @@ const turn=()=>new Promise(resolve=>setImmediate(resolve));
   while(queue.length){queue.shift()();peeled ||= book.children.at(-1)?.className==='paper-turn';}
   assert(peeled,'the launcher visibly peels the cover instead of just switching tabs');
   assert.equal(issueText.textContent,'1 / 11','the launcher ends on the first page');
-  console.log('Launcher, desktop click, stable DOM and scroll at handoff, gestures, fallback, unread and supplement passed.');
+  ctx.window.dalgomPaper.close();
+  touchPhone=true;
+  ctx.window.CSS={supports:()=>true};
+  ctx.window.matchMedia=()=>({matches:false});
+  ctx.window.dalgomPaper.open();
+  get('paper-edition').value='2026-12-19';get('paper-edition').onchange();
+  assert(body.classList.contains('paper-reader-mobile'));
+  assert.equal(issueText.textContent,'Trang nhất · 1/3');
+  const track=()=>page.children.find(x=>x.className==='paper-leaf-window').children[0];
+  assert.equal(track().style.transform,'translateX(0px)');
+  get('paper-next').onclick();
+  assert.equal(issueText.textContent,'Trang nhất · 1/3','mobile continuation animates before committing');
+  while(queue.length)queue.shift()();
+  assert.equal(issueText.textContent,'Trang nhất · 2/3');
+  assert.equal(track().style.transform,'translateX(-320px)');
+  get('paper-next').onclick();
+  while(queue.length)queue.shift()();
+  get('paper-next').onclick();
+  while(queue.length)queue.shift()();
+  assert.equal(issueText.textContent,'1 / 11 · 1/3','finishing the leaf opens the next section');
+  get('paper-prev').onclick();while(queue.length)queue.shift()();
+  assert.equal(issueText.textContent,'Trang nhất · 3/3','reverse navigation returns to the last leaf of the previous section');
+  ctx.window.dalgomPaper.close();
+  assert(!body.classList.contains('paper-reader-mobile'));
+  console.log('Mobile leaf pagination, launcher, desktop animation, gestures, fallback, unread, and supplements passed.');
 })().catch(err=>{console.error(err);process.exitCode=1;});

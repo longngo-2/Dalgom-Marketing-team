@@ -24,6 +24,40 @@
   ];
   let latest = '', selected = '', index = 0, active = false, editions = new Map(), fullChecked = 0;
   let fullCheck = null, pending = null, sales = new Map(), warmRetries = 0;
+  const phone=window.matchMedia?.('(max-width: 950px) and (pointer: coarse)');
+  const paged=()=>!mini&&!!phone?.matches&&window.CSS?.supports?.('column-count','1')===true;
+  let leaf=0,leaves=1,layoutFrame=0,mobileOptions,wasMobile=false;
+  function setMobileReader(on) {
+    if(!document.body?.classList)return;
+    document.body.classList.toggle('paper-reader-mobile',on);
+    pane.classList.toggle('paper-mobile',on);
+    if(mobileOptions&&on!==wasMobile)mobileOptions.open=false;
+    wasMobile=on;
+  }
+  function step(delta) {
+    if(paged()&&delta>0&&leaf<leaves-1)return {index,leaf:leaf+1};
+    if(paged()&&delta<0&&leaf>0)return {index,leaf:leaf-1};
+    return {index:index+delta,leaf:paged()&&delta<0?-1:0};
+  }
+  function paginate() {
+    leaves=1;
+    if(!paged()){leaf=0;return;}
+    const windowBox=element('div',null,'paper-leaf-window');
+    const columns=element('div',null,'paper-leaf-flow');
+    const nodes=Array.from(article.childNodes||article.children);
+    columns.append(...nodes);windowBox.append(columns);article.append(windowBox);
+    const width=columns.clientWidth;
+    if(width>0)leaves=Math.max(1,Math.ceil((columns.scrollWidth-1)/width));
+    leaf=leaf<0?leaves-1:Math.min(leaf,leaves-1);
+    columns.style.transform='translateX('+(-leaf*width)+'px)';
+    windowBox.scrollLeft=0;
+    // Prevent focus on a link that currently belongs to a different leaf.
+    const contentRect=windowBox.getBoundingClientRect?.();
+    if(contentRect)for(const link of columns.querySelectorAll?.('a,button,summary')||[]){
+      const rect=link.getBoundingClientRect();
+      if(rect.right<=contentRect.left+1||rect.left>=contentRect.right-1)link.tabIndex=-1;
+    }
+  }
   let landRevenue = new URLSearchParams(location.search||'').get('paper')==='revenue';
   const day = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
   const fold = value => String(value || '').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
@@ -61,8 +95,19 @@
   extraButton.setAttribute('aria-label','Tạo số mới từ nguồn tin công khai');
   extraStatus=element('p',null,'paper-create-status');
   extraStatus.setAttribute('role','status');
-  latestButton.parentElement?.append(extraButton);
-  latestButton.parentElement?.after?.(extraStatus);
+  const headerControls=latestButton.parentElement;
+  headerControls?.append(extraButton);
+  headerControls?.after?.(extraStatus);
+  if(pane.querySelector&&headerControls?.before){
+    mobileOptions=element('details',null,'paper-edition-options');
+    const summary=element('summary','Số báo & thông báo');
+    const popup=element('div',null,'paper-options-popup');
+    mobileOptions.append(summary,popup);
+    headerControls.before(mobileOptions);
+    popup.append(headerControls);
+    const pushStatus=by('paper-push-note');if(pushStatus)popup.append(pushStatus);
+    popup.append(extraStatus);
+  }
   try{
     const saved=JSON.parse(localStorage.getItem(extraKey)||'[]');
     if(Array.isArray(saved)) for(const r of saved.slice(-5))if(isExtra(r)&&day(r.date)&&Array.isArray(r.items)&&r.items.length<=8)editions.set(r.edition_id,r);
@@ -574,6 +619,8 @@
   }
   function render(preview=false) {
     if(!preview && turning)return;
+    setMobileReader(active&&paged());
+    if(mobileOptions&&!paged())mobileOptions.open=true;
     const report=editions.get(selected);
     if(!active||!report)return;
     const pages=pageList(report),totalPages=pages.length+1;
@@ -590,31 +637,32 @@
       else if(page.rows)renderSpread(page,preview);
       else if(page.watch)renderWatch(page);
     }
-    const corners=element('div',null,'paper-corners');
-    if(index>0){const corner=jump(index-1,'','paper-corner paper-corner-left');corner.setAttribute('aria-label','Giở về trang trước');corners.append(corner);}
-    if(index<totalPages-1){const corner=jump(index+1,'','paper-corner paper-corner-right');corner.setAttribute('aria-label','Giở sang trang sau');corners.append(corner);}
-    article.append(corners);
     book.hidden=false;gesture.hidden=false;
+    paginate();
+    const corners=element('div',null,'paper-corners');
+    if(index>0||leaf>0){const corner=jump(index-1,'','paper-corner paper-corner-left');corner.onclick=()=>turn(-1);corner.setAttribute('aria-label','Giở về trang trước');corners.append(corner);}
+    if(index<totalPages-1||leaf<leaves-1){const corner=jump(index+1,'','paper-corner paper-corner-right');corner.onclick=()=>turn(1);corner.setAttribute('aria-label','Giở sang trang sau');corners.append(corner);}
+    article.append(corners);
     if(!preview)finishPage(report,pages);
-    return {report,pages};
+    return {report,pages,leaf,leaves};
   }
   function finishPage(report,pages) {
     const totalPages=pages.length+1;
-    book.dataset.first=String(index===0);book.dataset.last=String(index===totalPages-1);
-    prevButton.disabled=index===0;nextButton.disabled=index===totalPages-1;
-    count.textContent=index===0?'Trang nhất':index+' / '+(totalPages-1);
+    book.dataset.first=String(index===0&&leaf===0);book.dataset.last=String(index===totalPages-1&&leaf===leaves-1);
+    prevButton.disabled=index===0&&leaf===0;nextButton.disabled=index===totalPages-1&&leaf===leaves-1;
+    count.textContent=(index===0?'Trang nhất':index+' / '+(totalPages-1))+(leaves>1?' · '+(leaf+1)+'/'+leaves:'');
     count.parentElement.hidden=false;
     latestButton.hidden=selected===latest;
     latestButton.textContent=isExtra(report)?'Về số chính':'Số mới nhất';
     if(pages[index-1]?.kind)void loadSales(report.date);
-    if(openFromLaunch&&index===0&&totalPages>1){
+    if(openFromLaunch&&!paged()&&index===0&&totalPages>1){
       openFromLaunch=false;enterPending=false;
       const date=selected;
       if(reduced()){openPage(1);return;}
       // Paint the cover before peeling it back. The first page below is live.
       frame(()=>frame(()=>{if(active&&selected===date&&index===0&&!turning)openPage(1);}));
     }else if(enterPending){
-      enterPending=false;
+      enterPending=false;openFromLaunch=false;
       if(!reduced())oneShot(book,'paper-opening');
     }
   }
@@ -630,7 +678,7 @@
   function select(date) {
     if (!editions.has(date)) return;
     pointer=null;clearLeaf();book.style.minHeight='';
-    selected=date;index=0;edition.value=date;
+    selected=date;index=0;leaf=0;leaves=1;edition.value=date;
     if(landRevenue){
       index=pageList(editions.get(date)).findIndex(page=>page.kind==='revenue')+1;
       landRevenue=false;
@@ -779,13 +827,13 @@
     flow.shadow.style.opacity=(.26*clamp(len/36,0,1)*clamp((2*w-d)/(w*.32),0,1)).toFixed(3);
     flow.flap.hidden=folded.length<3;flow.shadow.hidden=flow.flap.hidden;
   }
-  function prepareLeaf(target,gripY=null) {
-    if(!active || !selected || target<0 || target>=pageCount() || target===index)return null;
+  function prepareLeaf(target,gripY=null,targetLeaf=0) {
+    if(!active || !selected || target<0 || target>=pageCount() || (target===index&&targetLeaf===leaf))return null;
     clearLeaf();
     const width=article.clientWidth,height=article.clientHeight;
     if(reduced() || !canPeel() || !width || !height)return null;
     book.classList.remove('paper-opening');
-    const from=index,forward=target>from;
+    const from=index,fromLeaf=leaf,fromLeaves=leaves,forward=target>from||(target===from&&targetLeaf>fromLeaf);
     const scroll=by('workspace-scroll'),view=scroll?.getBoundingClientRect?.(),sheet=article.getBoundingClientRect?.();
     const visibleBottom=view&&sheet?clamp(view.bottom-sheet.top-9,0,height):height;
     const corner=[forward?width:0,gripY===null?visibleBottom:clamp(gripY,0,height)];
@@ -807,13 +855,13 @@
     book.append(layer);
     const flow={layer,front,shadow,shadowShape,flap,shade,width,height,corner,from,target,forward,outgoing,distance:0,dy:0,settling:false,automatic:gripY===null};
     turning=flow;
-    index=target;flow.next=render(true);index=from;
+    index=target;leaf=targetLeaf;flow.next=render(true);index=from;leaf=fromLeaf;leaves=fromLeaves;
     draw(flow,0);
     return flow;
   }
   function alignBook() {
     const scroller=by('workspace-scroll');
-    if(!scroller||!scroller.getBoundingClientRect||!book.getBoundingClientRect)return;
+    if(paged()||!scroller||!scroller.getBoundingClientRect||!book.getBoundingClientRect)return;
     const y=book.getBoundingClientRect().top-scroller.getBoundingClientRect().top;
     // The desktop buttons sit below tall pages. Bring the paper back into
     // view before the first animation frame, not after it has already turned.
@@ -847,18 +895,19 @@
       clearLeaf();
       // The revealed page is already the real article. Never build it twice,
       // refocus it, or move the scroll position in this last frame.
-      if(commit&&flow.next)finishPage(flow.next.report,flow.next.pages);
+      if(commit&&flow.next){leaf=flow.next.leaf;leaves=flow.next.leaves;finishPage(flow.next.report,flow.next.pages);}
       if(commit&&flow.focus)article.focus?.({preventScroll:true});
     };
     frame(animate);
   }
-  function openPage(target,focus=false) {
-    if(!active || !selected || target<0 || target>=pageCount() || target===index || turning)return;
+  function openPage(target,focus=false,targetLeaf=0) {
+    if(!active || !selected || target<0 || target>=pageCount() || (target===index&&targetLeaf===leaf) || turning)return;
+    if(paged()&&mobileOptions?.open)mobileOptions.open=false;
     alignBook();
-    const flow=prepareLeaf(target);
+    const flow=prepareLeaf(target,null,targetLeaf);
     if(!flow){
-      const direction=target>index?'paper-flat-next':'paper-flat-prev';
-      index=target;render();
+      const direction=(target>index||(target===index&&targetLeaf>leaf))?'paper-flat-next':'paper-flat-prev';
+      index=target;leaf=targetLeaf;render();
       if(focus)article.focus?.({preventScroll:true});
       if(!reduced()&&!canPeel()) oneShot(article,direction);
       return;
@@ -866,9 +915,9 @@
     flow.focus=focus;
     frame(()=>settle(flow,true,true,flow.width*.005));
   }
-  function turn(delta) {openPage(index+delta);}
+  function turn(delta,focus=false) {const to=step(delta);openPage(to.index,focus,to.leaf);}
   prevButton.onclick=()=>turn(-1);nextButton.onclick=()=>turn(1);
-  edition.onchange=()=>select(edition.value);
+  edition.onchange=()=>{if(paged()&&mobileOptions)mobileOptions.open=false;select(edition.value);};
   latestButton.onclick=()=>select(latest);
   book.addEventListener('pointerdown',e=>{
     if(!active || !selected || turning || mini || e.isPrimary===false || e.button!==0) return;
@@ -882,9 +931,10 @@
       if(Math.abs(dy)>11 && Math.abs(dy)>Math.abs(dx)*1.1){pointer=null;return;}
       if(Math.abs(dx)<6||Math.abs(dx)<Math.abs(dy)*1.15)return;
       p.direction=dx<0?-1:1;
-      p.target=index-p.direction;
+      const to=step(-p.direction);
+      p.target=to.index;p.leaf=to.leaf;
       if(p.target<0||p.target>=pageCount()){pointer=null;return;}
-      p.flow=prepareLeaf(p.target,p.y-(article.getBoundingClientRect?.()?.top??0));
+      p.flow=prepareLeaf(p.target,p.y-(article.getBoundingClientRect?.()?.top??0),p.leaf);
       book.setPointerCapture?.(e.pointerId);
     }
     if(!p.direction)return;
@@ -912,7 +962,7 @@
     if(p.flow){
       if(!cancelled)draw(p.flow,distance,dy);
       settle(p.flow,commit,quick,e.timeStamp-(p.move?.at??0)<90?(p.velocity??distance/elapsed):0);
-    }else if(commit){index=p.target;render();}
+    }else if(commit){index=p.target;leaf=p.leaf;render();}
   }
   book.addEventListener('pointerup',e=>endPointer(e));
   book.addEventListener('pointercancel',e=>endPointer(e,true));
@@ -922,10 +972,10 @@
   article.addEventListener('click',e=>{
     if(index!==0||e.button>0)return;
     if(e.target.closest?.('a,button,select,input,textarea')||window.getSelection?.()?.isCollapsed===false)return;
-    openPage(1);
+    if(paged())turn(1);else openPage(1);
   });
   article.tabIndex=0;
-  article.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();openPage(index+(e.key==='ArrowRight'?1:-1),true);}});
+  article.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turn(e.key==='ArrowRight'?1:-1,true);}});
   launch?.addEventListener('click',e=>{
     if(e.defaultPrevented||e.button>0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
     openFromLaunch=true;
@@ -934,14 +984,26 @@
     open(){
       if(!active){
         enterPending=true;
-        if(openFromLaunch&&selected)index=0;
+        if(openFromLaunch&&selected){index=0;leaf=0;}
       }
-      active=true;
+      active=true;setMobileReader(paged());
       if(selected)render();
       if(!selected||Date.now()-fullChecked>60_000)void refresh(true);
     },
-    close(){active=false;pointer=null;openFromLaunch=false;clearLeaf();book.style.minHeight='';}
+    close(){active=false;pointer=null;openFromLaunch=false;clearLeaf();book.style.minHeight='';setMobileReader(false);}
   };
+  const resizeReading=()=>{
+    if(!active||(!paged()&&!pane.classList.contains('paper-mobile')))return;
+    if(layoutFrame)clearTimeout(layoutFrame);
+    layoutFrame=setTimeout(()=>{
+      if(!active)return;
+      if(turning){pointer=null;clearLeaf();}
+      render();
+    },100);
+  };
+  phone?.addEventListener?.('change',resizeReading);
+  window.addEventListener?.('resize',resizeReading);
+  document.fonts?.ready?.then(resizeReading);
   const update=()=>{if(!document.hidden) void refresh(active);};
   if(location.hash!=='#bao') update();
   document.addEventListener('visibilitychange',update);

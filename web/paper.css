@@ -246,3 +246,73 @@ body:has(.paper-dock>#paper-launch:not([aria-current=page])):not(.recipe-reading
 .paper-report-chart-box small{white-space:nowrap;font-size:.7rem}
 .paper-report-picks li{margin-bottom:.65rem}
 .paper-report-picks li p{margin:.2rem 0}
+
+/* On touch phones, a physical screen is one leaf. Desktop keeps the original spreads. */
+.paper-edition-options,.paper-options-popup{display:contents}
+.paper-edition-options>summary{display:none}
+body.paper-reader-mobile .paper-dock{display:none!important}
+body.paper-reader-mobile #workspace-panel{
+ padding-bottom:max(4px,env(safe-area-inset-bottom));overflow:hidden
+}
+body.paper-reader-mobile #workspace-scroll{overflow:hidden;overscroll-behavior:none}
+body.paper-reader-mobile .workspace-header{padding:calc(4px + env(safe-area-inset-top)) 0 4px;flex:none}
+body.paper-reader-mobile .workspace-header>.workspace-container{
+ width:calc(100% - 20px);display:flex;align-items:center;gap:.55rem
+}
+body.paper-reader-mobile .workspace-header :is(p,#widget-shortcut){display:none}
+body.paper-reader-mobile .workspace-header #return-island{
+ position:static;float:none;flex:none;display:grid;place-items:center;width:44px;height:44px;margin:0
+}
+body.paper-reader-mobile .workspace-header #workspace-title{
+ margin:0;font:700 1rem/1.15 system-ui,sans-serif
+}
+#workspace-paper.paper-mobile{
+ position:relative;width:calc(100% - 20px);height:100%;min-height:0;
+ display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;box-sizing:border-box;
+ padding:3px 0 3px;overflow:hidden
+}
+.paper-mobile .paper-edition-options{grid-row:1;display:block;min-height:32px}
+.paper-mobile .paper-edition-options>summary{
+ display:block;cursor:pointer;width:max-content;max-width:100%;list-style:none;
+ padding:4px .45rem;min-height:28px;box-sizing:border-box;
+ color:#6d4037;text-decoration:underline;font:650 .76rem/1.3 system-ui,sans-serif
+}
+.paper-mobile .paper-edition-options>summary::-webkit-details-marker{display:none}
+.paper-mobile .paper-edition-options:not([open])>:not(summary){display:none!important}
+.paper-mobile .paper-options-popup{
+ display:block;position:absolute;inset:34px 0 auto;z-index:8;max-height:min(58vh,360px);
+ overflow:auto;border:1px solid #d8c4ad;border-radius:9px;background:#fff8ec;
+ box-shadow:0 .35rem .8rem #39241e30;touch-action:pan-y
+}
+.paper-mobile .paper-edition-options[open] .paper-toolbar{padding:.58rem;justify-content:flex-start}
+.paper-mobile .paper-edition-options[open] .paper-create-status{
+ padding:.15rem .45rem;margin:.2rem 0;font-size:.75rem
+}
+.paper-mobile #paper-status{grid-row:2;font-size:.72rem;line-height:1.15;margin:0 0 .28rem}
+.paper-mobile #paper-status:empty{display:none}
+.paper-mobile #paper-book{grid-row:3;box-sizing:border-box;height:100%;min-height:0;margin:0 3px 0 0}
+.paper-mobile .paper-book .paper-page{
+ width:100%;height:100%;min-height:0;box-sizing:border-box;
+ padding:.72rem .75rem .52rem;margin:0;overflow:hidden;touch-action:pan-y
+}
+.paper-mobile .paper-leaf-window{height:100%;width:100%;overflow:hidden;overflow:clip;touch-action:pan-y}
+.paper-mobile .paper-leaf-flow{
+ width:100%;height:100%;column-count:1;column-gap:0;column-fill:auto;
+ overflow:visible;position:relative
+}
+.paper-mobile .paper-leaf-flow :is(.paper-columns,.paper-cover-grid,.paper-cover-below,.paper-spread,.paper-watch,.paper-revenue-strip,.paper-report-chart-grid){display:block;column-count:auto}
+.paper-mobile .paper-leaf-flow .paper-columns section{break-inside:auto}
+.paper-mobile .paper-leaf-flow :is(h2,h3,h4){break-after:avoid-column}
+.paper-mobile .paper-leaf-flow :is(.paper-folio,.paper-index,.paper-mast,.paper-figure,.paper-illustration,.paper-report-chart-cell,.paper-report-picks li){break-inside:avoid-column}
+.paper-mobile .paper-leaf-flow .paper-figure img{max-height:128px}
+.paper-mobile .paper-leaf-flow .paper-cover-headline{font-size:clamp(1.45rem,6vw,2rem)}
+.paper-mobile .paper-leaf-flow .paper-mast h2{font-size:clamp(1.65rem,7vw,2.6rem)}
+.paper-mobile .paper-leaf-flow .paper-folio{margin-bottom:.35rem}
+.paper-mobile .paper-leaf-flow .paper-table-scroll{overflow-wrap:anywhere;max-width:100%}
+.paper-mobile .paper-leaf-flow .paper-metrics td,.paper-mobile .paper-leaf-flow .paper-metrics th{padding:.2rem .16rem;white-space:normal;font-size:.7rem}
+.paper-mobile #paper-gesture{display:none!important}
+.paper-mobile .paper-controls{
+ grid-row:4;justify-content:space-between;flex-wrap:nowrap;gap:.3rem;
+ padding-top:5px;margin:0;min-height:45px;font:650 .77rem/1.2 system-ui,sans-serif
+}
+.paper-mobile .paper-controls button{padding:.25rem .49rem;min-height:42px;white-space:nowrap}

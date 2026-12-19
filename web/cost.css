@@ -168,3 +168,32 @@
  #recipe-reader .c-live{top:0}
  #recipe-reader .c-live .c-metrics div{padding-block:4px}
 }
+
+/* Recipe library and price trial: a single path, with secondary actions quiet. */
+#recipe-reader :is(.rr-intro,.c-intro){margin:12px 0 14px}
+#recipe-reader :is(.rr-intro,.c-intro) h2{margin:0 0 3px;font-size:clamp(23px,5vw,30px)}
+#recipe-reader :is(.rr-intro,.c-intro) p{margin:0;color:#6b584b;font-size:14px;line-height:1.45}
+#recipe-reader .rr-filters{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+#recipe-reader .rr-filters button{font:inherit;font-size:13px;padding:7px 11px;min-height:36px;border:1px solid #dbd0c3;background:#fffdf9;color:#593f33;border-radius:999px}
+#recipe-reader .rr-filters button[aria-pressed=true]{border-color:#708b71;background:#e6eee1;color:#264c38;font-weight:750}
+#recipe-reader .rr-list-bar{margin:6px 0 11px}
+#recipe-reader .rr-entry-row .rr-quick-guide{background:transparent;color:#456351;border-color:#d9dfcf;min-width:70px;font-size:13px}
+#recipe-reader .rr-trial-link{width:100%;margin:9px 0}
+#recipe-reader .c-intro+.c-search{display:block}
+#recipe-reader .c-summary [data-match-count]{margin-left:auto;flex-shrink:0;align-self:center}
+#recipe-reader .c-summary [data-match-count]:empty{display:none}
+#recipe-reader .c-trial{margin:12px 0 0;border-left:3px solid #698573;padding:6px 12px;border-radius:0 8px 8px 0;background:#eaf0e4}
+#recipe-reader .c-trial strong{display:block;font-size:15px;color:#28503e}
+#recipe-reader .c-actions button:disabled{opacity:.48;cursor:default}
+@media(max-width:660px){
+ #recipe-reader .rr-filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:3px 2px 7px}
+ #recipe-reader .rr-filters button{flex:0 0 auto;min-height:40px;white-space:nowrap}
+ #recipe-reader .c-summary{flex-wrap:wrap}
+ #recipe-reader .c-summary .c-channel{max-width:none}
+ #recipe-reader .c-summary [data-match-count]{font-size:11px}
+ #recipe-reader .c-grid{max-height:none;overflow-x:auto}
+ #recipe-reader [data-part]{grid-template-columns:minmax(0,1fr) 66px minmax(60px,1fr) 31px;gap:5px}
+ #recipe-reader [data-part]>div{grid-column:1/-1}
+ #recipe-reader [data-part]>div small{display:inline;margin-left:5px}
+ #recipe-reader .c-parts [data-delete]{min-height:40px}
+}

@@ -31,6 +31,7 @@
       if(dirty&&!confirm('Bỏ các thay đổi chưa lưu?')) return false;
       dirty=false;version++;return true;
     }
+    const leaveTrial=()=>{dirty=false;version++};
     function write(k,data) {
       try{localStorage.setItem(k,JSON.stringify(data))}
       catch{alert('Trình duyệt chưa lưu được. Kiểm tra dung lượng và quyền lưu dữ liệu.');return false}
@@ -68,7 +69,7 @@
       }
       seed=data;
     }
-    async function mount(host,initial){
+    async function mount(host,initial,onBackToRecipe){
       const token=++version;
       host.innerHTML='<div class="cost-app" aria-busy="true">Đang đối chiếu giá nhập và menu…</div>';
       const root=host.firstChild;
@@ -117,10 +118,12 @@
         const active=x=>!['inactive','archived'].includes(x.r.status);
         const drinks=results.filter(x=>active(x)&&!x.prep);
         const needs=x=>!x.prep&&(x.raw==null||x.estimate||!x.sale);
-        const filters=['Đang dùng','Cần kiểm tra',...house.categories,'Tạm ngưng'];
-        area.innerHTML=`<div class="c-search"><input type="search" aria-label="Tìm món hoặc nguyên liệu" placeholder="Tìm món, nguyên liệu…" value="${esc(query)}">
-          <select aria-label="Lọc món">${opts(filters,group)}</select></div>
-          <div class="c-summary">${channelBar()}<button data-missing>${drinks.filter(needs).length} cần kiểm tra</button></div>
+        const filters=['Đang dùng',...house.categories,'Cần kiểm tra','Tạm ngưng'];
+        area.innerHTML=`<div class="c-intro"><h2>Giá vốn theo món</h2>
+          <p>Chọn món để xem định lượng và thử giá vốn. Bản thử không tự lưu.</p></div>
+          <div class="c-search"><input type="search" aria-label="Tìm món hoặc nguyên liệu" placeholder="Tìm theo tên món hoặc nguyên liệu…" value="${esc(query)}"></div>
+          <div class="rr-filters" role="group" aria-label="Lọc món">${filters.map((v,i)=>`<button type="button" data-filter="${i}">${esc(v)}</button>`).join('')}</div>
+          <div class="c-summary">${channelBar()}<small data-match-count aria-live="polite"></small></div>
           <div data-focus></div><div class="c-grid" tabindex="0"></div>
           <details class="c-how"><summary>Cách tính và ký hiệu</summary>
           <p>≈ là tạm tính. Giá vốn gồm ${o.reserve}% dự phòng, làm tròn lên 100đ. Mang đi và Grab cộng ${cash(o.cup)} bao bì.</p>
@@ -130,8 +133,10 @@
           const filtered=results.filter(x=>{
             const r=x.r;
             if(!(group==='Tạm ngưng'?!active(x):active(x)&&(group==='Đang dùng'?!x.prep:group==='Cần kiểm tra'?needs(x):group===r.category)))return false;
-            return fold([r.title,r.category,r.menuName,...r.ingredients].join(' ')).includes(fold(query));
+            return fold([r.title,r.category,r.menuName,...r.ingredients].join(' ')).includes(fold(query.trim()));
           });
+          all('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(filters[b.dataset.filter]===group)));
+          $('[data-match-count]').textContent=filtered.length+' / '+drinks.length+' món đang dùng';
           const isBatch=group==='Sơ chế';
           $('.c-channel').hidden=isBatch;
           const rows=filtered.map(x=>({x,...core.channelTotals(x,channel)}));
@@ -166,8 +171,7 @@
           all('tr[data-id]').forEach(b=>b.onclick=()=>{scroll=list.scrollTop;edit(b.dataset.id)});
         }
         $('.c-search input').oninput=e=>{query=e.target.value;draw();list.scrollTop=0};
-        $('.c-search select').onchange=e=>{group=e.target.value;scroll=0;draw();list.scrollTop=0};
-        bind('[data-missing]',()=>{group=group==='Cần kiểm tra'?'Đang dùng':'Cần kiểm tra';query='';scroll=0;view('menu')});
+        all('[data-filter]').forEach(b=>b.onclick=()=>{group=filters[b.dataset.filter];scroll=0;draw();list.scrollTop=0});
         bindChannel(draw);draw();list.scrollTop=scroll;
       }
 
@@ -178,9 +182,10 @@
         const rows=core.rows(r),savedRows=core.rows(r),original=calculate(r,s);
         const choices=[...Object.keys(s.prices),...Object.keys(core.batch),'Nước đường','Nước','Đá viên','Nước nóng']
           .filter(n=>!coffee||n!=='Hạt cà phê').sort((a,b)=>a.localeCompare(b,'vi'));
-        root.innerHTML=`<div class="c-title"><button data-back>← Bảng cost</button><small>${esc(r.category)} · ${prep?'1 mẻ':'1 ly'}</small></div>
+        root.innerHTML=`<div class="c-title"><button data-back>${id===initial&&onBackToRecipe?'← Về công thức':'← Danh sách cost'}</button><small>${esc(r.category)} · ${prep?'1 mẻ':'1 ly'}</small></div>
           <h2>${esc(r.title)}</h2>${r.menuName&&r.menuName!==r.title?`<small>Menu · ${esc(r.menuName)}</small>`:''}
           <form id="recipe-cost-form" autocomplete="off">
+          <div class="c-trial"><strong>Thử định lượng</strong><small>Sửa lượng bên dưới để xem giá vốn thay đổi ngay. Chưa bấm lưu thì công thức gốc giữ nguyên.</small></div>
           ${prep?'':channelBar()}
           <div class="c-flex">${coffee?`<label>Số shot<input name="shots" type="text" inputmode="decimal" maxlength="10" required value="${decimalText(r.shots)}"></label>`:''}
           ${prep?field('Thành phẩm ('+(tea?'ml':'g')+')','yield',r.yield):field('Giá bán tại quán (đ)','sale',s.sales[id])}
@@ -196,11 +201,11 @@
           <details class="c-math"><summary>${prep?'Chi phí mẻ':'So sánh các kênh · 1 ly'}</summary><div class="c-detail"></div></details>
           <label>Ghi chú pha chế<textarea name="note" rows="2">${esc(r.note)}</textarea></label>
           <details><summary>Khôi phục công thức gốc</summary><p>Giữ giá nhập chung và trạng thái món.</p><button type="button" data-reset>Khôi phục món này</button></details>
-          <div class="c-actions"><button type="button" data-cancel>Hủy</button><button type="button" class="c-undo" hidden>Đặt lại</button><button class="rr-primary" type="submit">Lưu công thức</button></div></form>`;
+          <div class="c-actions"><button type="button" data-cancel>Thoát không lưu</button><button type="button" class="c-undo" hidden>Đặt lại</button><button class="rr-primary" type="submit" disabled>Lưu công thức</button></div></form>`;
         const form=$('form'),f=form.elements;
-        const back=()=>go(()=>view('menu'));
-        bind('[data-back]',back);
-        bind('[data-cancel]',()=>{dirty=false;view('menu')});
+        const returnTo=()=>id===initial&&onBackToRecipe?onBackToRecipe():view('menu');
+        bind('[data-back]',()=>go(returnTo));
+        bind('[data-cancel]',()=>{leaveTrial();returnTo()});
         bind('.c-undo',()=>{dirty=false;edit(id)});
         const head=host.closest('#recipe-reader').querySelector('.rr-head');
         function pin(){form.style.setProperty('--cost-top',head.offsetHeight+'px')}
@@ -284,7 +289,8 @@
           }
           finding.innerHTML=points.slice(0,2).join(' ');
           $('[data-warning]').textContent=warnings.join(' • ');
-          $('.c-undo').hidden=!preview;
+          $('.c-undo').hidden=!dirty;
+          form.querySelector('[type=submit]').disabled=!dirty;
           $('.c-math').hidden=!validShots;
           const moving=coffee&&document.activeElement===f.beans;
           if(coffee&&!moving)f.beans.value=validShots?decimalText(x.parts[0].qty):'';
@@ -357,7 +363,7 @@
         $('.c-add input').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('[data-add]').click()}};
         form.oninput=e=>{if(e.target!==f.cups&&!e.target.matches('.c-add input'))dirty=true;recalc()};
         form.onsubmit=e=>{
-          e.preventDefault();recalc();
+          e.preventDefault();if(!dirty)return;recalc();
           if(!result.parts.length||rows.some(row=>!positive(row.qty)||!goodName(row.name)))return alert('Điền đủ định lượng dương hoặc xóa dòng chưa dùng.');
           if(coffee&&!core.validShots(draft.shots))return alert('Kiểm tra số shot.');
           if(!prep&&(!Number.isInteger(num(f.cups))||num(f.cups)<1||num(f.sale)===0))return alert('Kiểm tra số ly và giá bán.');
