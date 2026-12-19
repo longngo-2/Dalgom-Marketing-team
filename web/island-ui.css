@@ -377,3 +377,11 @@ body:not(.ui-off) #workspace-nav{display:flex;align-items:stretch;min-width:0}
 }
 
 body.ui-off:not(.workspace-open) #workspace-nav,body.recipe-reading #workspace-nav,body.d-keyboard #workspace-nav{display:none!important}
+
+/* Utilities are aligned as one consistent row on handheld screens. */
+#workspace-nav #workspace-more .workspace-more-menu :is(a,button){
+ flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;white-space:nowrap;text-align:left
+}
+#workspace-nav #workspace-more .workspace-more-menu :is(a,button) .d-line{
+ width:19px;height:19px;flex:0 0 19px
+}

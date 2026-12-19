@@ -134,7 +134,9 @@
    const toggle=document.createElement('summary');
    toggle.innerHTML=line('more')+'<span>Thêm</span>';more.append(toggle);
    const menu=document.createElement('div');menu.className='workspace-more-menu';
-   menu.innerHTML='<a href="#doanh-so">'+line('sales')+'Số bán</a><a href="#cost">'+line('cost')+'Bảng cost</a>';
+   menu.innerHTML='<a href="#cost">'+line('cost')+'Bảng cost</a>';
+   const insight=navigation.querySelector('a[href="#ban-tin"]');
+   if(insight)menu.append(insight);
    const recipe=document.getElementById('recipe-entry');
    if(recipe){recipe.innerHTML=line('recipe')+'Công thức';menu.append(recipe)}
    const shop=navigation.querySelector('a[href="#menu"]');

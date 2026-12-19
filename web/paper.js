@@ -328,6 +328,32 @@
     for (const item of items || []) ul.append(element('li',item.name+' · '+item.qty+' phần'+(Number.isFinite(item.net)?' · '+money(item.net):'')));
     return ul;
   }
+  function reportBars(cmp) {
+    if(!cmp?.delta||!cmp.current||!cmp.reference||
+       cmp.current.missing?.length||cmp.reference.missing?.length)return null;
+    const chart=element('figure',null,'paper-report-chart');
+    chart.append(element('figcaption','Nhìn nhanh · '+range(cmp.current)+' so với '+range(cmp.reference)));
+    const grid=element('div',null,'paper-report-chart-grid');
+    for(const [key,label,format] of [['net','Doanh thu thuần',money],['orders','Hóa đơn',rate],['average','Tiền/hóa đơn',money]]){
+      const values=[cmp.current[key],cmp.reference[key]];
+      if(!values.every(n=>Number.isFinite(n)&&n>=0))continue;
+      const max=Math.max(...values,1), cell=element('div',null,'paper-report-chart-cell');
+      cell.append(element('h4',label));
+      const bars=element('div',null,'paper-report-chart-bars');
+      for(const [i,n] of values.entries()){
+        const box=element('div',null,'paper-report-chart-box');
+        const bar=element('span',null,'paper-report-chart-bar'+(i?' paper-report-chart-ref':''));
+        bar.setAttribute('style','height:'+Math.round(64*n/max)+'px');
+        bar.setAttribute('aria-hidden','true');
+        box.append(element('span',format(n),'paper-report-chart-value'),bar,element('small',i?'Kỳ so':'Kỳ xem'));
+        bars.append(box);
+      }
+      cell.append(bars);grid.append(cell);
+    }
+    if(!grid.children.length)return null;
+    chart.append(grid,element('p','Mỗi chỉ số có thang riêng, bắt đầu từ 0. Không so chiều cao giữa các chỉ số.','paper-range'));
+    return chart;
+  }
   function renderCompare(cmp,{details=false}={}) {
     const block=element('section',null,'paper-compare');
     block.append(element('h3',cmp.label));
@@ -434,6 +460,8 @@
       strips.append(card);
     }
     article.append(strips);
+    const chart=reportBars(weekday?.delta?weekday:rolling?.delta?rolling:month);
+    if(chart)article.append(chart);
     if(recent&&Number.isFinite(recent.volume)){
       const a=rolling.current,b=rolling.reference;
       const weeklyRead=recent.net>0&&recent.basket>0&&Math.abs(recent.basket)>Math.abs(recent.volume)
@@ -483,6 +511,21 @@
     }else{
       article.append(element('p','Chưa đổi giá hay chạy voucher chỉ vì một ngày. Đếm số hóa đơn và tiền/bill theo từng ca, rồi so với ca cùng thứ trước khi chọn thử kéo khách hay bán kèm.'));
     }
+    const picks=element('section',null,'paper-report-picks');
+    picks.append(element('h3','Ba lựa chọn cho ca kế tiếp'));
+    const options=element('ol');
+    const ideas=[
+      [d?.volume<0?'Ưu tiên: kiểm ca nào hụt hóa đơn':'Đo theo ca trước khi đổi lịch người',
+       'Trưởng ca ghi hóa đơn theo từng khung 2 giờ trong hai ca cùng thứ, cùng kênh; đánh dấu ngày mưa, sự kiện hoặc hết món. Nếu mức hụt không lặp lại thì chưa đổi lịch hay chạy ưu đãi.'],
+      [d?.basket<0?'Ưu tiên: thử một lời gợi ý, giữ giá':'Thử gợi ý một món kèm, giữ giá',
+       'Ca trưởng chọn một món kèm còn hàng và đã kiểm lãi góp. Nhân viên chỉ gợi ý ở một ca, giữ một ca cùng thứ làm đối chiếu. Xem tiền/hóa đơn và số phần kèm trên 100 hóa đơn; dừng nếu bill không cải thiện hoặc quầy chậm hơn.'],
+      ['Đo phản hồi món mới trước khi nhập thêm',
+       'Trong hai ca, bar ghi số ly Coco Matcha hoặc cà phê muối được hỏi, bán và phải làm lại. Chốt sau hai ca cùng khung giờ; chưa thêm tồn nếu chưa có đủ mẫu hoặc có phản hồi lặp về vị/thời gian chờ.']
+    ];
+    for(const [name,action] of ideas){
+      const li=element('li');li.append(element('strong',name),element('p',action));options.append(li);
+    }
+    picks.append(options);article.append(picks);
     article.append(element('p','Nguồn: FABi A01 (doanh thu, hóa đơn) và B04 đã đối chiếu khi có. Doanh thu thuần không phải lợi nhuận; khi tính kênh Grab dùng tiền về thực tế, không trừ 29% lần nữa nếu số đã sau phí.','paper-range'));
   }
   function renderSales(kind) {

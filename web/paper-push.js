@@ -1,12 +1,21 @@
 (() => {
   const btn = document.getElementById('paper-push');
   const note = document.getElementById('paper-push-note');
-  if (!btn || !note || !('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
-  const standalone = () => navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
+  if (!btn || !note) return;
+  const standalone = () => navigator.standalone || window.matchMedia?.('(display-mode: standalone)').matches;
   const needsHome = /iPhone|iPad|iPod/.test(navigator.userAgent) && !standalone();
   if (needsHome) {
     note.textContent='Muốn nhận thông báo trên iPhone, mở Gấu từ biểu tượng trên màn hình chính.';
     return;
+  }
+  if(!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+    note.textContent='Thiết bị hoặc trình duyệt này chưa hỗ trợ thông báo Báo. Bạn vẫn xem số chưa đọc ở chấm đỏ trên nút Báo.';
+    return;
+  }
+  const test=typeof document.createElement==='function'?document.createElement('button'):null;
+  if(test) {
+    test.type='button';test.textContent='Thử thông báo trên máy này';test.hidden=true;
+    btn.after(test);
   }
   const KEY='dalgom-paper-push-choice-v1';
   const remember = val => {try{localStorage.setItem(KEY,val);}catch{}};
@@ -16,12 +25,24 @@
     btn.disabled = busy;
     btn.setAttribute('aria-pressed',existing?'true':'false');
     btn.textContent = existing ? 'Tắt thông báo Báo' : 'Bật thông báo Báo';
+    if(test)test.hidden=!existing||typeof reg?.showNotification!=='function';
   };
   const keyArray = x => Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-x.length%4)%4)), c=>c.charCodeAt(0));
   const send = async (method, obj) => {
     const res = await fetch('/api/insight/push-subscription',{method, credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':cfg.csrf},body:JSON.stringify(obj)});
     if(!res.ok) throw Error('not-saved');
   };
+  test?.addEventListener('click',async ()=>{
+    if(!existing||!reg||Notification.permission!=='granted')return;
+    test.disabled=true;
+    try{
+      await reg.showNotification('Thông báo thử từ Gấu',{
+        body:'Máy này đã cho phép Gấu hiển thị thông báo.',icon:'/icon-192.png',
+        tag:'gau-paper-device-test',data:{url:'/#bao'}});
+      note.textContent='Đã gửi thông báo thử trên máy này. Số mới sẽ báo khi được xuất bản, không báo lại số cũ.';
+    }catch{note.textContent='Máy chưa hiển thị được thông báo thử. Bạn kiểm tra quyền Thông báo và chế độ Tập trung nhé.';}
+    finally{test.disabled=false;}
+  });
   btn.addEventListener('click',async () => {
     if(!cfg || !reg || busy) return;
     busy=true;paint(); note.textContent='';
@@ -51,10 +72,11 @@
   (async () => {
     try {
       const response=await fetch('/api/insight/push-config',{credentials:'same-origin'});
-      if(!response.ok)return;
+      if(!response.ok){note.textContent='Chưa kiểm tra được thông báo. Bạn tải lại Gấu một lần nhé.';return;}
       cfg=await response.json();
-      if(!cfg.enabled || !cfg.csrf || !cfg.public_key)return;
-      reg=await navigator.serviceWorker.ready;
+      if(!cfg.enabled || !cfg.csrf || !cfg.public_key){note.textContent='Thông báo Báo chưa sẵn sàng trên thiết bị này.';return;}
+      const ready=navigator.serviceWorker.ready;
+      reg=typeof setTimeout==='function'?await Promise.race([ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('worker-wait')),8000))]):await ready;
       existing=await reg.pushManager.getSubscription();
       if(picked()==='off' && existing) {
         await existing.unsubscribe().catch(()=>{});
@@ -66,7 +88,7 @@
         note.textContent='Đã bật thông báo Báo trên thiết bị này.';
       }
     } catch {
-      if(reg)note.textContent='Chưa đồng bộ được thông báo trên thiết bị này.';
+      note.textContent='Chưa đồng bộ được thông báo trên thiết bị này. Bạn tải lại Gấu rồi mở mục Báo nhé.';
     }
   })();
 })();
