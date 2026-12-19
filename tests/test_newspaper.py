@@ -33,3 +33,22 @@ class NewspaperTest(unittest.TestCase):
             with patch('fabi_reports.load',return_value=None):
                 self.assertEqual(client.get(url).json['daily']['missing'],['2026-12-17'])
                 self.assertEqual(client.get('/api/insight/paper-sales?issue=oops').status_code,400)
+
+
+class DailyPaperSlotsTest(unittest.TestCase):
+    def test_merge_only_valid_closed_reconciled_slot(self):
+        import json
+        issue = date(2026,12,19)
+        key = date(2026,12,18)
+        slot = f'FABI_PAPER_DAY_{key.toordinal()%42:02d}'
+        report = dict(date=key.isoformat(),net=100,orders=2,items=[['SKU','Trà',3,100]])
+        with patch.dict('os.environ',{slot:json.dumps(report)}):
+            x=paper(None,issue)
+            self.assertEqual((x['daily']['net'],x['daily']['orders']), (100,2))
+            self.assertEqual(x['daily']['items'][0]['name'],'Trà')
+        report['net']=102
+        with patch.dict('os.environ',{slot:json.dumps(report)}):
+            self.assertEqual(paper(None,issue)['daily']['missing'],[key.isoformat()])
+        report.update(date=issue.isoformat(),net=100)
+        with patch.dict('os.environ',{slot:json.dumps(report)}):
+            self.assertEqual(paper(None,issue)['daily']['missing'],[key.isoformat()])

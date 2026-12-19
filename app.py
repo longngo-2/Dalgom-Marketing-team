@@ -28,7 +28,7 @@ def headers(r):
     r.headers['X-Content-Type-Options']='nosniff'; r.headers['Referrer-Policy']='same-origin';r.headers['Cache-Control']='no-store'; return r
 @app.route('/health')
 def health():
-    return jsonify(status="ok", release="studio-20261219.press2")
+    return jsonify(status="ok", release="studio-20261219.fabidaily1", fabi_daily_slots=True)
 @app.route('/login',methods=['GET','POST'])
 def login():
     error=''
