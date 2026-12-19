@@ -42,8 +42,8 @@
       "title": "Coco Cloud dùng sữa dừa, không phải nước dừa",
       "signal": "Menu niêm yết Coco Cloud 90.000đ, Matcha Latte Cold-Whisked 85.000đ và trà sữa Biscoff kem cháy 85.000đ. Đây là giá menu, không phải giá giao hàng.",
       "why": "Phân biệt nước dừa với sữa dừa giúp khách hình dung độ nhẹ hay béo trước khi gọi.",
-      "action": "Quay cảnh rót nước dừa thật khi giới thiệu Coco Matcha.",
-      "short_action": "Quay cảnh rót nước dừa thật khi giới thiệu Coco Matcha.",
+      "action": "Khi giới thiệu đồ uống nền nước dừa, có thể dùng cảnh rót thật.",
+      "short_action": "Khi giới thiệu đồ uống nền nước dừa, có thể dùng cảnh rót thật.",
       "category": "product",
       "priority": "1",
       "status": "Đối chiếu nguồn công khai; không phải số bán",
@@ -223,7 +223,7 @@
     }
   ],
   "plan": [
-    "Quay cảnh rót nước dừa thật khi giới thiệu Coco Matcha.",
+    "Khi giới thiệu đồ uống nền nước dừa, có thể dùng cảnh rót thật.",
     "Thử một đoạn quay rót nước cam vào cà phê thật; giữ giá để không trộn hai thay đổi."
   ],
   "note": "Dữ liệu quán chỉ nằm trong hai trang FABi sau đăng nhập; hiển thị rõ ngày thiếu.",
