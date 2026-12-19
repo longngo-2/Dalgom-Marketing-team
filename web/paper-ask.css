@@ -1,0 +1,10 @@
+.paper-ask{margin:.8rem 0 1.15rem;padding:.75rem 1rem;border-block:1px solid #b89e88;color:inherit}
+.paper-ask summary{font:700 1rem system-ui,sans-serif;cursor:pointer}
+.paper-ask form{display:grid;gap:.55rem;margin: .7rem 0}
+.paper-ask textarea,.paper-ask select,.paper-ask button{font:inherit;max-width:100%;min-height:44px}
+.paper-ask textarea{width:100%;resize:vertical;padding:.55rem}
+.paper-ask button{justify-self:start;padding:.4rem .9rem}
+.paper-ask article{line-height:1.6;padding:.2rem .5rem}
+.paper-ask [data-id]{padding:.65rem 0;border-top:1px solid #d0b69f}
+
+a[href="#tro-li-gau"][hidden]{display:none!important}

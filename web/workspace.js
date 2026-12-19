@@ -13,6 +13,7 @@
   const tabs = {
     "#widget": widget,
     "#giao-viec": commands,
+    "#tro-li-gau": document.getElementById("workspace-gau-assistant"),
     "#noi-dung": document.getElementById("workspace-weekly"),
     "#ban-tin": market,
     "#bao": paper,

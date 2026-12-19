@@ -14,6 +14,7 @@ WEB=os.path.join(os.path.dirname(__file__),'web')
 @app.before_request
 def guard():
     if request.path in ('/login','/health','/api/insight/push-check','/manifest.webmanifest','/sw.js','/icon-192.png','/icon-512.png','/bear-maskable.png','/dalgom-bear.webp','/favicon.ico'): return
+    if request.endpoint in ('paper_requests.claim','paper_requests.finish','paper_requests.probe','paper_requests.probe_status','paper_requests.activate'): return
     if not os.environ.get('APP_PASSWORD'): return ('Cần cấu hình APP_PASSWORD trên server.',503)
     if not session.get('ok'):
         if request.path.startswith('/api/'): return jsonify(error='Hãy đăng nhập lại.'),401
@@ -31,8 +32,9 @@ def health():
     history=fabi_reports._a01_history()
     local_today=datetime.now(timezone(timedelta(hours=7))).date()
     previous_month_end=local_today.replace(day=1)-timedelta(days=1)
-    return jsonify(status="ok", release="studio-20261220.paper16", fabi_daily_slots=True,
+    return jsonify(status="ok", release="studio-20261220.relay1", fabi_daily_slots=True,
                    paper_push=bool(os.environ.get("PAPER_PUSH_REDIS") and os.environ.get("PAPER_PUSH_VAPID")),
+                   gau_relay=bool(_gau_queue and _gau_open()),
                    fabi_monthly_history=True,
                    fabi_monthly_fresh=max(history,default='')>=previous_month_end.isoformat())
 @app.route('/login',methods=['GET','POST'])
@@ -906,6 +908,33 @@ def valid_csrf():
 import fabi_reports
 import paper_push
 paper_push.register(app, lambda: datetime.now(timezone.utc), valid_csrf)
+from redis import Redis
+from relay_web import paper_requests
+from relay_core import GitHubWake
+from relay_store import RedisQueue
+
+_gau_key=os.environ.get('GAU_RELAY_WORKER_KEY','')
+_gau_gh_token=os.environ.get('GAU_RELAY_GITHUB_TOKEN','')
+_gau_redis_url=os.environ.get('PAPER_PUSH_REDIS','')
+_gau_queue=None
+if len(_gau_key)>=48 and _gau_gh_token and _gau_redis_url:
+    _gau_sender=GitHubWake('hipelnino/gau-relay',1,_gau_gh_token,public_id=1503527732)
+    _gau_queue=RedisQueue(Redis.from_url(_gau_redis_url,decode_responses=True,
+                         socket_timeout=3,socket_connect_timeout=2),_gau_sender.send)
+
+def _gau_open():
+    if not _gau_queue: return False
+    try:
+        return _gau_queue.ready()
+    except Exception:
+        return False
+
+def _gau_worker():
+    value=request.headers.get('Authorization','').encode('utf-8')
+    return len(_gau_key)>=48 and hmac.compare_digest(value,('Bearer '+_gau_key).encode('utf-8'))
+
+app.register_blueprint(paper_requests(_gau_queue,_gau_worker,_gau_open))
+
 
 
 @app.get("/api/insight/fabi")
@@ -1147,7 +1176,7 @@ def department_script():
 def agent_chat_script():
     return send_from_directory(WEB,'agent-chat.js')
 
-@app.get('/<any("island-ui.js","island-performance.js","island-office.js","island-ui.css","widget-bear.js","widget-install.js","widget-gallery.js","widget-template.txt","answer.js","answer.css","cost.js","cost-core.js","cost.css","workspace.js","paper.css","paper.js","paper-push.js","paper-serif.woff2","paper-hoang-cau.svg","sales.js","sales-analysis.js","insight-room.js","workspace.css","weekly-content.js","studio.css","studio-cutout.js"):asset>')
+@app.get('/<any("island-ui.js","island-performance.js","island-office.js","island-ui.css","widget-bear.js","widget-install.js","widget-gallery.js","widget-template.txt","answer.js","answer.css","cost.js","cost-core.js","cost.css","workspace.js","paper.css","paper.js","paper-ask.css","paper-ask.js","paper-push.js","paper-serif.woff2","paper-hoang-cau.svg","sales.js","sales-analysis.js","insight-room.js","workspace.css","weekly-content.js","studio.css","studio-cutout.js"):asset>')
 def workspace_asset(asset):
     return send_from_directory(WEB, asset)
 

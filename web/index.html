@@ -4705,6 +4705,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
 <nav id="workspace-nav" aria-label="Không gian làm việc">
   <a href="#dao" aria-current="page">Đảo Gấu</a>
   <a href="#giao-viec" data-title="Phòng Điều phối">Giao việc</a>
+  <a href="#tro-li-gau" hidden data-title="Trợ lí Gấu">Trợ lí Gấu</a>
   <a href="#noi-dung" data-title="Phòng Nội dung">Nội dung</a>
   <a href="#ban-tin" data-title="Gấu Insight" aria-label="Phòng nghiên cứu">Insight</a>
   <a href="#poster" data-title="Gấu Họa">Chỉnh ảnh</a>
@@ -4749,6 +4750,9 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
       <p id="weekly-status" role="status"></p>
       </form>
       <div id="weekly-result" hidden></div>
+    </section>
+    <section id="workspace-gau-assistant" class="workspace-container" aria-label="Trợ lí Gấu" hidden>
+      <p>Trợ lí Gấu chưa kết nối. Chưa thể gửi việc mới từ tab này.</p>
     </section>
     <section id="workspace-paper" class="workspace-container" aria-label="Báo dalgom coffee" hidden>
       <div class="paper-toolbar">
@@ -4835,6 +4839,8 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
 <script src="/widget-gallery.js" defer></script>
 <script src="/paper.js" defer></script>
 <script src="/paper-push.js" defer></script>
+<link rel="stylesheet" href="/paper-ask.css">
 <script src="/workspace.js" defer></script>
+<script src="/paper-ask.js" defer></script>
 <script src="/weekly-content.js" defer></script>
 </body></html>
