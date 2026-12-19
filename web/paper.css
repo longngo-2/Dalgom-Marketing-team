@@ -82,3 +82,16 @@
 .paper-corner-left:after{right:0;clip-path:polygon(100% 0,0 100%,100% 100%)}
 .paper-hint{text-align:center;color:#63493a;font-size:.78rem;margin:.8rem 0 0}
 @media(prefers-reduced-motion:reduce){.paper-sheet{animation:none!important}}
+.paper-compare{border-top:2px solid #6e473c;padding-top:.75rem;margin:1.2rem 0}
+.paper-compare h3{font-size:clamp(1.18rem,4vw,1.65rem);margin:0}
+.paper-page h4{margin:.75rem 0 .2rem;font-family:Georgia,serif}
+.paper-range{color:#6b5144;font-size:.82rem}
+.paper-table-scroll{overflow-x:auto;max-width:100%}
+.paper-metrics{width:100%;border-collapse:collapse;font-size:clamp(.66rem,2.6vw,.92rem)}
+.paper-metrics :is(th,td){text-align:right;border-bottom:1px solid #c6ae95;padding:.33rem .25rem;font-variant-numeric:tabular-nums}
+.paper-metrics th:first-child{text-align:left}
+.paper-metrics thead{color:#71393c}
+.paper-report-items{margin:.1rem 0 .9rem;padding-left:1.25rem;line-height:1.46}
+.paper-report-items li{margin:.22rem 0}
+.paper-compare summary{font-size:.85rem;color:#75323b;cursor:pointer}
+.paper-columns section{margin-bottom:1rem}

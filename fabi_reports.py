@@ -139,15 +139,25 @@ def _paper_records(ledger, issue):
 
 
 def paper(ledger, issue):
-    """Private report for one edition; check date coverage explicitly."""
+    """Private analysis; compare complete equal windows without imputing missing dates."""
+    from calendar import monthrange
+
     days, catalog = _paper_records(ledger, issue)
     yesterday = issue - timedelta(days=1)
     monday = issue - timedelta(days=issue.weekday())
     end = monday - timedelta(days=1)
+    cache = {}
+
+    def sku_name(sku):
+        label = catalog.get(sku, [sku])[0]
+        return re.sub(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]+", "", label).strip() or sku
 
     def period(last, width):
+        lookup = (last, width)
+        if lookup in cache:
+            return cache[lookup]
         keys = [(last - timedelta(days=n)).isoformat() for n in range(width-1, -1, -1)]
-        out = dict(start=keys[0], end=keys[-1], missing=[k for k in keys if k not in days])
+        out = dict(start=keys[0], end=keys[-1], missing=[k for k in keys if k not in days], days=width)
         if out['missing']:
             return out
         net = orders = 0
@@ -156,11 +166,61 @@ def paper(ledger, issue):
             amount, count = days[key]['s']
             net += amount
             orders += count
-            for sku, (qty, _, _) in days[key]['p'].items():
-                products[sku] = products.get(sku, 0) + qty
-        return dict(out, net=net, orders=orders, average=round(net/orders) if orders else None,
-                    items=[dict(name=catalog[sku][0], qty=qty)
-                           for sku, qty in sorted(products.items(), key=lambda pair: -pair[1])[:3]])
+            for sku, (qty, revenue, _) in days[key]['p'].items():
+                v = products.setdefault(sku, [0, 0])
+                v[0] += qty
+                v[1] += revenue
+        out.update(net=net, orders=orders, average=round(net/orders) if orders else None,
+                   items=[dict(name=sku_name(sku), qty=v[0], net=v[1])
+                          for sku, v in sorted(products.items(), key=lambda item: (-item[1][0], -item[1][1], item[0]))[:5]],
+                   products=products)
+        cache[lookup] = out
+        return out
 
-    return dict(snapshot=max(days, default=None), daily=period(yesterday, 1),
-                weekly=period(end, 7), previous=period(end-timedelta(days=7), 7))
+    def public(p):
+        return {k:v for k,v in p.items() if k != "products"}
+
+    def compare(label, a, b):
+        out = dict(label=label, current=public(a), reference=public(b))
+        if a["missing"] or b["missing"]:
+            return out
+        dn, do = a["net"]-b["net"], a["orders"]-b["orders"]
+        percent = lambda delta, old: round(100*delta/old, 1) if old else None
+        delta = dict(net=dn, orders=do, net_pct=percent(dn,b['net']),
+                     orders_pct=percent(do,b['orders']),
+                     average=(a['average']-b['average'] if a['average'] is not None and b['average'] is not None else None))
+        if a['orders'] and b['orders']:
+            volume = round(do*b['net']/b['orders'])
+            delta.update(volume=volume, basket=dn-volume)
+        shifts = []
+        for sku in a["products"].keys() | b["products"].keys():
+            ac, an = a["products"].get(sku, (0, 0))
+            bc, bn = b["products"].get(sku, (0, 0))
+            if ac == bc and an == bn:
+                continue
+            ar = round(100*ac/a['orders'], 1) if a['orders'] else None
+            br = round(100*bc/b['orders'], 1) if b['orders'] else None
+            shifts.append(dict(name=sku_name(sku), this_qty=ac, old_qty=bc, delta_qty=ac-bc,
+                               delta_net=an-bn, this_rate=ar, old_rate=br))
+        out.update(delta=delta,
+                   gains=sorted((x for x in shifts if x['delta_net']>0),key=lambda x:(-x['delta_net'],x['name']))[:3],
+                   losses=sorted((x for x in shifts if x['delta_net']<0),key=lambda x:(x['delta_net'],x['name']))[:3])
+        return out
+
+    def month_to_date(months):
+        month_index=yesterday.year*12 + yesterday.month-1-months
+        year, month0=divmod(month_index,12)
+        month=month0+1
+        span=min(yesterday.day,monthrange(year,month)[1])
+        return period(date(yesterday.year,yesterday.month,span),span), period(date(year,month,span),span)
+
+    daily=period(yesterday,1)
+    weekly=period(end,7)
+    previous=period(end-timedelta(days=7),7)
+    rolling=compare("7 ngày vừa chốt so với 7 ngày trước đó",period(yesterday,7),period(yesterday-timedelta(days=7),7))
+    weeks=compare("Tuần đã chốt so với tuần liền trước",weekly,previous)
+    month1=compare("Từ đầu tháng so cùng số ngày tháng trước",*month_to_date(1))
+    month2=compare("Từ đầu tháng so cùng số ngày của hai tháng trước",*month_to_date(2))
+    return dict(snapshot=max(days,default=None),daily=public(daily),weekly=public(weekly),previous=public(previous),
+                same_weekday=compare("Ngày chốt so cùng thứ tuần trước",daily,period(yesterday-timedelta(days=7),1)),
+                comparisons=[rolling,weeks,month1,month2])

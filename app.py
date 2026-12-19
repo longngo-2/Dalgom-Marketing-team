@@ -28,7 +28,7 @@ def headers(r):
     r.headers['X-Content-Type-Options']='nosniff'; r.headers['Referrer-Policy']='same-origin';r.headers['Cache-Control']='no-store'; return r
 @app.route('/health')
 def health():
-    return jsonify(status="ok", release="studio-20261219.book3", fabi_daily_slots=True)
+    return jsonify(status="ok", release="studio-20261219.insight4", fabi_daily_slots=True)
 @app.route('/login',methods=['GET','POST'])
 def login():
     error=''
@@ -246,9 +246,9 @@ def _compact_report(report):
         raise ValueError("Invalid daily brief")
     fields = ("brand", "market", "segment", "kind", "title", "region", "category",
               "signal", "why", "short_action", "action", "recipe", "pros", "cons",
-              "status", "period", "poster", "sources", "image")
+              "status", "period", "poster", "sources", "image", "editorial")
     root_fields = ("date", "title", "summary", "coverage", "changes", "overlaps", "plan",
-                   "behavior", "gaps", "note", "commentary_metrics", "public_page")
+                   "behavior", "gaps", "note", "commentary_metrics", "public_page", "editorial_desk")
     return {
         **{k: report[k] for k in root_fields if k in report},
         "articles_vi": validated_articles(report),

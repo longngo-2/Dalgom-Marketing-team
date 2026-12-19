@@ -14,7 +14,7 @@ const ids = new Map(), get = id => { if(!ids.has(id)) ids.set(id,new Node()); re
 get('paper-count').parentElement=new Node();
 const storage = new Map();
 let issue='2026-12-18', tick, archive=['2026-12-17','2026-12-16'];
-const report = date => ({date,items:[{title:'Tin Việt Nam',market:'VN'},{title:'Tin quốc tế',market:'INT'}]});
+const report = date => ({date,items:[{title:'Tin Việt Nam',market:'VN',editorial:[{title:'Phân tích sâu',text:'Một so sánh đủ căn cứ.'}]},{title:'Tin quốc tế',market:'INT'}],editorial_desk:[{title:'Quyết định thử',intro:'Đo theo ca.'}]});
 const ctx = {window:{},document:{querySelector:()=>get('paper'),getElementById:get,createElement:()=>new Node(),addEventListener(){}},
   localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
   Option:class {constructor(label,value){Object.assign(this,{label,value});}},
@@ -29,15 +29,20 @@ const turn=()=>new Promise(resolve=>setImmediate(resolve));
   assert.match(get('paper-page').textContent,/Báo Gấu Insight/);
   assert.equal(get('paper-unread').textContent,'2');
   get('paper-next').onclick();
-  assert.equal(get('paper-count').textContent,'1 / 10');
+  assert.equal(get('paper-count').textContent,'1 / 12');
   assert.match(get('paper-page').textContent,/Tin Việt Nam/);
+  assert.match(get('paper-page').textContent,/Phân tích sâu/);
   for(let i=0;i<4;i++) get('paper-next').onclick();
   assert.match(get('paper-page').textContent,/Tin quốc tế/);
   for(let i=0;i<4;i++) get('paper-next').onclick();
   await turn();
   assert.match(get('paper-page').textContent,/FABi đã xác minh tới/);
   get('paper-next').onclick();
-  assert.equal(get('paper-count').textContent,'10 / 10');
+  assert.equal(get('paper-count').textContent,'10 / 12');
+  get('paper-next').onclick();
+  assert.match(get('paper-page').textContent,/Quyết định thử/);
+  get('paper-next').onclick();
+  assert.equal(get('paper-count').textContent,'12 / 12');
   assert.equal(get('paper-next').disabled,true);
   get('paper-edition').value='2026-12-17';get('paper-edition').onchange();
   assert.equal(get('paper-unread').textContent,'1','reading an old issue clears just one');

@@ -10,7 +10,7 @@
   const key = 'dalgom-paper-read-v1';
   let read = new Set();
   try { const saved = JSON.parse(localStorage.getItem(key) || '[]'); if (Array.isArray(saved)) read = new Set(saved); } catch {}
-  const totalPages = 11;
+  const totalPages = 13;
   const visuals = [
     ['/ba-trieu/', 'https://solushanoi.vn/img/solus2/mat-tien.webp', 'Phối cảnh mặt tiền cơ sở Bà Triệu', 'SOLUS'],
     ['solushanoi.vn/menu/', 'https://solushanoi.vn/img/menu/cococloud.webp', 'Matcha Coco Cloud trên menu', 'SOLUS'],
@@ -18,7 +18,7 @@
     ['mega-mgccoffee.com/bbs/detail/', 'https://img.mega-mgccoffee.com/megahp/manager/upload/bbs/20261209195545288816680.jpg', 'Áp phích bộ món mùa đông', 'Mega MGC Coffee']
   ];
   let latest = '', selected = '', index = 0, active = false, editions = new Map(), fullChecked = 0;
-  let fullCheck = null, pending = null, sales = new Map();
+  let fullCheck = null, pending = null, sales = new Map(), warmRetries = 0;
   const day = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
   const fold = value => String(value || '').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
   function element(tag, text, cls) {
@@ -107,7 +107,7 @@
     article.append(mast);
     const rail=element('nav',null,'paper-index');
     rail.setAttribute('aria-label','Mục lục số báo');
-    rail.append(jump(1,'Việt Nam'),jump(5,'Quốc tế'),jump(9,'Báo cáo quán'));
+    rail.append(jump(1,'Việt Nam'),jump(5,'Quốc tế'),jump(9,'Báo cáo quán'),jump(11,'Góc quyết định'));
     article.append(rail);
     const lead=pages.findIndex(p=>p.row);
     if(lead<0){
@@ -131,7 +131,7 @@
         jump(n+1,entry.row.title,'paper-link-button'));
       side.append(block);
     }
-    side.append(element('div','Báo cáo quán · trang 09–10','paper-cover-note'));
+    side.append(element('div','Báo cáo quán · trang 09–10 · Góc quyết định · 11–12','paper-cover-note'));
     grid.append(main,side);article.append(grid);
   }
   function renderMarket(row) {
@@ -147,10 +147,13 @@
     const photo=figure(row);
     if(photo)article.append(photo);
     const body=element('div',null,'paper-columns');
-    for (const [label,detail] of [['Vì sao đáng đọc',row.why||row.analysis],['Gợi ý cho quán',row.action],['Giới hạn nguồn',row.limits]]) {
+    const details=Array.isArray(row.editorial)&&row.editorial.length
+      ? row.editorial.slice(0,6).map(b=>[b?.title,b?.text])
+      : [['Vì sao đáng đọc',row.why||row.analysis],['Gợi ý cho quán',row.action],['Giới hạn nguồn',row.limits||row.cons]];
+    for (const [label,detail] of details) {
       if (typeof detail === 'string' && detail.trim()) {
         const section=element('section');
-        section.append(element('h3',label),element('p',detail));
+        section.append(element('h3',label || 'Phân tích'),element('p',detail));
         body.append(section);
       }
     }
@@ -164,32 +167,105 @@
     article.append(sources);
   }
   const money = n => n == null ? 'chưa có' : new Intl.NumberFormat('vi-VN').format(n) + 'đ';
+  const dayLabel = d => typeof d==='string' ? d.slice(8,10)+'/'+d.slice(5,7) : '—';
+  const range = p=>p.start===p.end?dayLabel(p.end):dayLabel(p.start)+'–'+dayLabel(p.end);
+  const signed = n=>n>0?'+':'';
+  const chgMoney=n=>signed(n)+money(n);
+  const percent=n=>n==null?'':(' ('+signed(n)+n.toLocaleString('vi-VN')+'%)');
+  const rate=n=>n==null?'–':n.toLocaleString('vi-VN');
+  function rowList(items) {
+    const ul=element('ul',null,'paper-report-items');
+    for (const item of items || []) ul.append(element('li',item.name+' · '+item.qty+' phần'+(Number.isFinite(item.net)?' · '+money(item.net):'')));
+    return ul;
+  }
+  function renderCompare(cmp,{details=false}={}) {
+    const block=element('section',null,'paper-compare');
+    block.append(element('h3',cmp.label));
+    block.append(element('p',range(cmp.current)+' so với '+range(cmp.reference),'paper-range'));
+    if (!cmp.delta) {
+      const coverage=p=>p.missing.length ? ((p.days||p.missing.length)-p.missing.length)+'/'+(p.days||p.missing.length)+' ngày' : 'đủ ngày';
+      block.append(element('p','Chưa đủ dữ liệu: kỳ xem '+coverage(cmp.current)+', kỳ đối chiếu '+coverage(cmp.reference)+'. Không tính chênh lệch.'));
+      const missing=element('details');
+      missing.append(element('summary','Ngày còn thiếu'));
+      for(const p of [cmp.current,cmp.reference]) if(p.missing.length)missing.append(element('p',range(p)+': '+p.missing.map(dayLabel).join(', ')));
+      block.append(missing);
+      return block;
+    }
+    const d=cmp.delta;
+    const table=element('table',null,'paper-metrics');
+    const hed=element('tr');
+    for (const h of ['Chỉ số','Kỳ xem','Kỳ so','Chênh lệch']){const th=element('th',h);th.scope='col';hed.append(th);}
+    const thead=element('thead');thead.append(hed);table.append(thead);
+    const tbody=element('tbody');
+    for(const values of [
+      ['Doanh thu thuần',money(cmp.current.net),money(cmp.reference.net),chgMoney(d.net)+percent(d.net_pct)],
+      ['Hóa đơn',cmp.current.orders,cmp.reference.orders,signed(d.orders)+d.orders+percent(d.orders_pct)],
+      ['Tiền/hóa đơn',money(cmp.current.average),money(cmp.reference.average),d.average===null?'–':chgMoney(d.average)]]) {
+      const tr=element('tr');const th=element('th',values[0]);th.scope='row';tr.append(th,...values.slice(1).map(v=>element('td',v)));tbody.append(tr);
+    }
+    table.append(tbody);
+    const tableWrap=element('div',null,'paper-table-scroll');tableWrap.append(table);block.append(tableWrap);
+    if(Number.isFinite(d.volume)){
+      const main=Math.abs(d.volume)>=Math.abs(d.basket)?'số hóa đơn':'tiền trung bình mỗi hóa đơn';
+      block.append(element('p','Phần thay đổi lớn hơn đến từ '+main+'. Tách theo số học: thay đổi lượng hóa đơn '+chgMoney(d.volume)+'; thay đổi giá trị mỗi hóa đơn '+chgMoney(d.basket)+'. Hai phần này không cho biết nguyên nhân.'));
+    }
+    if(details){
+      for(const [label,list] of [['Đóng góp tăng doanh thu',cmp.gains],['Đóng góp giảm doanh thu',cmp.losses]]){
+        if(!list?.length)continue;
+        const ul=element('ul',null,'paper-report-items');
+        for(const item of list)ul.append(element('li',item.name+': '+item.old_qty+' → '+item.this_qty+' phần, '+chgMoney(item.delta_net)+'. Trên 100 hóa đơn: '+rate(item.old_rate)+' → '+rate(item.this_rate)+' phần.'));
+        block.append(element('h4',label),ul);
+      }
+      if(cmp.gains?.length || cmp.losses?.length)block.append(element('p','Số phần trên 100 hóa đơn không phải tỷ lệ hóa đơn có món. Kiểm tra hết hàng, đổi mã, khuyến mãi hoặc thay đổi ca trước khi giải thích biến động.','paper-range'));
+    }
+    return block;
+  }
   function renderSales(kind) {
     const data = sales.get(selected);
     const row = data?.[kind];
-    article.append(element('h2', kind==='daily'?'Doanh số ngày đã chốt':'So sánh hai tuần đã chốt'));
+    article.append(element('h2', kind==='daily'?'Một ngày bán hàng nói được gì?':'Tuần và tháng: tăng nhờ đâu?'));
     if (!data) {article.append(element('p','Đang kiểm tra dữ liệu FABi…'));return;}
     if (!row) {article.append(element('p',data.error || 'Chưa có dữ liệu FABi.'));return;}
-    article.append(element('p', data.snapshot ? 'Dữ liệu FABi đã xác minh tới ' + data.snapshot + '. Đây là bản dữ liệu đã lưu, không phải đồng bộ trực tiếp.' : 'Chưa có bản dữ liệu FABi đã xác minh.'));
-    article.append(element('p', row.start===row.end ? row.end : row.start+' – '+row.end));
-    if (row.missing.length) {article.append(element('p','Thiếu: '+row.missing.join(', ')+'. Không ước tính số liệu.'));return;}
-    article.append(element('p',money(row.net)+' doanh thu thuần · '+row.orders+' hóa đơn · '+money(row.average)+'/hóa đơn'));
-    for (const item of row.items) article.append(element('p',item.name+' · '+item.qty+' phần'));
-    if (kind === 'weekly') {
-      const prior = data.previous;
-      if (prior.missing.length) article.append(element('p','Chưa so sánh được kỳ trước. Thiếu: '+prior.missing.join(', ')+'.'));
+    article.append(element('p', data.snapshot ? 'Dữ liệu FABi đã xác minh tới ' + data.snapshot + ' · A01 và B04 · Số nội bộ quán.' : 'Chưa có bản dữ liệu FABi đã xác minh.','paper-range'));
+    if(kind==='daily'){
+      article.append(element('h3','Ngày đã chốt '+dayLabel(row.end)));
+      if(row.missing.length)article.append(element('p','Thiếu số ngày '+row.missing.map(dayLabel).join(', ')+'. Không dùng số tạm trong ca.'));
       else {
-        const delta = row.net - prior.net;
-        article.append(element('p','Tuần trước ('+prior.start+' – '+prior.end+'): '+money(prior.net)+' · '+prior.orders+' hóa đơn.'));
-        article.append(element('p','Chênh lệch: '+(delta>0?'+':'')+money(delta)+' doanh thu thuần.'));
+        article.append(element('p',money(row.net)+' doanh thu thuần · '+row.orders+' hóa đơn · '+money(row.average)+'/hóa đơn','paper-deck'));
+        article.append(element('h4','Nhóm món bán nhiều'),rowList(row.items));
       }
+      if(data.same_weekday) article.append(renderCompare(data.same_weekday,{details:true}));
+      article.append(element('h3','Việc kiểm tra ở ca tới'),
+        element('p','Dùng cùng thứ tuần trước làm nền trước khi đổi lịch người hoặc khuyến mãi. Chỉ kiểm tra một thay đổi mỗi lượt: số hóa đơn, số phần của món chủ lực trên 100 hóa đơn, hoặc trung bình tiền mỗi hóa đơn.'));
+    }else{
+      for (const [n,c] of (data.comparisons||[]).entries())article.append(renderCompare(c,{details:n<2}));
+      if(!(data.comparisons||[]).length)article.append(element('p','Ứng dụng chưa trả được so sánh nhiều kỳ cho số này.'));
+      article.append(element('h3','Chọn một việc để thử'),
+        element('p','Nếu lượng hóa đơn là phần giảm lớn hơn, ưu tiên kiểm tra khung giờ và cách kéo khách. Nếu tiền/hóa đơn giảm dù lượng hóa đơn ổn, thử lời gợi ý bán kèm thay vì giảm giá. So lại đúng nhóm ca sau 7 ngày; chưa đủ dữ liệu thì không mở rộng thử nghiệm.'));
+      article.append(element('p','Đây là doanh thu thuần, không phải lãi. Muốn kết luận về lãi cần giá vốn, phí kênh và chi phí vận hành.','paper-range'));
     }
+  }
+  function renderDesk(report, deskIndex){
+    const summary=report.editorial_desk?.[deskIndex];
+    article.append(element('h2',summary?.title||(deskIndex?'Sổ thử nghiệm tuần':'Từ tin thị trường đến quyết định')));
+    if(summary?.intro)article.append(element('p',summary.intro,'paper-deck'));
+    const body=element('div',null,'paper-columns');
+    const fallback=[
+      {title:'Đọc trước khi thử',text:'Chọn một việc từ số này và đọc đối chiếu số ngày, số tuần ở hai trang FABi trước khi quyết định.'},
+      {title:'Đo được thì mới làm tiếp',text:'Giữ nguyên giá và công thức khi chỉ thử nội dung. Đếm số phần trên 100 hóa đơn và đối chiếu các ca cùng thứ. Không coi biến động một ngày là xu hướng.'}
+    ];
+    for(const row of (Array.isArray(summary?.sections)?summary.sections:fallback).slice(0,6)){
+      if(typeof row?.text!=='string') continue;
+      const part=element('section');part.append(element('h3',row.title||'Ghi chú'),element('p',row.text));body.append(part);
+    }
+    article.append(body);
   }
   function render() {
     const report = editions.get(selected);
     if (!active || !report) return;
     const pages = [...marketPages(report,true),...marketPages(report,false),
-      {group:'Báo cáo quán',kind:'daily'},{group:'Báo cáo quán',kind:'weekly'}];
+      {group:'Báo cáo quán',kind:'daily'},{group:'Báo cáo quán',kind:'weekly'},
+      {group:'Góc quyết định',desk:0},{group:'Góc quyết định',desk:1}];
     const page = pages[index-1];
     article.classList.toggle('paper-cover',index===0);
     if(index===0) { article.replaceChildren(); renderCover(report,pages); }
@@ -198,6 +274,7 @@
       heading.append(jump(0,'Báo Gấu Insight','paper-link-button'),element('span',page.group+' · '+report.date),element('b',String(index).padStart(2,'0')));
       article.replaceChildren(heading);
       if (page.kind) {renderSales(page.kind);void loadSales(report.date);}
+      else if(Number.isInteger(page.desk))renderDesk(report,page.desk);
       else renderMarket(page.row);
     }
     book.hidden=false;
@@ -210,7 +287,7 @@
     article.append(corners);
     prevButton.disabled=index===0;
     nextButton.disabled=index===totalPages-1;
-    count.textContent=index===0?'Trang nhất':index+' / 10';
+    count.textContent=index===0?'Trang nhất':index+' / '+(totalPages-1);
     count.parentElement.hidden=false;
     latestButton.hidden=report.date===latest;
   }
@@ -221,7 +298,7 @@
       const result = await fetch('/api/insight/paper-sales?issue='+encodeURIComponent(date));
       sales.set(date,await result.json());
     } catch {sales.set(date,{error:'Chưa tải được báo cáo FABi.'});}
-    if (date===selected && index>=9) render();
+    if (date===selected && (index===9||index===10)) render();
   }
   function select(date) {
     if (!editions.has(date)) return;
@@ -242,6 +319,12 @@
     edition.replaceChildren(...[...editions.keys()].sort().reverse().map(d=>new Option(d,d)));
     edition.disabled=!latest;
     if (!latest) {status.textContent='Chưa có số báo đã xuất bản.';return;}
+    if(!selected && payload.stale && payload.checking && warmRetries<2){
+      warmRetries++;
+      status.textContent='Đang lấy số đã xuất bản mới nhất…';
+      setTimeout(()=>{if(active && !selected)void refresh(true);},3000);
+      return;
+    }
     status.textContent=payload.stale?'Chưa thấy số mới cho '+payload.expected+'. Đang hiện số đã xuất bản.':'';
     if (!selected) select(latest);
     else {edition.value=selected;render();}

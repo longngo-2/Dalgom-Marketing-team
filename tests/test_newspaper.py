@@ -67,3 +67,41 @@ class BookEntryTest(unittest.TestCase):
                 self.assertIn('id="paper-launch" href="#bao"',html)
             with patch.dict(app._daily_cache,report={'date':'2026-12-19'},busy=True), patch.dict(app._archive,{'2026-12-18':{}},clear=True):
                 self.assertEqual(client.get('/api/insight/daily?dates=1').json,{'dates':['2026-12-19','2026-12-18']})
+
+
+class PeriodAnalysisTest(unittest.TestCase):
+    def dataset(self):
+        issue=date(2026,12,19)
+        days={}
+        for n in range(1,95):
+            d=issue-timedelta(days=n)
+            qty=12 if n<=7 else 5
+            orders=30 if n<=7 else 25
+            net=360000 if n<=7 else 250000
+            days[d.isoformat()]={"s":[net,orders],"p":{"MC01":[qty,net,net]}}
+        return issue,{"days":days,"catalog":{"MC01":["Matcha latte","Matcha"]}}
+
+    def test_equal_windows_and_newest_sales_source(self):
+        issue,ledger=self.dataset()
+        s=paper(ledger,issue)
+        self.assertEqual(s['same_weekday']['reference']['end'],'2026-12-11')
+        self.assertEqual(s['same_weekday']['delta']['net'],110000)
+        rolling, w, m1, m2=s["comparisons"]
+        self.assertEqual((rolling['current']['start'],rolling['reference']['start']),('2026-12-12','2026-12-05'))
+        self.assertEqual(rolling['delta']['net_pct'],44)
+        self.assertEqual(rolling['delta']['volume']+rolling['delta']['basket'],rolling['delta']['net'])
+        self.assertEqual(rolling['gains'][0]['name'],'Matcha latte')
+        self.assertEqual((rolling['gains'][0]['old_rate'],rolling['gains'][0]['this_rate']),(20,40))
+        self.assertEqual((w['current']['start'],w['current']['end']),('2026-12-07','2026-12-13'))
+        self.assertEqual(m1['reference']['end'],'2026-11-18')
+        self.assertEqual(m2['reference']['end'],'2026-10-18')
+        self.assertNotIn('products',rolling['current'])
+
+    def test_no_delta_on_missing_and_clip_month(self):
+        issue,ledger=self.dataset()
+        del ledger['days']['2026-12-11']
+        r=paper(ledger,issue)
+        self.assertNotIn('delta',r['same_weekday'])
+        self.assertNotIn('delta',r['comparisons'][0])
+        v=paper(None,date(2026,4,1))["comparisons"][2]
+        self.assertEqual((v['current']['end'],v['reference']['end']),('2026-03-28','2026-02-28'))
