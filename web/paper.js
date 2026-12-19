@@ -8,6 +8,13 @@
   const key = 'dalgom-paper-read-v1';
   let read = new Set();
   try { const saved = JSON.parse(localStorage.getItem(key) || '[]'); if (Array.isArray(saved)) read = new Set(saved); } catch {}
+  const totalPages = 11;
+  const visuals = [
+    ['/ba-trieu/', 'https://solushanoi.vn/img/solus2/mat-tien.webp', 'Phối cảnh mặt tiền cơ sở Bà Triệu', 'SOLUS'],
+    ['solushanoi.vn/menu/', 'https://solushanoi.vn/img/menu/cococloud.webp', 'Matcha Coco Cloud trên menu', 'SOLUS'],
+    ['news_detail.php?id=10143', 'https://www.macutea.com.tw/source/%E5%92%96%E5%95%A1-%E5%AE%98%E7%B6%B2918x574.jpg', 'Ảnh giới thiệu dòng cà phê', 'MACU'],
+    ['mega-mgccoffee.com/bbs/detail/', 'https://img.mega-mgccoffee.com/megahp/manager/upload/bbs/20261209195545288816680.jpg', 'Áp phích bộ món mùa đông', 'Mega MGC Coffee']
+  ];
   let latest = '', selected = '', index = 0, active = false, editions = new Map(), fullChecked = 0;
   let fullCheck = null, pending = null, sales = new Map();
   const day = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
@@ -49,20 +56,105 @@
     });
     return Array.from({length:4}, (_,n) => ({group:local?'Việt Nam':'Quốc tế', row:rows[n]}));
   }
+  function illustration(row) {
+    const wrap=element('figure',null,'paper-illustration');
+    const mark=element('div',null,'paper-engraving');
+    mark.setAttribute('aria-hidden','true');
+    mark.append(element('i'),element('i'),element('i'));
+    const label=element('span',row?.segment || 'Cà phê & trà','paper-overline');
+    wrap.append(mark,label,element('figcaption','Minh họa chuyên mục, không phải ảnh sản phẩm.'));
+    return wrap;
+  }
+  function figure(row, eager=false) {
+    const sources=sourceLinks(row || {});
+    let photo = visuals.find(([needle]) => sources.some(link=>link.url.includes(needle)));
+    if (row?.image?.url && typeof row.image.caption==='string' && typeof row.image.credit==='string') {
+      try {
+        const url=new URL(row.image.url);
+        const source=sources.find(link=>link.url===row.image.source);
+        if(source && url.protocol==='https:' && !url.username && !url.password && !url.port) {
+          const host = new URL(source.url).hostname.replace(/^www\./,'');
+          const imageHost=url.hostname.replace(/^www\./,'');
+          if(imageHost===host || imageHost.endsWith('.'+host)) photo=[null,url.href,row.image.caption,row.image.credit];
+        }
+      } catch {}
+    }
+    if (!photo) return illustration(row);
+    const img=element('img');
+    img.alt=photo[2];img.referrerPolicy='no-referrer';img.decoding='async';
+    if(!eager) img.loading='lazy';
+    const frame=element('figure',null,'paper-figure');
+    img.addEventListener('error',()=>{frame.replaceWith(illustration(row));},{once:true});
+    img.src=photo[1];
+    frame.append(img,element('figcaption',photo[2]+' · Ảnh: '+photo[3]));
+    return frame;
+  }
+  function jump(target,text,cls) {
+    const b=element('button',text,cls);b.type='button';b.onclick=()=>openPage(target);
+    return b;
+  }
+  function renderCover(report,pages) {
+    const mast=element('header',null,'paper-mast');
+    mast.append(element('p','dalgom coffee · ấn bản mỗi sáng','paper-overline'),
+      element('h2','Báo Gấu Insight'),element('p','HÀ NỘI  /  '+report.date+'  /  CÀ PHÊ, MATCHA & TRÀ','paper-dateline'));
+    article.append(mast);
+    const rail=element('nav',null,'paper-index');
+    rail.setAttribute('aria-label','Mục lục số báo');
+    rail.append(jump(1,'Việt Nam'),jump(5,'Quốc tế'),jump(9,'Báo cáo quán'));
+    article.append(rail);
+    const lead=pages.findIndex(p=>p.row);
+    if(lead<0){
+      article.append(element('h3','Chưa có bài đã xác minh', 'paper-cover-headline')); return;
+    }
+    const grid=element('div',null,'paper-cover-grid');
+    const main=element('div',null,'paper-cover-lead');
+    const row=pages[lead].row;
+    main.append(element('p','TIN TRANG NHẤT','paper-overline'),element('h3',row.title,'paper-cover-headline'));
+    const photo=figure(row,true);
+    if(photo)main.append(photo);
+    if (row.signal||row.summary) main.append(element('p',row.signal||row.summary,'paper-deck'));
+    main.append(jump(lead+1,'Đọc bài · trang '+(lead+1)+' →','paper-link-button'));
+    const side=element('aside',null,'paper-cover-side');
+    side.append(element('p','TRONG SỐ NÀY','paper-overline'));
+    for (const n of [lead===1?0:1,4,7]) {
+      const entry=pages[n];
+      if (!entry?.row || n===lead)continue;
+      const block=element('div',null,'paper-teaser');
+      block.append(element('span',entry.group+' · '+String(n+1).padStart(2,'0')),
+        jump(n+1,entry.row.title,'paper-link-button'));
+      side.append(block);
+    }
+    side.append(element('div','Báo cáo quán · trang 09–10','paper-cover-note'));
+    grid.append(main,side);article.append(grid);
+  }
   function renderMarket(row) {
     if (!row) {
       article.append(element('h2','Chưa có tin đủ căn cứ'),element('p','Mục này chưa có nguồn đã xác minh cho số báo đang đọc.'));
       return;
     }
     article.append(element('h2', row.title));
-    for (const detail of [row.signal || row.summary, row.why || row.analysis, row.action, row.limits]) {
-      if (typeof detail === 'string' && detail.trim()) article.append(element('p', detail));
+    const name=[row.brand||row.source,row.region].filter(Boolean).join(' · ');
+    if(name)article.append(element('p',name,'paper-byline'));
+    const lead = row.signal || row.summary;
+    if(lead)article.append(element('p',lead,'paper-deck'));
+    const photo=figure(row);
+    if(photo)article.append(photo);
+    const body=element('div',null,'paper-columns');
+    for (const [label,detail] of [['Vì sao đáng đọc',row.why||row.analysis],['Gợi ý cho quán',row.action],['Giới hạn nguồn',row.limits]]) {
+      if (typeof detail === 'string' && detail.trim()) {
+        const section=element('section');
+        section.append(element('h3',label),element('p',detail));
+        body.append(section);
+      }
     }
+    article.append(body);
+    const sources=element('div',null,'paper-sources');
     for (const link of sourceLinks(row)) {
       const wrap = element('p');
       const a = element('a', link.label);a.href=link.url;a.target='_blank';a.rel='noopener noreferrer';
-      wrap.append('Nguồn: ',a);article.append(wrap);
+      wrap.append('Nguồn: ',a);sources.append(wrap);
     }
+    article.append(sources);
   }
   const money = n => n == null ? 'chưa có' : new Intl.NumberFormat('vi-VN').format(n) + 'đ';
   function renderSales(kind) {
@@ -91,19 +183,22 @@
     if (!active || !report) return;
     const pages = [...marketPages(report,true),...marketPages(report,false),
       {group:'Báo cáo quán',kind:'daily'},{group:'Báo cáo quán',kind:'weekly'}];
-    const page = pages[index];
-    const heading = element('p',page.group+' · '+report.date,'paper-kicker');
-    article.replaceChildren(heading);
-    if (page.kind) {
-      renderSales(page.kind);
-      void loadSales(report.date);
-    } else renderMarket(page.row);
+    const page = pages[index-1];
+    article.classList.toggle('paper-cover',index===0);
+    if(index===0) { article.replaceChildren(); renderCover(report,pages); }
+    else {
+      const heading=element('div',null,'paper-folio');
+      heading.append(jump(0,'Báo Gấu Insight','paper-link-button'),element('span',page.group+' · '+report.date),element('b',String(index).padStart(2,'0')));
+      article.replaceChildren(heading);
+      if (page.kind) {renderSales(page.kind);void loadSales(report.date);}
+      else renderMarket(page.row);
+    }
     article.hidden = false;
     article.classList.remove('turn-in');
     if (turn) {void article.offsetWidth;article.classList.add('turn-in');}
     prevButton.disabled=index===0;
-    nextButton.disabled=index===pages.length-1;
-    count.textContent=(index+1)+' / '+pages.length;
+    nextButton.disabled=index===totalPages-1;
+    count.textContent=index===0?'Trang nhất':index+' / 10';
     count.parentElement.hidden=false;
     latestButton.hidden=report.date===latest;
   }
@@ -114,7 +209,7 @@
       const result = await fetch('/api/insight/paper-sales?issue='+encodeURIComponent(date));
       sales.set(date,await result.json());
     } catch {sales.set(date,{error:'Chưa tải được báo cáo FABi.'});}
-    if (date===selected && index>=8) render();
+    if (date===selected && index>=9) render();
   }
   function select(date) {
     if (!editions.has(date)) return;
@@ -151,14 +246,25 @@
     if (full) fullCheck=work;else pending=work;
     return work;
   }
-  function turn(delta) {
-    const target = index+delta;
-    if (!active || !selected || target<0 || target>=10) return;
+  function openPage(target) {
+    if (!active || !selected || target<0 || target>=totalPages || target===index) return;
     index=target;render(true);
+    const scroller=by('workspace-scroll');
+    if(scroller) scroller.scrollTop=0;
+    article.focus?.({preventScroll:true});
   }
+  function turn(delta) {openPage(index+delta);}
   prevButton.onclick=()=>turn(-1);nextButton.onclick=()=>turn(1);
   edition.onchange=()=>select(edition.value);
   latestButton.onclick=()=>select(latest);
+  let touch;
+  article.addEventListener('touchstart',e=>{if(e.touches.length===1)touch=[e.touches[0].clientX,e.touches[0].clientY];},{passive:true});
+  article.addEventListener('touchcancel',()=>{touch=null;},{passive:true});
+  article.addEventListener('touchend',e=>{
+    if(!touch||e.changedTouches.length!==1)return;
+    const dx=e.changedTouches[0].clientX-touch[0],dy=e.changedTouches[0].clientY-touch[1];touch=null;
+    if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.7)turn(dx<0?1:-1);
+  },{passive:true});
   article.tabIndex=0;
   article.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turn(e.key==='ArrowRight'?1:-1);}});
   window.dalgomPaper={

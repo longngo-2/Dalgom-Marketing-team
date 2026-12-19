@@ -2,10 +2,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 class Node {
-  constructor(){this.hidden=true;this.children=[];this.classList={add(){},remove(){}};}
+  constructor(){this.hidden=true;this.children=[];this.classList={add(){},remove(){},toggle(){}};}
   append(...items){this.children.push(...items);}
   replaceChildren(...items){this.children=items;}
   addEventListener(){}
+  setAttribute(){}
   set textContent(text){this.text=text;}
   get textContent(){return [this.text,...this.children.map(x=>x?.textContent??x)].filter(Boolean).join(' ');}
 }
@@ -24,6 +25,9 @@ const turn=()=>new Promise(resolve=>setImmediate(resolve));
 (async()=>{
   vm.runInNewContext(fs.readFileSync('web/paper.js','utf8'),ctx);
   ctx.window.dalgomPaper.open();await turn();
+  assert.equal(get('paper-count').textContent,'Trang nhất');
+  assert.match(get('paper-page').textContent,/Báo Gấu Insight/);
+  get('paper-next').onclick();
   assert.equal(get('paper-count').textContent,'1 / 10');
   assert.match(get('paper-page').textContent,/Tin Việt Nam/);
   for(let i=0;i<4;i++) get('paper-next').onclick();
