@@ -165,3 +165,29 @@ body:has(.paper-dock>#paper-launch:not([aria-current=page])):not(.recipe-reading
  .paper-spread-side{margin-top:1.1rem;border:0;border-top:3px double var(--ink);padding:.65rem 0 0}
  .paper-cover-below .paper-teaser+.paper-teaser{border-top:1px solid var(--rule)}
 }
+
+/* Each story gets its own credited photo or subject-specific illustration. */
+.paper-art{display:block;padding:.55rem 0 .28rem;background:none;border-bottom:0}
+.paper-art-box{display:flex;align-items:center;gap:.75rem;min-height:100px;padding:.45rem .55rem;background:#eee2cf;color:#69452e;border:1px solid #c6ad8f}
+.paper-art-box svg{display:block;flex:0 0 42%;width:42%;max-width:128px;height:auto;color:inherit}
+.paper-art-box path{fill:none;stroke:currentColor;stroke-width:2.35;stroke-linejoin:round;stroke-linecap:round}
+.paper-art-labels{flex:1;min-width:0}
+.paper-art-labels strong,.paper-art-labels span{display:block}
+.paper-art-labels strong{font-size:clamp(.91rem,1.5vw,1.22rem);line-height:1.2}
+.paper-art-labels span{font:.66rem/1.35 system-ui,sans-serif;margin-top:.28rem}
+.paper-art-map .paper-art-box{color:#55492e;background:#e8e3cb}
+.paper-art-map strong{font-size:clamp(1.2rem,2.15vw,1.7rem)}
+.paper-art-drink .paper-art-box,.paper-art-tea .paper-art-box{color:#445643;background:#e8ebd9}
+.paper-art-fruit .paper-art-box,.paper-art-gift .paper-art-box{color:#713c42;background:#f1ddda}
+.paper-teaser .paper-art,.paper-teaser .paper-figure{margin:.45rem 0}
+.paper-teaser .paper-art-box{min-height:76px}
+.paper-teaser .paper-figure img{aspect-ratio:2.1;max-height:155px}
+.paper-teaser figcaption{font-size:.68rem}
+.paper-cover-story .paper-art figcaption{padding:.1rem .1rem 0}
+.paper-revenue-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:1rem 0;border-block:3px double var(--ink);padding:.7rem 0}
+.paper-revenue-strip section{padding:.15rem .8rem;border-inline-start:1px solid var(--rule)}
+.paper-revenue-strip section:first-child{border-inline-start:0}
+.paper-revenue-strip h3{font:700 .78rem/1.35 system-ui,sans-serif;margin:0 0 .2rem}
+.paper-revenue-strip strong{font-size:clamp(1.3rem,3vw,2.1rem)}
+.paper-revenue-strip p{font-size:.85rem}
+@media(max-width:480px){.paper-revenue-strip{display:block}.paper-revenue-strip section{border:0;border-top:1px solid var(--rule);padding:.6rem .2rem}.paper-revenue-strip section:first-child{border:0}}

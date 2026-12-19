@@ -12,3 +12,5 @@ description: Phân tích doanh thu và cơ cấu món của dalgom coffee từ F
 - Số FABi, dữ liệu giao dịch và thông tin khách/nhân viên không đưa lên GitHub hoặc bản báo công khai. Trình bày phần bán hàng trong kênh riêng tư hiện có; nếu thiếu quyền hoặc dữ liệu, ghi đúng phần thiếu và dùng những kỳ đã kiểm được.
 
 Tham khảo cấu trúc kết luận trước và bước rà số liệu: [20skill-van-phong](https://github.com/nguyenvansuai/20skill-van-phong).
+
+Khi viết chuyên đề doanh thu, ghép với `dalgom-loi-nhuan-thuc-don` hoặc `dalgom-ca-ban-va-tim-quan` theo biến động chính; không tự thực thi đề xuất.

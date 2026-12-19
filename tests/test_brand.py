@@ -39,3 +39,26 @@ class BrandTests(unittest.TestCase):
         self.assertEqual(copy['title'], 'dalgom coffee')
         self.assertEqual(copy['url'], source['url'])
         self.assertEqual(source['title'],'Dalgom Coffee')
+
+    def test_restaurant_skills_are_routed_to_agents_not_general_copy(self):
+        from dalgom_agents import restaurant_skills
+        types = restaurant_skills('insight', 'Phân tích doanh thu tháng và vì sao thiếu hóa đơn')
+        self.assertEqual(len(types), 2)
+        self.assertIn('B04', types[0][1])
+        self.assertIn('cùng thứ', types[1][1])
+        self.assertNotIn('https://github.com', types[0][1])
+        self.assertEqual([s for s,_ in restaurant_skills('so', 'Tính giá vốn và giá bán trên Grab')], ['dalgom-loi-nhuan-thuc-don'])
+        self.assertEqual(restaurant_skills('hoa', 'Ảnh bài doanh thu'), ())
+        self.assertEqual(restaurant_skills('insight', 'Dịch bài về matcha'), ())
+        self.assertEqual(restaurant_skills('insight', 'Chào', '../../foo'), ())
+
+    def test_revenue_skill_loaded_in_provider_request_without_live_call(self):
+        from unittest.mock import patch
+        from dalgom_agents import generate
+        answer = {"choices":[{"message":{"content":"Đã đọc số."}}]}
+        with patch("dalgom_agents.configured", return_value=True), patch("dalgom_agents.cloudflare_request", return_value=answer) as send, patch("dalgom_agents._state", {"day":"", "count":0, "active":0, "retry_until":0, "status":"test"}):
+            self.assertEqual(generate('insight','Phân tích doanh thu',discussion=True),'Đã đọc số.')
+            prompt=send.call_args.kwargs["json"]["messages"][0]["content"]
+            self.assertIn('dalgom-loi-nhuan-thuc-don', prompt)
+            self.assertIn('không trừ lại phí', prompt)
+            self.assertIn('dalgom-ca-ban-va-tim-quan', prompt)

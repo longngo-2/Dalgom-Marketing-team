@@ -18,12 +18,13 @@
   let extraStatus;
   const visuals = [
     ['/ba-trieu/', 'https://solushanoi.vn/img/solus2/mat-tien.webp', 'Phối cảnh mặt tiền cơ sở Bà Triệu', 'SOLUS'],
-    ['solushanoi.vn/menu/', 'https://solushanoi.vn/img/menu/cococloud.webp', 'Matcha Coco Cloud trên menu', 'SOLUS'],
+    ['matchavibe.vn/products/coconut-matcha-latte', 'https://cdn.hstatic.net/products/200000951169/e044ff805b1446fb31c4ab25c2096c5_large_a242d8652cb14ece9ad2bed8d4159552_534613a90bf44b6994aa2821b78efb8d_grande.jpg', 'Coconut Matcha trong bài so ba nền dừa', 'Matcha Vibe'],
     ['news_detail.php?id=10143', 'https://www.macutea.com.tw/source/%E5%92%96%E5%95%A1-%E5%AE%98%E7%B6%B2918x574.jpg', 'Ảnh giới thiệu dòng cà phê', 'MACU'],
-    ['mega-mgccoffee.com/bbs/detail/', 'https://img.mega-mgccoffee.com/megahp/manager/upload/bbs/20261209195545288816680.jpg', 'Áp phích bộ món mùa đông', 'Mega MGC Coffee']
+    ['dayungs.com/2026/12/15/', 'https://www.dayungs.com/wp-content/uploads/2026/12/天天抽草莓電子文宣_最新消息.jpg', 'Áp phích chương trình tặng dâu', 'Da Yung’s']
   ];
   let latest = '', selected = '', index = 0, active = false, editions = new Map(), fullChecked = 0;
   let fullCheck = null, pending = null, sales = new Map(), warmRetries = 0;
+  let landRevenue = new URLSearchParams(location.search||'').get('paper')==='revenue';
   const day = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
   const fold = value => String(value || '').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
   function element(tag, text, cls) {
@@ -102,13 +103,54 @@
     });
     return rows.slice(0,4);
   }
+  const artNotes={
+    'dec19-local':['map','≈ 300 m','dalgom coffee ↔ NÂU cà hê','Khoảng cách đường chim bay giữa hai điểm; sơ đồ không theo tỷ lệ.'],
+    'dec19-2':['drink','Cùng tên, khác nền','Nước dừa · trà nhài · sữa dừa','Ba cách xây nền cho matcha dừa trong bài.'],
+    'dec19-1':['shop','171 Bà Triệu','Không gian dành cho khách nhóm','Minh họa chủ đề, không phải ảnh thực địa.'],
+    'dec19-4':['cake','Matcha dâu + bánh','Gợi ý mua kèm','Minh họa cặp món được phân tích, không phải ảnh menu.'],
+    'dec19-5':['fruit','Cam tươi','Cầu nối từ trà trái cây sang cà phê','Minh họa ý tưởng sản phẩm của bài.'],
+    'dec19-6':['tea','Hojicha + sữa đậm','Đổi kết cấu, giữ vị trà rang','Minh họa thành phần chính; không biểu thị tỷ lệ công thức.'],
+    'dec19-7':['gift','Dâu trong ly','Hương vị nối với quà tặng','Minh họa cơ chế của chương trình.'],
+    'dec19-8':['cake','Món mùa đông','Đồ uống kéo khách · bánh bán kèm','Minh họa hai vai trò khác nhau của hai nhóm món.']
+  };
+  // Small, fixed line-art motifs. No remote inputs are interpreted as SVG markup.
+  const motifs={
+    map:'M12 55Q42 11 73 45T124 31M16 69Q45 42 63 62T124 55M33 46V24m0 0a10 10 0 1 0 0 .1m70 30V30m0 0a10 10 0 1 0 0 .1',
+    drink:'M38 18h56l-8 52H46zM44 44h43M51 71h30M65 17l6-10h14M48 32l13 6m4-7 13 6',
+    shop:'M24 34h86l-8-17H32zM31 34v35h71V34M62 68V46h17v22M39 45h13v12H39zM23 69h88M24 34q8 16 17 0 8 16 17 0 8 16 17 0 8 16 17 0 8 16 18 0',
+    cake:'M23 53l54-35 34 35H23v16h88V53M45 38l28 15m-50 8h88M61 24l8-10 8 5',
+    fruit:'M35 53a30 30 0 1 1 60 0 30 30 0 1 1-60 0m30-27v53m-26-27h53M46 35l38 37m0-37L46 72M66 22q8-16 23-13-6 13-23 13',
+    tea:'M28 54q40 6 70-35 7 50-44 52-15 1-26-17Zm-6 20Q50 68 93 28m-56 1q8-12 18 0-9 10-18 0M95 65q10-12 19 0-8 11-19 0',
+    gift:'M24 35h86v13H24zM31 48v25h72V48M61 34v39m12-39v39M67 34C28 23 48 10 56 19l11 15c38-11 18-24 10-15z',
+    compare:'M27 29h80v43H27zM27 41h80M40 21v14m54-14v14M40 51h9m12 0h9m12 0h9M40 60h9m12 0h9m12 0h9',
+    desk:'M29 12h65v62H29zM40 30l5 5 8-9m6 7h22M40 46l5 5 8-9m6 7h22M40 62h13m6 2h22'
+  };
+  function relatedArt(row){
+    if(row?.art)return row.art;
+    if(artNotes[row?.id])return artNotes[row.id];
+    const subject=fold([row?.title,row?.segment,row?.kind,row?.category].filter(Boolean).join(' '));
+    const variants=[[/banh|croffle|cake|pastry|dessert/,'cake'],[/tang qua|khuyen mai|voucher|uu dai|gift/,'gift'],[/khai truong|co so|mat tien|khong gian|store/,'shop'],
+      [/trai cay|chanh|quyt|dao|cam tuoi|fruit/,'fruit'],[/hojicha|tra rang|o long|oolong|tra sua|tea/,'tea'],[/cafe|ca phe|coffee|matcha|latte|espresso|cold brew/,'drink']];
+    const style=variants.find(([pattern])=>pattern.test(subject))?.[1]||'desk';
+    const useful=String(row?.segment||row?.kind||'Phân tích').slice(0,42);
+    return [style,useful,row?.brand||row?.region||'Gấu Insight','Minh họa chủ đề, không phải ảnh thực tế.'];
+  }
   function illustration(row) {
-    const wrap=element('figure',null,'paper-illustration');
-    const mark=element('div',null,'paper-engraving');
-    mark.setAttribute('aria-hidden','true');
-    mark.append(element('i'),element('i'),element('i'));
-    const label=element('span',row?.segment || 'Cà phê & trà','paper-overline');
-    wrap.append(mark,label,element('figcaption','Minh họa chuyên mục, không phải ảnh sản phẩm.'));
+    const [style,label,detail,caption]=relatedArt(row);
+    const wrap=element('figure',null,'paper-illustration paper-art paper-art-'+style);
+    const picture=element('div',null,'paper-art-box');
+    if(document.createElementNS){
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.setAttribute('viewBox','0 0 134 84');
+      svg.setAttribute('aria-hidden','true');
+      const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+      path.setAttribute('d',motifs[style]||motifs.desk);
+      svg.append(path);picture.append(svg);
+    }
+    const labels=element('div',null,'paper-art-labels');
+    labels.append(element('strong',label),element('span',detail));
+    picture.append(labels);
+    wrap.append(picture,element('figcaption',caption));
     return wrap;
   }
   function figure(row, eager=false) {
@@ -148,7 +190,7 @@
       for(let start=0;start<rows.length;start+=2)pages.push({group,rows:rows.slice(start,start+2),part:start/2});
       if(!isExtra(report)&&rows.length>=3&&rows.some(row=>row.action))pages.push({group,watch:rows});
     }
-    if(!isExtra(report))pages.push({group:groups[2],kind:'daily'},{group:groups[2],kind:'weekly'});
+    if(!isExtra(report))pages.push({group:groups[2],kind:'revenue'},{group:groups[2],kind:'daily'},{group:groups[2],kind:'weekly'});
     pages.push({group:groups[3],desk:0},{group:groups[3],desk:1});
     return pages;
   }
@@ -163,9 +205,10 @@
     }
     return rail;
   }
-  function teaser(group,title,text,target){
+  function teaser(group,title,text,target,visual){
     const node=element('section',null,'paper-teaser');
     node.append(element('span',group+' · Trang '+folio(target)),jump(target,title,'paper-link-button'));
+    if(visual)node.append(figure(visual));
     if(text)node.append(element('p',text));
     return node;
   }
@@ -195,24 +238,26 @@
     side.append(element('h3','Điểm tin','paper-box-heading'));
     const other=stories.find(item=>item.group!==lead?.group);
     const selections=[stories[1],other,...stories.slice(2)].filter((entry,i,all)=>entry&&entry!==lead&&all.indexOf(entry)===i).slice(0,3);
-    for(const {row,group,target} of selections)side.append(teaser(group,row.title,row.signal||row.summary,target));
+    for(const {row,group,target} of selections)side.append(teaser(group,row.title,row.signal||row.summary,target,row));
     if(!selections.length)side.append(element('p','Không thêm tin khi nguồn chưa đủ.'));
     grid.append(main,side);article.append(grid);
     const lower=element('div',null,'paper-cover-below');
-    const salesPage=pages.findIndex(page=>page.kind==='daily');
+    const salesPage=pages.findIndex(page=>page.kind==='revenue');
     const deskPage=pages.findIndex(page=>page.desk===0);
-    if(salesPage>=0)lower.append(teaser(groups[2],'Quán bán thế nào?','Doanh thu, số hóa đơn và món bán nhiều. Đối chiếu cùng thứ, 7 ngày và tháng.',salesPage+1));
-    if(deskPage>=0)lower.append(teaser(groups[3],report.editorial_desk?.[0]?.title||'Quán nên thử gì?',report.editorial_desk?.[0]?.intro||report.summary,deskPage+1));
+    if(salesPage>=0)lower.append(teaser(groups[2],'Chuyên đề: Đọc doanh thu quán','Nhìn từ một ngày đến cả tháng: khách gọi ít hóa đơn hơn hay mỗi bill thấp hơn?',salesPage+1,{art:salesArt}));
+    if(deskPage>=0)lower.append(teaser(groups[3],report.editorial_desk?.[0]?.title||'Quán nên thử gì?',report.editorial_desk?.[0]?.intro||report.summary,deskPage+1,{art:deskArt}));
     if(report.coverage)lower.append(element('p',report.coverage,'paper-coverage'));
     article.append(lower);
   }
+  const salesArt=['compare','Ngày · Tuần · Tháng','Các kỳ đối chiếu trong FABi','Sơ đồ các kỳ báo cáo, không phải biểu đồ doanh thu.'];
+  const deskArt=['desk','Thử trước, đo sau','Việc làm · chỉ số · lúc xem lại','Sơ đồ đọc đề xuất của ban biên tập.'];
   function renderSpread(page,eager){
     article.append(element('h2',page.group,'paper-section-title'));
     const layout=element('div',null,'paper-spread');
     for(const [i,row] of page.rows.entries()){
       const item=element('section',null,i?'paper-spread-side':'paper-spread-lead');
       item.append(element('p',i?'Tin cùng chuyên mục':page.part?'Đọc tiếp':'Bài chính','paper-overline'));
-      renderMarket(item,row,eager,i===0);
+      renderMarket(item,row,eager);
       layout.append(item);
     }
     article.append(layout);
@@ -229,13 +274,13 @@
     }
     article.append(layout);
   }
-  function renderMarket(target,row,eager=false,withPhoto=true) {
+  function renderMarket(target,row,eager=false) {
     target.append(element('h3',row.title,'paper-story-headline'));
     const name=[row.brand||row.source,row.region].filter(Boolean).join(' · ');
     if(name)target.append(element('p',name,'paper-byline'));
     const lead = row.signal || row.summary;
     if(lead)target.append(element('p',lead,'paper-deck'));
-    if(withPhoto||row.image)target.append(figure(row,eager));
+    target.append(figure(row,eager));
     const body=element('div',null,'paper-columns');
     const details=Array.isArray(row.editorial)&&row.editorial.length
       ? row.editorial.slice(0,6).map(b=>[b?.title,b?.text])
@@ -313,10 +358,63 @@
     }
     return block;
   }
+  function renderRevenue(data) {
+    const rolling=data?.comparisons?.[0];
+    const month=data?.comparisons?.[2];
+    const prior=data?.comparisons?.[3];
+    const recent=rolling?.delta, current=month?.delta;
+    const weekday=data?.same_weekday;
+    const title=current?.net<0&&recent?.net>0?'Bảy ngày tốt hơn, vì sao tháng vẫn hụt?':
+      current?.net>0&&recent?.net<0?'Tháng còn tăng, nhưng bảy ngày gần nhất đang chậm lại':
+      'Doanh thu đổi vì số hóa đơn hay tiền mỗi bill?';
+    article.append(element('h2',title));
+    if(!data){article.append(element('p','Đang lấy số đã chốt từ FABi…'));return;}
+    if(!data.snapshot){article.append(element('p',data.error||'Chưa có số FABi đã chốt để viết phân tích.'));return;}
+    const daily=data.daily;
+    article.append(element('p','Dữ liệu nội bộ FABi đã chốt đến '+dayLabel(data.snapshot)+' · không phải số đang chạy trong ca hôm nay.','paper-range'));
+    if(daily&&!daily.missing?.length&&Number.isFinite(daily.net)){
+      article.append(element('p',dayLabel(daily.end)+': '+money(daily.net)+' doanh thu thuần từ '+daily.orders+' hóa đơn, trung bình '+money(daily.average)+'/bill.','paper-deck'));
+    }
+    if(!recent&&!current&&!weekday?.delta){
+      article.append(element('p','Chưa có đủ kỳ đối chiếu. Không lấy một ngày bán hàng để suy ra xu hướng.'));
+      return;
+    }
+    const strips=element('div',null,'paper-revenue-strip');
+    for(const [label,cmp] of [['Cùng thứ tuần trước',weekday],['Bảy ngày gần nhất',rolling],['Cùng kỳ tháng trước',month]]){
+      if(!cmp?.delta)continue;
+      const card=element('section');
+      card.append(element('h3',label),element('strong',cmp.delta.net_pct==null?chgMoney(cmp.delta.net):signed(cmp.delta.net_pct)+cmp.delta.net_pct.toLocaleString('vi-VN')+'%'),
+        element('p',money(cmp.current.net)+' so với '+money(cmp.reference.net)));
+      strips.append(card);
+    }
+    article.append(strips);
+    const main=month?.delta&&Number.isFinite(month.delta.volume)?month:rolling?.delta&&Number.isFinite(rolling.delta.volume)?rolling:weekday;
+    const d=main?.delta;
+    if(Number.isFinite(d?.volume)){
+      article.append(element('h3','Điểm cần đọc kỹ'),
+        element('p',main.label+': '+main.current.orders+' so với '+main.reference.orders+' hóa đơn, '+money(main.current.average)+' so với '+money(main.reference.average)+'/bill. Tách phần chênh lệch: số hóa đơn '+chgMoney(d.volume)+'; giá trị mỗi bill '+chgMoney(d.basket)+'. Đây là phép tách số học, không chứng minh nguyên nhân.'));
+    }
+    if(prior?.delta)article.append(element('p','Đặt cạnh '+range(prior.reference)+' của hai tháng trước: '+money(prior.reference.net)+' và '+prior.reference.orders+' hóa đơn. '+range(prior.current)+' đạt '+money(prior.current.net)+percent(prior.delta.net_pct)+' so với kỳ đó. Một tháng thấp hơn tháng liền trước chưa đồng nghĩa đang giảm dài hạn.'));
+    if(weekday?.product_complete&&weekday.gains?.length){
+      const lead=weekday.gains[0];
+      article.append(element('h3','Một món đáng xem lại'),element('p',lead.name+' tăng từ '+lead.old_qty+' lên '+lead.this_qty+' phần và đóng góp '+chgMoney(lead.delta_net)+' so cùng thứ trước. Xem lại món còn hàng và khung giờ bán trước khi gọi đây là món kéo khách.'));
+    }else article.append(element('p','Chưa đủ B04 đối chiếu để quy phần thay đổi cho từng món. Không suy tỷ lệ mua kèm từ số phần trên 100 hóa đơn.','paper-range'));
+    article.append(element('h3','Thử đúng một việc trong tuần tới'));
+    if(d?.volume<0&&Math.abs(d.volume)>=Math.abs(d.basket)){
+      article.append(element('p','Giữ nguyên giá. Chọn một khung giờ vắng có thể đối chiếu, giữ nguyên người và cách phục vụ, rồi thử một thông điệp mời khách ghé lại tại quầy. So số hóa đơn mỗi giờ với ca cùng thứ của hai tuần gần nhất; ghi chú nếu có sự kiện, mưa hoặc hết món. Chưa thấy thêm hóa đơn thì không nhân rộng.'));
+    }else if(d?.basket<0||recent?.basket>0){
+      article.append(element('p','Giữ nguyên giá; thử một lời gợi ý croffle kèm đồ uống ở một nhóm ca, sau khi kiểm tra lãi đóng góp của chiếc bánh. So tiền/bill và số bánh trên 100 hóa đơn ở ca cùng thứ, cùng kênh; chỉ tính tỷ lệ hóa đơn mua kèm khi có dòng món theo từng hóa đơn.'));
+    }else{
+      article.append(element('p','Chưa đổi giá hay chạy voucher chỉ vì một ngày. Đếm số hóa đơn và tiền/bill theo từng ca, rồi so với ca cùng thứ trước khi chọn thử kéo khách hay bán kèm.'));
+    }
+    article.append(element('p','Nguồn: FABi A01 (doanh thu, hóa đơn) và B04 đã đối chiếu khi có. Doanh thu thuần không phải lợi nhuận; khi tính kênh Grab dùng tiền về thực tế, không trừ 29% lần nữa nếu số đã sau phí.','paper-range'));
+  }
   function renderSales(kind) {
     const data = sales.get(selected);
+    if(kind==='revenue'){renderRevenue(data);return;}
     const row = data?.[kind];
     article.append(element('h2', kind==='daily'?'Một ngày bán hàng nói được gì?':'Tuần và tháng: tăng nhờ đâu?'));
+    article.append(illustration({art:salesArt}));
     if (!data) {article.append(element('p','Đang kiểm tra dữ liệu FABi…'));return;}
     if (!row) {article.append(element('p',data.error || 'Chưa có dữ liệu FABi.'));return;}
     article.append(element('p', data.snapshot ? 'Dữ liệu FABi đã xác minh tới ' + data.snapshot + (data.coverage_start?' · Từ '+data.coverage_start:'') + ' · Số nội bộ quán.' : 'Chưa có bản dữ liệu FABi đã xác minh.','paper-range'));
@@ -342,6 +440,7 @@
   function renderDesk(report, deskIndex){
     const summary=report.editorial_desk?.[deskIndex];
     article.append(element('h2',summary?.title||(deskIndex?'Sổ thử nghiệm tuần':'Từ tin thị trường đến quyết định')));
+    article.append(illustration({art:deskArt}));
     if(summary?.intro)article.append(element('p',summary.intro,'paper-deck'));
     const body=element('div',null,'paper-columns');
     const fallback=[
@@ -413,6 +512,10 @@
     if (!editions.has(date)) return;
     pointer=null;clearLeaf();book.style.minHeight='';
     selected=date;index=0;edition.value=date;
+    if(landRevenue){
+      index=pageList(editions.get(date)).findIndex(page=>page.kind==='revenue')+1;
+      landRevenue=false;
+    }
     render();
     if (active && day(date)) markRead(date);
   }

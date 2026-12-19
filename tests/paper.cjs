@@ -35,7 +35,7 @@ const queue=[],timers=[];
 const ctx = {window:{requestAnimationFrame:fn=>(queue.push(fn),queue.length)},setTimeout:fn=>(timers.push(fn),timers.length),document:{querySelector:()=>get('paper'),getElementById:get,createElement:tag=>Object.assign(new Node(),{tag}),addEventListener(){}},
   localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
   Option:class {constructor(label,value){Object.assign(this,{label,value});}},
-  location:{hash:'#bao'}, setInterval:fn=>{tick=fn;}, URL,
+  location:{hash:'#bao'},URLSearchParams, setInterval:fn=>{tick=fn;}, URL,
   fetch:async (url,init)=>{
     if(url==='/api/status')return {ok:true,json:async()=>({csrf:'secure-fixture'})};
     if(url==='/api/insight/paper-extra'){
@@ -61,14 +61,15 @@ const turn=()=>new Promise(resolve=>setImmediate(resolve));
   assert.equal(get('paper-count').textContent,'Trang nhất');
   assert.match(get('paper-page').textContent,/Báo Gấu Insight/);
   const sections=get('paper-page').children[0].children;
-  assert.deepEqual(sections.map(x=>x.textContent),['Việt Nam · 01','Quốc tế · 04','Báo cáo quán · 07','Góc quyết định · 09']);
+  assert.deepEqual(sections.map(x=>x.textContent),['Việt Nam · 01','Quốc tế · 04','Báo cáo quán · 07','Góc quyết định · 10']);
   const cover=get('paper-page').children.find(x=>x.className==='paper-cover-grid');
   assert.match(cover.children[0].textContent,/Tin Việt Nam/);
   assert.match(cover.children[1].textContent,/Tin cùng khu/);
   assert.match(cover.children[1].textContent,/Tin quốc tế/);
+  assert(cover.children[1].children.filter(x=>x.className==='paper-teaser').every(x=>x.children.some(y=>y.tag==='figure')));
   assert.equal(get('paper-unread').textContent,'2');
   get('paper-next').onclick();
-  assert.equal(get('paper-count').textContent,'1 / 10');
+  assert.equal(get('paper-count').textContent,'1 / 11');
   assert.match(get('paper-page').textContent,/Tin Việt Nam/);
   assert.match(get('paper-page').textContent,/Phân tích sâu/);
   assert.match(get('paper-page').textContent,/Nội dung tin cùng khu/,'the same page includes the second full story');
@@ -81,13 +82,16 @@ const turn=()=>new Promise(resolve=>setImmediate(resolve));
   assert.match(get('paper-page').textContent,/Tin quốc tế.*Tin quốc tế thứ hai/);
   for(let i=0;i<3;i++) get('paper-next').onclick();
   await turn();
-  assert.match(get('paper-page').textContent,/FABi đã xác minh tới/);
+  assert.match(get('paper-page').textContent,/FABi đã chốt đến/);
+  assert.match(get('paper-page').textContent,/Doanh thu đổi vì số hóa đơn/);
   get('paper-next').onclick();
-  assert.equal(get('paper-count').textContent,'8 / 10');
+  assert.equal(get('paper-count').textContent,'8 / 11');
+  get('paper-next').onclick();
+  assert.equal(get('paper-count').textContent,'9 / 11');
   get('paper-next').onclick();
   assert.match(get('paper-page').textContent,/Quyết định thử/);
   get('paper-next').onclick();
-  assert.equal(get('paper-count').textContent,'10 / 10');
+  assert.equal(get('paper-count').textContent,'11 / 11');
   assert.equal(get('paper-next').disabled,true);
   get('paper-edition').value='2026-12-17';get('paper-edition').onchange();
   assert.equal(get('paper-unread').textContent,'1','reading an old issue clears just one');
@@ -125,21 +129,21 @@ const turn=()=>new Promise(resolve=>setImmediate(resolve));
   assert(page.children.every((node,i)=>node===beforeAbort[i]),'an aborted peel keeps the actual original nodes');
   book.handlers.pointerdown(evt(360,400,2000));book.handlers.pointermove(evt(273,400,2070));while(queue.length)queue.shift()();
   book.handlers.pointerup(evt(260,400,2150));while(queue.length)queue.shift()();while(timers.length)timers.shift()();
-  assert.equal(issueText.textContent,'1 / 10','quick swipe turns immediately');
+  assert.equal(issueText.textContent,'1 / 11','quick swipe turns immediately');
   get('paper-next').onclick();
-  assert.equal(issueText.textContent,'1 / 10','tap does not jump before the first frame');
+  assert.equal(issueText.textContent,'1 / 11','tap does not jump before the first frame');
   while(queue.length)queue.shift()();while(timers.length)timers.shift()();
-  assert.equal(issueText.textContent,'2 / 10','tap performs smooth turn then changes page');
+  assert.equal(issueText.textContent,'2 / 11','tap performs smooth turn then changes page');
   book.handlers.pointerdown(evt(35,400,2400));book.handlers.pointermove(evt(45,480,2500));
   assert.equal(book.children.length,0,'vertical pan does not begin a leaf');
   book.handlers.pointerdown(evt(35,400,2600));book.handlers.pointermove(evt(235,430,2800));
   while(queue.length)queue.shift()();
   assert(near(grip(book.children.at(-1),0,400),[200,430]),'backward drag mirrors the curl and tracks the grip');
   book.handlers.pointercancel(evt(235,430,2850));while(queue.length)queue.shift()();
-  assert.equal(issueText.textContent,'2 / 10','interrupted drag returns to the original page');
+  assert.equal(issueText.textContent,'2 / 11','interrupted drag returns to the original page');
   ctx.window.matchMedia=()=>({matches:true});
   get('paper-prev').onclick();
-  assert.equal(issueText.textContent,'1 / 10','reduced motion navigates without a curl');
+  assert.equal(issueText.textContent,'1 / 11','reduced motion navigates without a curl');
   assert.equal(book.children.length,0);
   delete ctx.window.matchMedia;
   const create=toolbar.children.find(e=>e.className==='paper-create');
@@ -168,13 +172,13 @@ const turn=()=>new Promise(resolve=>setImmediate(resolve));
   // A feed refresh while the effect is settling must not replace the page underneath.
   tick();await turn();
   while(queue.length)queue.shift()();while(timers.length)timers.shift()();
-  assert.equal(issueText.textContent,'1 / 10','desktop click anywhere on the cover opens page one');
+  assert.equal(issueText.textContent,'1 / 11','desktop click anywhere on the cover opens page one');
   assert(page.children.every((node,i)=>node===revealed[i]),'handoff preserves the exact revealed nodes');
   assert.equal(scroller.scrollTop,currentScroll,'no scroll jump on the final animation frame');
   assert.match(page.textContent,/Tin Việt Nam/,'Vietnamese is composed before display');
   ctx.window.CSS={supports:()=>false};
   get('paper-next').onclick();
-  assert.equal(issueText.textContent,'2 / 10','2D fallback navigates without the 3D curl');
+  assert.equal(issueText.textContent,'2 / 11','2D fallback navigates without the 3D curl');
   assert(page.classList.contains('paper-flat-next'));
   while(timers.length)timers.shift()();
   assert(!page.classList.contains('paper-flat-next'));
@@ -186,6 +190,6 @@ const turn=()=>new Promise(resolve=>setImmediate(resolve));
   let peeled=false;
   while(queue.length){queue.shift()();peeled ||= book.children.at(-1)?.className==='paper-turn';}
   assert(peeled,'the launcher visibly peels the cover instead of just switching tabs');
-  assert.equal(issueText.textContent,'1 / 10','the launcher ends on the first page');
+  assert.equal(issueText.textContent,'1 / 11','the launcher ends on the first page');
   console.log('Launcher, desktop click, stable DOM and scroll at handoff, gestures, fallback, unread and supplement passed.');
 })().catch(err=>{console.error(err);process.exitCode=1;});
