@@ -116,7 +116,7 @@
      const link=navigation.querySelector('a[href="'+route+'"]');
      if(link)link.hidden=true;
    }
-   const navLabels={'dao':'Đảo','giao-viec':'Hỏi Gấu','tro-li-gau':'Trợ lí Gấu',
+   const navLabels={'dao':'Đảo','giao-viec':'Hỏi Gấu','tro-li-gau':'Gấu Dot',
      'noi-dung':'Lịch quay','ban-tin':'Insight','poster':'Ảnh','menu':'Menu'};
    document.querySelectorAll('#workspace-nav a').forEach((a)=>{
      const route=a.hash.slice(1);
