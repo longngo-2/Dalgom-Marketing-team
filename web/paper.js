@@ -167,6 +167,7 @@
         }
       } catch {}
     }
+    if (!photo && row?.id==='dec19-local') photo=[null,'/paper-hoang-cau.svg','Minh họa phố cà phê quanh Hoàng Cầu','Gấu Insight','hero'];
     if (!photo) return illustration(row);
     const img=element('img');
     img.alt=photo[2];img.referrerPolicy='no-referrer';img.decoding='async';
@@ -174,7 +175,7 @@
     const frame=element('figure',null,'paper-figure'+(photo[4]?' paper-figure-'+photo[4]:''));
     img.addEventListener('error',()=>{frame.replaceWith(illustration(row));},{once:true});
     img.src=photo[1];
-    frame.append(img,element('figcaption',photo[2]+' · Ảnh: '+photo[3]));
+    frame.append(img,element('figcaption',photo[4]==='hero' ? 'Minh họa Hoàng Cầu, không phải ảnh địa điểm.' : photo[2]+' · Ảnh: '+photo[3]));
     return frame;
   }
   function jump(target,text,cls) {
@@ -230,7 +231,8 @@
       main.append(element('p','Tin trang nhất · '+group,'paper-overline'),element('h3',headline,'paper-cover-headline'));
       const story=element('div',null,'paper-cover-story'), text=element('div');
       if(row.signal||row.summary)text.append(element('p',row.signal||row.summary,'paper-deck'));
-      if(row.why||row.analysis)text.append(element('p',row.why||row.analysis,'paper-cover-extract'));
+      if(row.id==='dec19-local')text.append(element('p','NÂU cà hê cách dalgom coffee khoảng 300 m đường chim bay.','paper-cover-extract'));
+      else if(row.why||row.analysis)text.append(element('p',row.why||row.analysis,'paper-cover-extract'));
       text.append(jump(target,'Đọc bài chính · trang '+folio(target)+' →','paper-link-button'));
       story.append(figure(row,true),text);main.append(story);
     }else main.append(element('h3','Chưa có bản tin đủ căn cứ','paper-cover-headline'));
@@ -238,9 +240,22 @@
     side.append(element('h3','Điểm tin','paper-box-heading'));
     const other=stories.find(item=>item.group!==lead?.group);
     const selections=[stories[1],other,...stories.slice(2)].filter((entry,i,all)=>entry&&entry!==lead&&all.indexOf(entry)===i).slice(0,3);
-    for(const {row,group,target} of selections)side.append(teaser(group,row.title,row.signal||row.summary,target,row));
-    if(!selections.length)side.append(element('p','Không thêm tin khi nguồn chưa đủ.'));
-    grid.append(main,side);article.append(grid);
+    const featured=selections[0];
+    if(featured) {
+      const {row,group,target}=featured;
+      side.append(teaser(group,row.title,row.signal||row.summary,target,row));
+    }else grid.classList.add('paper-cover-single');
+    grid.append(main);
+    if(featured)grid.append(side);
+    article.append(grid);
+    // Independent full-width bands keep a tall news rail from dictating where following stories begin.
+    if(selections.length>1){
+      const more=element('section',null,'paper-cover-more');
+      more.append(element('h3','Đọc tiếp','paper-box-heading'));
+      const line=element('div',null,'paper-cover-more-grid');
+      for(const {row,group,target} of selections.slice(1))line.append(teaser(group,row.title,row.signal||row.summary,target,row));
+      more.append(line);article.append(more);
+    }
     const lower=element('div',null,'paper-cover-below');
     const salesPage=pages.findIndex(page=>page.kind==='revenue');
     const deskPage=pages.findIndex(page=>page.desk===0);

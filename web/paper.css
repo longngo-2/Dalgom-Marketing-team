@@ -211,3 +211,20 @@ body:has(.paper-dock>#paper-launch:not([aria-current=page])):not(.recipe-reading
 .paper-cover-story .paper-art-map{margin-inline:0;text-align:left}
 .paper-cover-story .paper-art-map .paper-art-box{width:100%;box-sizing:border-box;margin:0;background:linear-gradient(105deg,#e7e3ce,transparent 93%);justify-content:space-between}
 .paper-cover-story .paper-art-map .paper-art-labels{text-align:left}
+
+/* Front-page bands: each row fills the printed width, with no tall sidebar spanning the page. */
+.paper-figure-hero{--paper-crop:1.68;--paper-focus:50% 49%}
+.paper-cover-grid.paper-cover-single{display:block}
+.paper-cover-single .paper-cover-story{max-width:100%}
+.paper-cover .paper-cover-more{margin-top:1.05rem;border-top:4px double var(--ink);padding-top:.55rem}
+.paper-cover-more>.paper-box-heading{font-size:1.03rem;text-transform:uppercase;margin:0 0 .15rem}
+.paper-cover-more-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem 1.4rem}
+.paper-cover-more-grid>.paper-teaser{border-top:1px solid var(--rule);margin:0}
+.paper-cover-more-grid>.paper-teaser .paper-figure img{aspect-ratio:var(--paper-crop,1.6)}
+@media(min-width:920px){
+ .paper-cover-more-grid>.paper-teaser{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.07fr);gap:.2rem .85rem;align-content:start}
+ .paper-cover-more-grid .paper-teaser span,.paper-cover-more-grid .paper-teaser button{grid-column:1/-1}
+ .paper-cover-more-grid .paper-teaser figure,.paper-cover-more-grid .paper-teaser p{margin-top:.25rem}
+ .paper-cover-more-grid .paper-teaser .paper-figure-portrait{--paper-crop:1}
+}
+@media(max-width:580px){.paper-cover-more-grid{display:block}}
