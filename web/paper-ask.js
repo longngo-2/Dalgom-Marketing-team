@@ -25,9 +25,7 @@
     for(const [v,n] of [['market','Thị trường'],['sales','Doanh thu FABi']]) {const opt=$('option',n);opt.value=v;select.append(opt);}
     const status=$('p');status.setAttribute('role','status');const saved=$('div');
     form.append(label,area,select,btn,status);
-    const dispatch=$('a','Mở Phòng Giao việc');dispatch.href='#giao-viec';
-    dispatch.className='paper-ask-dispatch';
-    box.append(form,saved,dispatch);panel.replaceChildren(box);
+    box.append(form,saved);panel.replaceChildren(box);
     let timer, active=false, key='';
     const statuses={waiting:'Đã gửi, chờ Gấu nhận',working:'Gấu đang làm bài',finished:'Đã có bài',wake_failed:'Gấu chưa nhận được tín hiệu',expired:'Yêu cầu đã hết thời gian xử lý'};
     function draw(rows){

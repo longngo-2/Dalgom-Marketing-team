@@ -428,6 +428,7 @@
     if (moveFocus && active) title.focus({ preventScroll: true });
     if (moveFocus && !active && wasOpen) homeLink.focus();
   }
+  if (!location.hash) history.replaceState(null,"",location.pathname+location.search+"#bao");
   window.addEventListener("hashchange", () => showPage(true));
   showPage();
 })();

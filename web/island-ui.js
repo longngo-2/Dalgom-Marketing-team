@@ -35,6 +35,8 @@
   'quoc-te':'M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18M3 12h18M12 3q-8 9 0 18 8-9 0-18Z',
   'ban-tin':'M4 20V11h3v9zm6 0V4h3v16zm6 0V8h3v12z',
   poster:'M3 5h18v15H3Zm0 12 5-5 4 4 4-5 5 5 M15 9h.1',
+  more:'M5 7h14M5 12h14M5 17h14',
+  recipe:'M5 4h14v16H5zm3 4h8m-8 4h8m-8 4h4',
   menu:'M4 4h12v15H4ZM8 9h5m-5 4h5M20 7v14H7',
   widget:'M3 4h7v7H3zm11 0h7v7h-7zM3 15h7v6H3zm11 0h7v6h-7z',
   sales:'M3 18l7-7 4 4 7-9m-7 0h7v7',
@@ -109,6 +111,11 @@
     b.innerHTML=icon(k)+'<span class="bear-name">'+data[k][0]+'</span>';
     b.setAttribute('aria-label',data[k][1]);b.title=data[k][1];
    }
+   const navigation=document.getElementById('workspace-nav');
+   for(const route of ['#poster','#noi-dung']){
+     const link=navigation.querySelector('a[href="'+route+'"]');
+     if(link)link.hidden=true;
+   }
    const navLabels={'dao':'Đảo','giao-viec':'Hỏi Gấu','tro-li-gau':'Trợ lí Gấu',
      'noi-dung':'Lịch quay','ban-tin':'Insight','poster':'Ảnh','menu':'Menu'};
    document.querySelectorAll('#workspace-nav a').forEach((a)=>{
@@ -123,11 +130,19 @@
    const greet=h<11?'Chào buổi sáng':h<14?'Trưa rồi':h<18?'Chào buổi chiều':'Chào buổi tối';
    day.innerHTML=`<div><small>dalgom coffee</small><strong>${greet}!</strong></div><a href="#widget">${line('widget')} Widget</a>`;
    const app=document.getElementById('app');app.prepend(day);
-   const shortcuts=document.createElement('nav');shortcuts.id='fast-actions';shortcuts.setAttribute('aria-label','Việc hằng ngày');
-   shortcuts.innerHTML=`<a href="#doanh-so">${line('sales')}Số bán</a><a href="#cost">${line('cost')}Bảng cost</a>`;
+   const more=document.createElement('details');more.id='workspace-more';
+   const toggle=document.createElement('summary');
+   toggle.innerHTML=line('more')+'<span>Thêm</span>';more.append(toggle);
+   const menu=document.createElement('div');menu.className='workspace-more-menu';
+   menu.innerHTML='<a href="#doanh-so">'+line('sales')+'Số bán</a><a href="#cost">'+line('cost')+'Bảng cost</a>';
    const recipe=document.getElementById('recipe-entry');
-   if(recipe){recipe.innerHTML=line('menu')+'Công thức';shortcuts.append(recipe)}
-   app.append(shortcuts);
+   if(recipe){recipe.innerHTML=line('recipe')+'Công thức';menu.append(recipe)}
+   const shop=navigation.querySelector('a[href="#menu"]');
+   if(shop)menu.append(shop);
+   more.append(menu);navigation.append(more);
+   menu.addEventListener('click',e=>{if(e.target.closest('a,button'))more.open=false;});
+   document.addEventListener('pointerdown',e=>{if(more.open&&!more.contains(e.target))more.open=false;});
+   document.addEventListener('keydown',e=>{if(more.open&&e.key==='Escape'){e.preventDefault();more.open=false;toggle.focus();}});
    document.getElementById('reset').textContent='Toàn đảo';
    const close=document.getElementById('return-island');close.innerHTML=line('back');close.onclick=()=>location.hash='dao';
    function fit(){
