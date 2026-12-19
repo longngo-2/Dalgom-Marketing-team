@@ -92,7 +92,7 @@
     let rows = [...(Array.isArray(report.items) ? report.items : [])].filter(row => row?.title &&
       ((row.market === 'VN' || ['vn','viet nam','ha noi','hanoi'].includes(fold(row.region))) === local));
     if (!local) rows.push(...(Array.isArray(report.articles_vi) ? report.articles_vi : []).filter(row => row?.title));
-    rows.sort((a,b) => Number(direct(b)) - Number(direct(a)));
+    rows.sort((a,b) => (Number(a.priority)||9)-(Number(b.priority)||9) || Number(direct(b))-Number(direct(a)));
     const used = new Set();
     rows = rows.filter(row => {
       const id = fold(row.title);
@@ -100,7 +100,7 @@
       if (used.has(id) || (url && used.has(url))) return false;
       used.add(id); if (url) used.add(url); return true;
     });
-    return Array.from({length:4}, (_,n) => ({group:local?'Việt Nam':'Quốc tế', row:rows[n]}));
+    return rows.slice(0,4);
   }
   function illustration(row) {
     const wrap=element('figure',null,'paper-illustration');
@@ -139,65 +139,103 @@
     const b=element('button',text,cls);b.type='button';b.onclick=()=>openPage(target);
     return b;
   }
+  const groups=['Việt Nam','Quốc tế','Báo cáo quán','Góc quyết định'];
   function pageList(report) {
     if(!report)return [];
-    const market=[...marketPages(report,true),...marketPages(report,false)];
-    if(isExtra(report)){
-      return [...market.filter(p=>p.row),{group:'Góc quyết định',desk:0},{group:'Góc quyết định',desk:1}];
+    const pages=[];
+    for(const [n,local] of [true,false].entries()){
+      const group=groups[n], rows=marketPages(report,local);
+      for(let start=0;start<rows.length;start+=2)pages.push({group,rows:rows.slice(start,start+2),part:start/2});
+      if(!isExtra(report)&&rows.length>=3&&rows.some(row=>row.action))pages.push({group,watch:rows});
     }
-    return [...market,{group:'Báo cáo quán',kind:'daily'},{group:'Báo cáo quán',kind:'weekly'},
-      {group:'Góc quyết định',desk:0},{group:'Góc quyết định',desk:1}];
+    if(!isExtra(report))pages.push({group:groups[2],kind:'daily'},{group:groups[2],kind:'weekly'});
+    pages.push({group:groups[3],desk:0},{group:groups[3],desk:1});
+    return pages;
   }
   const pageCount=()=>pageList(editions.get(selected)).length+1;
+  const folio=n=>String(n).padStart(2,'0');
+  function sectionIndex(pages){
+    const rail=element('nav',null,'paper-index');
+    rail.setAttribute('aria-label','Mục lục số báo');
+    for(const group of groups){
+      const i=pages.findIndex(p=>p.group===group);
+      if(i!==-1)rail.append(jump(i+1,group+' · '+folio(i+1)));
+    }
+    return rail;
+  }
+  function teaser(group,title,text,target){
+    const node=element('section',null,'paper-teaser');
+    node.append(element('span',group+' · Trang '+folio(target)),jump(target,title,'paper-link-button'));
+    if(text)node.append(element('p',text));
+    return node;
+  }
   function renderCover(report,pages) {
     const mast=element('header',null,'paper-mast');
     const extra=isExtra(report);
-    mast.append(element('p',extra?'dalgom coffee · '+report.edition_label:'dalgom coffee · ấn bản mỗi sáng','paper-overline'),
-      element('h2','Báo Gấu Insight'),element('p',extra?report.summary:'HÀ NỘI  /  '+report.date+'  /  CÀ PHÊ, MATCHA & TRÀ','paper-dateline'));
-    article.append(mast);
-    const rail=element('nav',null,'paper-index');
-    rail.setAttribute('aria-label','Mục lục số báo');
-    if(extra) {for(const group of ['Việt Nam','Quốc tế','Góc quyết định']){const i=pages.findIndex(p=>p.group===group);if(i!==-1)rail.append(jump(i+1,group));}}
-    else rail.append(jump(1,'Việt Nam'),jump(5,'Quốc tế'),jump(9,'Báo cáo quán'),jump(11,'Góc quyết định'));
-    article.append(rail);
-    const lead=pages.findIndex(p=>p.row);
-    if(lead<0){
-      article.append(element('h3','Chưa có bài đã xác minh', 'paper-cover-headline')); return;
-    }
+    const strap=element('p',null,'paper-overline');
+    strap.append(element('span','dalgom coffee','paper-brand'),element('span',extra?' · '+report.edition_label:' · Nhật báo cà phê, matcha & trà'));
+    mast.append(strap,
+      element('h2','Báo Gấu Insight'),element('p','Hà Nội  /  '+report.date+'  /  '+(extra?'Ấn bản bổ sung':'Ấn bản buổi sáng'),'paper-dateline'));
+    article.append(sectionIndex(pages),mast);
+    const stories=pages.flatMap((page,i)=>(page.rows||[]).map(row=>({group:page.group,row,target:i+1})));
+    const lead=stories[0];
     const grid=element('div',null,'paper-cover-grid');
-    const main=element('div',null,'paper-cover-lead');
-    const row=pages[lead].row;
-    main.append(element('p','TIN TRANG NHẤT','paper-overline'),element('h3',row.title,'paper-cover-headline'));
-    const photo=figure(row,true);
-    if(photo)main.append(photo);
-    if (row.signal||row.summary) main.append(element('p',row.signal||row.summary,'paper-deck'));
-    main.append(jump(lead+1,'Đọc bài · trang '+(lead+1)+' →','paper-link-button'));
+    const main=element('section',null,'paper-cover-lead');
+    if(lead){
+      const {row,target,group}=lead;
+      const headline=!extra&&report.title ? report.title : row.title;
+      main.append(element('p','Tin trang nhất · '+group,'paper-overline'),element('h3',headline,'paper-cover-headline'));
+      const story=element('div',null,'paper-cover-story'), text=element('div');
+      if(row.signal||row.summary)text.append(element('p',row.signal||row.summary,'paper-deck'));
+      if(row.why||row.analysis)text.append(element('p',row.why||row.analysis,'paper-cover-extract'));
+      text.append(jump(target,'Đọc bài chính · trang '+folio(target)+' →','paper-link-button'));
+      story.append(figure(row,true),text);main.append(story);
+    }else main.append(element('h3','Chưa có bản tin đủ căn cứ','paper-cover-headline'));
     const side=element('aside',null,'paper-cover-side');
-    side.append(element('p','TRONG SỐ NÀY','paper-overline'));
-    const teasers=extra?pages.map((p,n)=>p.row&&n!==lead?n:-1).filter(n=>n>=0).slice(0,3):[lead===1?0:1,4,7];
-    for (const n of teasers) {
-      const entry=pages[n];
-      if (!entry?.row || n===lead)continue;
-      const block=element('div',null,'paper-teaser');
-      block.append(element('span',entry.group+' · '+String(n+1).padStart(2,'0')),
-        jump(n+1,entry.row.title,'paper-link-button'));
-      side.append(block);
-    }
-    side.append(element('div',extra?report.coverage:'Báo cáo quán · trang 09–10 · Góc quyết định · 11–12','paper-cover-note'));
+    side.append(element('h3','Điểm tin','paper-box-heading'));
+    const other=stories.find(item=>item.group!==lead?.group);
+    const selections=[stories[1],other,...stories.slice(2)].filter((entry,i,all)=>entry&&entry!==lead&&all.indexOf(entry)===i).slice(0,3);
+    for(const {row,group,target} of selections)side.append(teaser(group,row.title,row.signal||row.summary,target));
+    if(!selections.length)side.append(element('p','Không thêm tin khi nguồn chưa đủ.'));
     grid.append(main,side);article.append(grid);
+    const lower=element('div',null,'paper-cover-below');
+    const salesPage=pages.findIndex(page=>page.kind==='daily');
+    const deskPage=pages.findIndex(page=>page.desk===0);
+    if(salesPage>=0)lower.append(teaser(groups[2],'Quán bán thế nào?','Doanh thu, số hóa đơn và món bán nhiều. Đối chiếu cùng thứ, 7 ngày và tháng.',salesPage+1));
+    if(deskPage>=0)lower.append(teaser(groups[3],report.editorial_desk?.[0]?.title||'Quán nên thử gì?',report.editorial_desk?.[0]?.intro||report.summary,deskPage+1));
+    if(report.coverage)lower.append(element('p',report.coverage,'paper-coverage'));
+    article.append(lower);
   }
-  function renderMarket(row,eager=false) {
-    if (!row) {
-      article.append(element('h2','Chưa có tin đủ căn cứ'),element('p','Mục này chưa có nguồn đã xác minh cho số báo đang đọc.'));
-      return;
+  function renderSpread(page,eager){
+    article.append(element('h2',page.group,'paper-section-title'));
+    const layout=element('div',null,'paper-spread');
+    for(const [i,row] of page.rows.entries()){
+      const item=element('section',null,i?'paper-spread-side':'paper-spread-lead');
+      item.append(element('p',i?'Tin cùng chuyên mục':page.part?'Đọc tiếp':'Bài chính','paper-overline'));
+      renderMarket(item,row,eager,i===0);
+      layout.append(item);
     }
-    article.append(element('h2', row.title));
+    article.append(layout);
+  }
+  function renderWatch(page){
+    article.append(element('h2',page.group,'paper-section-title'),element('h3','Điều cần theo dõi','paper-watch-title'));
+    const layout=element('div',null,'paper-watch');
+    for(const row of page.watch.filter(row=>row.action||row.limits||row.cons)){
+      const note=element('section',null,'paper-teaser');
+      note.append(element('h3',row.title));
+      if(row.action)note.append(element('p',row.action));
+      if(row.limits||row.cons)note.append(element('p',row.limits||row.cons,'paper-range'));
+      layout.append(note);
+    }
+    article.append(layout);
+  }
+  function renderMarket(target,row,eager=false,withPhoto=true) {
+    target.append(element('h3',row.title,'paper-story-headline'));
     const name=[row.brand||row.source,row.region].filter(Boolean).join(' · ');
-    if(name)article.append(element('p',name,'paper-byline'));
+    if(name)target.append(element('p',name,'paper-byline'));
     const lead = row.signal || row.summary;
-    if(lead)article.append(element('p',lead,'paper-deck'));
-    const photo=figure(row,eager);
-    if(photo)article.append(photo);
+    if(lead)target.append(element('p',lead,'paper-deck'));
+    if(withPhoto||row.image)target.append(figure(row,eager));
     const body=element('div',null,'paper-columns');
     const details=Array.isArray(row.editorial)&&row.editorial.length
       ? row.editorial.slice(0,6).map(b=>[b?.title,b?.text])
@@ -205,18 +243,18 @@
     for (const [label,detail] of details) {
       if (typeof detail === 'string' && detail.trim()) {
         const section=element('section');
-        section.append(element('h3',label || 'Phân tích'),element('p',detail));
+        section.append(element('h4',label || 'Phân tích'),element('p',detail));
         body.append(section);
       }
     }
-    article.append(body);
+    target.append(body);
     const sources=element('div',null,'paper-sources');
     for (const link of sourceLinks(row)) {
       const wrap = element('p');
       const a = element('a', link.label);a.href=link.url;a.target='_blank';a.rel='noopener noreferrer';
       wrap.append('Nguồn: ',a);sources.append(wrap);
     }
-    article.append(sources);
+    target.append(sources);
   }
   const money = n => n == null ? 'chưa có' : new Intl.NumberFormat('vi-VN').format(n) + 'đ';
   const dayLabel = d => typeof d==='string' ? d.slice(8,10)+'/'+d.slice(5,7) : '—';
@@ -320,7 +358,9 @@
     if(!preview && turning)return;
     const report=editions.get(selected);
     if(!active||!report)return;
-    const pages=pageList(report),totalPages=pages.length+1,page=pages[index-1];
+    const pages=pageList(report),totalPages=pages.length+1;
+    if(!preview)index=Math.min(index,pages.length);
+    const page=pages[index-1];
     article.classList.toggle('paper-cover',index===0);
     if(index===0){article.replaceChildren();renderCover(report,pages);}
     else{
@@ -329,7 +369,8 @@
       article.replaceChildren(heading);
       if(page.kind)renderSales(page.kind);
       else if(Number.isInteger(page.desk))renderDesk(report,page.desk);
-      else renderMarket(page.row,preview);
+      else if(page.rows)renderSpread(page,preview);
+      else if(page.watch)renderWatch(page);
     }
     const corners=element('div',null,'paper-corners');
     if(index>0){const corner=jump(index-1,'','paper-corner paper-corner-left');corner.setAttribute('aria-label','Giở về trang trước');corners.append(corner);}
@@ -366,7 +407,7 @@
       const result = await fetch('/api/insight/paper-sales?issue='+encodeURIComponent(date));
       sales.set(date,await result.json());
     } catch {sales.set(date,{error:'Chưa tải được báo cáo FABi.'});}
-    if (date===selected && (index===9||index===10)) render();
+    if (date===selected && pageList(editions.get(selected))[index-1]?.kind) render();
   }
   function select(date) {
     if (!editions.has(date)) return;
