@@ -427,36 +427,67 @@
   function clearLeaf() {
     if(turning){turning.layer.remove();turning=null;book.style.minHeight='';}
   }
+  const foldPanels=4;
   function draw(flow,distance,dy=0) {
     if(turning!==flow)return;
-    const w=flow.width, x=clamp(distance/w,0,2);
-    // Project the outside edge to its horizontal drag distance, not to a timer.
-    const angle=Math.acos(1-x), perspective=clamp(w*2.7,900,2350);
-    const shrink=1/(1+w*Math.sin(angle)/perspective);
-    flow.distance=distance;
-    flow.layer.style.setProperty('--leaf-angle',(flow.forward?-1:1)*angle*180/Math.PI+'deg');
-    flow.layer.style.setProperty('--leaf-scale',shrink.toFixed(4));
-    flow.layer.style.setProperty('--leaf-bend',clamp(dy/w*5,-3,3)+'deg');
-    flow.layer.style.setProperty('--leaf-shadow',(Math.sin(angle)*.31).toFixed(3));
+    const width=flow.width, pull=clamp(distance/width,0,2);
+    const edge=1-pull, segment=width/foldPanels, sign=flow.forward?-1:1;
+    // A flexible edge, not one rigid board. Solve the projected tip so it
+    // stays with the horizontal pull even as the segments curl.
+    const bend=.62*Math.sin(Math.PI*pull/2);
+    let lo=0,hi=Math.PI;
+    for(let step=0;step<13;step++){
+      const mid=(lo+hi)/2;
+      let x=0,z=0;
+      for(let i=0;i<foldPanels;i++){
+        const a=mid+bend*(i/(foldPanels-1)-.5);
+        x+=Math.cos(a)*segment;z+=Math.sin(a)*segment;
+      }
+      if(x/(width*(1-z/flow.perspective))>edge)lo=mid;else hi=mid;
+    }
+    const angle=pull===0?0:pull===2?Math.PI:(lo+hi)/2;
+    let prev=0;
+    flow.panels.forEach((panel,i)=>{
+      const a=angle+bend*(i/(foldPanels-1)-.5);
+      const shade=Math.max(0,Math.sin(a));
+      panel.style.transform='rotateY('+((a-prev)*sign).toFixed(5)+'rad)';
+      panel.style.setProperty('--face-shade',(shade*(.05+i*.025)).toFixed(3));
+      prev=a;
+    });
+    const lift=clamp(dy,-60,60)*Math.sin(angle)*.23;
+    flow.distance=pull*width;flow.dy=dy;
+    flow.layer.style.setProperty('--leaf-lift',lift.toFixed(2)+'px');
+    flow.layer.style.setProperty('--cast-opacity',(Math.sin(angle)*.22).toFixed(3));
   }
   function prepareLeaf(target) {
     if(!active || !selected || target<0 || target>=pageCount() || target===index)return null;
     clearLeaf();
-    const width=article.clientWidth, height=article.clientHeight;
+    const width=article.clientWidth,height=article.clientHeight;
     if(reduced() || !width || !height)return null;
-    const from=index, forward=target>from;
-    const oldPage=article.cloneNode(true);
-    oldPage.removeAttribute('id');oldPage.removeAttribute('tabindex');oldPage.classList.add('paper-sheet-front');
+    const from=index,forward=target>from,perspective=Math.max(1100,width*3.2);
     const layer=element('div',null,'paper-turn '+(forward?'turn-forward':'turn-back'));
     layer.setAttribute('aria-hidden','true');layer.inert=true;
     layer.style.setProperty('--leaf-height',height+'px');
-    layer.style.setProperty('--leaf-perspective',clamp(width*2.7,900,2350)+'px');
-    const leaf=element('div',null,'paper-sheet');
-    leaf.append(oldPage,element('div',null,'paper-sheet-back'));layer.append(leaf);
-    // Keep the gesture on the same-height surface until release even if the next article is shorter.
+    layer.style.setProperty('--leaf-width',width+'px');
+    layer.style.setProperty('--leaf-panel',(width/foldPanels)+'px');
+    layer.style.setProperty('--leaf-perspective',perspective+'px');
+    const leaf=element('div',null,'paper-sheet'),panels=[];
+    let hinge=leaf;
+    for(let i=0;i<foldPanels;i++){
+      const panel=element('div',null,'paper-sheet-panel');
+      const front=element('div',null,'paper-sheet-front');
+      const copy=article.cloneNode(true);
+      copy.removeAttribute('id');copy.removeAttribute('tabindex');
+      copy.style.left=-((forward?i:foldPanels-1-i)*width/foldPanels)+'px';
+      front.append(copy);
+      panel.append(front,element('div',null,'paper-sheet-back'));hinge.append(panel);
+      panels.push(panel);hinge=panel;
+    }
+    layer.append(element('div',null,'paper-sheet-cast'),leaf);
+    // Keep the same-height gesture surface while the next article is previewed.
     book.style.minHeight=height+'px';
     book.append(layer);
-    const flow={layer,leaf,width,from,target,forward,distance:0};
+    const flow={layer,panels,width,from,target,forward,perspective,distance:0,dy:0,settling:false};
     turning=flow;
     index=target;render(true);index=from;
     draw(flow,0);
@@ -467,35 +498,40 @@
     if(scroller&&scroller.scrollTop>book.offsetTop)scroller.scrollTop=Math.max(0,book.offsetTop-10);
     article.focus?.({preventScroll:true});
   }
-  function settle(flow,commit,fast=false) {
-    if(!flow){return;}
-    if(turning!==flow) return;
-    index=commit?flow.target:flow.from;
-    if(commit)render();
-    const done=()=>{
+  function settle(flow,commit,fast=false,velocity=0) {
+    if(turning!==flow||flow.settling)return;
+    flow.settling=true;
+    const start=flow.distance,dy=flow.dy,end=commit?flow.width*2:0;
+    const delta=end-start;
+    const ms=fast?310:commit?385:275;
+    // Match some of the release speed, then ease to rest without overshoot.
+    const tangent=delta>0?clamp(velocity*ms/delta,0,2):0;
+    let first,elapsed=0;
+    const animate=now=>{
       if(turning!==flow)return;
-      clearLeaf();book.style.minHeight='';
-      if(commit)scrollAndFocus();else render();
+      if(Number.isFinite(now)){first??=now;elapsed=now-first;}
+      else elapsed+=16;
+      const t=clamp(elapsed/ms,0,1),s=t*t*(3-2*t)+t*(1-t)*(1-t)*tangent;
+      draw(flow,start+delta*s,dy*(1-s));
+      if(t<1){frame(animate);return;}
+      index=commit?flow.target:flow.from;
+      clearLeaf();render();
+      if(commit)scrollAndFocus();
     };
-    flow.layer.style.setProperty('--settle-ms',(fast?340:commit?390:250)+'ms');
-    flow.layer.classList.add('is-settling');
-    flow.leaf.addEventListener('transitionend',e=>{if(e.propertyName==='transform')done();});
-    frame(()=>draw(flow,commit?flow.width*1.999:0));
-    setTimeout(done,fast?420:commit?480:340);
+    frame(animate);
   }
   function openPage(target) {
-    if(!active || !selected || target<0 || target>=pageCount() || target===index || pointer?.flow)return;
+    if(!active || !selected || target<0 || target>=pageCount() || target===index || turning)return;
     const flow=prepareLeaf(target);
     if(!flow){index=target;render();scrollAndFocus();return;}
-    // Paint the first frame before the fast turn; a tap must not jump to the next page.
-    frame(()=>frame(()=>settle(flow,true,true)));
+    frame(()=>settle(flow,true,true,flow.width*.005));
   }
   function turn(delta) {openPage(index+delta);}
   prevButton.onclick=()=>turn(-1);nextButton.onclick=()=>turn(1);
   edition.onchange=()=>select(edition.value);
   latestButton.onclick=()=>select(latest);
   book.addEventListener('pointerdown',e=>{
-    if(!active || !selected || e.isPrimary===false || e.button!==0) return;
+    if(!active || !selected || turning || e.isPrimary===false || e.button!==0) return;
     if(e.target.closest?.('a,select,input,button:not(.paper-corner)')) return;
     pointer={id:e.pointerId,x:e.clientX,y:e.clientY,at:e.timeStamp,move:null,flow:null,queued:false};
   });
@@ -504,7 +540,7 @@
     const dx=e.clientX-p.x,dy=e.clientY-p.y;
     if(!p.flow&&!p.direction){
       if(Math.abs(dy)>11 && Math.abs(dy)>Math.abs(dx)*1.1){pointer=null;return;}
-      if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy)*1.15)return;
+      if(Math.abs(dx)<6||Math.abs(dx)<Math.abs(dy)*1.15)return;
       p.direction=dx<0?-1:1;
       p.target=index-p.direction;
       if(p.target<0||p.target>=pageCount()){pointer=null;return;}
@@ -513,6 +549,10 @@
     }
     if(!p.direction)return;
     const distance=Math.max(0,dx*p.direction);
+    if(p.move&&e.timeStamp>p.move.at){
+      const v=(distance-p.move.distance)/(e.timeStamp-p.move.at);
+      p.velocity=(p.velocity??v)*.45+v*.55;
+    }
     p.move={distance,dy,at:e.timeStamp};
     if(e.cancelable)e.preventDefault();
     if(p.flow&&!p.queued){p.queued=true;frame(()=>{
@@ -531,7 +571,7 @@
     suppressClickUntil=Date.now()+280;
     if(p.flow){
       if(!cancelled)draw(p.flow,distance,dy);
-      settle(p.flow,commit,quick);
+      settle(p.flow,commit,quick,e.timeStamp-(p.move?.at??0)<90?(p.velocity??distance/elapsed):0);
     }else if(commit){index=p.target;render();scrollAndFocus();}
   }
   book.addEventListener('pointerup',e=>endPointer(e));
