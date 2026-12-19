@@ -31,6 +31,16 @@ const report = date => ({date,items:[
   {title:'Tin quốc tế',market:'INT',action:'Kiểm tra cơ sở'},
   {title:'Tin quốc tế thứ hai',market:'INT'}, {title:'Tin quốc tế thứ ba',market:'INT'}, {title:'Tin quốc tế thứ tư',market:'INT'}
 ],editorial_desk:[{title:'Quyết định thử',intro:'Đo theo ca.'}]});
+const period=(start,end,days,net,orders)=>({start,end,days,net,orders,average:Math.round(net/orders),missing:[],missing_items:[]});
+const one=period('2026-12-18','2026-12-18',1,200000,20), lastOne=period('2026-12-11','2026-12-11',1,100000,10);
+const cmp=(current,reference)=>({label:'Kỳ đối chiếu',current,reference,delta:{net:current.net-reference.net,
+    net_pct:100*(current.net-reference.net)/reference.net,orders:current.orders-reference.orders,
+    volume:(current.orders-reference.orders)*reference.average,
+    basket:current.net-reference.net-(current.orders-reference.orders)*reference.average},product_complete:false});
+const salesFixture={snapshot:'2026-12-18',daily:{...one,items:[]},same_weekday:cmp(one,lastOne),comparisons:[
+  cmp(period('2026-12-12','2026-12-18',7,750000,70),period('2026-12-05','2026-12-11',7,600000,65)),
+  null,cmp(period('2026-12-01','2026-12-18',18,900000,50),period('2026-11-01','2026-11-18',18,1000000,80))
+],intraday:{date:'2026-12-19',at:'22:00',net:140000,orders:2,qty:3,groups:[['Cà phê',3,140000]]}};
 const queue=[],timers=[];
 const ctx = {window:{requestAnimationFrame:fn=>(queue.push(fn),queue.length)},setTimeout:fn=>(timers.push(fn),timers.length),document:{querySelector:()=>get('paper'),getElementById:get,createElement:tag=>Object.assign(new Node(),{tag}),addEventListener(){}},
   localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
@@ -45,7 +55,7 @@ const ctx = {window:{requestAnimationFrame:fn=>(queue.push(fn),queue.length)},se
       extraSeen=JSON.parse(init.body).seen;
       return {ok:true,json:async()=>({report:{date:'2026-12-19',edition_id:'extra-20261219-110031',edition_label:'Số bổ sung 11:00 · 19/12',items:[{title:'Tin đọc thêm duy nhất',market:'VN',sources:[{url:'https://example.com/new'}]}]}})};
     }
-    return {ok:true,json:async()=>url.includes('paper-sales')?{snapshot:'2026-12-17',daily:{start:'2026-12-17',end:'2026-12-17',missing:[],net:20000,orders:1,average:20000,items:[]}}:{report:report(issue),history:archive.map(report),dates:[issue,...archive],stale:false}};}
+    return {ok:true,json:async()=>url.includes('paper-sales')?salesFixture:{report:report(issue),history:archive.map(report),dates:[issue,...archive],stale:false}};}
 };
 const turn=()=>new Promise(resolve=>setImmediate(resolve));
 (async()=>{
@@ -85,7 +95,11 @@ const turn=()=>new Promise(resolve=>setImmediate(resolve));
   for(let i=0;i<3;i++) get('paper-next').onclick();
   await turn();
   assert.match(get('paper-page').textContent,/FABi đã chốt đến/);
-  assert.match(get('paper-page').textContent,/Doanh thu đổi vì số hóa đơn/);
+  assert.match(get('paper-page').textContent,/Bảy ngày tốt hơn/);
+  assert.match(get('paper-page').textContent,/Cập nhật FABi tối 19\/12.*140.000đ.*chưa xác nhận chốt ngày/);
+  assert.match(get('paper-page').textContent,/66,7% mức tăng của cả kỳ/);
+  assert.match(get('paper-page').textContent,/550.000đ so với 500.000đ.*50 so với 55 hóa đơn/);
+  assert.match(get('paper-page').textContent,/khoảng 6 bill/);
   get('paper-next').onclick();
   assert.equal(get('paper-count').textContent,'8 / 11');
   get('paper-next').onclick();

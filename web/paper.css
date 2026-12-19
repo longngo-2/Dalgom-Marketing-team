@@ -228,3 +228,7 @@ body:has(.paper-dock>#paper-launch:not([aria-current=page])):not(.recipe-reading
  .paper-cover-more-grid .paper-teaser .paper-figure-portrait{--paper-crop:1}
 }
 @media(max-width:580px){.paper-cover-more-grid{display:block}}
+
+.paper-revenue-chapter{border-top:1px solid var(--rule);margin:1rem 0;padding-top:.65rem}
+.paper-revenue-chapter h3{margin:0 0 .38rem;font-size:clamp(1.03rem,2.2vw,1.38rem)}
+.paper-revenue-chapter p{max-width:72ch}

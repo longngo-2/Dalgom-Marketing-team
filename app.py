@@ -31,7 +31,7 @@ def health():
     history=fabi_reports._a01_history()
     local_today=datetime.now(timezone(timedelta(hours=7))).date()
     previous_month_end=local_today.replace(day=1)-timedelta(days=1)
-    return jsonify(status="ok", release="studio-20261219.paper14", fabi_daily_slots=True,
+    return jsonify(status="ok", release="studio-20261219.paper15", fabi_daily_slots=True,
                    fabi_monthly_history=True,
                    fabi_monthly_fresh=max(history,default='')>=previous_month_end.isoformat())
 @app.route('/login',methods=['GET','POST'])
@@ -932,7 +932,21 @@ def paper_sales():
     except ValueError:
         return jsonify(error="Số liệu FABi chưa khớp."), 503
     # Stamp the snapshot with actual coverage, not the current clock or a claimed live sync.
-    return jsonify(fabi_reports.paper(ledger, issue))
+    payload = fabi_reports.paper(ledger, issue)
+    try:
+        intraday = json.loads(os.environ.get("FABI_PAPER_INTRADAY_V1", "null"))
+        if (isinstance(intraday, dict) and intraday.get("date") == issue.isoformat()
+                and all(type(intraday.get(k)) is int and intraday[k] >= 0 for k in ("net", "orders", "qty"))
+                and isinstance(intraday.get("at"), str) and len(intraday["at"]) == 5
+                and isinstance(intraday.get("groups"), list)
+                and all(isinstance(g, list) and len(g) == 3 and isinstance(g[0], str)
+                        and type(g[1]) is int and type(g[2]) is int and g[1] >= 0 and g[2] >= 0 for g in intraday["groups"])
+                and sum(g[1] for g in intraday["groups"]) == intraday["qty"]
+                and sum(g[2] for g in intraday["groups"]) == intraday["net"]):
+            payload["intraday"] = {k: intraday[k] for k in ("date", "at", "net", "orders", "qty", "groups")}
+    except (ValueError, TypeError):
+        pass
+    return jsonify(payload)
 
 
 @app.get("/api/insight/ledger")

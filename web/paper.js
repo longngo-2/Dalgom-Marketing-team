@@ -373,6 +373,36 @@
     }
     return block;
   }
+  function revenueNote(title,...paragraphs) {
+    const section=element('section',null,'paper-revenue-chapter');
+    section.append(element('h3',title));
+    for(const text of paragraphs)if(text)section.append(element('p',text));
+    article.append(section);
+  }
+  const pctLabel=n => n.toLocaleString('vi-VN',{maximumFractionDigits:1})+'%';
+  const pctChange=(a,b)=>b>0?(a-b)/b*100:null;
+  const average=p=>p.orders>0?p.net/p.orders:null;
+  function sameEndpoint(a,b) {
+    return a?.days===7&&b?.days===1&&a.end===b.end&&!a.missing?.length&&!b.missing?.length
+      &&[a.net,b.net,a.orders,b.orders].every(Number.isFinite)&&a.orders>=b.orders&&b.orders>=0;
+  }
+  function weekWithoutLastDay(week,weekday) {
+    if(!week?.delta||!weekday?.delta||!sameEndpoint(week.current,weekday.current)||!sameEndpoint(week.reference,weekday.reference))return null;
+    const subtract=(a,b)=>({net:a.net-b.net,orders:a.orders-b.orders});
+    const a=subtract(week.current,weekday.current),b=subtract(week.reference,weekday.reference);
+    const day=new Date(weekday.current.end+'T12:00:00Z').getUTCDay();
+    return {a,b,day:Number.isFinite(day)?['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'][day]:'Ngày cuối kỳ'};
+  }
+  function renderIntraday(now) {
+    if(!now?.groups?.length)return;
+    const section=element('section',null,'paper-revenue-chapter paper-revenue-intraday');
+    section.append(element('h3','Cập nhật FABi tối '+dayLabel(now.date)),
+      element('p','Lúc '+now.at+' (giờ Hà Nội), A01 và B04 cùng ghi '+money(now.net)+' doanh thu thuần. A01 có '+now.orders+' hóa đơn; B04 có '+now.qty+' phần, gồm cả topping. Bình quân '+money(now.orders>0?Math.round(now.net/now.orders):null)+'/bill.','paper-deck'));
+    const list=element('ul',null,'paper-report-items');
+    for(const [name,qty,net] of [...now.groups].sort((a,b)=>b[2]-a[2]))list.append(element('li',name+': '+qty+' phần · '+money(net)));
+    section.append(list,element('p','Số tại thời điểm kiểm tra, chưa xác nhận chốt ngày. Không đưa số này vào các kỳ đóng sổ bên dưới.'));
+    article.append(section);
+  }
   function renderRevenue(data) {
     const rolling=data?.comparisons?.[0];
     const month=data?.comparisons?.[2];
@@ -384,6 +414,7 @@
       'Doanh thu đổi vì số hóa đơn hay tiền mỗi bill?';
     article.append(element('h2',title));
     if(!data){article.append(element('p','Đang lấy số đã chốt từ FABi…'));return;}
+    renderIntraday(data.intraday);
     if(!data.snapshot){article.append(element('p',data.error||'Chưa có số FABi đã chốt để viết phân tích.'));return;}
     const daily=data.daily;
     article.append(element('p','Dữ liệu nội bộ FABi đã chốt đến '+dayLabel(data.snapshot)+' · không phải số đang chạy trong ca hôm nay.','paper-range'));
@@ -403,20 +434,50 @@
       strips.append(card);
     }
     article.append(strips);
+    if(recent&&Number.isFinite(recent.volume)){
+      const a=rolling.current,b=rolling.reference;
+      const weeklyRead=recent.net>0&&recent.basket>0&&Math.abs(recent.basket)>Math.abs(recent.volume)
+        ?'Tín hiệu đáng giữ là tiền mỗi bill tăng, không phải số hóa đơn đã phục hồi tương ứng.'
+        : 'Hai phần này mô tả số học, không nói được khách đến vì món gì hay quay lại bao nhiêu lần.';
+      revenueNote('01 / Bảy ngày: phần tăng đến từ đâu?',
+        'Từ '+range(a)+' so với '+range(b)+', quán ghi '+a.orders+' so với '+b.orders+' hóa đơn. Tiền trung bình mỗi bill là '+money(a.average)+' so với '+money(b.average)+'.',
+        'Trong chênh lệch '+chgMoney(recent.net)+', phần do thay đổi số hóa đơn là '+chgMoney(recent.volume)+', phần do tiền trên bill là '+chgMoney(recent.basket)+'. '+weeklyRead);
+    }
+    const split=weekWithoutLastDay(rolling,weekday);
+    if(split){
+      const {a,b,day}=split,change=pctChange(a.net,b.net);
+      const share=recent.net>0&&weekday.delta.net>0 ? ' Riêng cặp ngày này chiếm '+pctLabel(100*weekday.delta.net/recent.net)+' mức tăng của cả kỳ.' : '';
+      const read=a.orders<b.orders&&average(a)>average(b) ? 'Ở sáu ngày này hóa đơn ít hơn nhưng bill cao hơn: doanh thu lên không đồng nghĩa số lượt mua đã lên.' :
+        'Đọc cả hóa đơn lẫn tiền mỗi bill; bỏ riêng một ngày chỉ là kiểm tra mức độ tập trung, không loại nó khỏi báo cáo.';
+      revenueNote('02 / Tách '+day.toLocaleLowerCase('vi-VN')+' ra để nhìn phần còn lại',
+        day+' '+dayLabel(weekday.current.end)+' so với '+dayLabel(weekday.reference.end)+': doanh thu '+chgMoney(weekday.delta.net)+', hóa đơn '+signed(weekday.delta.orders)+weekday.delta.orders+'.'+share,
+        'Sáu ngày còn lại ghi '+money(a.net)+' so với '+money(b.net)+(change===null?'': ' ('+signed(change)+pctLabel(change)+')')+'; '+a.orders+' so với '+b.orders+' hóa đơn. Tiền/bill '+money(average(a)===null?null:Math.round(average(a)))+' so với '+money(average(b)===null?null:Math.round(average(b)))+'. '+read,
+        'Chưa có số theo giờ, kênh hoặc nhóm đơn trong phép so này để gán cú tăng cho một ca, sự kiện hay chương trình nào.');
+    }
     const main=month?.delta&&Number.isFinite(month.delta.volume)?month:rolling?.delta&&Number.isFinite(rolling.delta.volume)?rolling:weekday;
     const d=main?.delta;
     if(Number.isFinite(d?.volume)){
-      article.append(element('h3','Điểm cần đọc kỹ'),
+      article.append(element('h3',main===month?'03 / Vì sao tháng vẫn hụt?':'Điểm cần đọc kỹ'),
         element('p',main.label+': '+main.current.orders+' so với '+main.reference.orders+' hóa đơn, '+money(main.current.average)+' so với '+money(main.reference.average)+'/bill. Tách phần chênh lệch: số hóa đơn '+chgMoney(d.volume)+'; giá trị mỗi bill '+chgMoney(d.basket)+'. Đây là phép tách số học, không chứng minh nguyên nhân.'));
+    }
+    if(main===month&&d?.net<0&&d.volume<0&&d.basket>0&&main.current.average>0){
+      const bills=Math.ceil(Math.abs(d.net)/main.current.average);
+      article.append(element('p','Bill cao hơn bù được '+pctLabel(100*d.basket/Math.abs(d.volume))+' phần hụt do ít hóa đơn. Nếu mức chi trung bình giữ nguyên, phần doanh thu còn thiếu tương đương khoảng '+bills+' bill trong kỳ. Đây là quy đổi để hình dung, không phải dự báo hay mục tiêu đặt cho nhân viên.'));
     }
     if(prior?.delta)article.append(element('p','Đặt cạnh '+range(prior.reference)+' của hai tháng trước: '+money(prior.reference.net)+' và '+prior.reference.orders+' hóa đơn. '+range(prior.current)+' đạt '+money(prior.current.net)+percent(prior.delta.net_pct)+' so với kỳ đó. Một tháng thấp hơn tháng liền trước chưa đồng nghĩa đang giảm dài hạn.'));
     if(weekday?.product_complete&&weekday.gains?.length){
       const lead=weekday.gains[0];
       article.append(element('h3','Một món đáng xem lại'),element('p',lead.name+' tăng từ '+lead.old_qty+' lên '+lead.this_qty+' phần và đóng góp '+chgMoney(lead.delta_net)+' so cùng thứ trước. Xem lại món còn hàng và khung giờ bán trước khi gọi đây là món kéo khách.'));
     }else article.append(element('p','Chưa đủ B04 đối chiếu để quy phần thay đổi cho từng món. Không suy tỷ lệ mua kèm từ số phần trên 100 hóa đơn.','paper-range'));
-    article.append(element('h3','Thử đúng một việc trong tuần tới'));
+    if(daily?.items?.length&&!daily.missing_items?.length&&daily.orders>0){
+      const items=daily.items.slice(0,3).filter(row=>row.name&&Number.isFinite(row.qty));
+      if(items.length)revenueNote('Món nào đáng kiểm tra ở ca kế tiếp?',
+        'B04 ngày '+dayLabel(daily.end)+' ghi: '+items.map(row=>row.name+' '+row.qty+' phần').join('; ')+'. Đây là số phần bán ra, không phải số khách hay số hóa đơn có món.',
+        'Muốn biết món nào tạo thêm tiền/bill, cần kiểm các dòng món theo hóa đơn và giá vốn đúng kỳ. Món bán nhiều chưa chắc là món nên dùng để bán kèm.');
+    }
+    article.append(element('h3',split?'04 / Tuần tới: kiểm một giả thuyết, chưa cần giảm giá':'Thử đúng một việc trong tuần tới'));
     if(d?.volume<0&&Math.abs(d.volume)>=Math.abs(d.basket)){
-      article.append(element('p','Giữ nguyên giá. Chọn một khung giờ vắng có thể đối chiếu, giữ nguyên người và cách phục vụ, rồi thử một thông điệp mời khách ghé lại tại quầy. So số hóa đơn mỗi giờ với ca cùng thứ của hai tuần gần nhất; ghi chú nếu có sự kiện, mưa hoặc hết món. Chưa thấy thêm hóa đơn thì không nhân rộng.'));
+      article.append(element('p','Việc đầu tiên là kiểm FABi theo các khung 2 giờ, cùng thứ và cùng kênh. Lấy hai ca tương đương làm nền; đánh dấu mưa, sự kiện, đóng sớm hoặc hết món trước khi gọi một khung là vắng. Dùng hóa đơn/giờ mở bán để tránh so ca dài với ca ngắn.'),element('p','Sau đó chỉ thử một cách mời khách ghé lại trong đúng khung đã xác định, giữ nguyên giá, menu và số người phục vụ. Đo số hóa đơn/giờ trước, theo dõi tiền/bill và thời gian chờ để bảo đảm thêm bill không đổi lấy trải nghiệm tệ. Chỉ giữ cách làm nếu tín hiệu lặp lại ở hai cặp ca; nếu mẫu còn ít thì đo tiếp, không vội chạy khuyến mãi.'));
     }else if(d?.basket<0||recent?.basket>0){
       article.append(element('p','Giữ nguyên giá; thử một lời gợi ý croffle kèm đồ uống ở một nhóm ca, sau khi kiểm tra lãi đóng góp của chiếc bánh. So tiền/bill và số bánh trên 100 hóa đơn ở ca cùng thứ, cùng kênh; chỉ tính tỷ lệ hóa đơn mua kèm khi có dòng món theo từng hóa đơn.'));
     }else{

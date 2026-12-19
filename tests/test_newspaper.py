@@ -144,3 +144,21 @@ class MonthlyA01HistoryTest(unittest.TestCase):
             self.assertFalse(o["comparisons"][2]["product_complete"])
             self.assertEqual(o["comparisons"][2]["delta"]["net"],100)
             self.assertEqual(o["comparisons"][2]["gains"],[])
+
+
+class IntradayPaperTest(unittest.TestCase):
+    def test_reconciled_intraday_is_private_separate_and_edition_scoped(self):
+        import json
+        snapshot=dict(date='2026-12-19',at='21:30',net=300,orders=3,qty=4,groups=[['Trà',4,300]])
+        url='/api/insight/paper-sales?issue=2026-12-19'
+        with patch.dict('os.environ',APP_PASSWORD='fixture',FABI_PAPER_INTRADAY_V1=json.dumps(snapshot)), patch('fabi_reports.load',return_value=None):
+            c=app.app.test_client()
+            self.assertEqual(c.get(url).status_code,401)
+            c.post('/login',data={'password':'fixture'})
+            payload=c.get(url).json
+            self.assertEqual(payload['intraday'],snapshot)
+            self.assertNotIn('net',payload['daily'])
+            self.assertNotIn('intraday',c.get('/api/insight/paper-sales?issue=2026-12-18').json)
+            snapshot['net']=310
+            with patch.dict('os.environ',FABI_PAPER_INTRADAY_V1=json.dumps(snapshot)):
+                self.assertNotIn('intraday',c.get(url).json)
