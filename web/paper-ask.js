@@ -7,18 +7,19 @@
     const b=$('button',text);b.type='button';b.addEventListener('click',action);return b;
   };
   panel.className='gau-dialog';
+  panel.setAttribute('aria-label','Gấu Dot');
   panel.setAttribute('role','dialog');
   panel.setAttribute('aria-labelledby','gau-dialog-title');
-  const head=$('header'),title=$('h2','Trợ lí Gấu');
+  const head=$('header'),title=$('h2','Gấu Dot');
   title.id='gau-dialog-title';title.tabIndex=-1;
   const dismiss=()=>{
     location.hash='#dao';
     document.querySelector('#workspace-nav a[href="#tro-li-gau"]')?.focus({preventScroll:true});
   };
-  const close=button('×',dismiss);close.setAttribute('aria-label','Thu gọn Trợ lí Gấu');
+  const close=button('×',dismiss);close.setAttribute('aria-label','Thu gọn Gấu Dot');
   head.append(title,close);
   const room=$('div');room.className='gau-dialog-room';room.setAttribute('role','log');
-  room.setAttribute('aria-label','Tin nhắn giữa bạn và Trợ lí Gấu');
+  room.setAttribute('aria-label','Tin nhắn giữa bạn và Gấu Dot');
   room.setAttribute('aria-live','polite');room.setAttribute('aria-relevant','additions text');
   const status=$('p','Đang kết nối…');status.className='gau-dialog-status';status.setAttribute('role','status');
   panel.replaceChildren(head,room,status);
@@ -38,7 +39,7 @@
   let timer,key='',inFlight=false,fingerprint='';
   function reply(result){
     const a=$('article');a.className='gau-bubble gau-response';
-    const by=$('strong','Trợ lí Gấu');by.className='gau-speaker';a.append(by);
+    const by=$('strong','Gấu Dot');by.className='gau-speaker';a.append(by);
     if(result.mode!=='chat')a.append($('h3',result.title));
     a.append($('p',result.deck));
     for(const s of result.sections||[]){
@@ -78,15 +79,15 @@
     finally{inFlight=false;}
   }
   function ui(meta){
-    if(!meta.enabled){status.textContent='Trợ lí Gấu chưa kết nối. Chưa thể gửi tin mới.';return;}
+    if(!meta.enabled){status.textContent='Gấu Dot chưa kết nối. Chưa thể gửi tin mới.';return;}
     const main=document.querySelector('#workspace-nav a[href="#tro-li-gau"]');
     const old=document.querySelector('#workspace-nav a[href="#giao-viec"]');
     if(main){main.hidden=false;if(old)old.hidden=true;}
     status.textContent='';
     const form=$('form');
-    const area=$('textarea');area.setAttribute('aria-label','Tin nhắn cho Trợ lí Gấu');
+    const area=$('textarea');area.setAttribute('aria-label','Tin nhắn cho Gấu Dot');
     area.required=true;area.minLength=1;area.maxLength=2500;area.rows=2;
-    area.placeholder='Nhắn cho Gấu…';
+    area.placeholder='Nhắn cho Gấu Dot…';
     const btn=$('button','Gửi');btn.type='submit';
     area.addEventListener('keydown',e=>{
       if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){
