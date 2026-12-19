@@ -87,27 +87,20 @@ const turn=()=>new Promise(resolve=>setImmediate(resolve));
   const evt=(x,y,t)=>({pointerId:7,isPrimary:true,button:0,clientX:x,clientY:y,timeStamp:t,target:new Node(),preventDefault(){},cancelable:true});
   const issueText=get('paper-count');
   book.handlers.pointerdown(evt(360,400,1000));
-  book.handlers.pointermove(evt(315,400,1340));
+  book.handlers.pointermove(evt(315,381,1340));
   while(queue.length)queue.shift()();
   const leaf=book.children.at(-1);
-  const rotations=layer=>{
-    const angles=[];let panel=layer.children[1]?.children[0];
-    while(panel){angles.push(parseFloat(panel.style.transform.slice(8)));panel=panel.children[2];}
-    return angles;
+  const grip=(layer,x,y)=>{
+    const [a,b,c,d,e,f]=layer.children[2].style.transform.slice(7,-1).split(',').map(Number);
+    return [a*x+c*y+e,b*x+d*y+f];
   };
-  const first=rotations(leaf);
-  const offset=angles=>{
-    let total=0,x=0,z=0;
-    for(const angle of angles){total+=angle;x+=100*Math.cos(total);z+=100*Math.sin(Math.abs(total));}
-    return 400-x/(1-z/1280);
-  };
-  assert.equal(first.length,4);
-  assert(first[0]<0);assert.notEqual(first[0],first[1],'the edge curls beyond the spine');
-  assert(Math.abs(offset(first)-45)<1,'projected edge tracks the first drag');
+  const near=(p,q)=>p.every((v,i)=>Math.abs(v-q[i])<1);
+  assert(near(grip(leaf,400,400),[355,381]),'folded corner follows the horizontal and vertical grip');
+  assert.match(leaf.children[0].style.clipPath,/^polygon/,'old leaf is clipped at the diagonal crease');
   assert.equal(issueText.textContent,'Trang nhất','drag previews without committing');
-  book.handlers.pointermove(evt(272,400,1690));while(queue.length)queue.shift()();
-  assert(Math.abs(offset(rotations(leaf))-88)<1,'edge follows distance while moving');
-  book.handlers.pointerup(evt(272,400,1850));
+  book.handlers.pointermove(evt(272,365,1690));while(queue.length)queue.shift()();
+  assert(near(grip(leaf,400,400),[312,365]),'grip stays on the flap as the finger moves');
+  book.handlers.pointerup(evt(272,365,1850));
   while(queue.length)queue.shift()();while(timers.length)timers.shift()();
   assert.equal(issueText.textContent,'Trang nhất','short slow pull settles back');
   book.handlers.pointerdown(evt(360,400,2000));book.handlers.pointermove(evt(273,400,2070));while(queue.length)queue.shift()();
@@ -121,7 +114,7 @@ const turn=()=>new Promise(resolve=>setImmediate(resolve));
   assert.equal(book.children.length,0,'vertical pan does not begin a leaf');
   book.handlers.pointerdown(evt(35,400,2600));book.handlers.pointermove(evt(235,430,2800));
   while(queue.length)queue.shift()();
-  assert(rotations(book.children.at(-1))[0]>0,'backward drag mirrors the curl');
+  assert(near(grip(book.children.at(-1),0,400),[200,430]),'backward drag mirrors the curl and tracks the grip');
   book.handlers.pointercancel(evt(235,430,2850));while(queue.length)queue.shift()();
   assert.equal(issueText.textContent,'2 / 12','interrupted drag returns to the original page');
   ctx.window.matchMedia=()=>({matches:true});
@@ -145,6 +138,9 @@ const turn=()=>new Promise(resolve=>setImmediate(resolve));
   page.handlers.click({target:new Node()});
   assert.equal(scroller.scrollTop,112,'desktop takes the visible area back to the book before the turn');
   assert.equal(issueText.textContent,'Trang nhất','desktop cover starts the animation before changing the page');
+  for(let i=0;i<8&&queue.length;i++)queue.shift()();
+  const autoGrip=grip(book.children.at(-1),400,700);
+  assert(autoGrip[0]<400&&autoGrip[1]<690,'tap lifts and curls the lower corner diagonally');
   while(queue.length)queue.shift()();while(timers.length)timers.shift()();
   assert.equal(issueText.textContent,'1 / 12','desktop click anywhere on the cover opens page one');
   assert.match(page.textContent,/Tin Việt Nam/,'Vietnamese is composed before display');

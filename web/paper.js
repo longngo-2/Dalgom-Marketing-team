@@ -451,7 +451,7 @@
     return work;
   }
   const reduced=()=>mini||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-  const page3d=()=>!window.CSS?.supports||(window.CSS.supports('perspective','1000px')&&window.CSS.supports('transform-style','preserve-3d'));
+  const canPeel=()=>!window.CSS?.supports||window.CSS.supports('clip-path','polygon(0 0, 100% 0, 0 100%)');
   const activeMotion=new WeakMap();
   function oneShot(node,name) {
     const old=activeMotion.get(node);
@@ -469,68 +469,68 @@
   function clearLeaf() {
     if(turning){turning.layer.remove();turning=null;book.style.minHeight='';}
   }
-  const foldPanels=4;
+  const paperPolygon=points=>points.length<3?'polygon(0 0,0 0,0 0)':
+    'polygon('+points.map(([x,y])=>x.toFixed(2)+'px '+y.toFixed(2)+'px').join(',')+')';
+  function halfPlane(rect,mid,n,side) {
+    const signed=([x,y])=>side*((x-mid[0])*n[0]+(y-mid[1])*n[1]);
+    return rect.flatMap((p,i)=>{
+      const q=rect[(i+1)%rect.length],a=signed(p),b=signed(q),out=[];
+      if(a>=0)out.push(p);
+      if((a>=0)!==(b>=0)){const t=a/(a-b);out.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]);}
+      return out;
+    });
+  }
   function draw(flow,distance,dy=0) {
     if(turning!==flow)return;
-    const width=flow.width, pull=clamp(distance/width,0,2);
-    const edge=1-pull, segment=width/foldPanels, sign=flow.forward?-1:1;
-    // A flexible edge, not one rigid board. Solve the projected tip so it
-    // stays with the horizontal pull even as the segments curl.
-    const bend=.62*Math.sin(Math.PI*pull/2);
-    let lo=0,hi=Math.PI;
-    for(let step=0;step<13;step++){
-      const mid=(lo+hi)/2;
-      let x=0,z=0;
-      for(let i=0;i<foldPanels;i++){
-        const a=mid+bend*(i/(foldPanels-1)-.5);
-        x+=Math.cos(a)*segment;z+=Math.sin(a)*segment;
-      }
-      if(x/(width*(1-z/flow.perspective))>edge)lo=mid;else hi=mid;
+    const w=flow.width,h=flow.height,d=clamp(distance,0,w*2),y=clamp(dy,-h,h);
+    flow.distance=d;flow.dy=y;
+    const corner=flow.corner,tx=corner[0]+(flow.forward?-d:d),ty=corner[1]+y;
+    const dx=corner[0]-tx,dv=corner[1]-ty,len=Math.hypot(dx,dv);
+    if(len<.4){
+      flow.front.style.clipPath='none';flow.flap.hidden=true;flow.shadow.hidden=true;return;
     }
-    const angle=pull===0?0:pull===2?Math.PI:(lo+hi)/2;
-    let prev=0;
-    flow.panels.forEach((panel,i)=>{
-      const a=angle+bend*(i/(foldPanels-1)-.5);
-      const shade=Math.max(0,Math.sin(a));
-      panel.style.transform='rotateY('+((a-prev)*sign).toFixed(5)+'rad)';
-      panel.style.setProperty('--face-shade',(shade*(.05+i*.025)).toFixed(3));
-      prev=a;
-    });
-    const lift=clamp(dy,-60,60)*Math.sin(angle)*.23;
-    flow.distance=pull*width;flow.dy=dy;
-    flow.layer.style.setProperty('--leaf-lift',lift.toFixed(2)+'px');
-    flow.layer.style.setProperty('--cast-opacity',(Math.sin(angle)*.22).toFixed(3));
+    const nx=dx/len,ny=dv/len,n=[nx,ny],mid=[(corner[0]+tx)/2,(corner[1]+ty)/2];
+    const rect=[[0,0],[w,0],[w,h],[0,h]],folded=halfPlane(rect,mid,n,1);
+    const plane=nx*mid[0]+ny*mid[1],cross=-2*nx*ny;
+    const reflect=([x0,y0])=>{const u=2*(plane-nx*x0-ny*y0);return [x0+nx*u,y0+ny*u];};
+    flow.front.style.clipPath=paperPolygon(halfPlane(rect,mid,n,-1));
+    flow.flap.style.clipPath=paperPolygon(folded);
+    // Reflect the lifted corner about the diagonal crease: it lands exactly
+    // on the displaced grip (both x and y), rather than rotating a whole edge.
+    flow.flap.style.transform='matrix('+[1-2*nx*nx,cross,cross,1-2*ny*ny,2*nx*plane,2*ny*plane].map(x=>x.toFixed(6)).join(',')+')';
+    flow.shadowShape.style.clipPath=paperPolygon(folded.map(reflect));
+    const soft=clamp(len*.18,7,42);
+    flow.shade.style.width=soft+'px';
+    flow.shade.style.transform='translate('+mid[0]+'px,'+mid[1]+'px) rotate('+Math.atan2(ny,nx)+'rad) translateY(-50%)';
+    flow.shadow.style.opacity=(.26*clamp(len/36,0,1)*clamp((2*w-d)/(w*.32),0,1)).toFixed(3);
+    flow.flap.hidden=folded.length<3;flow.shadow.hidden=flow.flap.hidden;
   }
-  function prepareLeaf(target) {
+  function prepareLeaf(target,gripY=null) {
     if(!active || !selected || target<0 || target>=pageCount() || target===index)return null;
     clearLeaf();
     const width=article.clientWidth,height=article.clientHeight;
-    if(reduced() || !page3d() || !width || !height)return null;
+    if(reduced() || !canPeel() || !width || !height)return null;
     book.classList.remove('paper-opening');
-    const from=index,forward=target>from,perspective=Math.max(1100,width*3.2);
-    const layer=element('div',null,'paper-turn '+(forward?'turn-forward':'turn-back'));
+    const from=index,forward=target>from;
+    const scroll=by('workspace-scroll'),view=scroll?.getBoundingClientRect?.(),sheet=article.getBoundingClientRect?.();
+    const visibleBottom=view&&sheet?clamp(view.bottom-sheet.top-9,0,height):height;
+    const corner=[forward?width:0,gripY===null?visibleBottom:clamp(gripY,0,height)];
+    const layer=element('div',null,'paper-turn');
     layer.setAttribute('aria-hidden','true');layer.inert=true;
     layer.style.setProperty('--leaf-height',height+'px');
-    layer.style.setProperty('--leaf-width',width+'px');
-    layer.style.setProperty('--leaf-panel',(width/foldPanels)+'px');
-    layer.style.setProperty('--leaf-perspective',perspective+'px');
-    const leaf=element('div',null,'paper-sheet'),panels=[];
-    let hinge=leaf;
-    for(let i=0;i<foldPanels;i++){
-      const panel=element('div',null,'paper-sheet-panel');
-      const front=element('div',null,'paper-sheet-front');
-      const copy=article.cloneNode(true);
-      copy.removeAttribute('id');copy.removeAttribute('tabindex');
-      copy.style.left=-((forward?i:foldPanels-1-i)*width/foldPanels)+'px';
-      front.append(copy);
-      panel.append(front,element('div',null,'paper-sheet-back'));hinge.append(panel);
-      panels.push(panel);hinge=panel;
-    }
-    layer.append(element('div',null,'paper-sheet-cast'),leaf);
-    // Keep the same-height gesture surface while the next article is previewed.
+    const front=element('div',null,'paper-peel-front');
+    const shadow=element('div',null,'paper-peel-shadow');
+    const shadowShape=element('div',null,'paper-peel-silhouette');shadow.append(shadowShape);
+    const flap=element('div',null,'paper-peel-flap');
+    const shade=element('div',null,'paper-peel-crease');
+    const copy=article.cloneNode(true);copy.removeAttribute('id');copy.removeAttribute('tabindex');
+    front.append(copy);
+    const reverse=copy.cloneNode(true);reverse.classList.add('paper-peel-ink');
+    flap.append(reverse,shade);
+    layer.append(front,shadow,flap);
     book.style.minHeight=height+'px';
     book.append(layer);
-    const flow={layer,panels,width,from,target,forward,perspective,distance:0,dy:0,settling:false};
+    const flow={layer,front,shadow,shadowShape,flap,shade,width,height,corner,from,target,forward,distance:0,dy:0,settling:false,automatic:gripY===null};
     turning=flow;
     index=target;render(true);index=from;
     draw(flow,0);
@@ -563,7 +563,9 @@
       if(Number.isFinite(now)){first??=now;elapsed=now-first;}
       else elapsed+=16;
       const t=clamp(elapsed/ms,0,1),s=t*t*(3-2*t)+t*(1-t)*(1-t)*tangent;
-      draw(flow,start+delta*s,dy*(1-s));
+      const arch=commit?Math.sin(Math.PI*s)*Math.min(flow.height*.18,flow.width*(flow.automatic ? .37 : .12)):0;
+      const curlDirection=flow.corner[1]<flow.height*.33?1:-1;
+      draw(flow,start+delta*s,dy*(1-s)+curlDirection*arch);
       if(t<1){frame(animate);return;}
       index=commit?flow.target:flow.from;
       clearLeaf();render();
@@ -578,7 +580,7 @@
     if(!flow){
       const direction=target>index?'paper-flat-next':'paper-flat-prev';
       index=target;render();scrollAndFocus();
-      if(!reduced()&&!page3d()) oneShot(article,direction);
+      if(!reduced()&&!canPeel()) oneShot(article,direction);
       return;
     }
     frame(()=>settle(flow,true,true,flow.width*.005));
@@ -601,7 +603,7 @@
       p.direction=dx<0?-1:1;
       p.target=index-p.direction;
       if(p.target<0||p.target>=pageCount()){pointer=null;return;}
-      p.flow=prepareLeaf(p.target);
+      p.flow=prepareLeaf(p.target,p.y-(article.getBoundingClientRect?.()?.top??0));
       book.setPointerCapture?.(e.pointerId);
     }
     if(!p.direction)return;
