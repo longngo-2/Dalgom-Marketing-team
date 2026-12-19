@@ -1,10 +1,140 @@
 {
   "version": 1,
   "date": "2026-12-19",
-  "title": "Khách chọn ly gì, rồi có gọi thêm bánh không?",
-  "summary": "Một số cuối tuần về cách phân biệt matcha dừa, thử lại Americano cam và đo bán kèm bánh mà không vội giảm giá.",
-  "coverage": "Số 19/12 biên tập lại: 8 bài có nguồn, 2 trang dữ liệu riêng của quán và 2 trang tổng hợp quyết định. Phân biệt ngày công bố với ngày số báo; các gợi ý là giả thuyết để đo.",
+  "title": "Vòng 2 km quanh Hoàng Cầu: từ NÂU cà hê đến TenRen",
+  "summary": "Phân biệt NÂU với Nậu, đọc cách TenRen bán vị trà và so hai ly matcha dừa gần quán. Chốt thử nghiệm trước khi đổi món hay đổi giá.",
+  "coverage": "Số 19/12 · bản biên tập lại: 8 bài có nguồn; 2 trang dữ liệu riêng và 2 trang quyết định.",
   "items": [
+    {
+      "id": "dec19-local",
+      "market": "VN",
+      "region": "Hoàng Cầu · Đống Đa",
+      "brand": "Gấu Insight · Hoàng Cầu",
+      "segment": "Cà phê và trà",
+      "kind": "Khảo sát khu vực",
+      "title": "NÂU cà hê cách khoảng 300 m; Nậu và TenRen kéo khách theo hai cách khác",
+      "signal": "Ở khu Hoàng Cầu, quán làm khách nhớ không nhất thiết bằng một món lạ. NÂU là địa chỉ sát quán cần khảo sát; Nậu có trải nghiệm nghe băng; TenRen định vị bằng vị trà.",
+      "why": "Đặt quán láng giềng vào nhóm lý do ghé, không gộp quán indie và chuỗi vào một mặt bằng giá.",
+      "action": "Kiểm menu NÂU trước khi so giá. Thử giới thiệu rõ vị trà của một món đã có, không đổi giá.",
+      "short_action": "Kiểm menu NÂU; làm rõ vị của một món trà sẵn có.",
+      "category": "promotion",
+      "priority": "1",
+      "status": "Đối chiếu nguồn công khai ngày 19/12; không khảo sát lưu lượng",
+      "period": "2026-12-19",
+      "pros": "Tách được tên gần giống và các lý do ghé quán.",
+      "cons": "Chưa xác minh món, dung tích hoặc giá hiện hành của NÂU.",
+      "recipe": "",
+      "poster": "",
+      "sources": [
+        {
+          "name": "WorldCafeMap · ghim NÂU",
+          "url": "https://worldcafemap.com/en/vietnam/o-cho-dua/nau-ca-he"
+        },
+        {
+          "name": "WorldCafeMap · ghim dalgom coffee",
+          "url": "https://worldcafemap.com/en/vietnam/o-cho-dua/dalgom-coffee"
+        },
+        {
+          "name": "QuanhMe · ghim Nậu",
+          "url": "https://www.quanhme.vn/places/d6a8caaa-4090-46bd-96c1-8cc027b17bbd"
+        },
+        {
+          "name": "ListenBars · trải nghiệm nghe băng tại Nậu",
+          "url": "https://listenbars.com/nau-cafe-cassette-workshop"
+        },
+        {
+          "name": "ShopeeFood · địa chỉ TenRen Hoàng Cầu",
+          "url": "https://shopeefood.vn/ha-noi/tenren-s-tea-hoang-cau"
+        },
+        {
+          "name": "Dân trí · TenRen khai trương và King’s Oolong",
+          "url": "https://dantri.com.vn/doi-song/thuong-hieu-tra-sua-tenren-danh-dau-chuong-moi-tai-ha-noi-20260819100555950.htm"
+        }
+      ],
+      "editorial": [
+        {
+          "title": "NÂU cà hê · số 46 ngõ 34 Hoàng Cầu, khoảng 300 m",
+          "text": "Đây là một quán riêng, không phải Nậu. Bản đồ đối chiếu được tên, địa chỉ và tọa độ. Chưa tìm thấy menu hiện hành đủ tin cậy: chưa gán món bán chạy hay khoảng giá. Việc tiếp theo trước khi so giá là ghi một món tương đương, dung tích và giá quầy cùng ngày; giá giao hàng để riêng."
+        },
+        {
+          "title": "Nậu · số 60 ngõ 64 Nguyễn Lương Bằng, khoảng 190 m",
+          "text": "Nậu Cafe & Cassette Workshop là một địa chỉ khác. Theo ListenBars, khách có thể chọn cassette và nghe tại bàn, chứ không chỉ chụp với kệ băng. Bài học vừa sức cho dalgom coffee là nói rõ nhóm khách có thể đặt bàn làm gì và xác nhận ra sao; không phải mua thiết bị hay mở đến khuya."
+        },
+        {
+          "title": "TenRen’s Tea · số 5 Hoàng Cầu",
+          "text": "ShopeeFood xác nhận địa chỉ; Dân trí ghi khai trương 8/8/2026 và dòng King’s Oolong. Đây là đối thủ về trà, không phải chuẩn quy mô hay giá cho quán indie. Chưa thấy bảng giá đã đối chiếu đúng chi nhánh nên không đặt giá mục tiêu theo TenRen."
+        },
+        {
+          "title": "Thử gì ở quầy?",
+          "text": "Chọn một món ô long đang bán. Dùng một câu nêu vị thật của nền trà, giữ nguyên giá và công thức. So hai cặp ca cùng thứ, cùng giờ: đếm ly/100 hóa đơn và số khách hỏi lại về nền trà. Chưa thêm topping, mua trà mới hay làm combo. Nếu số liệu hai ca trái nhau, quan sát thêm trước khi quyết định."
+        },
+        {
+          "title": "Cách đọc khoảng 2 km",
+          "text": "Tâm là 61 Nguyễn Hy Quang. Số mét làm tròn từ ghim công khai, tính đường chim bay, không phải quãng đi bộ. Địa chỉ không kèm số là điểm so theo khu vực chưa đo riêng; đây không phải danh sách toàn bộ thị trường."
+        }
+      ]
+    },
+    {
+      "id": "dec19-2",
+      "market": "VN",
+      "region": "Hà Nội",
+      "brand": "Matcha Vibe · Sincerely · SOLUS",
+      "segment": "Matcha",
+      "kind": "Sản phẩm",
+      "title": "Matcha dừa quanh khu mình: cùng chữ dừa, ba nền không giống nhau",
+      "signal": "Matcha Vibe niêm yết 45.000đ cho nước dừa và kem matcha. Sincerely 75.000đ có thêm trà nhài. SOLUS 90.000đ dùng sữa dừa, không phải mốc giá chung của Hoàng Cầu.",
+      "why": "So nền và kênh trước khi so giá; chưa có bằng chứng cần đổi giá Coco Matcha.",
+      "action": "Giữ Coco Matcha; dùng ảnh thật và thử nói rõ nước dừa, lớp kem matcha.",
+      "short_action": "Giữ giá, nói rõ nước dừa trên ảnh thật.",
+      "category": "product",
+      "priority": "1",
+      "status": "Đối chiếu menu công khai ngày 19/12, chưa xác nhận giá quầy hay Grab",
+      "period": "2026-12-19",
+      "pros": "Có nguồn menu trực tiếp cho ba cấu trúc ly.",
+      "cons": "Không có số bán hay quy đổi cùng size, kênh và ưu đãi.",
+      "recipe": "",
+      "poster": "",
+      "sources": [
+        {
+          "name": "Matcha Vibe · sản phẩm Coconut Matcha",
+          "url": "https://matchavibe.vn/products/coconut-matcha-latte"
+        },
+        {
+          "name": "Matcha Vibe · menu Fuji Premium hiện hành",
+          "url": "https://matchavibe.vn/collections/fuji-premium-matcha"
+        },
+        {
+          "name": "Tôi Đi Đâu · ghim Matcha Vibe Quốc Tử Giám",
+          "url": "https://toididau.net/place/matcha-vibe/30847"
+        },
+        {
+          "name": "Hanoi Neighbors · thực đơn Sincerely",
+          "url": "https://hanoineighbors.com/menu/"
+        },
+        {
+          "name": "SOLUS · nguồn công khai",
+          "url": "https://solushanoi.vn/menu/?cs=2"
+        }
+      ],
+      "editorial": [
+        {
+          "title": "Matcha Vibe · 15 Quốc Tử Giám, khoảng 1,35 km",
+          "text": "Trang sản phẩm và danh mục Fuji Premium cùng niêm yết 45.000đ khi tra cứu; mô tả nước dừa và matcha đánh dạng kem. Đây là mức web, chưa xác nhận giá quầy hay phí giao."
+        },
+        {
+          "title": "Sincerely · tầng 6, 131 Hoàng Cầu",
+          "text": "Menu cơ sở ghi Matcha Dừa Deo Dẻo 75.000đ, gồm foam matcha, nước dừa và trà nhài ủ lạnh. Chênh 30.000đ so với web Matcha Vibe là hai món khác cấu trúc, không đo được mức khách chịu trả thêm cho ly của mình."
+        },
+        {
+          "title": "SOLUS · chỉ đối chiếu khác biệt về nền",
+          "text": "Menu ghi Coco Cloud 90.000đ, dùng sữa dừa; ảnh nguồn minh họa đúng ly này. Không xếp SOLUS vào mặt bằng giá local và không đưa vị nhài vào mô tả Coco Matcha của dalgom coffee."
+        },
+        {
+          "title": "Đổi đúng một thứ",
+          "text": "Giữ công thức và giá, dùng ảnh thật thấy tầng nước dừa, thử lời mô tả “nước dừa thanh, lớp kem matcha”. So hai cặp ca cùng thứ và khung giờ, đếm số hóa đơn có món/100 hóa đơn và câu hỏi về sữa dừa. Nếu khách chỉ hiểu đúng hơn mà không mua thêm, giữ câu rõ nhưng không coi đó là tín hiệu tăng giá."
+        }
+      ]
+    },
     {
       "id": "dec19-1",
       "market": "VN",
@@ -13,7 +143,7 @@
       "segment": "Cà phê",
       "kind": "Hành vi",
       "title": "SOLUS Bà Triệu: điều đáng học là cách nhận khách nhóm",
-      "signal": "21 giờ mở cửa là con số gây chú ý. Nhưng với quán nhỏ, chi tiết đáng nhìn kỹ hơn là SOLUS dành một lối đặt riêng cho khách nhóm và sự kiện.",
+      "signal": "SOLUS công bố chạy thử từ 20/12 và có đầu mối cho khách nhóm. Đây là đối chiếu nội thành, không phải quán trong mẫu Hoàng Cầu.",
       "why": "Tách lời mời đặt sự kiện khỏi menu giúp nhóm đông dễ tìm chỗ hỏi.",
       "action": "Ghi rõ đối tượng và kênh liên hệ ở mục đặt sự kiện.",
       "short_action": "Ghi rõ đối tượng và kênh liên hệ ở mục đặt sự kiện.",
@@ -47,96 +177,6 @@
         {
           "title": "Điều chưa biết",
           "text": "Chưa có số khách, tỷ lệ lấp chỗ theo giờ hay doanh thu sự kiện. Đây là bài học về cách mời đặt chỗ, không phải bằng chứng mở khuya sinh lời."
-        }
-      ]
-    },
-    {
-      "id": "dec19-2",
-      "market": "VN",
-      "region": "Hà Nội",
-      "brand": "SOLUS",
-      "segment": "Matcha",
-      "kind": "Sản phẩm",
-      "title": "Matcha dừa: đừng bán hai nền khác nhau bằng cùng một lời mô tả",
-      "signal": "Một chữ “dừa” có thể hứa hai trải nghiệm khác hẳn: trong, nhẹ và giải khát; hoặc sánh, béo và thiên về tráng miệng.",
-      "why": "Phân biệt nước dừa với sữa dừa giúp khách hình dung độ nhẹ hay béo trước khi gọi.",
-      "action": "Khi giới thiệu đồ uống nền nước dừa, có thể dùng cảnh rót thật.",
-      "short_action": "Khi giới thiệu đồ uống nền nước dừa, có thể dùng cảnh rót thật.",
-      "category": "product",
-      "priority": "1",
-      "status": "Đối chiếu nguồn công khai; không phải số bán",
-      "period": "",
-      "pros": "",
-      "cons": "Không có số bán hay tỷ lệ mua lại.",
-      "recipe": "",
-      "poster": "",
-      "sources": [
-        {
-          "name": "SOLUS · nguồn công khai",
-          "url": "https://solushanoi.vn/menu/?cs=2"
-        }
-      ],
-      "editorial": [
-        {
-          "title": "So đúng món",
-          "text": "Menu SOLUS mô tả Coco Cloud 90.000đ dùng sữa dừa và matcha đánh bông. Cold-Whisked Matcha Latte 85.000đ là món sữa thanh trùng đánh lạnh. Biscoff 85.000đ của họ là trà sữa kem cháy, không phải matcha Biscoff. Các mức này là giá niêm yết, chưa đo sức bán."
-        },
-        {
-          "title": "Hàm ý cho một ly nền nước dừa",
-          "text": "Nền nước dừa có lý do để bán riêng nếu khách thực sự nhận ra sự nhẹ và độ trong ngay ngụm đầu, không chỉ nhìn ảnh. Nếu ảnh che mất phần nước bên dưới, khách sẽ đọc nhầm thành một loại matcha sữa dừa. Ngược lại, nếu phần matcha quá nhẹ sau khi đá tan, khác biệt hình ảnh cũng không giữ được kỳ vọng."
-        },
-        {
-          "title": "Thử theo hai bước",
-          "text": "Nếm lại ở phút 0 và phút 15 để chốt mô tả trước. Sau đó thử hai cách giới thiệu cùng một ly, cùng giá và cùng ảnh: gọi tên chung ở ca A, nhấn rõ nền nước dừa ở ca B. Đếm số ly trên 100 hóa đơn ở các ca cùng thứ, ghi riêng phản hồi “tưởng có sữa dừa”. Đừng đồng thời đổi giá, ảnh và công thức."
-        },
-        {
-          "title": "Quyết định",
-          "text": "Ưu tiên làm rõ nền trước khi thêm hương vị hoặc copy mốc 90.000đ. Chi phí thử là một lần chỉnh mô tả và một buổi nếm, không phải một đợt nhập hàng."
-        }
-      ]
-    },
-    {
-      "id": "dec19-3",
-      "market": "VN",
-      "region": "Đống Đa",
-      "brand": "Be · MID và Coco Nama",
-      "segment": "Cà phê",
-      "kind": "Ưu đãi",
-      "title": "Ưu đãi tài xế Be: giảm đúng nhóm khác với giảm cả menu",
-      "signal": "MID và Coco Nama cùng tiếp cận tài xế Be, nhưng một bên giảm toàn menu, một bên tạo giá rất thấp cho đúng một món. Hai cách đặt gánh nặng khác nhau lên quầy.",
-      "why": "Thử ưu đãi cho một nhóm khách khác với giảm giá toàn bộ menu.",
-      "action": "So sánh số hóa đơn mua kèm bánh theo ca trước khi đổi giá.",
-      "short_action": "So sánh số hóa đơn mua kèm bánh theo ca trước khi đổi giá.",
-      "category": "promotion",
-      "priority": "2",
-      "status": "Đối chiếu nguồn công khai; không phải số bán",
-      "period": "2026-11-02",
-      "pros": "",
-      "cons": "Không có số bán hay tỷ lệ mua lại.",
-      "recipe": "",
-      "poster": "",
-      "sources": [
-        {
-          "name": "Be · MID và Coco Nama · nguồn công khai",
-          "url": "https://be.com.vn/be-rider-blog/uu-dai-dai-tiec-dai-thang/"
-        }
-      ],
-      "editorial": [
-        {
-          "title": "Thể lệ và phạm vi",
-          "text": "Be ghi MID trên Nguyễn Lương Bằng giảm 20% tại quầy cho tài xế đủ điều kiện. Coco Nama bán trà Thái xanh 9.000đ tại các điểm nêu trong thể lệ, tối đa 10 cốc/ngày cho mỗi người đủ điều kiện theo mô tả. Đợt được ghi từ 01/11 đến 31/12. Đây không phải giá dành cho khách vãng lai."
-        },
-        {
-          "title": "Đọc cơ chế thay vì nhìn phần trăm",
-          "text": "Giảm cả menu cho phép khách chọn theo ý, nhưng rất khó đo họ đã đổi hành vi hay chỉ dùng ưu đãi cho món vốn đã mua. Đặt một giá ưu đãi cho đúng một món dễ truyền đạt hơn và giới hạn được công đoạn phục vụ. Một món giá thấp cũng có thể thu hút khách mà không tạo đơn mua thêm."
-        },
-        {
-          "title": "Việc đáng thử trước",
-          "text": "Nếu mục tiêu là tăng lượt ghé giờ vắng, chọn một món làm nhanh và một nhóm cụ thể; thử theo ca, không áp dụng đại trà. So hóa đơn tăng thêm với số ly bán giá thấp, lãi gộp và phút chờ. Dừng nếu ca đông bị chậm hoặc lãi gộp trên ca giảm, dù số cốc tăng."
-        },
-        {
-          "title": "Không kết luận quá mức",
-          "text": "Be không công bố bao nhiêu tài xế đổi ưu đãi hoặc có quay lại không. Không thể coi 9.000đ là mặt bằng giá trà tại Đống Đa."
         }
       ]
     },
@@ -177,7 +217,7 @@
         },
         {
           "title": "Đo trước khi giảm",
-          "text": "Chọn đúng một cặp dùng món hiện có. Trong 7–14 ngày, đối chiếu các ca cùng thứ: ca A không chủ động gợi ý, ca B có một câu mời, giá giữ nguyên. So hóa đơn có cả nước và bánh trên 100 hóa đơn, lãi gộp trên ca và thời gian phục vụ. Nếu tỷ lệ mua kèm không nhích, đổi cặp hoặc câu mời trước khi giảm giá."
+          "text": "Chọn một croffle sẵn có trong khung quầy còn sức. So hai cặp ca tương đương: một ca không mời và một ca dùng đúng một lời gợi ý. Giữ giá. Đếm hóa đơn có cả nước và bánh chia số hóa đơn đồ uống đủ điều kiện, không lấy số lượng bánh tổng để suy mua kèm."
         },
         {
           "title": "Đừng đọc sai báo cáo",
@@ -367,15 +407,16 @@
     }
   ],
   "plan": [
-    "Khi giới thiệu đồ uống nền nước dừa, có thể dùng cảnh rót thật.",
-    "Thử một đoạn quay rót nước cam vào cà phê thật; giữ giá để không trộn hai thay đổi."
+    "Kiểm menu, dung tích và giá tại quầy của NÂU trước khi so.",
+    "Giữ giá Coco Matcha và thử một câu nói rõ nền nước dừa."
   ],
-  "note": "Dữ liệu quán chỉ nằm trong hai trang FABi sau đăng nhập; hiển thị rõ ngày thiếu.",
-  "changes": "Đã bổ sung trang SOLUS Bà Triệu và những menu có nguồn trực tiếp.",
+  "note": "Địa chỉ, menu là nguồn công khai tra ngày 19/12. Không có số lưu lượng. Số FABi chỉ hiển thị ở kênh riêng.",
+  "changes": "Lên trang nhất khảo sát quanh 61 Nguyễn Hy Quang, phân biệt NÂU với Nậu, thêm TenRen và so matcha dừa theo nền.",
   "overlaps": [],
   "behavior": [],
   "gaps": [
-    "MONO Coffee Lab chưa xác minh tin mới"
+    "Chưa xác minh giá quầy của NÂU, Nậu hoặc TenRen đúng chi nhánh.",
+    "MONO Coffee Lab chưa có tin mới xác minh cho số này."
   ],
   "commentary_metrics": null,
   "articles_vi": [
@@ -454,46 +495,42 @@
   ],
   "editorial_desk": [
     {
-      "title": "Ba việc nên ưu tiên, một việc chưa cần làm",
-      "intro": "Đọc tin xong cần ra thứ tự làm việc, không phải thêm một danh sách món phải mở bán.",
+      "title": "Hai việc nên làm trước, một việc để sau",
+      "intro": "Thử với menu và khung giờ có sẵn, không đổi nhiều biến cùng lúc.",
       "sections": [
         {
-          "title": "01 · Nói rõ nền của ly matcha dừa",
-          "text": "Ảnh thật phải cho thấy tầng nước nếu thông điệp chính là nước dừa. Ưu tiên thử lời giới thiệu trước khi đổi công thức, giá hoặc bao bì."
+          "title": "01 · Làm rõ ly đang bán",
+          "text": "Chọn Coco Matcha hoặc một món ô long hiện có, làm từng món một. Giữ giá và công thức. Đo số ly trên 100 hóa đơn và lượt hỏi lại về nền/trà trong hai cặp ca tương đương."
         },
         {
-          "title": "02 · Cho Americano cam cơ hội bằng một video ngắn",
-          "text": "MACU là đối chiếu cho cách định vị vị cam, không phải dự báo đơn bên mình. Dùng cảnh thực tại quầy và giữ nguyên giá để nhìn riêng tác động của nội dung."
+          "title": "02 · Xác minh NÂU trước khi chỉnh giá",
+          "text": "Ghi món tương đương, dung tích, giá, ngày và kênh. Chưa đủ thì để trống chứ không suy từ đánh giá. Với TenRen, học cách gọi rõ nền trà trước khi nghĩ tới một menu rộng hơn."
         },
         {
-          "title": "03 · Dùng bánh có sẵn để thử bán kèm",
-          "text": "Thử một cặp nước–bánh đúng khung giờ, đếm hóa đơn thực sự có cả hai. Chỉ xét giảm giá sau khi biết khách có mua thêm ở mức giá hiện tại không."
-        },
-        {
-          "title": "Chưa làm · kéo giờ hoặc nhập topping mới",
-          "text": "Không có số liệu cho thấy giờ mở muộn của đối thủ sinh lời, hay topping mới giúp khách quay lại. Hai việc làm tăng chi phí cố định hoặc tồn kho nên để sau các thử nghiệm nhỏ."
+          "title": "03 · Chờ đúng dịp nhận nhóm nhỏ",
+          "text": "Nếu có buổi xem giải hay gặp fan đã lên lịch, thử một lời mời đặt nhóm trong giờ đang mở. Ghi số hỏi đủ thông tin, chốt và khách lẻ phải chờ. Chưa kéo giờ hay mua thiết bị."
         }
       ]
     },
     {
-      "title": "Sổ thử nghiệm tuần tới: đo đủ để biết giữ hay bỏ",
-      "intro": "Đừng đổi món, giá và nội dung cùng lúc. Mỗi phép thử chỉ nên thay một biến.",
+      "title": "Bảng chấm thử nghiệm sau hai cuối tuần",
+      "intro": "Đây là cách đo và mốc dừng đề xuất, không phải số đã đạt.",
       "sections": [
         {
-          "title": "Thiết kế",
-          "text": "Chọn một cặp món, một câu gợi ý và ít nhất hai cặp ca cùng thứ/giờ. Ca A không mời chủ động; ca B mời bằng cùng một câu. Ghi ngày, ca và điều bất thường như sự kiện hay thiếu hàng."
+          "title": "Ghép ca trước",
+          "text": "Giữ cùng thứ, cùng giờ, không trộn ca có sự kiện với ca thường. Ghi món hết hàng, thời gian chờ và số hóa đơn đủ điều kiện."
         },
         {
-          "title": "Ba số phải có",
-          "text": "Hóa đơn có cả nước và bánh / tổng hóa đơn; lãi gộp cả ca sau giá vốn; thời gian phục vụ trung vị. Đếm hóa đơn có cả hai món mới gọi là mua kèm, không lấy số bánh chia cho số đơn để thay thế."
+          "title": "Đo đúng mẫu số",
+          "text": "Đồ uống: ly trên 100 hóa đơn. Bánh: hóa đơn có cả bánh và nước chia số hóa đơn đồ uống đủ điều kiện. Nhóm: lượt chốt chia lượt hỏi đủ thông tin, kèm ảnh hưởng tới khách lẻ."
         },
         {
-          "title": "Cách ra quyết định",
-          "text": "Giữ thử nghiệm nếu tỷ lệ mua kèm cải thiện ở hơn một cặp ca và lãi gộp không giảm. Nếu quầy chậm hơn quá hai phút hoặc lãi gộp giảm, dừng để sửa. Mẫu ít hoặc mỗi ca kết quả một hướng thì kéo dài đo, chưa giảm giá."
+          "title": "Giữ, sửa hay dừng",
+          "text": "Giữ nếu cải thiện ở hơn một cặp ca, không giảm lãi gộp khi đủ giá vốn và thời gian chờ trung vị không tăng quá hai phút. Mẫu nhỏ hoặc trái chiều thì đo thêm, chưa giảm giá."
         },
         {
-          "title": "Đọc nối sang hai trang FABi",
-          "text": "Xem doanh thu tăng nhờ số hóa đơn hay do giá trị mỗi hóa đơn; rồi xem món nào tăng trên 100 hóa đơn. Đây là cách chọn một món để thử tiếp, không phải bằng chứng quảng cáo hay công thức vừa đổi đã gây ra tăng trưởng."
+          "title": "Đọc kèm FABi",
+          "text": "Dùng doanh thu, số hóa đơn và giá trị hóa đơn ở hai trang riêng để chọn ca thử. Doanh thu tổng không chứng minh được tỷ lệ mua kèm hay kết quả từ một lần đổi câu giới thiệu."
         }
       ]
     }
