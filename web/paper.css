@@ -31,10 +31,12 @@
 .paper-folio{display:flex;align-items:center;justify-content:space-between;gap:.7rem;border-bottom:2px solid var(--ink);padding-bottom:.5rem}
 .paper-byline{font:700 .82rem/1.3 system-ui,sans-serif}
 .paper-deck{font:1.12rem/1.48 'Báo Serif','Times New Roman',serif}
-.paper-figure{margin:.8rem 0 1rem}
-.paper-figure img{display:block;width:100%;aspect-ratio:1.63;max-height:360px;object-fit:contain;background:#ece5d9;border:1px solid #d3c4af;box-sizing:border-box}
-.paper-cover .paper-figure img{aspect-ratio:1.63;object-fit:cover}
-.paper-figure figcaption{border-bottom:1px solid var(--rule);padding:.35rem 0 .5rem;color:#634e44;font:.74rem/1.35 system-ui,sans-serif}
+.paper-figure{margin:.62rem 0 .92rem;min-width:0}
+.paper-figure img{display:block;width:100%;height:auto;aspect-ratio:var(--paper-crop,1.6);object-fit:cover;object-position:var(--paper-focus,50% 50%)}
+.paper-figure-product{--paper-crop:1.18;--paper-focus:50% 60%}
+.paper-figure-wide{--paper-crop:1.72}
+.paper-figure-portrait{--paper-crop:.8;--paper-focus:50% 57%}
+.paper-figure figcaption{padding:.27rem 0 .08rem;color:#634e44;font:.74rem/1.35 system-ui,sans-serif}
 .paper-columns{column-count:2;column-gap:2rem;column-rule:1px solid var(--rule);margin:1rem 0;font:1rem/1.55 'Báo Serif','Times New Roman',serif}
 .paper-columns section{break-inside:avoid}
 .paper-columns h3{font-size:1rem;margin:0}
@@ -139,11 +141,7 @@ body:has(.paper-dock>#paper-launch:not([aria-current=page])):not(.recipe-reading
 .paper-cover .paper-cover-headline{font-size:clamp(1.8rem,4.5vw,3.45rem);line-height:1.09;font-weight:800}
 .paper-brand{text-transform:none}
 .paper-cover-story .paper-figure,.paper-cover-story .paper-illustration{margin:.45rem 0}
-@media(min-width:850px){
- .paper-cover-story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:1rem;align-items:start}
-}
 .paper-cover-grid .paper-deck{font-size:clamp(1rem,2.1vw,1.22rem);line-height:1.45}
-.paper-cover-grid .paper-figure img,.paper-spread .paper-figure img{object-fit:contain}
 .paper-cover-side .paper-box-heading{border-block:2px solid var(--ink);margin:0;padding:.55rem 0;font-size:1.16rem;text-transform:uppercase}
 .paper-cover-side .paper-box-heading+.paper-teaser{border-top:0}
 .paper-teaser p{font-size:.93rem;line-height:1.47}
@@ -167,23 +165,24 @@ body:has(.paper-dock>#paper-launch:not([aria-current=page])):not(.recipe-reading
 }
 
 /* Each story gets its own credited photo or subject-specific illustration. */
-.paper-art{display:block;padding:.55rem 0 .28rem;background:none;border-bottom:0}
-.paper-art-box{display:flex;align-items:center;gap:.75rem;min-height:100px;padding:.45rem .55rem;background:#eee2cf;color:#69452e;border:1px solid #c6ad8f}
-.paper-art-box svg{display:block;flex:0 0 42%;width:42%;max-width:128px;height:auto;color:inherit}
+.paper-art{display:block;padding:0;background:none;border:0}
+.paper-art-box{display:flex;align-items:center;gap:clamp(.75rem,2.75vw,1.8rem);min-height:92px;padding:.65rem clamp(.75rem,2.3vw,1.35rem);color:#69452e;background:#eee5d4}
+.paper-art-box svg{display:block;flex:0 0 40%;width:40%;max-width:152px;height:auto;color:inherit}
 .paper-art-box path{fill:none;stroke:currentColor;stroke-width:2.35;stroke-linejoin:round;stroke-linecap:round}
 .paper-art-labels{flex:1;min-width:0}
 .paper-art-labels strong,.paper-art-labels span{display:block}
 .paper-art-labels strong{font-size:clamp(.91rem,1.5vw,1.22rem);line-height:1.2}
 .paper-art-labels span{font:.66rem/1.35 system-ui,sans-serif;margin-top:.28rem}
-.paper-art-map .paper-art-box{color:#55492e;background:#e8e3cb}
-.paper-art-map strong{font-size:clamp(1.2rem,2.15vw,1.7rem)}
+.paper-art-map .paper-art-box{color:#48482b;background:#e9e5cf}
+.paper-art-map .paper-art-box svg{max-width:205px}
+.paper-art-map strong{font-size:clamp(1.55rem,4.4vw,3.1rem)}
+.paper-art-map .paper-art-labels span{font-size:clamp(.7rem,1.4vw,.88rem)}
 .paper-art-drink .paper-art-box,.paper-art-tea .paper-art-box{color:#445643;background:#e8ebd9}
 .paper-art-fruit .paper-art-box,.paper-art-gift .paper-art-box{color:#713c42;background:#f1ddda}
 .paper-teaser .paper-art,.paper-teaser .paper-figure{margin:.45rem 0}
 .paper-teaser .paper-art-box{min-height:76px}
-.paper-teaser .paper-figure img{aspect-ratio:2.1;max-height:155px}
 .paper-teaser figcaption{font-size:.68rem}
-.paper-cover-story .paper-art figcaption{padding:.1rem .1rem 0}
+.paper-cover-story .paper-art figcaption{padding:.2rem 0 0}
 .paper-revenue-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:1rem 0;border-block:3px double var(--ink);padding:.7rem 0}
 .paper-revenue-strip section{padding:.15rem .8rem;border-inline-start:1px solid var(--rule)}
 .paper-revenue-strip section:first-child{border-inline-start:0}
@@ -191,3 +190,24 @@ body:has(.paper-dock>#paper-launch:not([aria-current=page])):not(.recipe-reading
 .paper-revenue-strip strong{font-size:clamp(1.3rem,3vw,2.1rem)}
 .paper-revenue-strip p{font-size:.85rem}
 @media(max-width:480px){.paper-revenue-strip{display:block}.paper-revenue-strip section{border:0;border-top:1px solid var(--rule);padding:.6rem .2rem}.paper-revenue-strip section:first-child{border:0}}
+
+/* Keep the headline and visuals together, instead of floating an inset beside a long text column. */
+.paper-book .paper-cover{padding-top:clamp(.95rem,2.15vw,1.9rem)}
+.paper-cover .paper-mast{padding:.5rem 0;margin-bottom:.9rem}
+.paper-cover .paper-mast h2{margin:.12em 0 .16em;font-size:clamp(1.95rem,7.55vw,4.9rem)}
+.paper-cover-grid{grid-template-columns:minmax(0,1.86fr) minmax(0,1.14fr);gap:clamp(1.1rem,3vw,2.1rem)}
+.paper-cover-side{padding-left:clamp(.85rem,2vw,1.4rem)}
+.paper-cover .paper-cover-headline{font-size:clamp(1.8rem,4.05vw,3.15rem);margin-bottom:.52rem}
+.paper-cover-story .paper-deck{margin:.65rem 0 .35rem}
+.paper-cover-story .paper-cover-extract{margin:.35rem 0 .25rem}
+.paper-cover-side .paper-teaser{padding:.6rem 0 .8rem}
+.paper-cover-side .paper-teaser p{margin:.4rem 0 0}
+.paper-spread{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+@media(max-width:660px){
+ .paper-cover-side{padding-left:0}
+ .paper-cover-story .paper-art-box{min-height:100px}
+ .paper-book .paper-cover{padding-top:.9rem}
+}
+.paper-cover-story .paper-art-map{margin-inline:0;text-align:left}
+.paper-cover-story .paper-art-map .paper-art-box{width:100%;box-sizing:border-box;margin:0;background:linear-gradient(105deg,#e7e3ce,transparent 93%);justify-content:space-between}
+.paper-cover-story .paper-art-map .paper-art-labels{text-align:left}

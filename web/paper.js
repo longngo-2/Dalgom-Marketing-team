@@ -17,10 +17,10 @@
   const isExtra=r=>typeof r?.edition_id==='string' && /^extra-\d{8}-\d{6}$/.test(r.edition_id);
   let extraStatus;
   const visuals = [
-    ['/ba-trieu/', 'https://solushanoi.vn/img/solus2/mat-tien.webp', 'Phối cảnh mặt tiền cơ sở Bà Triệu', 'SOLUS'],
-    ['matchavibe.vn/products/coconut-matcha-latte', 'https://cdn.hstatic.net/products/200000951169/e044ff805b1446fb31c4ab25c2096c5_large_a242d8652cb14ece9ad2bed8d4159552_534613a90bf44b6994aa2821b78efb8d_grande.jpg', 'Coconut Matcha trong bài so ba nền dừa', 'Matcha Vibe'],
-    ['news_detail.php?id=10143', 'https://www.macutea.com.tw/source/%E5%92%96%E5%95%A1-%E5%AE%98%E7%B6%B2918x574.jpg', 'Ảnh giới thiệu dòng cà phê', 'MACU'],
-    ['dayungs.com/2026/12/15/', 'https://www.dayungs.com/wp-content/uploads/2026/12/天天抽草莓電子文宣_最新消息.jpg', 'Áp phích chương trình tặng dâu', 'Da Yung’s']
+    ['/ba-trieu/', 'https://solushanoi.vn/img/solus2/mat-tien.webp', 'Phối cảnh mặt tiền cơ sở Bà Triệu', 'SOLUS', 'portrait'],
+    ['matchavibe.vn/products/coconut-matcha-latte', 'https://cdn.hstatic.net/products/200000951169/e044ff805b1446fb31c4ab25c2096c5_large_a242d8652cb14ece9ad2bed8d4159552_534613a90bf44b6994aa2821b78efb8d_grande.jpg', 'Coconut Matcha trong bài so ba nền dừa', 'Matcha Vibe', 'product'],
+    ['news_detail.php?id=10143', 'https://www.macutea.com.tw/source/%E5%92%96%E5%95%A1-%E5%AE%98%E7%B6%B2918x574.jpg', 'Ảnh giới thiệu dòng cà phê', 'MACU', 'wide'],
+    ['dayungs.com/2026/12/15/', 'https://www.dayungs.com/wp-content/uploads/2026/12/天天抽草莓電子文宣_最新消息.jpg', 'Áp phích chương trình tặng dâu', 'Da Yung’s', 'wide']
   ];
   let latest = '', selected = '', index = 0, active = false, editions = new Map(), fullChecked = 0;
   let fullCheck = null, pending = null, sales = new Map(), warmRetries = 0;
@@ -115,7 +115,7 @@
   };
   // Small, fixed line-art motifs. No remote inputs are interpreted as SVG markup.
   const motifs={
-    map:'M12 55Q42 11 73 45T124 31M16 69Q45 42 63 62T124 55M33 46V24m0 0a10 10 0 1 0 0 .1m70 30V30m0 0a10 10 0 1 0 0 .1',
+    map:'M18 49c-5-5-12-13-12-20a12 12 0 0 1 24 0c0 7-7 15-12 20Zm0-16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm98 25c-5-5-12-13-12-20a12 12 0 1 1 24 0c0 7-7 15-12 20Zm0-16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM26 52l6 2m8 2 6 1m8 1 6-1m8-2 6-1m8-1 6 1m8 2 7 2M10 66l15 4 19 4 21-3 19-5 20 5 18 5',
     drink:'M38 18h56l-8 52H46zM44 44h43M51 71h30M65 17l6-10h14M48 32l13 6m4-7 13 6',
     shop:'M24 34h86l-8-17H32zM31 34v35h71V34M62 68V46h17v22M39 45h13v12H39zM23 69h88M24 34q8 16 17 0 8 16 17 0 8 16 17 0 8 16 17 0 8 16 18 0',
     cake:'M23 53l54-35 34 35H23v16h88V53M45 38l28 15m-50 8h88M61 24l8-10 8 5',
@@ -171,7 +171,7 @@
     const img=element('img');
     img.alt=photo[2];img.referrerPolicy='no-referrer';img.decoding='async';
     if(!eager) img.loading='lazy';
-    const frame=element('figure',null,'paper-figure');
+    const frame=element('figure',null,'paper-figure'+(photo[4]?' paper-figure-'+photo[4]:''));
     img.addEventListener('error',()=>{frame.replaceWith(illustration(row));},{once:true});
     img.src=photo[1];
     frame.append(img,element('figcaption',photo[2]+' · Ảnh: '+photo[3]));
