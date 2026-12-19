@@ -5,6 +5,7 @@
   const title = document.getElementById("workspace-title");
   const scroll = document.getElementById("workspace-scroll");
   const commands = document.getElementById("workspace-commands");
+  const paper = document.getElementById("workspace-paper");
   const market = document.getElementById("workspace-market");
   const menu = document.getElementById("workspace-menu");
   const poster = document.getElementById("workspace-poster");
@@ -14,6 +15,7 @@
     "#giao-viec": commands,
     "#noi-dung": document.getElementById("workspace-weekly"),
     "#ban-tin": market,
+    "#bao": paper,
     "#poster": poster,
     "#menu": menu
   };
@@ -404,6 +406,8 @@
       if(connect||scan)clearTimeout(retry);
     }
     else {clearTimeout(retry)}
+    if (active === paper) window.dalgomPaper?.open();
+    else window.dalgomPaper?.close();
     if (active === menu) loadMenu();
     const cost = hash.match(/^#cost(?:\/(recipe-(?:\d+|cafe-muoi)))?$/);
     if (cost){

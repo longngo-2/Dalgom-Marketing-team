@@ -28,7 +28,7 @@ def headers(r):
     r.headers['X-Content-Type-Options']='nosniff'; r.headers['Referrer-Policy']='same-origin';r.headers['Cache-Control']='no-store'; return r
 @app.route('/health')
 def health():
-    return jsonify(status="ok", release="studio-20261218.2")
+    return jsonify(status="ok", release="studio-20261219.paper1")
 @app.route('/login',methods=['GET','POST'])
 def login():
     error=''
@@ -859,6 +859,25 @@ def fabi_read():
     return jsonify(available=True,ledger=ledger,**fabi_reports.report(ledger))
 
 
+@app.get("/api/insight/paper-sales")
+def paper_sales():
+    # The existing application login guard protects these aggregates. No file upload or paid AI.
+    from datetime import date
+    try:
+        raw = request.args.get("issue", "")
+        issue = date.fromisoformat(raw)
+        if issue.isoformat() != raw or issue > datetime.now(timezone(timedelta(hours=7))).date():
+            raise ValueError()
+    except ValueError:
+        return jsonify(error="Ngày số báo không hợp lệ."), 400
+    try:
+        ledger = fabi_reports.load()
+    except ValueError:
+        return jsonify(error="Số liệu FABi chưa khớp."), 503
+    # Stamp the snapshot with actual coverage, not the current clock or a claimed live sync.
+    return jsonify(fabi_reports.paper(ledger, issue))
+
+
 @app.get("/api/insight/ledger")
 def sales_seed():
     import zlib
@@ -1054,7 +1073,7 @@ def department_script():
 def agent_chat_script():
     return send_from_directory(WEB,'agent-chat.js')
 
-@app.get('/<any("island-ui.js","island-performance.js","island-office.js","island-ui.css","widget-bear.js","widget-install.js","widget-gallery.js","widget-template.txt","answer.js","answer.css","cost.js","cost-core.js","cost.css","workspace.js","sales.js","sales-analysis.js","insight-room.js","workspace.css","weekly-content.js","studio.css","studio-cutout.js"):asset>')
+@app.get('/<any("island-ui.js","island-performance.js","island-office.js","island-ui.css","widget-bear.js","widget-install.js","widget-gallery.js","widget-template.txt","answer.js","answer.css","cost.js","cost-core.js","cost.css","workspace.js","paper.css","paper.js","sales.js","sales-analysis.js","insight-room.js","workspace.css","weekly-content.js","studio.css","studio-cutout.js"):asset>')
 def workspace_asset(asset):
     return send_from_directory(WEB, asset)
 
