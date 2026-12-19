@@ -1,9 +1,9 @@
 {
   "version": 1,
   "date": "2026-12-19",
-  "title": "Bản tin cuối tuần · Matcha, cà phê cam và cách bán kèm",
-  "summary": "SOLUS công bố mở cơ sở mới. Menu của họ cho thấy hai điểm để đối chiếu: sữa dừa khác nước dừa và Biscoff là trà sữa, không phải matcha.",
-  "coverage": "Số bù 19/12: 4 trang Việt Nam và 4 trang quốc tế từ menu, thông báo thương hiệu hoặc đối tác. Không coi tất cả là tin ra mắt trong 24 giờ.",
+  "title": "Khách chọn ly gì, rồi có gọi thêm bánh không?",
+  "summary": "Một số cuối tuần về cách phân biệt matcha dừa, thử lại Americano cam và đo bán kèm bánh mà không vội giảm giá.",
+  "coverage": "Số 19/12 biên tập lại: 8 bài có nguồn, 2 trang dữ liệu riêng của quán và 2 trang tổng hợp quyết định. Phân biệt ngày công bố với ngày số báo; các gợi ý là giả thuyết để đo.",
   "items": [
     {
       "id": "dec19-1",
@@ -12,8 +12,8 @@
       "brand": "SOLUS",
       "segment": "Cà phê",
       "kind": "Hành vi",
-      "title": "SOLUS công bố chạy thử ở 171 Bà Triệu từ 20/12",
-      "signal": "Trang chi nhánh thứ hai ghi giờ dự kiến 07:00–03:00 hôm sau, với mục đặt bàn nhóm và sự kiện riêng.",
+      "title": "SOLUS Bà Triệu: điều đáng học là cách nhận khách nhóm",
+      "signal": "21 giờ mở cửa là con số gây chú ý. Nhưng với quán nhỏ, chi tiết đáng nhìn kỹ hơn là SOLUS dành một lối đặt riêng cho khách nhóm và sự kiện.",
       "why": "Tách lời mời đặt sự kiện khỏi menu giúp nhóm đông dễ tìm chỗ hỏi.",
       "action": "Ghi rõ đối tượng và kênh liên hệ ở mục đặt sự kiện.",
       "short_action": "Ghi rõ đối tượng và kênh liên hệ ở mục đặt sự kiện.",
@@ -30,6 +30,24 @@
           "name": "SOLUS · nguồn công khai",
           "url": "https://solushanoi.vn/ba-trieu/"
         }
+      ],
+      "editorial": [
+        {
+          "title": "Tín hiệu thật",
+          "text": "SOLUS công bố chạy thử từ 20/12 tại 171 Bà Triệu, 07:00–03:00 ngày hôm sau. Cơ sở có nhiều khu, trong đó có sân vườn và sân thượng. Đây là thông tin công bố trước mở cửa; hình trên trang là phối cảnh, chưa phản ánh công suất thực tế."
+        },
+        {
+          "title": "Vì sao việc tách lời mời đặt nhóm có giá trị",
+          "text": "Khách lẻ cần biết hôm nay uống gì. Người đặt nhóm thường cần biết có đủ chỗ không, có được mang đồ trang trí không và ai sẽ phản hồi. Hai nhu cầu này không nên đi qua cùng một câu “Inbox để biết thêm”. Trang SOLUS khiến người đặt biết ngay quán nhận sinh nhật và họp mặt, rồi dẫn đến một đầu mối rõ ràng."
+        },
+        {
+          "title": "Áp dụng nhỏ, không kéo giờ mở",
+          "text": "Thử ghim một bài nhận nhóm trong hai cuối tuần, nêu rõ khung giờ, sức chứa thực tế và cách liên hệ. Đếm số hỏi đủ thông tin, số chốt và thời gian nhân viên phải trả lời. Nếu số hỏi tăng mà số chốt không tăng, xem lại sức chứa và điều kiện đặt trước khi chạy quảng cáo. Không lấy giờ mở của đối thủ làm lý do kéo ca."
+        },
+        {
+          "title": "Điều chưa biết",
+          "text": "Chưa có số khách, tỷ lệ lấp chỗ theo giờ hay doanh thu sự kiện. Đây là bài học về cách mời đặt chỗ, không phải bằng chứng mở khuya sinh lời."
+        }
       ]
     },
     {
@@ -39,8 +57,8 @@
       "brand": "SOLUS",
       "segment": "Matcha",
       "kind": "Sản phẩm",
-      "title": "Coco Cloud dùng sữa dừa, không phải nước dừa",
-      "signal": "Menu niêm yết Coco Cloud 90.000đ, Matcha Latte Cold-Whisked 85.000đ và trà sữa Biscoff kem cháy 85.000đ. Đây là giá menu, không phải giá giao hàng.",
+      "title": "Matcha dừa: đừng bán hai nền khác nhau bằng cùng một lời mô tả",
+      "signal": "Một chữ “dừa” có thể hứa hai trải nghiệm khác hẳn: trong, nhẹ và giải khát; hoặc sánh, béo và thiên về tráng miệng.",
       "why": "Phân biệt nước dừa với sữa dừa giúp khách hình dung độ nhẹ hay béo trước khi gọi.",
       "action": "Khi giới thiệu đồ uống nền nước dừa, có thể dùng cảnh rót thật.",
       "short_action": "Khi giới thiệu đồ uống nền nước dừa, có thể dùng cảnh rót thật.",
@@ -57,6 +75,24 @@
           "name": "SOLUS · nguồn công khai",
           "url": "https://solushanoi.vn/menu/?cs=2"
         }
+      ],
+      "editorial": [
+        {
+          "title": "So đúng món",
+          "text": "Menu SOLUS mô tả Coco Cloud 90.000đ dùng sữa dừa và matcha đánh bông. Cold-Whisked Matcha Latte 85.000đ là món sữa thanh trùng đánh lạnh. Biscoff 85.000đ của họ là trà sữa kem cháy, không phải matcha Biscoff. Các mức này là giá niêm yết, chưa đo sức bán."
+        },
+        {
+          "title": "Hàm ý cho một ly nền nước dừa",
+          "text": "Nền nước dừa có lý do để bán riêng nếu khách thực sự nhận ra sự nhẹ và độ trong ngay ngụm đầu, không chỉ nhìn ảnh. Nếu ảnh che mất phần nước bên dưới, khách sẽ đọc nhầm thành một loại matcha sữa dừa. Ngược lại, nếu phần matcha quá nhẹ sau khi đá tan, khác biệt hình ảnh cũng không giữ được kỳ vọng."
+        },
+        {
+          "title": "Thử theo hai bước",
+          "text": "Nếm lại ở phút 0 và phút 15 để chốt mô tả trước. Sau đó thử hai cách giới thiệu cùng một ly, cùng giá và cùng ảnh: gọi tên chung ở ca A, nhấn rõ nền nước dừa ở ca B. Đếm số ly trên 100 hóa đơn ở các ca cùng thứ, ghi riêng phản hồi “tưởng có sữa dừa”. Đừng đồng thời đổi giá, ảnh và công thức."
+        },
+        {
+          "title": "Quyết định",
+          "text": "Ưu tiên làm rõ nền trước khi thêm hương vị hoặc copy mốc 90.000đ. Chi phí thử là một lần chỉnh mô tả và một buổi nếm, không phải một đợt nhập hàng."
+        }
       ]
     },
     {
@@ -66,8 +102,8 @@
       "brand": "Be · MID và Coco Nama",
       "segment": "Cà phê",
       "kind": "Ưu đãi",
-      "title": "Hai ưu đãi ở Đống Đa dành riêng cho tài xế Be",
-      "signal": "Be ghi MID giảm 20% toàn menu và Coco Nama bán trà Thái xanh 9.000đ tới 31/12, mua trực tiếp theo điều kiện. Đây không phải giá bán chung.",
+      "title": "Ưu đãi tài xế Be: giảm đúng nhóm khác với giảm cả menu",
+      "signal": "MID và Coco Nama cùng tiếp cận tài xế Be, nhưng một bên giảm toàn menu, một bên tạo giá rất thấp cho đúng một món. Hai cách đặt gánh nặng khác nhau lên quầy.",
       "why": "Thử ưu đãi cho một nhóm khách khác với giảm giá toàn bộ menu.",
       "action": "So sánh số hóa đơn mua kèm bánh theo ca trước khi đổi giá.",
       "short_action": "So sánh số hóa đơn mua kèm bánh theo ca trước khi đổi giá.",
@@ -84,6 +120,24 @@
           "name": "Be · MID và Coco Nama · nguồn công khai",
           "url": "https://be.com.vn/be-rider-blog/uu-dai-dai-tiec-dai-thang/"
         }
+      ],
+      "editorial": [
+        {
+          "title": "Thể lệ và phạm vi",
+          "text": "Be ghi MID trên Nguyễn Lương Bằng giảm 20% tại quầy cho tài xế đủ điều kiện. Coco Nama bán trà Thái xanh 9.000đ tại các điểm nêu trong thể lệ, tối đa 10 cốc/ngày cho mỗi người đủ điều kiện theo mô tả. Đợt được ghi từ 01/11 đến 31/12. Đây không phải giá dành cho khách vãng lai."
+        },
+        {
+          "title": "Đọc cơ chế thay vì nhìn phần trăm",
+          "text": "Giảm cả menu cho phép khách chọn theo ý, nhưng rất khó đo họ đã đổi hành vi hay chỉ dùng ưu đãi cho món vốn đã mua. Đặt một giá ưu đãi cho đúng một món dễ truyền đạt hơn và giới hạn được công đoạn phục vụ. Một món giá thấp cũng có thể thu hút khách mà không tạo đơn mua thêm."
+        },
+        {
+          "title": "Việc đáng thử trước",
+          "text": "Nếu mục tiêu là tăng lượt ghé giờ vắng, chọn một món làm nhanh và một nhóm cụ thể; thử theo ca, không áp dụng đại trà. So hóa đơn tăng thêm với số ly bán giá thấp, lãi gộp và phút chờ. Dừng nếu ca đông bị chậm hoặc lãi gộp trên ca giảm, dù số cốc tăng."
+        },
+        {
+          "title": "Không kết luận quá mức",
+          "text": "Be không công bố bao nhiêu tài xế đổi ưu đãi hoặc có quay lại không. Không thể coi 9.000đ là mặt bằng giá trà tại Đống Đa."
+        }
       ]
     },
     {
@@ -93,8 +147,8 @@
       "brand": "Highlands Coffee",
       "segment": "Matcha",
       "kind": "Sản phẩm",
-      "title": "Highlands đặt matcha dâu cạnh bánh mùa lễ",
-      "signal": "Trang đặt hàng ghi MatchaĐI Latte Dâu Tây 59.000đ và Bánh Kem Hương Dâu 45.000đ trong mục món mới.",
+      "title": "Matcha dâu và bánh dâu: bán kèm trước khi nghĩ tới combo giảm giá",
+      "signal": "Highlands đưa MatchaĐI Latte Dâu Tây và bánh hương dâu vào cùng khu món mới. Điểm đáng thử ở quán nhỏ là vị trí gợi ý món thứ hai, không nhất thiết là giảm giá.",
       "why": "Cặp hương vị dễ hiểu tạo cơ hội bán kèm mà chưa cần giảm giá.",
       "action": "Giới thiệu một cặp đồ uống và bánh có sẵn trong các ca tương đương rồi đo tỷ lệ mua kèm.",
       "short_action": "Giới thiệu một cặp đồ uống và bánh có sẵn trong các ca tương đương rồi đo tỷ lệ mua kèm.",
@@ -111,6 +165,24 @@
           "name": "Highlands Coffee · nguồn công khai",
           "url": "https://order.highlandscoffee.com.vn/"
         }
+      ],
+      "editorial": [
+        {
+          "title": "Số liệu đọc được từ menu",
+          "text": "Trang đặt hàng ghi MatchaĐI Latte Dâu Tây 59.000đ và Bánh Kem Hương Dâu 45.000đ. Cộng riêng là 104.000đ; đây là tổng hai giá niêm yết, không phải giá combo do hãng công bố, giá tại mọi cửa hàng hay bằng chứng khách mua cùng nhau."
+        },
+        {
+          "title": "Vì sao cặp món dễ bán hơn danh sách dài",
+          "text": "Người vừa chọn nước chỉ cần một gợi ý bánh cụ thể. Liên kết theo hương vị giúp nhân viên mời một câu ngắn; liên kết theo độ tương phản, như cà phê đắng nhẹ với bánh bơ, cũng đáng thử. Mục tiêu là khách hiểu vì sao hai món hợp nhau, chứ không phải cho họ thêm sáu lựa chọn."
+        },
+        {
+          "title": "Đo trước khi giảm",
+          "text": "Chọn đúng một cặp dùng món hiện có. Trong 7–14 ngày, đối chiếu các ca cùng thứ: ca A không chủ động gợi ý, ca B có một câu mời, giá giữ nguyên. So hóa đơn có cả nước và bánh trên 100 hóa đơn, lãi gộp trên ca và thời gian phục vụ. Nếu tỷ lệ mua kèm không nhích, đổi cặp hoặc câu mời trước khi giảm giá."
+        },
+        {
+          "title": "Đừng đọc sai báo cáo",
+          "text": "Số phần bánh chia số hóa đơn là mật độ bán bánh, không phải tỷ lệ mua kèm. Muốn đo mua kèm phải đếm hóa đơn thực sự chứa cả hai."
+        }
       ]
     },
     {
@@ -120,8 +192,8 @@
       "brand": "MACU",
       "segment": "Cà phê",
       "kind": "Sản phẩm",
-      "title": "MACU ra mắt Americano cam và latte kem",
-      "signal": "MACU công bố bán từ 17/12; Americano pha nước cam giá cỡ M 80–85 TWD tùy vùng. Latte sữa tươi với kem mặn ngọt giá 90–95 TWD.",
+      "title": "MACU dùng cam tươi để đưa khách trà sang cà phê",
+      "signal": "Khi một chuỗi trà trái cây bước sang cà phê, họ không bắt đầu bằng cách giảng về hạt. Họ dùng một vị khách đã quen để giới thiệu một nhóm đồ uống mới.",
       "why": "Chuỗi trà trái cây dùng chính vị cam để giới thiệu cà phê đến khách quen.",
       "action": "Thử một đoạn quay rót nước cam vào cà phê thật; giữ giá để không trộn hai thay đổi.",
       "short_action": "Thử một đoạn quay rót nước cam vào cà phê thật; giữ giá để không trộn hai thay đổi.",
@@ -138,6 +210,24 @@
           "name": "MACU · nguồn công khai",
           "url": "https://www.macutea.com.tw/news_detail.php?id=10143"
         }
+      ],
+      "editorial": [
+        {
+          "title": "MACU làm gì",
+          "text": "Từ 17/12, hãng mở bán cà phê cam và latte kem mặn ngọt. Cỡ M của món cam niêm yết 80–85 TWD tùy vùng, latte 90–95 TWD. Hãng còn tặng ly giới hạn cho khách mua cả hai món tại quầy. Nội dung hãng mô tả nước cam phối với nền Americano, không chỉ là siro cam."
+        },
+        {
+          "title": "Đọc đúng cách ra mắt",
+          "text": "Một món dùng vị cam sáng để khách dễ thử; món còn lại dùng sữa và kem để giữ lựa chọn quen thuộc. Gói quà giúp khách có lý do thử cả hai, nhưng vì bán cùng quà không thể suy ra riêng vị cam tạo ra bao nhiêu đơn. Càng không cần sao chép cách pha hay bao bì của MACU để kiểm tra nhu cầu tại Hà Nội."
+        },
+        {
+          "title": "Thử với Americano cam đang có",
+          "text": "Quay cận cảnh nước cam và cà phê trong ly thật, dùng đúng một thông điệp: ca A gọi tên món, ca B nói rõ vị cam. Đo số ly trên 100 hóa đơn ở các ca tương đương, ghi nhận phản hồi chua/đắng và thời gian chờ. Nếu thử đồ uống mang đi, nếm sau 15 phút để kiểm tra loãng đá và vị đắng."
+        },
+        {
+          "title": "Khi nào chưa nên phát triển thêm",
+          "text": "Nếu mô tả mới không giúp khách gọi thêm hoặc ca mất nhiều thời gian thao tác hơn, giữ món hiện có; không kết luận nhóm cà phê trái cây cần thêm hai món."
+        }
       ]
     },
     {
@@ -147,8 +237,8 @@
       "brand": "KEBUKE",
       "segment": "Trà sữa",
       "kind": "Sản phẩm",
-      "title": "KEBUKE làm hojicha sữa đậm",
-      "signal": "KEBUKE ghi mở bán từ 16/12, pha hojicha Shizuoka với sữa; cỡ M 69 TWD và L 85 TWD.",
+      "title": "KEBUKE đổi kết cấu sữa để làm nổi một vị trà rang",
+      "signal": "KEBUKE ra một món hojicha sữa đậm. Góc nhìn hữu ích là đổi kết cấu có thể đủ tạo cảm giác mới mà không cần thêm một danh sách topping.",
       "why": "Khác biệt nằm ở nền trà rang và kết cấu sữa, không cần nhiều topping.",
       "action": "Nếu thử vị trà rang, so hai mức sữa và giữ nguyên lượng trà.",
       "short_action": "Nếu thử vị trà rang, so hai mức sữa và giữ nguyên lượng trà.",
@@ -165,6 +255,24 @@
           "name": "KEBUKE · nguồn công khai",
           "url": "https://kebuke.com/news/%E5%8F%AF%E4%B8%8D%E5%8F%AF%EF%BD%9C%E6%A5%B5%E4%B8%8A%E7%84%99%E8%8C%B6%E5%8E%9A%E4%B9%B3-%F0%9D%9F%AD%F0%9D%9F%AE-%F0%9D%9F%AD%F0%9D%9F%B2-%E7%99%BB%E5%A0%B4-%E2%9C%A8/"
         }
+      ],
+      "editorial": [
+        {
+          "title": "Điều hãng công bố",
+          "text": "Món lên từ 16/12, dùng hojicha Shizuoka và nền sữa phối dày hơn. Giá niêm yết 69 TWD cỡ M và 85 TWD cỡ L, chênh 16 TWD. Hãng nhấn vào mùi rang và hậu sữa; chưa có số cho thấy cỡ lớn hoặc vị này được chọn nhiều."
+        },
+        {
+          "title": "Rủi ro vận hành",
+          "text": "Đậm, mịn và ngọt không phải một thứ. Nếu chỉ tăng độ béo hay sữa đặc, hậu trà có thể bị che và ly lạnh dễ cho cảm giác ngấy hơn. Đây là bài học về cách tách biến, không phải công thức để bê nguyên sang matcha hoặc đổi loại sữa trong các món đang bán."
+        },
+        {
+          "title": "Một phép thử có thể làm ngay",
+          "text": "Nếu cần thử một nền trà rang hoặc một ly matcha sữa đậm, giữ trà, đá và độ ngọt cố định, đổi đúng một biến về nền sữa. Nếm mù ở phút 0 và 15, chấm riêng hậu trà, độ mịn và độ ngấy. Chỉ cân nhắc bán thử khi phiên bản mới không làm mất hậu trà hay kéo dài thao tác quầy."
+        },
+        {
+          "title": "Việc không cần làm",
+          "text": "Chưa cần nhập một loại topping mới chỉ vì thấy đối thủ có món mùa đông. Trước tiên xác định khách thích vị trà hay chỉ thấy lớp sữa hấp dẫn trên ảnh."
+        }
       ]
     },
     {
@@ -174,8 +282,8 @@
       "brand": "Da Yung’s",
       "segment": "Khác",
       "kind": "Ưu đãi",
-      "title": "Da Yung’s dùng dâu tươi làm quà",
-      "signal": "Thông báo hãng cho biết chương trình 15–19/12 gắn dòng đồ uống dâu với lượt rút thăm dâu tươi.",
+      "title": "Da Yung’s dùng nguyên liệu trong ly làm quà thay vì hạ giá",
+      "signal": "Chương trình dâu của Da Yung’s gắn quà với hương vị khách đang uống. Điểm đáng đọc là mối liên hệ giữa món và quà, không phải số lượt tham gia chưa được công bố.",
       "why": "Quà cùng nguyên liệu với món dễ giải thích hơn một vật phẩm không liên quan.",
       "action": "Nếu thử ưu đãi, chọn một quyền lợi dễ giải thích ở quầy và đo số đơn tham gia.",
       "short_action": "Nếu thử ưu đãi, chọn một quyền lợi dễ giải thích ở quầy và đo số đơn tham gia.",
@@ -192,6 +300,24 @@
           "name": "Da Yung’s · nguồn công khai",
           "url": "https://www.dayungs.com/2026/12/15/%F0%9F%8D%93-12-15-12-19-%E8%8E%93%E5%A5%BD%E6%AD%A3%E8%91%97%E6%99%82%EF%BC%81%E5%96%9D%E8%8E%93%E5%A5%BD%E7%B3%BB%E5%88%97%EF%BC%8C%E5%A4%A9%E5%A4%A9%E6%8A%BD%E6%96%B0%E9%AE%AE%E8%8D%89%E8%8E%93/"
         }
+      ],
+      "editorial": [
+        {
+          "title": "Chương trình nói gì",
+          "text": "Thông báo hãng gắn dòng đồ uống dâu với rút thăm dâu tươi trong giai đoạn 15–19/12 ở Đài Loan. Đây là chương trình có thời hạn, không phải giảm thẳng tiền trên mọi hóa đơn. Tài liệu công khai chưa cho biết bao nhiêu người dự thưởng hay bao nhiêu quay lại."
+        },
+        {
+          "title": "Khi nào một quà tặng hợp lý",
+          "text": "Quà làm khách nhớ lại lý do mua ly nếu nó cùng câu chuyện với món. Nhưng rút thăm cần thể lệ, nhân lực kiểm tra và xử lý phần thưởng. Với quán nhỏ, món ăn thử hoặc một quyền lợi hữu hạn dễ giải thích có thể kiểm chứng tốt hơn một chiến dịch nhiều điều kiện."
+        },
+        {
+          "title": "Thử mà vẫn giữ biên",
+          "text": "Chỉ thử sau khi xác định mục tiêu: khách gọi lần đầu hay quay lại. Đặt giới hạn số phần và ngân sách ngay trước ca; đối chiếu với một ca tương đương không dùng quà. Đo chi phí trên một đơn tăng thêm và lãi gộp cả ca. Nếu không đủ mẫu, kết luận “chưa rõ”, không kéo dài ưu đãi theo cảm giác."
+        },
+        {
+          "title": "Không đánh đồng lượt tham gia với tăng trưởng",
+          "text": "Một người lấy quà có thể vốn đã định mua. Nếu không có nhóm so sánh hoặc mức nền đáng tin, không tính mỗi lượt đổi quà thành một đơn tăng thêm."
+        }
       ]
     },
     {
@@ -201,8 +327,8 @@
       "brand": "Mega MGC Coffee",
       "segment": "Cà phê",
       "kind": "Sản phẩm",
-      "title": "Mega Coffee đưa bagel mochi vào menu mùa đông",
-      "signal": "Mega công bố trong tháng 12 về trà hồng sâm mật ong, bagel mochi kiểu hotteok và nhóm đồ uống dâu.",
+      "title": "Mega Coffee: món mùa đông tạo lý do ghé, bánh tạo lý do mua kèm",
+      "signal": "Ba nhánh món khác nhau không có nghĩa quán nhỏ phải mở cả menu mùa đông. Tách việc bán thêm một chiếc bánh khỏi việc kéo khách đến vì đồ uống mới.",
       "why": "Món theo mùa tạo lý do ghé; bánh tạo lý do mua thêm. Chưa có số bán để biết nhóm nào hiệu quả hơn.",
       "action": "Đo croffle bán kèm trên 100 hóa đơn trước khi tăng số vị bánh.",
       "short_action": "Đo croffle bán kèm trên 100 hóa đơn trước khi tăng số vị bánh.",
@@ -218,6 +344,24 @@
         {
           "name": "Mega MGC Coffee · nguồn công khai",
           "url": "https://mega-mgccoffee.com/bbs/detail/?YmJzX2lkeD03MzEmYmJzX2NhdGVnb3J5PTcmYmJzX2RldGFpbF9jYXRlZ29yeT0mYmJzX3BhZ2U9MQ=%3D"
+        }
+      ],
+      "editorial": [
+        {
+          "title": "Danh mục công bố",
+          "text": "Mega MGC Coffee công bố trà hồng sâm mật ong, bagel mochi kiểu hotteok và nhóm đồ uống dâu trong đợt mùa đông tháng 12. Danh mục kết hợp đồ nóng, đồ uống trái cây và món ăn có kết cấu. Nguồn thương hiệu không công bố số bán theo từng món của đợt."
+        },
+        {
+          "title": "Đọc theo hai nhu cầu",
+          "text": "Đồ uống mùa vụ làm khách thấy có điều mới để ghé. Bánh đi cùng đơn hiện có tăng cơ hội bán thêm mà không cần một khách mới. Nếu gom hai việc vào một combo và giảm giá ngay, đến cuối tuần sẽ khó biết doanh thu tăng do thêm khách, do bán thêm bánh, hay chỉ do số đơn cũ chuyển sang giá thấp."
+        },
+        {
+          "title": "Chọn thử nghiệm ít tốn hơn",
+          "text": "Với quán đã có bánh, chạy trước thử nghiệm gợi ý bánh trên các ca cùng thứ, giữ giá nước. Đo số đơn có cả hai và lãi gộp, theo dõi ca nào tắc lò. Sau đó mới quyết định cần món nóng mới hay chỉ cần giới thiệu đúng cặp. Dừng nếu thời gian phục vụ trung vị tăng thêm quá hai phút theo ngưỡng thử đặt trước."
+        },
+        {
+          "title": "Điều không suy được từ đối thủ",
+          "text": "Không có lý do đổi loại bột, tủ bánh hay định lượng đồ uống chỉ vì chuỗi lớn công bố món mới. Chỉ lấy cách đặt bài toán, không bê chi phí vận hành của họ."
         }
       ]
     }
@@ -239,65 +383,119 @@
       "source": "MACU",
       "region": "Đài Loan",
       "language": "tiếng Trung",
-      "title": "MACU ra mắt Americano cam và latte kem",
-      "summary": "MACU công bố bán từ 17/12; Americano pha nước cam giá cỡ M 80–85 TWD tùy vùng. Latte sữa tươi với kem mặn ngọt giá 90–95 TWD.",
-      "analysis": "Chuỗi trà trái cây dùng chính vị cam để giới thiệu cà phê đến khách quen.",
-      "action": "Thử một đoạn quay rót nước cam vào cà phê thật; giữ giá để không trộn hai thay đổi.",
+      "title": "MACU dùng cam tươi để đưa khách trà sang cà phê",
+      "summary": "Khi một chuỗi trà trái cây bước sang cà phê, họ không bắt đầu bằng cách giảng về hạt. Họ dùng một vị khách đã quen để giới thiệu một nhóm đồ uống mới.",
+      "analysis": "Một món dùng vị cam sáng để khách dễ thử; món còn lại dùng sữa và kem để giữ lựa chọn quen thuộc. Gói quà giúp khách có lý do thử cả hai, nhưng vì bán cùng quà không thể suy ra riêng vị cam tạo ra bao nhiêu đơn. Càng không cần sao chép cách pha hay bao bì của MACU để kiểm tra nhu cầu tại Hà Nội.",
+      "action": "Quay cận cảnh nước cam và cà phê trong ly thật, dùng đúng một thông điệp: ca A gọi tên món, ca B nói rõ vị cam. Đo số ly trên 100 hóa đơn ở các ca tương đương, ghi nhận phản hồi chua/đắng và thời gian chờ. Nếu thử đồ uống mang đi, nếm sau 15 phút để kiểm tra loãng đá và vị đắng.",
       "url": "https://www.macutea.com.tw/news_detail.php?id=10143",
       "date": "2026-12-10",
       "scope": "article",
       "points": [
-        "MACU công bố bán từ 17/12; Americano pha nước cam giá cỡ M 80–85 TWD tùy vùng. Latte sữa tươi với kem mặn ngọt giá 90–95 TWD."
+        "Từ 17/12, hãng mở bán cà phê cam và latte kem mặn ngọt. Cỡ M của món cam niêm yết 80–85 TWD tùy vùng, latte 90–95 TWD. Hãng còn tặng ly giới hạn cho khách mua cả hai món tại quầy. Nội dung hãng mô tả nước cam phối với nền Americano, không chỉ là siro cam.",
+        "Một món dùng vị cam sáng để khách dễ thử; món còn lại dùng sữa và kem để giữ lựa chọn quen thuộc. Gói quà giúp khách có lý do thử cả hai, nhưng vì bán cùng quà không thể suy ra riêng vị cam tạo ra bao nhiêu đơn. Càng không cần sao chép cách pha hay bao bì của MACU để kiểm tra nhu cầu tại Hà Nội.",
+        "Quay cận cảnh nước cam và cà phê trong ly thật, dùng đúng một thông điệp: ca A gọi tên món, ca B nói rõ vị cam. Đo số ly trên 100 hóa đơn ở các ca tương đương, ghi nhận phản hồi chua/đắng và thời gian chờ. Nếu thử đồ uống mang đi, nếm sau 15 phút để kiểm tra loãng đá và vị đắng."
       ],
-      "limits": "Thông tin công bố không chứng minh lượng bán."
+      "limits": "Nếu mô tả mới không giúp khách gọi thêm hoặc ca mất nhiều thời gian thao tác hơn, giữ món hiện có; không kết luận nhóm cà phê trái cây cần thêm hai món."
     },
     {
       "source": "KEBUKE",
       "region": "Đài Loan",
       "language": "tiếng Trung",
-      "title": "KEBUKE làm hojicha sữa đậm",
-      "summary": "KEBUKE ghi mở bán từ 16/12, pha hojicha Shizuoka với sữa; cỡ M 69 TWD và L 85 TWD.",
-      "analysis": "Khác biệt nằm ở nền trà rang và kết cấu sữa, không cần nhiều topping.",
-      "action": "Nếu thử vị trà rang, so hai mức sữa và giữ nguyên lượng trà.",
+      "title": "KEBUKE đổi kết cấu sữa để làm nổi một vị trà rang",
+      "summary": "KEBUKE ra một món hojicha sữa đậm. Góc nhìn hữu ích là đổi kết cấu có thể đủ tạo cảm giác mới mà không cần thêm một danh sách topping.",
+      "analysis": "Đậm, mịn và ngọt không phải một thứ. Nếu chỉ tăng độ béo hay sữa đặc, hậu trà có thể bị che và ly lạnh dễ cho cảm giác ngấy hơn. Đây là bài học về cách tách biến, không phải công thức để bê nguyên sang matcha hoặc đổi loại sữa trong các món đang bán.",
+      "action": "Nếu cần thử một nền trà rang hoặc một ly matcha sữa đậm, giữ trà, đá và độ ngọt cố định, đổi đúng một biến về nền sữa. Nếm mù ở phút 0 và 15, chấm riêng hậu trà, độ mịn và độ ngấy. Chỉ cân nhắc bán thử khi phiên bản mới không làm mất hậu trà hay kéo dài thao tác quầy.",
       "url": "https://kebuke.com/news/%E5%8F%AF%E4%B8%8D%E5%8F%AF%EF%BD%9C%E6%A5%B5%E4%B8%8A%E7%84%99%E8%8C%B6%E5%8E%9A%E4%B9%B3-%F0%9D%9F%AD%F0%9D%9F%AE-%F0%9D%9F%AD%F0%9D%9F%B2-%E7%99%BB%E5%A0%B4-%E2%9C%A8/",
       "date": "2026-12-17",
       "scope": "article",
       "points": [
-        "KEBUKE ghi mở bán từ 16/12, pha hojicha Shizuoka với sữa; cỡ M 69 TWD và L 85 TWD."
+        "Món lên từ 16/12, dùng hojicha Shizuoka và nền sữa phối dày hơn. Giá niêm yết 69 TWD cỡ M và 85 TWD cỡ L, chênh 16 TWD. Hãng nhấn vào mùi rang và hậu sữa; chưa có số cho thấy cỡ lớn hoặc vị này được chọn nhiều.",
+        "Đậm, mịn và ngọt không phải một thứ. Nếu chỉ tăng độ béo hay sữa đặc, hậu trà có thể bị che và ly lạnh dễ cho cảm giác ngấy hơn. Đây là bài học về cách tách biến, không phải công thức để bê nguyên sang matcha hoặc đổi loại sữa trong các món đang bán.",
+        "Nếu cần thử một nền trà rang hoặc một ly matcha sữa đậm, giữ trà, đá và độ ngọt cố định, đổi đúng một biến về nền sữa. Nếm mù ở phút 0 và 15, chấm riêng hậu trà, độ mịn và độ ngấy. Chỉ cân nhắc bán thử khi phiên bản mới không làm mất hậu trà hay kéo dài thao tác quầy."
       ],
-      "limits": "Thông tin công bố không chứng minh lượng bán."
+      "limits": "Chưa cần nhập một loại topping mới chỉ vì thấy đối thủ có món mùa đông. Trước tiên xác định khách thích vị trà hay chỉ thấy lớp sữa hấp dẫn trên ảnh."
     },
     {
       "source": "Da Yung’s",
       "region": "Đài Loan",
       "language": "tiếng Trung",
-      "title": "Da Yung’s dùng dâu tươi làm quà",
-      "summary": "Thông báo hãng cho biết chương trình 15–19/12 gắn dòng đồ uống dâu với lượt rút thăm dâu tươi.",
-      "analysis": "Quà cùng nguyên liệu với món dễ giải thích hơn một vật phẩm không liên quan.",
-      "action": "Nếu thử ưu đãi, chọn một quyền lợi dễ giải thích ở quầy và đo số đơn tham gia.",
+      "title": "Da Yung’s dùng nguyên liệu trong ly làm quà thay vì hạ giá",
+      "summary": "Chương trình dâu của Da Yung’s gắn quà với hương vị khách đang uống. Điểm đáng đọc là mối liên hệ giữa món và quà, không phải số lượt tham gia chưa được công bố.",
+      "analysis": "Quà làm khách nhớ lại lý do mua ly nếu nó cùng câu chuyện với món. Nhưng rút thăm cần thể lệ, nhân lực kiểm tra và xử lý phần thưởng. Với quán nhỏ, món ăn thử hoặc một quyền lợi hữu hạn dễ giải thích có thể kiểm chứng tốt hơn một chiến dịch nhiều điều kiện.",
+      "action": "Chỉ thử sau khi xác định mục tiêu: khách gọi lần đầu hay quay lại. Đặt giới hạn số phần và ngân sách ngay trước ca; đối chiếu với một ca tương đương không dùng quà. Đo chi phí trên một đơn tăng thêm và lãi gộp cả ca. Nếu không đủ mẫu, kết luận “chưa rõ”, không kéo dài ưu đãi theo cảm giác.",
       "url": "https://www.dayungs.com/2026/12/15/%F0%9F%8D%93-12-15-12-19-%E8%8E%93%E5%A5%BD%E6%AD%A3%E8%91%97%E6%99%82%EF%BC%81%E5%96%9D%E8%8E%93%E5%A5%BD%E7%B3%BB%E5%88%97%EF%BC%8C%E5%A4%A9%E5%A4%A9%E6%8A%BD%E6%96%B0%E9%AE%AE%E8%8D%89%E8%8E%93/",
       "date": "2026-12-15",
       "scope": "article",
       "points": [
-        "Thông báo hãng cho biết chương trình 15–19/12 gắn dòng đồ uống dâu với lượt rút thăm dâu tươi."
+        "Thông báo hãng gắn dòng đồ uống dâu với rút thăm dâu tươi trong giai đoạn 15–19/12 ở Đài Loan. Đây là chương trình có thời hạn, không phải giảm thẳng tiền trên mọi hóa đơn. Tài liệu công khai chưa cho biết bao nhiêu người dự thưởng hay bao nhiêu quay lại.",
+        "Quà làm khách nhớ lại lý do mua ly nếu nó cùng câu chuyện với món. Nhưng rút thăm cần thể lệ, nhân lực kiểm tra và xử lý phần thưởng. Với quán nhỏ, món ăn thử hoặc một quyền lợi hữu hạn dễ giải thích có thể kiểm chứng tốt hơn một chiến dịch nhiều điều kiện.",
+        "Chỉ thử sau khi xác định mục tiêu: khách gọi lần đầu hay quay lại. Đặt giới hạn số phần và ngân sách ngay trước ca; đối chiếu với một ca tương đương không dùng quà. Đo chi phí trên một đơn tăng thêm và lãi gộp cả ca. Nếu không đủ mẫu, kết luận “chưa rõ”, không kéo dài ưu đãi theo cảm giác."
       ],
-      "limits": "Thông tin công bố không chứng minh lượng bán."
+      "limits": "Một người lấy quà có thể vốn đã định mua. Nếu không có nhóm so sánh hoặc mức nền đáng tin, không tính mỗi lượt đổi quà thành một đơn tăng thêm."
     },
     {
       "source": "Mega MGC Coffee",
       "region": "Hàn Quốc",
       "language": "tiếng Hàn",
-      "title": "Mega Coffee đưa bagel mochi vào menu mùa đông",
-      "summary": "Mega công bố trong tháng 12 về trà hồng sâm mật ong, bagel mochi kiểu hotteok và nhóm đồ uống dâu.",
-      "analysis": "Món theo mùa tạo lý do ghé; bánh tạo lý do mua thêm. Chưa có số bán để biết nhóm nào hiệu quả hơn.",
-      "action": "Đo croffle bán kèm trên 100 hóa đơn trước khi tăng số vị bánh.",
+      "title": "Mega Coffee: món mùa đông tạo lý do ghé, bánh tạo lý do mua kèm",
+      "summary": "Ba nhánh món khác nhau không có nghĩa quán nhỏ phải mở cả menu mùa đông. Tách việc bán thêm một chiếc bánh khỏi việc kéo khách đến vì đồ uống mới.",
+      "analysis": "Đồ uống mùa vụ làm khách thấy có điều mới để ghé. Bánh đi cùng đơn hiện có tăng cơ hội bán thêm mà không cần một khách mới. Nếu gom hai việc vào một combo và giảm giá ngay, đến cuối tuần sẽ khó biết doanh thu tăng do thêm khách, do bán thêm bánh, hay chỉ do số đơn cũ chuyển sang giá thấp.",
+      "action": "Với quán đã có bánh, chạy trước thử nghiệm gợi ý bánh trên các ca cùng thứ, giữ giá nước. Đo số đơn có cả hai và lãi gộp, theo dõi ca nào tắc lò. Sau đó mới quyết định cần món nóng mới hay chỉ cần giới thiệu đúng cặp. Dừng nếu thời gian phục vụ trung vị tăng thêm quá hai phút theo ngưỡng thử đặt trước.",
       "url": "https://mega-mgccoffee.com/bbs/detail/?YmJzX2lkeD03MzEmYmJzX2NhdGVnb3J5PTcmYmJzX2RldGFpbF9jYXRlZ29yeT0mYmJzX3BhZ2U9MQ=%3D",
       "date": "2026-12-10",
       "scope": "article",
       "points": [
-        "Mega công bố trong tháng 12 về trà hồng sâm mật ong, bagel mochi kiểu hotteok và nhóm đồ uống dâu."
+        "Mega MGC Coffee công bố trà hồng sâm mật ong, bagel mochi kiểu hotteok và nhóm đồ uống dâu trong đợt mùa đông tháng 12. Danh mục kết hợp đồ nóng, đồ uống trái cây và món ăn có kết cấu. Nguồn thương hiệu không công bố số bán theo từng món của đợt.",
+        "Đồ uống mùa vụ làm khách thấy có điều mới để ghé. Bánh đi cùng đơn hiện có tăng cơ hội bán thêm mà không cần một khách mới. Nếu gom hai việc vào một combo và giảm giá ngay, đến cuối tuần sẽ khó biết doanh thu tăng do thêm khách, do bán thêm bánh, hay chỉ do số đơn cũ chuyển sang giá thấp.",
+        "Với quán đã có bánh, chạy trước thử nghiệm gợi ý bánh trên các ca cùng thứ, giữ giá nước. Đo số đơn có cả hai và lãi gộp, theo dõi ca nào tắc lò. Sau đó mới quyết định cần món nóng mới hay chỉ cần giới thiệu đúng cặp. Dừng nếu thời gian phục vụ trung vị tăng thêm quá hai phút theo ngưỡng thử đặt trước."
       ],
-      "limits": "Thông tin công bố không chứng minh lượng bán."
+      "limits": "Không có lý do đổi loại bột, tủ bánh hay định lượng đồ uống chỉ vì chuỗi lớn công bố món mới. Chỉ lấy cách đặt bài toán, không bê chi phí vận hành của họ."
+    }
+  ],
+  "editorial_desk": [
+    {
+      "title": "Ba việc nên ưu tiên, một việc chưa cần làm",
+      "intro": "Đọc tin xong cần ra thứ tự làm việc, không phải thêm một danh sách món phải mở bán.",
+      "sections": [
+        {
+          "title": "01 · Nói rõ nền của ly matcha dừa",
+          "text": "Ảnh thật phải cho thấy tầng nước nếu thông điệp chính là nước dừa. Ưu tiên thử lời giới thiệu trước khi đổi công thức, giá hoặc bao bì."
+        },
+        {
+          "title": "02 · Cho Americano cam cơ hội bằng một video ngắn",
+          "text": "MACU là đối chiếu cho cách định vị vị cam, không phải dự báo đơn bên mình. Dùng cảnh thực tại quầy và giữ nguyên giá để nhìn riêng tác động của nội dung."
+        },
+        {
+          "title": "03 · Dùng bánh có sẵn để thử bán kèm",
+          "text": "Thử một cặp nước–bánh đúng khung giờ, đếm hóa đơn thực sự có cả hai. Chỉ xét giảm giá sau khi biết khách có mua thêm ở mức giá hiện tại không."
+        },
+        {
+          "title": "Chưa làm · kéo giờ hoặc nhập topping mới",
+          "text": "Không có số liệu cho thấy giờ mở muộn của đối thủ sinh lời, hay topping mới giúp khách quay lại. Hai việc làm tăng chi phí cố định hoặc tồn kho nên để sau các thử nghiệm nhỏ."
+        }
+      ]
+    },
+    {
+      "title": "Sổ thử nghiệm tuần tới: đo đủ để biết giữ hay bỏ",
+      "intro": "Đừng đổi món, giá và nội dung cùng lúc. Mỗi phép thử chỉ nên thay một biến.",
+      "sections": [
+        {
+          "title": "Thiết kế",
+          "text": "Chọn một cặp món, một câu gợi ý và ít nhất hai cặp ca cùng thứ/giờ. Ca A không mời chủ động; ca B mời bằng cùng một câu. Ghi ngày, ca và điều bất thường như sự kiện hay thiếu hàng."
+        },
+        {
+          "title": "Ba số phải có",
+          "text": "Hóa đơn có cả nước và bánh / tổng hóa đơn; lãi gộp cả ca sau giá vốn; thời gian phục vụ trung vị. Đếm hóa đơn có cả hai món mới gọi là mua kèm, không lấy số bánh chia cho số đơn để thay thế."
+        },
+        {
+          "title": "Cách ra quyết định",
+          "text": "Giữ thử nghiệm nếu tỷ lệ mua kèm cải thiện ở hơn một cặp ca và lãi gộp không giảm. Nếu quầy chậm hơn quá hai phút hoặc lãi gộp giảm, dừng để sửa. Mẫu ít hoặc mỗi ca kết quả một hướng thì kéo dài đo, chưa giảm giá."
+        },
+        {
+          "title": "Đọc nối sang hai trang FABi",
+          "text": "Xem doanh thu tăng nhờ số hóa đơn hay do giá trị mỗi hóa đơn; rồi xem món nào tăng trên 100 hóa đơn. Đây là cách chọn một món để thử tiếp, không phải bằng chứng quảng cáo hay công thức vừa đổi đã gây ra tăng trưởng."
+        }
+      ]
     }
   ]
 }
