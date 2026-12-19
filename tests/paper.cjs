@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 class Node {
-  constructor(){this.hidden=true;this.children=[];this.dataset={};this.handlers={};this.style={setProperty:(k,v)=>this.style[k]=v};this.classList={add(){},remove(){},toggle(){}};}
+  constructor(){this.hidden=true;this.children=[];this.dataset={};this.handlers={};this.style={setProperty:(k,v)=>this.style[k]=v};const flags=new Set();this.classList={add:k=>flags.add(k),remove:k=>flags.delete(k),toggle:(k,on)=>on?flags.add(k):flags.delete(k),contains:k=>flags.has(k)};}
   append(...items){for(const node of items){node.remove();this.children.push(node);node.parentElement=this;}}
   prepend(node){node.remove();this.children.unshift(node);node.parentElement=this;}
   before(node){const parent=this.parentElement;if(parent){parent.children.splice(parent.children.indexOf(this),0,node);node.parentElement=parent;}}
@@ -24,7 +24,7 @@ launcher.append(symbol,get('paper-unread'));body.append(nav,launcher);
 let extraRequests=0, extraSeen=[];
 const storage = new Map();
 let issue='2026-12-18', tick, archive=['2026-12-17','2026-12-16'];
-const report = date => ({date,items:[{title:'Tin Việt Nam',market:'VN',editorial:[{title:'Phân tích sâu',text:'Một so sánh đủ căn cứ.'}]},{title:'Tin quốc tế',market:'INT'}],editorial_desk:[{title:'Quyết định thử',intro:'Đo theo ca.'}]});
+const report = date => ({date,items:[{title:'Tin Việt Nam',market:'VN',editorial:[{title:'Phân tích sâu',text:'Một so sánh đủ căn cứ.'}]},{title:'Tin quốc tế',market:'INT'}],editorial_desk:[{title:'Quyết định thử',intro:'Đo theo ca.'}]});
 const queue=[],timers=[];
 const ctx = {window:{requestAnimationFrame:fn=>(queue.push(fn),queue.length)},setTimeout:fn=>(timers.push(fn),timers.length),document:{querySelector:()=>get('paper'),getElementById:get,createElement:tag=>Object.assign(new Node(),{tag}),addEventListener(){}},
   localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
@@ -138,5 +138,21 @@ const turn=()=>new Promise(resolve=>setImmediate(resolve));
   get('paper-latest').onclick();
   assert.match(get('paper-page').textContent,/2026-12-19/);
   assert.doesNotMatch(get('paper-page').textContent,/Tin đọc thêm duy nhất/);
-  console.log('Gestures, unread counts and separate one-click supplement passed.');
+  const scroller=get('workspace-scroll');
+  scroller.scrollTop=700;scroller.clientHeight=610;scroller.getBoundingClientRect=()=>({top:80});
+  book.getBoundingClientRect=()=>({top:-500});
+  ctx.window.matchMedia=query=>({matches:query.includes('pointer: fine')});
+  page.handlers.click({target:new Node()});
+  assert.equal(scroller.scrollTop,112,'desktop takes the visible area back to the book before the turn');
+  assert.equal(issueText.textContent,'Trang nhất','desktop cover starts the animation before changing the page');
+  while(queue.length)queue.shift()();while(timers.length)timers.shift()();
+  assert.equal(issueText.textContent,'1 / 12','desktop click anywhere on the cover opens page one');
+  assert.match(page.textContent,/Tin Việt Nam/,'Vietnamese is composed before display');
+  ctx.window.CSS={supports:()=>false};
+  get('paper-next').onclick();
+  assert.equal(issueText.textContent,'2 / 12','2D fallback navigates without the 3D curl');
+  assert(page.classList.contains('paper-flat-next'));
+  while(timers.length)timers.shift()();
+  assert(!page.classList.contains('paper-flat-next'));
+  console.log('Desktop click, page visibility, Vietnamese, 2D fallback, gestures, unread and supplement passed.');
 })().catch(err=>{console.error(err);process.exitCode=1;});

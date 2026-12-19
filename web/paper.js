@@ -1,12 +1,14 @@
 (() => {
   const pane = document.querySelector('#workspace-paper');
   if (!pane) return;
+  const mini=/Opera Mini|OPiOS.*Mini/i.test(window.navigator?.userAgent||'');
+  if(mini) pane.classList.add('paper-plain-type');
   const by = id => document.getElementById(id);
   const edition = by('paper-edition'), badge = by('paper-unread'), article = by('paper-page');
   const status = by('paper-status'), count = by('paper-count'), latestButton = by('paper-latest');
   const prevButton = by('paper-prev'), nextButton = by('paper-next');
   const launch = by('paper-launch'), book=by('paper-book'), gesture=by('paper-gesture');
-  let known=new Set(), turning=null, pointer=null, suppressClickUntil=0;
+  let known=new Set(), turning=null, pointer=null, suppressClickUntil=0, enterPending=false;
   const key = 'dalgom-paper-read-v1';
   let read = new Set();
   try { const saved = JSON.parse(localStorage.getItem(key) || '[]'); if (Array.isArray(saved)) read = new Set(saved); } catch {}
@@ -26,7 +28,10 @@
   const fold = value => String(value || '').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
   function element(tag, text, cls) {
     const node = document.createElement(tag);
-    if (text != null) node.textContent = String(text);
+    if (text != null) {
+      const value=String(text);
+      node.textContent=value.normalize?.('NFC')||value;
+    }
     if (cls) node.className = cls;
     return node;
   }
@@ -336,6 +341,10 @@
     if(index<totalPages-1){const corner=jump(index+1,'','paper-corner paper-corner-right');corner.setAttribute('aria-label','Giở sang trang sau');corners.append(corner);}
     article.append(corners);
     if(preview)return;
+    if(enterPending){
+      enterPending=false;
+      if(!reduced()) oneShot(book,'paper-opening');
+    }
     prevButton.disabled=index===0;
     nextButton.disabled=index===totalPages-1;
     count.textContent=index===0?'Trang nhất':index+' / '+(totalPages-1);
@@ -441,7 +450,20 @@
     if (full) fullCheck=work;else pending=work;
     return work;
   }
-  const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const reduced=()=>mini||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  const page3d=()=>!window.CSS?.supports||(window.CSS.supports('perspective','1000px')&&window.CSS.supports('transform-style','preserve-3d'));
+  const activeMotion=new WeakMap();
+  function oneShot(node,name) {
+    const old=activeMotion.get(node);
+    if(old) node.classList.remove(old.name);
+    const token={name};
+    activeMotion.set(node,token);
+    node.classList.add(name);
+    setTimeout(()=>{
+      if(activeMotion.get(node)!==token)return;
+      node.classList.remove(name);activeMotion.delete(node);
+    },420);
+  }
   const frame=fn=>window.requestAnimationFrame?.(fn) ?? setTimeout(fn,16);
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
   function clearLeaf() {
@@ -483,7 +505,8 @@
     if(!active || !selected || target<0 || target>=pageCount() || target===index)return null;
     clearLeaf();
     const width=article.clientWidth,height=article.clientHeight;
-    if(reduced() || !width || !height)return null;
+    if(reduced() || !page3d() || !width || !height)return null;
+    book.classList.remove('paper-opening');
     const from=index,forward=target>from,perspective=Math.max(1100,width*3.2);
     const layer=element('div',null,'paper-turn '+(forward?'turn-forward':'turn-back'));
     layer.setAttribute('aria-hidden','true');layer.inert=true;
@@ -513,9 +536,17 @@
     draw(flow,0);
     return flow;
   }
-  function scrollAndFocus() {
+  function alignBook() {
     const scroller=by('workspace-scroll');
-    if(scroller&&scroller.scrollTop>book.offsetTop)scroller.scrollTop=Math.max(0,book.offsetTop-10);
+    if(!scroller||!scroller.getBoundingClientRect||!book.getBoundingClientRect)return;
+    const y=book.getBoundingClientRect().top-scroller.getBoundingClientRect().top;
+    // The desktop buttons sit below tall pages. Bring the paper back into
+    // view before the first animation frame, not after it has already turned.
+    if(y < -10 || y > Math.min(190,scroller.clientHeight*.5))
+      scroller.scrollTop=Math.max(0,scroller.scrollTop+y-8);
+  }
+  function scrollAndFocus() {
+    alignBook();
     article.focus?.({preventScroll:true});
   }
   function settle(flow,commit,fast=false,velocity=0) {
@@ -542,8 +573,14 @@
   }
   function openPage(target) {
     if(!active || !selected || target<0 || target>=pageCount() || target===index || turning)return;
+    alignBook();
     const flow=prepareLeaf(target);
-    if(!flow){index=target;render();scrollAndFocus();return;}
+    if(!flow){
+      const direction=target>index?'paper-flat-next':'paper-flat-prev';
+      index=target;render();scrollAndFocus();
+      if(!reduced()&&!page3d()) oneShot(article,direction);
+      return;
+    }
     frame(()=>settle(flow,true,true,flow.width*.005));
   }
   function turn(delta) {openPage(index+delta);}
@@ -551,7 +588,7 @@
   edition.onchange=()=>select(edition.value);
   latestButton.onclick=()=>select(latest);
   book.addEventListener('pointerdown',e=>{
-    if(!active || !selected || turning || e.isPrimary===false || e.button!==0) return;
+    if(!active || !selected || turning || mini || e.isPrimary===false || e.button!==0) return;
     if(e.target.closest?.('a,select,input,button:not(.paper-corner)')) return;
     pointer={id:e.pointerId,x:e.clientX,y:e.clientY,at:e.timeStamp,move:null,flow:null,queued:false};
   });
@@ -599,10 +636,15 @@
   book.addEventListener('lostpointercapture',e=>endPointer(e,true));
   book.addEventListener('pointerleave',e=>{if(pointer?.id===e.pointerId&&!pointer.direction)pointer=null;});
   book.addEventListener('click',e=>{if(Date.now()<suppressClickUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
+  article.addEventListener('click',e=>{
+    if(index!==0||!window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches)return;
+    if(e.target.closest?.('a,button,select,input,textarea')||window.getSelection?.()?.isCollapsed===false)return;
+    openPage(1);
+  });
   article.tabIndex=0;
   article.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turn(e.key==='ArrowRight'?1:-1);}});
   window.dalgomPaper={
-    open(){active=true;if(selected)render();if(Date.now()-fullChecked>60_000)void refresh(true);},
+    open(){if(!active)enterPending=true;active=true;if(selected)render();if(Date.now()-fullChecked>60_000)void refresh(true);},
     close(){active=false;pointer=null;clearLeaf();book.style.minHeight='';}
   };
   const update=()=>{if(!document.hidden) void refresh(active);};

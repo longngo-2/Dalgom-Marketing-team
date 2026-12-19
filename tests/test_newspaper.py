@@ -49,6 +49,9 @@ class NewspaperTest(unittest.TestCase):
             client.post('/login',data={'password':'fixture'})
             self.assertIn(b'href="#bao"',client.get('/').data)
             self.assertEqual(client.get('/paper.js').status_code,200)
+            with client.get('/paper-serif.woff2') as font:
+                self.assertEqual(font.status_code,200)
+                self.assertTrue(font.data.startswith(b'wOF2'))
             with patch('fabi_reports.load',return_value=None):
                 self.assertEqual(client.get(url).json['daily']['missing'],['2026-12-17'])
                 self.assertEqual(client.get('/api/insight/paper-sales?issue=oops').status_code,400)

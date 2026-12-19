@@ -31,7 +31,7 @@ def health():
     history=fabi_reports._a01_history()
     local_today=datetime.now(timezone(timedelta(hours=7))).date()
     previous_month_end=local_today.replace(day=1)-timedelta(days=1)
-    return jsonify(status="ok", release="studio-20261219.extra6", fabi_daily_slots=True,
+    return jsonify(status="ok", release="studio-20261219.paper8", fabi_daily_slots=True,
                    fabi_monthly_history=True,
                    fabi_monthly_fresh=max(history,default='')>=previous_month_end.isoformat())
 @app.route('/login',methods=['GET','POST'])
@@ -1130,7 +1130,7 @@ def department_script():
 def agent_chat_script():
     return send_from_directory(WEB,'agent-chat.js')
 
-@app.get('/<any("island-ui.js","island-performance.js","island-office.js","island-ui.css","widget-bear.js","widget-install.js","widget-gallery.js","widget-template.txt","answer.js","answer.css","cost.js","cost-core.js","cost.css","workspace.js","paper.css","paper.js","sales.js","sales-analysis.js","insight-room.js","workspace.css","weekly-content.js","studio.css","studio-cutout.js"):asset>')
+@app.get('/<any("island-ui.js","island-performance.js","island-office.js","island-ui.css","widget-bear.js","widget-install.js","widget-gallery.js","widget-template.txt","answer.js","answer.css","cost.js","cost-core.js","cost.css","workspace.js","paper.css","paper.js","paper-serif.woff2","sales.js","sales-analysis.js","insight-room.js","workspace.css","weekly-content.js","studio.css","studio-cutout.js"):asset>')
 def workspace_asset(asset):
     return send_from_directory(WEB, asset)
 
