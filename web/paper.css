@@ -68,10 +68,17 @@
 .paper-sheet{height:var(--leaf-height);width:100%;position:absolute;inset:0 auto auto 0;transform-style:preserve-3d;will-change:transform}
 .paper-sheet-front,.paper-sheet-back{position:absolute;inset:0;overflow:hidden;min-height:0!important;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .paper-sheet-back{transform:rotateY(180deg);background:linear-gradient(90deg,#a18966,#efe2c7 16%,#fcf1d6 46%,#b39b79 100%);box-shadow:inset 0 0 37px #6d4c2a3a}
-.turn-forward .paper-sheet{transform-origin:left center;animation:leaf-forward .64s cubic-bezier(.44,.08,.37,1) both}
-.turn-back .paper-sheet{transform-origin:right center;animation:leaf-back .64s cubic-bezier(.44,.08,.37,1) both}
-@keyframes leaf-forward{0%{transform:translateZ(1px) rotateY(0);filter:brightness(1)}55%{filter:brightness(.77)}100%{transform:translateZ(1px) rotateY(-174deg);filter:brightness(.94)}}
-@keyframes leaf-back{0%{transform:translateZ(1px) rotateY(0);filter:brightness(1)}55%{filter:brightness(.77)}100%{transform:translateZ(1px) rotateY(174deg);filter:brightness(.94)}}
+.paper-turn{perspective:var(--leaf-perspective,1400px)}
+.turn-forward{perspective-origin:left center}
+.turn-back{perspective-origin:right center}
+.turn-forward .paper-sheet{transform-origin:left center}
+.turn-back .paper-sheet{transform-origin:right center}
+.paper-sheet{transform:translateZ(1px) rotateY(var(--leaf-angle,0deg)) scaleX(var(--leaf-scale,1)) skewY(var(--leaf-bend,0deg));filter:brightness(calc(1 - var(--leaf-shadow,0)))}
+.paper-turn.is-settling .paper-sheet{transition:transform var(--settle-ms,390ms) cubic-bezier(.2,.72,.24,1),filter var(--settle-ms,390ms) ease-out}
+.paper-turn .paper-sheet-front{box-shadow:inset -16px 0 24px #64432332,inset 3px 0 9px #78542736}
+.paper-turn .paper-sheet-back{background:linear-gradient(90deg,#997a51,#e5d1a7 13%,#fff1d0 48%,#b39566);border:1px solid #aa916c}
+.paper-book .paper-corner{touch-action:none}
+.paper-page img{user-select:none;-webkit-user-drag:none}
 .paper-corners{position:absolute;inset:auto 0 0;pointer-events:none}
 #workspace-paper .paper-corner{position:absolute;bottom:0;width:46px;height:46px;border:0;padding:0;background:none;color:#7f533d;pointer-events:auto;cursor:pointer}
 .paper-corner:after{content:'';position:absolute;width:31px;height:31px;bottom:0;background:linear-gradient(135deg,#ede1c3 0,#be9d70 49%,#f7edd3 51%,#fff8e9 100%);transition:width .19s,height .19s;box-shadow:#8158353b -3px -3px 5px}

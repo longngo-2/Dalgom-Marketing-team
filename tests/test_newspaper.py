@@ -105,3 +105,20 @@ class PeriodAnalysisTest(unittest.TestCase):
         self.assertNotIn('delta',r['comparisons'][0])
         v=paper(None,date(2026,4,1))["comparisons"][2]
         self.assertEqual((v['current']['end'],v['reference']['end']),('2026-03-28','2026-02-28'))
+
+
+class MonthlyA01HistoryTest(unittest.TestCase):
+    def test_a01_fills_comparable_month_without_fabricating_b04(self):
+        import json
+        from datetime import date,timedelta
+        issue=date(2026,12,19)
+        days={(date(2026,10,1)+timedelta(days=i)).isoformat():[100,2] for i in range(79)}
+        days["2026-12-18"]=[200,3]
+        key="FABI_PAPER_A01_HISTORY_V1"
+        with patch.dict('os.environ',{key:json.dumps(dict(version=1,shop='dalgom coffee',days=days))}):
+            o=paper(None,issue)
+            self.assertEqual(o["coverage_start"],"2026-10-01")
+            self.assertEqual(o["daily"]["net"],200)
+            self.assertFalse(o["comparisons"][2]["product_complete"])
+            self.assertEqual(o["comparisons"][2]["delta"]["net"],100)
+            self.assertEqual(o["comparisons"][2]["gains"],[])

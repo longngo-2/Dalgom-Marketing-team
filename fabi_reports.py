@@ -102,10 +102,39 @@ def for_agent(summary):
 _PAPER_DAY = re.compile(r"FABI_PAPER_DAY_([0-9]{2})")
 
 
+def _a01_history():
+    """Private monthly backfill: counts and net totals only, never customer columns."""
+    raw=os.environ.get('FABI_PAPER_A01_HISTORY_V1','')
+    if not raw or len(raw)>16000:
+        return {}
+    try:
+        obj=json.loads(raw)
+        if obj.get('version')!=1 or obj.get('shop')!='dalgom coffee' or len(obj['days'])>120:
+            return {}
+        clean={}
+        for key,values in obj['days'].items():
+            day=date.fromisoformat(key)
+            if day.isoformat()!=key:
+                raise ValueError("invalid date")
+            net,orders=_metrics(values,2)
+            if orders<0:
+                raise ValueError("invalid orders")
+            clean[key]=[net,orders]
+        return clean
+    except (TypeError, AttributeError, KeyError, ValueError):
+        return {}
+
+
 def _paper_records(ledger, issue):
     """Merge private, reconciled nightly reports without altering the original snapshot."""
     days = dict((ledger or {}).get('days', {}))
     catalog = dict((ledger or {}).get('catalog', {}))
+    for k, totals in _a01_history().items():
+        if k >= issue.isoformat():
+            continue
+        # Keep reconciled product detail only if its A01 totals still match.
+        if k not in days or days[k]['s']!=totals:
+            days[k]={'s':totals,'p':None}
     for key, raw in os.environ.items():
         match = _PAPER_DAY.fullmatch(key)
         if match is None or len(raw) > 64_000:
@@ -162,16 +191,22 @@ def paper(ledger, issue):
             return out
         net = orders = 0
         products = {}
+        missing_items=[]
         for key in keys:
             amount, count = days[key]['s']
             net += amount
             orders += count
-            for sku, (qty, revenue, _) in days[key]['p'].items():
+            day_products=days[key]['p']
+            if day_products is None:
+                missing_items.append(key)
+                continue
+            for sku, (qty, revenue, _) in day_products.items():
                 v = products.setdefault(sku, [0, 0])
                 v[0] += qty
                 v[1] += revenue
         out.update(net=net, orders=orders, average=round(net/orders) if orders else None,
-                   items=[dict(name=sku_name(sku), qty=v[0], net=v[1])
+                   missing_items=missing_items,
+                   items=[] if missing_items else [dict(name=sku_name(sku), qty=v[0], net=v[1])
                           for sku, v in sorted(products.items(), key=lambda item: (-item[1][0], -item[1][1], item[0]))[:5]],
                    products=products)
         cache[lookup] = out
@@ -192,6 +227,9 @@ def paper(ledger, issue):
         if a['orders'] and b['orders']:
             volume = round(do*b['net']/b['orders'])
             delta.update(volume=volume, basket=dn-volume)
+        if a['missing_items'] or b['missing_items']:
+            out.update(delta=delta,gains=[],losses=[],product_complete=False)
+            return out
         shifts = []
         for sku in a["products"].keys() | b["products"].keys():
             ac, an = a["products"].get(sku, (0, 0))
@@ -202,7 +240,7 @@ def paper(ledger, issue):
             br = round(100*bc/b['orders'], 1) if b['orders'] else None
             shifts.append(dict(name=sku_name(sku), this_qty=ac, old_qty=bc, delta_qty=ac-bc,
                                delta_net=an-bn, this_rate=ar, old_rate=br))
-        out.update(delta=delta,
+        out.update(delta=delta,product_complete=True,
                    gains=sorted((x for x in shifts if x['delta_net']>0),key=lambda x:(-x['delta_net'],x['name']))[:3],
                    losses=sorted((x for x in shifts if x['delta_net']<0),key=lambda x:(x['delta_net'],x['name']))[:3])
         return out
@@ -221,6 +259,6 @@ def paper(ledger, issue):
     weeks=compare("Tuần đã chốt so với tuần liền trước",weekly,previous)
     month1=compare("Từ đầu tháng so cùng số ngày tháng trước",*month_to_date(1))
     month2=compare("Từ đầu tháng so cùng số ngày của hai tháng trước",*month_to_date(2))
-    return dict(snapshot=max(days,default=None),daily=public(daily),weekly=public(weekly),previous=public(previous),
+    return dict(snapshot=max(days,default=None),coverage_start=min(days,default=None),daily=public(daily),weekly=public(weekly),previous=public(previous),
                 same_weekday=compare("Ngày chốt so cùng thứ tuần trước",daily,period(yesterday-timedelta(days=7),1)),
                 comparisons=[rolling,weeks,month1,month2])

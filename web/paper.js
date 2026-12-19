@@ -6,7 +6,7 @@
   const status = by('paper-status'), count = by('paper-count'), latestButton = by('paper-latest');
   const prevButton = by('paper-prev'), nextButton = by('paper-next');
   const launch = by('paper-launch'), book=by('paper-book'), gesture=by('paper-gesture');
-  let known=new Set(), turning=null;
+  let known=new Set(), turning=null, pointer=null, suppressClickUntil=0;
   const key = 'dalgom-paper-read-v1';
   let read = new Set();
   try { const saved = JSON.parse(localStorage.getItem(key) || '[]'); if (Array.isArray(saved)) read = new Set(saved); } catch {}
@@ -209,6 +209,9 @@
       const main=Math.abs(d.volume)>=Math.abs(d.basket)?'số hóa đơn':'tiền trung bình mỗi hóa đơn';
       block.append(element('p','Phần thay đổi lớn hơn đến từ '+main+'. Tách theo số học: thay đổi lượng hóa đơn '+chgMoney(d.volume)+'; thay đổi giá trị mỗi hóa đơn '+chgMoney(d.basket)+'. Hai phần này không cho biết nguyên nhân.'));
     }
+    if(cmp.product_complete===false){
+      block.append(element('p','Có đủ A01 để so doanh thu và hóa đơn, chưa đủ B04 để xếp món tăng/giảm cho kỳ này.','paper-range'));
+    }
     if(details){
       for(const [label,list] of [['Đóng góp tăng doanh thu',cmp.gains],['Đóng góp giảm doanh thu',cmp.losses]]){
         if(!list?.length)continue;
@@ -226,13 +229,14 @@
     article.append(element('h2', kind==='daily'?'Một ngày bán hàng nói được gì?':'Tuần và tháng: tăng nhờ đâu?'));
     if (!data) {article.append(element('p','Đang kiểm tra dữ liệu FABi…'));return;}
     if (!row) {article.append(element('p',data.error || 'Chưa có dữ liệu FABi.'));return;}
-    article.append(element('p', data.snapshot ? 'Dữ liệu FABi đã xác minh tới ' + data.snapshot + ' · A01 và B04 · Số nội bộ quán.' : 'Chưa có bản dữ liệu FABi đã xác minh.','paper-range'));
+    article.append(element('p', data.snapshot ? 'Dữ liệu FABi đã xác minh tới ' + data.snapshot + (data.coverage_start?' · Từ '+data.coverage_start:'') + ' · Số nội bộ quán.' : 'Chưa có bản dữ liệu FABi đã xác minh.','paper-range'));
     if(kind==='daily'){
       article.append(element('h3','Ngày đã chốt '+dayLabel(row.end)));
       if(row.missing.length)article.append(element('p','Thiếu số ngày '+row.missing.map(dayLabel).join(', ')+'. Không dùng số tạm trong ca.'));
       else {
         article.append(element('p',money(row.net)+' doanh thu thuần · '+row.orders+' hóa đơn · '+money(row.average)+'/hóa đơn','paper-deck'));
-        article.append(element('h4','Nhóm món bán nhiều'),rowList(row.items));
+        if(row.missing_items?.length)article.append(element('p','Có A01, chưa có B04 đã đối chiếu cho ngày này.'));
+        else article.append(element('h4','Nhóm món bán nhiều'),rowList(row.items));
       }
       if(data.same_weekday) article.append(renderCompare(data.same_weekday,{details:true}));
       article.append(element('h3','Việc kiểm tra ở ca tới'),
@@ -260,7 +264,8 @@
     }
     article.append(body);
   }
-  function render() {
+  function render(preview=false) {
+    if(!preview && pointer?.flow)return;
     const report = editions.get(selected);
     if (!active || !report) return;
     const pages = [...marketPages(report,true),...marketPages(report,false),
@@ -273,7 +278,7 @@
       const heading=element('div',null,'paper-folio');
       heading.append(jump(0,'Báo Gấu Insight','paper-link-button'),element('span',page.group+' · '+report.date),element('b',String(index).padStart(2,'0')));
       article.replaceChildren(heading);
-      if (page.kind) {renderSales(page.kind);void loadSales(report.date);}
+      if (page.kind) {renderSales(page.kind);if(!preview)void loadSales(report.date);}
       else if(Number.isInteger(page.desk))renderDesk(report,page.desk);
       else renderMarket(page.row);
     }
@@ -285,6 +290,7 @@
     if(index>0){const corner=jump(index-1,'', 'paper-corner paper-corner-left');corner.setAttribute('aria-label','Giở về trang trước');corners.append(corner);}
     if(index<totalPages-1){const corner=jump(index+1,'','paper-corner paper-corner-right');corner.setAttribute('aria-label','Giở sang trang sau');corners.append(corner);}
     article.append(corners);
+    if(preview)return;
     prevButton.disabled=index===0;
     nextButton.disabled=index===totalPages-1;
     count.textContent=index===0?'Trang nhất':index+' / '+(totalPages-1);
@@ -302,6 +308,7 @@
   }
   function select(date) {
     if (!editions.has(date)) return;
+    pointer=null;clearLeaf();book.style.minHeight='';
     selected=date;index=0;edition.value=date;
     render();
     if (active) markRead(date);
@@ -344,48 +351,129 @@
     if (full) fullCheck=work;else pending=work;
     return work;
   }
-  function openPage(target) {
-    if (!active || !selected || target<0 || target>=totalPages || target===index) return;
-    const forward=target>index;
-    const animate=!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches && Boolean(article.clientHeight);
-    // Keep an inert copy of the turning leaf, so the next page is underneath throughout.
-    const oldPage=animate?article.cloneNode(true):null;
-    const height=article.clientHeight;
-    if(turning) {turning.remove();turning=null;}
-    index=target;render();
+  const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const frame=fn=>window.requestAnimationFrame?.(fn) ?? setTimeout(fn,16);
+  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+  function clearLeaf() {
+    if(turning){turning.layer.remove();turning=null;book.style.minHeight='';}
+  }
+  function draw(flow,distance,dy=0) {
+    if(turning!==flow)return;
+    const w=flow.width, x=clamp(distance/w,0,2);
+    // Project the outside edge to its horizontal drag distance, not to a timer.
+    const angle=Math.acos(1-x), perspective=clamp(w*2.7,900,2350);
+    const shrink=1/(1+w*Math.sin(angle)/perspective);
+    flow.distance=distance;
+    flow.layer.style.setProperty('--leaf-angle',(flow.forward?-1:1)*angle*180/Math.PI+'deg');
+    flow.layer.style.setProperty('--leaf-scale',shrink.toFixed(4));
+    flow.layer.style.setProperty('--leaf-bend',clamp(dy/w*5,-3,3)+'deg');
+    flow.layer.style.setProperty('--leaf-shadow',(Math.sin(angle)*.31).toFixed(3));
+  }
+  function prepareLeaf(target) {
+    if(!active || !selected || target<0 || target>=totalPages || target===index)return null;
+    clearLeaf();
+    const width=article.clientWidth, height=article.clientHeight;
+    if(reduced() || !width || !height)return null;
+    const from=index, forward=target>from;
+    const oldPage=article.cloneNode(true);
+    oldPage.removeAttribute('id');oldPage.removeAttribute('tabindex');oldPage.classList.add('paper-sheet-front');
+    const layer=element('div',null,'paper-turn '+(forward?'turn-forward':'turn-back'));
+    layer.setAttribute('aria-hidden','true');layer.inert=true;
+    layer.style.setProperty('--leaf-height',height+'px');
+    layer.style.setProperty('--leaf-perspective',clamp(width*2.7,900,2350)+'px');
+    const leaf=element('div',null,'paper-sheet');
+    leaf.append(oldPage,element('div',null,'paper-sheet-back'));layer.append(leaf);
+    // Keep the gesture on the same-height surface until release even if the next article is shorter.
+    book.style.minHeight=height+'px';
+    book.append(layer);
+    const flow={layer,leaf,width,from,target,forward,distance:0};
+    turning=flow;
+    index=target;render(true);index=from;
+    draw(flow,0);
+    return flow;
+  }
+  function scrollAndFocus() {
     const scroller=by('workspace-scroll');
-    if(scroller && scroller.scrollTop>book.offsetTop) scroller.scrollTop=Math.max(0,book.offsetTop-10);
-    if(oldPage){
-      const layer=element('div',null,'paper-turn '+(forward?'turn-forward':'turn-back'));
-      layer.setAttribute('aria-hidden','true');layer.inert=true;
-      oldPage.removeAttribute('id');oldPage.removeAttribute('tabindex');oldPage.classList.add('paper-sheet-front');
-      layer.style.setProperty('--leaf-height',Math.min(height,article.clientHeight)+'px');
-      const leaf=element('div',null,'paper-sheet');
-      leaf.append(oldPage,element('div',null,'paper-sheet-back'));
-      layer.append(leaf);book.append(layer);turning=layer;
-      const done=()=>{layer.remove();if(turning===layer)turning=null;};
-      leaf.addEventListener('animationend',done,{once:true});
-      setTimeout(done,850);
-    }
+    if(scroller&&scroller.scrollTop>book.offsetTop)scroller.scrollTop=Math.max(0,book.offsetTop-10);
     article.focus?.({preventScroll:true});
+  }
+  function settle(flow,commit,fast=false) {
+    if(!flow){return;}
+    if(turning!==flow) return;
+    index=commit?flow.target:flow.from;
+    if(commit)render();
+    const done=()=>{
+      if(turning!==flow)return;
+      clearLeaf();book.style.minHeight='';
+      if(commit)scrollAndFocus();else render();
+    };
+    flow.layer.style.setProperty('--settle-ms',(fast?340:commit?390:250)+'ms');
+    flow.layer.classList.add('is-settling');
+    flow.leaf.addEventListener('transitionend',e=>{if(e.propertyName==='transform')done();});
+    frame(()=>draw(flow,commit?flow.width*1.999:0));
+    setTimeout(done,fast?420:commit?480:340);
+  }
+  function openPage(target) {
+    if(!active || !selected || target<0 || target>=totalPages || target===index || pointer?.flow)return;
+    const flow=prepareLeaf(target);
+    if(!flow){index=target;render();scrollAndFocus();return;}
+    // Paint the first frame before the fast turn; a tap must not jump to the next page.
+    frame(()=>frame(()=>settle(flow,true,true)));
   }
   function turn(delta) {openPage(index+delta);}
   prevButton.onclick=()=>turn(-1);nextButton.onclick=()=>turn(1);
   edition.onchange=()=>select(edition.value);
   latestButton.onclick=()=>select(latest);
-  let touch;
-  article.addEventListener('touchstart',e=>{if(e.touches.length===1)touch=[e.touches[0].clientX,e.touches[0].clientY];},{passive:true});
-  article.addEventListener('touchcancel',()=>{touch=null;},{passive:true});
-  article.addEventListener('touchend',e=>{
-    if(!touch||e.changedTouches.length!==1)return;
-    const dx=e.changedTouches[0].clientX-touch[0],dy=e.changedTouches[0].clientY-touch[1];touch=null;
-    if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.7)turn(dx<0?1:-1);
-  },{passive:true});
+  book.addEventListener('pointerdown',e=>{
+    if(!active || !selected || e.isPrimary===false || e.button!==0) return;
+    if(e.target.closest?.('a,select,input,button:not(.paper-corner)')) return;
+    pointer={id:e.pointerId,x:e.clientX,y:e.clientY,at:e.timeStamp,move:null,flow:null,queued:false};
+  });
+  book.addEventListener('pointermove',e=>{
+    const p=pointer;if(!p||p.id!==e.pointerId)return;
+    const dx=e.clientX-p.x,dy=e.clientY-p.y;
+    if(!p.flow&&!p.direction){
+      if(Math.abs(dy)>11 && Math.abs(dy)>Math.abs(dx)*1.1){pointer=null;return;}
+      if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy)*1.15)return;
+      p.direction=dx<0?-1:1;
+      p.target=index-p.direction;
+      if(p.target<0||p.target>=totalPages){pointer=null;return;}
+      p.flow=prepareLeaf(p.target);
+      book.setPointerCapture?.(e.pointerId);
+    }
+    if(!p.direction)return;
+    const distance=Math.max(0,dx*p.direction);
+    p.move={distance,dy,at:e.timeStamp};
+    if(e.cancelable)e.preventDefault();
+    if(p.flow&&!p.queued){p.queued=true;frame(()=>{
+      p.queued=false;if(pointer===p && p.move)draw(p.flow,p.move.distance,p.move.dy);
+    });}
+  });
+  function endPointer(e,cancelled=false) {
+    const p=pointer;if(!p||p.id!==e.pointerId)return;
+    pointer=null;
+    if(!p.direction)return;
+    const dx=e.clientX-p.x,dy=e.clientY-p.y;
+    const distance=cancelled?0:Math.max(0,dx*p.direction),elapsed=Math.max(1,e.timeStamp-p.at);
+    const width=p.flow?.width||article.clientWidth||360;
+    const quick=distance>=42&&elapsed<=245&&distance/elapsed>=.44;
+    const commit=!cancelled&&(quick||distance>=width*.41)&&Math.abs(dx)>Math.abs(dy)*1.15;
+    suppressClickUntil=Date.now()+280;
+    if(p.flow){
+      if(!cancelled)draw(p.flow,distance,dy);
+      settle(p.flow,commit,quick);
+    }else if(commit){index=p.target;render();scrollAndFocus();}
+  }
+  book.addEventListener('pointerup',e=>endPointer(e));
+  book.addEventListener('pointercancel',e=>endPointer(e,true));
+  book.addEventListener('lostpointercapture',e=>endPointer(e,true));
+  book.addEventListener('pointerleave',e=>{if(pointer?.id===e.pointerId&&!pointer.direction)pointer=null;});
+  book.addEventListener('click',e=>{if(Date.now()<suppressClickUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
   article.tabIndex=0;
   article.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turn(e.key==='ArrowRight'?1:-1);}});
   window.dalgomPaper={
     open(){active=true;if(selected)render();if(Date.now()-fullChecked>60_000)void refresh(true);},
-    close(){active=false;if(turning){turning.remove();turning=null;}}
+    close(){active=false;pointer=null;clearLeaf();book.style.minHeight='';}
   };
   const update=()=>{if(!document.hidden) void refresh(active);};
   if(location.hash!=='#bao') update();

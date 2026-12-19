@@ -28,7 +28,12 @@ def headers(r):
     r.headers['X-Content-Type-Options']='nosniff'; r.headers['Referrer-Policy']='same-origin';r.headers['Cache-Control']='no-store'; return r
 @app.route('/health')
 def health():
-    return jsonify(status="ok", release="studio-20261219.insight4", fabi_daily_slots=True)
+    history=fabi_reports._a01_history()
+    local_today=datetime.now(timezone(timedelta(hours=7))).date()
+    previous_month_end=local_today.replace(day=1)-timedelta(days=1)
+    return jsonify(status="ok", release="studio-20261219.pageflow5", fabi_daily_slots=True,
+                   fabi_monthly_history=True,
+                   fabi_monthly_fresh=max(history,default='')>=previous_month_end.isoformat())
 @app.route('/login',methods=['GET','POST'])
 def login():
     error=''

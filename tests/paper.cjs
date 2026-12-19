@@ -2,11 +2,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 class Node {
-  constructor(){this.hidden=true;this.children=[];this.dataset={};this.classList={add(){},remove(){},toggle(){}};}
-  append(...items){this.children.push(...items);}
+  constructor(){this.hidden=true;this.children=[];this.dataset={};this.handlers={};this.style={setProperty:(k,v)=>this.style[k]=v};this.classList={add(){},remove(){},toggle(){}};}
+  append(...items){this.children.push(...items);for(const node of items)if(node instanceof Node)node.parentElement=this;}
   replaceChildren(...items){this.children=items;}
-  addEventListener(){}
+  addEventListener(event,handler){this.handlers[event]=handler;}
   setAttribute(){}
+  removeAttribute(){}
+  cloneNode(){return new Node();}
+  remove(){if(this.parentElement)this.parentElement.children=this.parentElement.children.filter(x=>x!==this);}
   set textContent(text){this.text=text;}
   get textContent(){return [this.text,...this.children.map(x=>x?.textContent??x)].filter(Boolean).join(' ');}
 }
@@ -15,7 +18,8 @@ get('paper-count').parentElement=new Node();
 const storage = new Map();
 let issue='2026-12-18', tick, archive=['2026-12-17','2026-12-16'];
 const report = date => ({date,items:[{title:'Tin Việt Nam',market:'VN',editorial:[{title:'Phân tích sâu',text:'Một so sánh đủ căn cứ.'}]},{title:'Tin quốc tế',market:'INT'}],editorial_desk:[{title:'Quyết định thử',intro:'Đo theo ca.'}]});
-const ctx = {window:{},document:{querySelector:()=>get('paper'),getElementById:get,createElement:()=>new Node(),addEventListener(){}},
+const queue=[],timers=[];
+const ctx = {window:{requestAnimationFrame:fn=>(queue.push(fn),queue.length)},setTimeout:fn=>(timers.push(fn),timers.length),document:{querySelector:()=>get('paper'),getElementById:get,createElement:()=>new Node(),addEventListener(){}},
   localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
   Option:class {constructor(label,value){Object.assign(this,{label,value});}},
   location:{hash:'#bao'}, setInterval:fn=>{tick=fn;}, URL,
@@ -56,5 +60,23 @@ const turn=()=>new Promise(resolve=>setImmediate(resolve));
   assert.equal(get('paper-unread').hidden,true);
   get('paper-latest').onclick();
   assert.match(get('paper-page').textContent,/2026-12-19/);
-  console.log('10 pages, both markets, private report and exact multi-issue unread counts passed.');
+  const book=get('paper-book'),page=get('paper-page');page.clientWidth=400;page.clientHeight=700;
+  const evt=(x,y,t)=>({pointerId:7,isPrimary:true,button:0,clientX:x,clientY:y,timeStamp:t,target:new Node(),preventDefault(){},cancelable:true});
+  const issueText=get('paper-count');
+  book.handlers.pointerdown(evt(360,400,1000));
+  book.handlers.pointermove(evt(315,400,1340));
+  while(queue.length)queue.shift()();
+  const leaf=book.children.at(-1),alpha1=parseFloat(leaf.style['--leaf-angle']);
+  assert(alpha1<0);assert.equal(issueText.textContent,'Trang nhất','drag previews without committing');
+  book.handlers.pointermove(evt(272,400,1690));while(queue.length)queue.shift()();
+  assert(parseFloat(leaf.style['--leaf-angle'])<alpha1,'angle follows distance while moving');
+  book.handlers.pointerup(evt(272,400,1850));
+  while(queue.length)queue.shift()();while(timers.length)timers.shift()();
+  assert.equal(issueText.textContent,'Trang nhất','short slow pull settles back');
+  book.handlers.pointerdown(evt(360,400,2000));book.handlers.pointermove(evt(273,400,2070));while(queue.length)queue.shift()();
+  book.handlers.pointerup(evt(260,400,2150));while(queue.length)queue.shift()();while(timers.length)timers.shift()();
+  assert.equal(issueText.textContent,'1 / 12','quick swipe turns immediately');
+  get('paper-next').onclick();while(queue.length)queue.shift()();while(timers.length)timers.shift()();
+  assert.equal(issueText.textContent,'2 / 12','tap performs smooth turn then changes page');
+  console.log('Unread counts, slow pull and return, quick swipe, and tap-to-turn passed.');
 })().catch(err=>{console.error(err);process.exitCode=1;});
