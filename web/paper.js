@@ -10,7 +10,10 @@
   const key = 'dalgom-paper-read-v1';
   let read = new Set();
   try { const saved = JSON.parse(localStorage.getItem(key) || '[]'); if (Array.isArray(saved)) read = new Set(saved); } catch {}
-  const totalPages = 13;
+  const extraKey='dalgom-paper-extras-v1';
+  let extraPending=false;
+  const isExtra=r=>typeof r?.edition_id==='string' && /^extra-\d{8}-\d{6}$/.test(r.edition_id);
+  let extraStatus;
   const visuals = [
     ['/ba-trieu/', 'https://solushanoi.vn/img/solus2/mat-tien.webp', 'Phối cảnh mặt tiền cơ sở Bà Triệu', 'SOLUS'],
     ['solushanoi.vn/menu/', 'https://solushanoi.vn/img/menu/cococloud.webp', 'Matcha Coco Cloud trên menu', 'SOLUS'],
@@ -27,6 +30,17 @@
     if (cls) node.className = cls;
     return node;
   }
+  const extraButton=element('button','＋ Tạo số mới','paper-create');
+  extraButton.type='button';
+  extraButton.setAttribute('aria-label','Tạo số mới từ nguồn tin công khai');
+  extraStatus=element('p',null,'paper-create-status');
+  extraStatus.setAttribute('role','status');
+  latestButton.parentElement?.append(extraButton);
+  latestButton.parentElement?.after?.(extraStatus);
+  try{
+    const saved=JSON.parse(localStorage.getItem(extraKey)||'[]');
+    if(Array.isArray(saved)) for(const r of saved.slice(-5))if(isExtra(r)&&day(r.date)&&Array.isArray(r.items)&&r.items.length<=8)editions.set(r.edition_id,r);
+  }catch {}
   function setBadge() {
     const unread=[...known].filter(date=>!read.has(date)).length;
     badge.hidden=unread===0;
@@ -100,14 +114,26 @@
     const b=element('button',text,cls);b.type='button';b.onclick=()=>openPage(target);
     return b;
   }
+  function pageList(report) {
+    if(!report)return [];
+    const market=[...marketPages(report,true),...marketPages(report,false)];
+    if(isExtra(report)){
+      return [...market.filter(p=>p.row),{group:'Góc quyết định',desk:0},{group:'Góc quyết định',desk:1}];
+    }
+    return [...market,{group:'Báo cáo quán',kind:'daily'},{group:'Báo cáo quán',kind:'weekly'},
+      {group:'Góc quyết định',desk:0},{group:'Góc quyết định',desk:1}];
+  }
+  const pageCount=()=>pageList(editions.get(selected)).length+1;
   function renderCover(report,pages) {
     const mast=element('header',null,'paper-mast');
-    mast.append(element('p','dalgom coffee · ấn bản mỗi sáng','paper-overline'),
-      element('h2','Báo Gấu Insight'),element('p','HÀ NỘI  /  '+report.date+'  /  CÀ PHÊ, MATCHA & TRÀ','paper-dateline'));
+    const extra=isExtra(report);
+    mast.append(element('p',extra?'dalgom coffee · '+report.edition_label:'dalgom coffee · ấn bản mỗi sáng','paper-overline'),
+      element('h2','Báo Gấu Insight'),element('p',extra?report.summary:'HÀ NỘI  /  '+report.date+'  /  CÀ PHÊ, MATCHA & TRÀ','paper-dateline'));
     article.append(mast);
     const rail=element('nav',null,'paper-index');
     rail.setAttribute('aria-label','Mục lục số báo');
-    rail.append(jump(1,'Việt Nam'),jump(5,'Quốc tế'),jump(9,'Báo cáo quán'),jump(11,'Góc quyết định'));
+    if(extra) {for(const group of ['Việt Nam','Quốc tế','Góc quyết định']){const i=pages.findIndex(p=>p.group===group);if(i!==-1)rail.append(jump(i+1,group));}}
+    else rail.append(jump(1,'Việt Nam'),jump(5,'Quốc tế'),jump(9,'Báo cáo quán'),jump(11,'Góc quyết định'));
     article.append(rail);
     const lead=pages.findIndex(p=>p.row);
     if(lead<0){
@@ -123,7 +149,8 @@
     main.append(jump(lead+1,'Đọc bài · trang '+(lead+1)+' →','paper-link-button'));
     const side=element('aside',null,'paper-cover-side');
     side.append(element('p','TRONG SỐ NÀY','paper-overline'));
-    for (const n of [lead===1?0:1,4,7]) {
+    const teasers=extra?pages.map((p,n)=>p.row&&n!==lead?n:-1).filter(n=>n>=0).slice(0,3):[lead===1?0:1,4,7];
+    for (const n of teasers) {
       const entry=pages[n];
       if (!entry?.row || n===lead)continue;
       const block=element('div',null,'paper-teaser');
@@ -131,7 +158,7 @@
         jump(n+1,entry.row.title,'paper-link-button'));
       side.append(block);
     }
-    side.append(element('div','Báo cáo quán · trang 09–10 · Góc quyết định · 11–12','paper-cover-note'));
+    side.append(element('div',extra?report.coverage:'Báo cáo quán · trang 09–10 · Góc quyết định · 11–12','paper-cover-note'));
     grid.append(main,side);article.append(grid);
   }
   function renderMarket(row) {
@@ -268,9 +295,7 @@
     if(!preview && pointer?.flow)return;
     const report = editions.get(selected);
     if (!active || !report) return;
-    const pages = [...marketPages(report,true),...marketPages(report,false),
-      {group:'Báo cáo quán',kind:'daily'},{group:'Báo cáo quán',kind:'weekly'},
-      {group:'Góc quyết định',desk:0},{group:'Góc quyết định',desk:1}];
+    const pages=pageList(report), totalPages=pages.length+1;
     const page = pages[index-1];
     article.classList.toggle('paper-cover',index===0);
     if(index===0) { article.replaceChildren(); renderCover(report,pages); }
@@ -295,7 +320,8 @@
     nextButton.disabled=index===totalPages-1;
     count.textContent=index===0?'Trang nhất':index+' / '+(totalPages-1);
     count.parentElement.hidden=false;
-    latestButton.hidden=report.date===latest;
+    latestButton.hidden=selected===latest;
+    latestButton.textContent=isExtra(report)?'Về số chính':'Số mới nhất';
   }
   async function loadSales(date) {
     if (sales.has(date)) return;
@@ -311,8 +337,53 @@
     pointer=null;clearLeaf();book.style.minHeight='';
     selected=date;index=0;edition.value=date;
     render();
-    if (active) markRead(date);
+    if (active && day(date)) markRead(date);
   }
+  function syncOptions() {
+    const keys=[...editions.keys()].sort().reverse();
+    edition.replaceChildren(...keys.map(k=>new Option(editions.get(k).edition_label||k,k)));
+    edition.disabled=!keys.length;
+    if(selected)edition.value=selected;
+  }
+  async function createExtra() {
+    if(extraPending||!active)return;
+    extraPending=true;extraButton.disabled=true;extraButton.setAttribute('aria-busy','true');
+    extraButton.textContent='Đang quét nguồn…';
+    extraStatus.textContent='Đang kiểm tra bài công khai. Số chính vẫn giữ nguyên.';
+    try{
+      const session=await fetch('/api/status').then(r=>r.ok?r.json():null);
+      if(!session?.csrf) throw Error('Phiên đã hết hạn. Hãy tải lại web.');
+      const seen=[];
+      for(const report of [...editions.values()].filter(r=>isExtra(r)||r.date===latest).reverse()){
+        for(const item of report.items||[])for(const link of sourceLinks(item))if(!seen.includes(link.url))seen.push(link.url);
+      }
+      const init={method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':session.csrf},
+        body:JSON.stringify({seen:seen.slice(0,80)})};
+      if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)init.signal=AbortSignal.timeout(30000);
+      const response=await fetch('/api/insight/paper-extra',init);
+      const data=await response.json();
+      if(!response.ok)throw Error(data.error||'Chưa quét được nguồn. Số chính vẫn giữ nguyên.');
+      if(!isExtra(data.report)||!Array.isArray(data.report.items)||!data.report.items.length){
+        extraStatus.textContent=data.source_checks?.reached===0
+          ? 'Nguồn tin chưa phản hồi. Số đang đọc vẫn giữ nguyên; thử lại sau.'
+          : 'Chưa có thêm tin phù hợp sau lần quét này. Số đang đọc vẫn giữ nguyên.';return;
+      }
+      const report=data.report;
+      editions.set(report.edition_id,report);
+      const extras=[...editions.values()].filter(isExtra).sort((a,b)=>a.edition_id.localeCompare(b.edition_id));
+      for(const old of extras.slice(0,-5))editions.delete(old.edition_id);
+      try{localStorage.setItem(extraKey,JSON.stringify(extras.slice(-5)));}catch {}
+      syncOptions();
+      if(active)select(report.edition_id);
+      extraStatus.textContent=report.edition_label+' · '+report.items.length+' tin đọc thêm. Số này lưu trên trình duyệt đang dùng.';
+    }catch(err){
+      extraStatus.textContent=err?.name==='TimeoutError'?'Nguồn chưa phản hồi kịp. Số đang đọc vẫn giữ nguyên.':
+        (err?.message==='Failed to fetch'?'Chưa kết nối được nguồn. Thử lại sau.':err?.message||'Chưa tạo được số mới.');
+    }finally{
+      extraPending=false;extraButton.disabled=false;extraButton.removeAttribute('aria-busy');extraButton.textContent='＋ Tạo số mới';
+    }
+  }
+  extraButton.onclick=()=>void createExtra();
   function sync(payload, full) {
     if (Array.isArray(payload.history)) for (const report of payload.history) if (day(report?.date) && report.date!==latest) editions.set(report.date,report);
     if (day(payload.report?.date) && payload.report.date>=latest) {
@@ -323,8 +394,7 @@
     if (latest) known.add(latest);
     setBadge();
     if (!full || !active) return;
-    edition.replaceChildren(...[...editions.keys()].sort().reverse().map(d=>new Option(d,d)));
-    edition.disabled=!latest;
+    syncOptions();
     if (!latest) {status.textContent='Chưa có số báo đã xuất bản.';return;}
     if(!selected && payload.stale && payload.checking && warmRetries<2){
       warmRetries++;
@@ -370,7 +440,7 @@
     flow.layer.style.setProperty('--leaf-shadow',(Math.sin(angle)*.31).toFixed(3));
   }
   function prepareLeaf(target) {
-    if(!active || !selected || target<0 || target>=totalPages || target===index)return null;
+    if(!active || !selected || target<0 || target>=pageCount() || target===index)return null;
     clearLeaf();
     const width=article.clientWidth, height=article.clientHeight;
     if(reduced() || !width || !height)return null;
@@ -414,7 +484,7 @@
     setTimeout(done,fast?420:commit?480:340);
   }
   function openPage(target) {
-    if(!active || !selected || target<0 || target>=totalPages || target===index || pointer?.flow)return;
+    if(!active || !selected || target<0 || target>=pageCount() || target===index || pointer?.flow)return;
     const flow=prepareLeaf(target);
     if(!flow){index=target;render();scrollAndFocus();return;}
     // Paint the first frame before the fast turn; a tap must not jump to the next page.
@@ -437,7 +507,7 @@
       if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy)*1.15)return;
       p.direction=dx<0?-1:1;
       p.target=index-p.direction;
-      if(p.target<0||p.target>=totalPages){pointer=null;return;}
+      if(p.target<0||p.target>=pageCount()){pointer=null;return;}
       p.flow=prepareLeaf(p.target);
       book.setPointerCapture?.(e.pointerId);
     }

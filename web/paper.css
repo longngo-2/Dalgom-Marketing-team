@@ -102,3 +102,8 @@
 .paper-report-items li{margin:.22rem 0}
 .paper-compare summary{font-size:.85rem;color:#75323b;cursor:pointer}
 .paper-columns section{margin-bottom:1rem}
+#workspace-paper .paper-create{margin-left:auto;background:#702d34;color:#fff8e7;border:1px solid #702d34;border-radius:5px;padding:.58rem .78rem;font-weight:750}
+#workspace-paper .paper-create:disabled{opacity:.65;cursor:progress}
+.paper-create-status{margin:.35rem 0 .5rem;color:#693a34;font-size:.82rem;line-height:1.45}
+.paper-create-status:empty{display:none}
+@media(max-width:420px){#workspace-paper .paper-create{margin-left:0}#workspace-paper .paper-toolbar{justify-content:flex-start}}

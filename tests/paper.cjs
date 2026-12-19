@@ -15,6 +15,8 @@ class Node {
 }
 const ids = new Map(), get = id => { if(!ids.has(id)) ids.set(id,new Node()); return ids.get(id); };
 get('paper-count').parentElement=new Node();
+const toolbar=new Node();toolbar.append(get('paper-latest'));
+let extraRequests=0, extraSeen=[];
 const storage = new Map();
 let issue='2026-12-18', tick, archive=['2026-12-17','2026-12-16'];
 const report = date => ({date,items:[{title:'Tin Việt Nam',market:'VN',editorial:[{title:'Phân tích sâu',text:'Một so sánh đủ căn cứ.'}]},{title:'Tin quốc tế',market:'INT'}],editorial_desk:[{title:'Quyết định thử',intro:'Đo theo ca.'}]});
@@ -23,7 +25,16 @@ const ctx = {window:{requestAnimationFrame:fn=>(queue.push(fn),queue.length)},se
   localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
   Option:class {constructor(label,value){Object.assign(this,{label,value});}},
   location:{hash:'#bao'}, setInterval:fn=>{tick=fn;}, URL,
-  fetch:async url=>({ok:true,json:async()=>url.includes('paper-sales')?{snapshot:'2026-12-17',daily:{start:'2026-12-17',end:'2026-12-17',missing:[],net:20000,orders:1,average:20000,items:[]}}:{report:report(issue),history:archive.map(report),dates:[issue,...archive],stale:false}})
+  fetch:async (url,init)=>{
+    if(url==='/api/status')return {ok:true,json:async()=>({csrf:'secure-fixture'})};
+    if(url==='/api/insight/paper-extra'){
+      extraRequests++;
+      assert.equal(init.method,'POST');
+      assert.equal(init.headers['X-CSRF-Token'],'secure-fixture');
+      extraSeen=JSON.parse(init.body).seen;
+      return {ok:true,json:async()=>({report:{date:'2026-12-19',edition_id:'extra-20261219-110031',edition_label:'Số bổ sung 11:00 · 19/12',items:[{title:'Tin đọc thêm duy nhất',market:'VN',sources:[{url:'https://example.com/new'}]}]}})};
+    }
+    return {ok:true,json:async()=>url.includes('paper-sales')?{snapshot:'2026-12-17',daily:{start:'2026-12-17',end:'2026-12-17',missing:[],net:20000,orders:1,average:20000,items:[]}}:{report:report(issue),history:archive.map(report),dates:[issue,...archive],stale:false}};}
 };
 const turn=()=>new Promise(resolve=>setImmediate(resolve));
 (async()=>{
@@ -78,5 +89,14 @@ const turn=()=>new Promise(resolve=>setImmediate(resolve));
   assert.equal(issueText.textContent,'1 / 12','quick swipe turns immediately');
   get('paper-next').onclick();while(queue.length)queue.shift()();while(timers.length)timers.shift()();
   assert.equal(issueText.textContent,'2 / 12','tap performs smooth turn then changes page');
-  console.log('Unread counts, slow pull and return, quick swipe, and tap-to-turn passed.');
+  const create=toolbar.children.find(e=>e.className==='paper-create');
+  create.onclick();create.onclick();await turn();
+  assert.equal(extraRequests,1,'fast double-tap does not run two scans');
+  assert(Array.isArray(extraSeen));
+  assert.match(get('paper-page').textContent,/Tin đọc thêm duy nhất/);
+  assert.match(storage.get('dalgom-paper-extras-v1'),/extra-20261219/);
+  get('paper-latest').onclick();
+  assert.match(get('paper-page').textContent,/2026-12-19/);
+  assert.doesNotMatch(get('paper-page').textContent,/Tin đọc thêm duy nhất/);
+  console.log('Gestures, unread counts and separate one-click supplement passed.');
 })().catch(err=>{console.error(err);process.exitCode=1;});

@@ -31,7 +31,7 @@ def health():
     history=fabi_reports._a01_history()
     local_today=datetime.now(timezone(timedelta(hours=7))).date()
     previous_month_end=local_today.replace(day=1)-timedelta(days=1)
-    return jsonify(status="ok", release="studio-20261219.pageflow5", fabi_daily_slots=True,
+    return jsonify(status="ok", release="studio-20261219.extra6", fabi_daily_slots=True,
                    fabi_monthly_history=True,
                    fabi_monthly_fresh=max(history,default='')>=previous_month_end.isoformat())
 @app.route('/login',methods=['GET','POST'])
@@ -355,6 +355,39 @@ def _pull_daily():
         with _daily_lock: _daily_cache["error"]="Chưa kết nối được nguồn bản tin. Đang giữ bản tin gần nhất."
     finally:
         with _daily_lock: _daily_cache["checked"]=time.monotonic();_daily_cache["busy"]=False
+
+_paper_extra_lock=threading.Lock()
+_paper_extra_checked=None
+
+
+@app.post("/api/insight/paper-extra")
+def paper_extra():
+    # User-initiated, no paid AI, no request-selected fetch targets, and no scheduled data writes.
+    global _paper_extra_checked
+    from paper_updates import build, HANOI
+    if not valid_csrf():
+        return jsonify(error="Phiên đăng nhập không hợp lệ. Hãy tải lại web."), 403
+    body=request.get_json(silent=True) or {}
+    candidates=body.get("seen",[]) if isinstance(body,dict) else []
+    extra_urls=[v for v in candidates[:80] if isinstance(v,str) and len(v)<=700] if isinstance(candidates,list) else []
+    if not _paper_extra_lock.acquire(blocking=False):
+        return jsonify(error="Đang có một lượt quét. Đợi lượt đó xong rồi thử lại."), 429
+    try:
+        now_mono=time.monotonic()
+        if _paper_extra_checked is not None and now_mono-_paper_extra_checked<75:
+            return jsonify(error="Vừa quét xong. Đợi khoảng một phút rồi hãy bấm lại."), 429
+        _paper_extra_checked=now_mono
+        with _daily_lock:
+            official=_daily_cache.get("report") or {}
+        published_urls=[src.get("url") for item in official.get("items",[]) if isinstance(item,dict)
+          for src in item.get("sources",[]) if isinstance(src,dict) and isinstance(src.get("url"),str)]
+        now=datetime.now(HANOI)
+        scan={}
+        result=build(now,[*published_urls,*extra_urls],diagnostics=scan)
+        return jsonify(report=result,checked_at=now.isoformat(timespec='seconds'),source_checks=scan)
+    finally:
+        _paper_extra_lock.release()
+
 
 @app.route("/api/insight/daily")
 def insight_daily():
