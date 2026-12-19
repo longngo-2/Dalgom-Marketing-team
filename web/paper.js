@@ -8,7 +8,7 @@
   const status = by('paper-status'), count = by('paper-count'), latestButton = by('paper-latest');
   const prevButton = by('paper-prev'), nextButton = by('paper-next');
   const launch = by('paper-launch'), book=by('paper-book'), gesture=by('paper-gesture');
-  let known=new Set(), turning=null, pointer=null, suppressClickUntil=0, enterPending=false;
+  let known=new Set(), turning=null, pointer=null, suppressClickUntil=0, enterPending=false, openFromLaunch=false;
   const key = 'dalgom-paper-read-v1';
   let read = new Set();
   try { const saved = JSON.parse(localStorage.getItem(key) || '[]'); if (Array.isArray(saved)) read = new Set(saved); } catch {}
@@ -186,7 +186,7 @@
     side.append(element('div',extra?report.coverage:'Báo cáo quán · trang 09–10 · Góc quyết định · 11–12','paper-cover-note'));
     grid.append(main,side);article.append(grid);
   }
-  function renderMarket(row) {
+  function renderMarket(row,eager=false) {
     if (!row) {
       article.append(element('h2','Chưa có tin đủ căn cứ'),element('p','Mục này chưa có nguồn đã xác minh cho số báo đang đọc.'));
       return;
@@ -196,7 +196,7 @@
     if(name)article.append(element('p',name,'paper-byline'));
     const lead = row.signal || row.summary;
     if(lead)article.append(element('p',lead,'paper-deck'));
-    const photo=figure(row);
+    const photo=figure(row,eager);
     if(photo)article.append(photo);
     const body=element('div',null,'paper-columns');
     const details=Array.isArray(row.editorial)&&row.editorial.length
@@ -317,40 +317,47 @@
     article.append(body);
   }
   function render(preview=false) {
-    if(!preview && pointer?.flow)return;
-    const report = editions.get(selected);
-    if (!active || !report) return;
-    const pages=pageList(report), totalPages=pages.length+1;
-    const page = pages[index-1];
+    if(!preview && turning)return;
+    const report=editions.get(selected);
+    if(!active||!report)return;
+    const pages=pageList(report),totalPages=pages.length+1,page=pages[index-1];
     article.classList.toggle('paper-cover',index===0);
-    if(index===0) { article.replaceChildren(); renderCover(report,pages); }
-    else {
+    if(index===0){article.replaceChildren();renderCover(report,pages);}
+    else{
       const heading=element('div',null,'paper-folio');
       heading.append(jump(0,'Báo Gấu Insight','paper-link-button'),element('span',page.group+' · '+report.date),element('b',String(index).padStart(2,'0')));
       article.replaceChildren(heading);
-      if (page.kind) {renderSales(page.kind);if(!preview)void loadSales(report.date);}
+      if(page.kind)renderSales(page.kind);
       else if(Number.isInteger(page.desk))renderDesk(report,page.desk);
-      else renderMarket(page.row);
+      else renderMarket(page.row,preview);
     }
-    book.hidden=false;
-    gesture.hidden=false;
-    book.dataset.first=String(index===0);
-    book.dataset.last=String(index===totalPages-1);
     const corners=element('div',null,'paper-corners');
-    if(index>0){const corner=jump(index-1,'', 'paper-corner paper-corner-left');corner.setAttribute('aria-label','Giở về trang trước');corners.append(corner);}
+    if(index>0){const corner=jump(index-1,'','paper-corner paper-corner-left');corner.setAttribute('aria-label','Giở về trang trước');corners.append(corner);}
     if(index<totalPages-1){const corner=jump(index+1,'','paper-corner paper-corner-right');corner.setAttribute('aria-label','Giở sang trang sau');corners.append(corner);}
     article.append(corners);
-    if(preview)return;
-    if(enterPending){
-      enterPending=false;
-      if(!reduced()) oneShot(book,'paper-opening');
-    }
-    prevButton.disabled=index===0;
-    nextButton.disabled=index===totalPages-1;
+    book.hidden=false;gesture.hidden=false;
+    if(!preview)finishPage(report,pages);
+    return {report,pages};
+  }
+  function finishPage(report,pages) {
+    const totalPages=pages.length+1;
+    book.dataset.first=String(index===0);book.dataset.last=String(index===totalPages-1);
+    prevButton.disabled=index===0;nextButton.disabled=index===totalPages-1;
     count.textContent=index===0?'Trang nhất':index+' / '+(totalPages-1);
     count.parentElement.hidden=false;
     latestButton.hidden=selected===latest;
     latestButton.textContent=isExtra(report)?'Về số chính':'Số mới nhất';
+    if(pages[index-1]?.kind)void loadSales(report.date);
+    if(openFromLaunch&&index===0&&totalPages>1){
+      openFromLaunch=false;enterPending=false;
+      const date=selected;
+      if(reduced()){openPage(1);return;}
+      // Paint the cover before peeling it back. The first page below is live.
+      frame(()=>frame(()=>{if(active&&selected===date&&index===0&&!turning)openPage(1);}));
+    }else if(enterPending){
+      enterPending=false;
+      if(!reduced())oneShot(book,'paper-opening');
+    }
   }
   async function loadSales(date) {
     if (sales.has(date)) return;
@@ -414,6 +421,7 @@
   }
   extraButton.onclick=()=>void createExtra();
   function sync(payload, full) {
+    const previous=editions.get(selected);
     if (Array.isArray(payload.history)) for (const report of payload.history) if (day(report?.date) && report.date!==latest) editions.set(report.date,report);
     if (day(payload.report?.date) && payload.report.date>=latest) {
       latest=payload.report.date;editions.set(latest,payload.report);
@@ -433,7 +441,10 @@
     }
     status.textContent=payload.stale?'Chưa thấy số mới cho '+payload.expected+'. Đang hiện số đã xuất bản.':'';
     if (!selected) select(latest);
-    else {edition.value=selected;render();}
+    else{
+      edition.value=selected;
+      if(!turning&&JSON.stringify(previous)!==JSON.stringify(editions.get(selected)))render();
+    }
   }
   async function refresh(full=false) {
     if (full && fullCheck) return fullCheck;
@@ -523,6 +534,7 @@
     const shadowShape=element('div',null,'paper-peel-silhouette');shadow.append(shadowShape);
     const flap=element('div',null,'paper-peel-flap');
     const shade=element('div',null,'paper-peel-crease');
+    const outgoing=Array.from(article.childNodes||article.children);
     const copy=article.cloneNode(true);copy.removeAttribute('id');copy.removeAttribute('tabindex');
     front.append(copy);
     const reverse=copy.cloneNode(true);reverse.classList.add('paper-peel-ink');
@@ -530,9 +542,9 @@
     layer.append(front,shadow,flap);
     book.style.minHeight=height+'px';
     book.append(layer);
-    const flow={layer,front,shadow,shadowShape,flap,shade,width,height,corner,from,target,forward,distance:0,dy:0,settling:false,automatic:gripY===null};
+    const flow={layer,front,shadow,shadowShape,flap,shade,width,height,corner,from,target,forward,outgoing,distance:0,dy:0,settling:false,automatic:gripY===null};
     turning=flow;
-    index=target;render(true);index=from;
+    index=target;flow.next=render(true);index=from;
     draw(flow,0);
     return flow;
   }
@@ -544,10 +556,6 @@
     // view before the first animation frame, not after it has already turned.
     if(y < -10 || y > Math.min(190,scroller.clientHeight*.5))
       scroller.scrollTop=Math.max(0,scroller.scrollTop+y-8);
-  }
-  function scrollAndFocus() {
-    alignBook();
-    article.focus?.({preventScroll:true});
   }
   function settle(flow,commit,fast=false,velocity=0) {
     if(turning!==flow||flow.settling)return;
@@ -568,21 +576,31 @@
       draw(flow,start+delta*s,dy*(1-s)+curlDirection*arch);
       if(t<1){frame(animate);return;}
       index=commit?flow.target:flow.from;
-      clearLeaf();render();
-      if(commit)scrollAndFocus();
+      if(!commit){
+        // Put back the actual original nodes, including their existing images.
+        article.classList.toggle('paper-cover',index===0);
+        article.replaceChildren(...flow.outgoing);
+      }
+      clearLeaf();
+      // The revealed page is already the real article. Never build it twice,
+      // refocus it, or move the scroll position in this last frame.
+      if(commit&&flow.next)finishPage(flow.next.report,flow.next.pages);
+      if(commit&&flow.focus)article.focus?.({preventScroll:true});
     };
     frame(animate);
   }
-  function openPage(target) {
+  function openPage(target,focus=false) {
     if(!active || !selected || target<0 || target>=pageCount() || target===index || turning)return;
     alignBook();
     const flow=prepareLeaf(target);
     if(!flow){
       const direction=target>index?'paper-flat-next':'paper-flat-prev';
-      index=target;render();scrollAndFocus();
+      index=target;render();
+      if(focus)article.focus?.({preventScroll:true});
       if(!reduced()&&!canPeel()) oneShot(article,direction);
       return;
     }
+    flow.focus=focus;
     frame(()=>settle(flow,true,true,flow.width*.005));
   }
   function turn(delta) {openPage(index+delta);}
@@ -631,7 +649,7 @@
     if(p.flow){
       if(!cancelled)draw(p.flow,distance,dy);
       settle(p.flow,commit,quick,e.timeStamp-(p.move?.at??0)<90?(p.velocity??distance/elapsed):0);
-    }else if(commit){index=p.target;render();scrollAndFocus();}
+    }else if(commit){index=p.target;render();}
   }
   book.addEventListener('pointerup',e=>endPointer(e));
   book.addEventListener('pointercancel',e=>endPointer(e,true));
@@ -639,15 +657,27 @@
   book.addEventListener('pointerleave',e=>{if(pointer?.id===e.pointerId&&!pointer.direction)pointer=null;});
   book.addEventListener('click',e=>{if(Date.now()<suppressClickUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
   article.addEventListener('click',e=>{
-    if(index!==0||!window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches)return;
+    if(index!==0||e.button>0)return;
     if(e.target.closest?.('a,button,select,input,textarea')||window.getSelection?.()?.isCollapsed===false)return;
     openPage(1);
   });
   article.tabIndex=0;
-  article.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turn(e.key==='ArrowRight'?1:-1);}});
+  article.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();openPage(index+(e.key==='ArrowRight'?1:-1),true);}});
+  launch?.addEventListener('click',e=>{
+    if(e.defaultPrevented||e.button>0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    openFromLaunch=true;
+  });
   window.dalgomPaper={
-    open(){if(!active)enterPending=true;active=true;if(selected)render();if(Date.now()-fullChecked>60_000)void refresh(true);},
-    close(){active=false;pointer=null;clearLeaf();book.style.minHeight='';}
+    open(){
+      if(!active){
+        enterPending=true;
+        if(openFromLaunch&&selected)index=0;
+      }
+      active=true;
+      if(selected)render();
+      if(!selected||Date.now()-fullChecked>60_000)void refresh(true);
+    },
+    close(){active=false;pointer=null;openFromLaunch=false;clearLeaf();book.style.minHeight='';}
   };
   const update=()=>{if(!document.hidden) void refresh(active);};
   if(location.hash!=='#bao') update();
