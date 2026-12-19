@@ -30,6 +30,26 @@
     if (cls) node.className = cls;
     return node;
   }
+  const nav=by('workspace-nav');
+  if(nav?.before && launch?.prepend){
+    const dock=element('div',null,'paper-dock');
+    nav.before(dock);
+    dock.append(nav,launch);
+    const fallback=launch.querySelector('svg');
+    const art=element('span',null,'paper-launch-art');
+    const img=element('img',null,'paper-launch-image');
+    art.hidden=true;
+    art.setAttribute('aria-hidden','true');
+    img.alt='';
+    img.decoding='async';
+    img.addEventListener('load',()=>{
+      art.hidden=false;
+      fallback?.classList.add('paper-launch-fallback-hidden');
+    },{once:true});
+    art.append(img);
+    launch.prepend(art);
+    img.src='/paper-launch-icon.webp';
+  }
   const extraButton=element('button','＋ Tạo số mới','paper-create');
   extraButton.type='button';
   extraButton.setAttribute('aria-label','Tạo số mới từ nguồn tin công khai');

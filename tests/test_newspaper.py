@@ -22,6 +22,25 @@ class NewspaperTest(unittest.TestCase):
         self.assertEqual(x['weekly']['missing'],['2026-12-20'])
         self.assertNotIn('net',x['weekly'])
 
+    def test_owner_art_stays_behind_sign_in(self):
+        import base64
+        import io
+        from PIL import Image
+        buf=io.BytesIO()
+        Image.new('RGB',(2,2),'white').save(buf,'WEBP')
+        image=buf.getvalue()
+        with patch.dict('os.environ',APP_PASSWORD='fixture',PAPER_LAUNCH_ICON_V1=base64.b64encode(image).decode()):
+            c=app.app.test_client()
+            self.assertEqual(c.get('/paper-launch-icon.webp').status_code,302)
+            c.post('/login',data={'password':'fixture'})
+            with c.get('/paper-launch-icon.webp') as r:
+                self.assertEqual(r.status_code,200)
+                self.assertEqual(r.content_type,'image/webp')
+                self.assertEqual(r.data,image)
+                self.assertEqual(r.headers['Cache-Control'],'no-store')
+            with patch.dict('os.environ',PAPER_LAUNCH_ICON_V1='no image'):
+                self.assertEqual(c.get('/paper-launch-icon.webp').status_code,404)
+
     def test_login_and_page_route(self):
         with patch.dict('os.environ',APP_PASSWORD='fixture'):
             client=app.app.test_client()

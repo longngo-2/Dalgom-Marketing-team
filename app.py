@@ -61,6 +61,20 @@ button{margin-top:10px;background:#962e40;color:white;border:0;cursor:pointer}.e
 def logout(): session.clear();return redirect('/login')
 @app.route('/')
 def home(): return send_from_directory(WEB,'index.html')
+@app.get('/paper-launch-icon.webp')
+def paper_launch_icon():
+    # Owner-supplied art stays private, behind the same sign-in as the webapp.
+    encoded=os.environ.get('PAPER_LAUNCH_ICON_V1','')
+    if not encoded or len(encoded)>48000:
+        abort(404)
+    try:
+        bitmap=base64.b64decode(encoded,validate=True)
+    except ValueError:
+        abort(404)
+    if not (bitmap.startswith(b'RIFF') and bitmap[8:12]==b'WEBP'):
+        abort(404)
+    return send_file(io.BytesIO(bitmap),mimetype='image/webp')
+
 @app.route('/dalgom-menu.webp')
 def shop_menu(): return send_from_directory(WEB,'dalgom-menu.webp')
 

@@ -3,7 +3,10 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 class Node {
   constructor(){this.hidden=true;this.children=[];this.dataset={};this.handlers={};this.style={setProperty:(k,v)=>this.style[k]=v};this.classList={add(){},remove(){},toggle(){}};}
-  append(...items){this.children.push(...items);for(const node of items)if(node instanceof Node)node.parentElement=this;}
+  append(...items){for(const node of items){node.remove();this.children.push(node);node.parentElement=this;}}
+  prepend(node){node.remove();this.children.unshift(node);node.parentElement=this;}
+  before(node){const parent=this.parentElement;if(parent){parent.children.splice(parent.children.indexOf(this),0,node);node.parentElement=parent;}}
+  querySelector(tag){return this.children.find(node=>node.tag===tag);}
   replaceChildren(...items){this.children=items;}
   addEventListener(event,handler){this.handlers[event]=handler;}
   setAttribute(){}
@@ -16,12 +19,14 @@ class Node {
 const ids = new Map(), get = id => { if(!ids.has(id)) ids.set(id,new Node()); return ids.get(id); };
 get('paper-count').parentElement=new Node();
 const toolbar=new Node();toolbar.append(get('paper-latest'));
+const body=new Node(),nav=get('workspace-nav'),launcher=get('paper-launch'),symbol=Object.assign(new Node(),{tag:'svg'});
+launcher.append(symbol,get('paper-unread'));body.append(nav,launcher);
 let extraRequests=0, extraSeen=[];
 const storage = new Map();
 let issue='2026-12-18', tick, archive=['2026-12-17','2026-12-16'];
 const report = date => ({date,items:[{title:'Tin Việt Nam',market:'VN',editorial:[{title:'Phân tích sâu',text:'Một so sánh đủ căn cứ.'}]},{title:'Tin quốc tế',market:'INT'}],editorial_desk:[{title:'Quyết định thử',intro:'Đo theo ca.'}]});
 const queue=[],timers=[];
-const ctx = {window:{requestAnimationFrame:fn=>(queue.push(fn),queue.length)},setTimeout:fn=>(timers.push(fn),timers.length),document:{querySelector:()=>get('paper'),getElementById:get,createElement:()=>new Node(),addEventListener(){}},
+const ctx = {window:{requestAnimationFrame:fn=>(queue.push(fn),queue.length)},setTimeout:fn=>(timers.push(fn),timers.length),document:{querySelector:()=>get('paper'),getElementById:get,createElement:tag=>Object.assign(new Node(),{tag}),addEventListener(){}},
   localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
   Option:class {constructor(label,value){Object.assign(this,{label,value});}},
   location:{hash:'#bao'}, setInterval:fn=>{tick=fn;}, URL,
@@ -39,6 +44,13 @@ const ctx = {window:{requestAnimationFrame:fn=>(queue.push(fn),queue.length)},se
 const turn=()=>new Promise(resolve=>setImmediate(resolve));
 (async()=>{
   vm.runInNewContext(fs.readFileSync('web/paper.js','utf8'),ctx);
+  const dock=body.children[0],art=launcher.children[0];
+  assert.equal(dock.className,'paper-dock');
+  assert.deepEqual(dock.children,[nav,launcher],'launcher is in its own slot, not inside nav');
+  assert.equal(art.hidden,true,'fallback stays available until image loads');
+  assert.equal(art.children[0].src,'/paper-launch-icon.webp');
+  art.children[0].handlers.load();
+  assert.equal(art.hidden,false);
   ctx.window.dalgomPaper.open();await turn();
   assert.equal(get('paper-count').textContent,'Trang nhất');
   assert.match(get('paper-page').textContent,/Báo Gấu Insight/);
