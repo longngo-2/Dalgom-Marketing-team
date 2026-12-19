@@ -13,7 +13,7 @@ app.config.update(MAX_CONTENT_LENGTH=25*1024*1024, SESSION_COOKIE_HTTPONLY=True,
 WEB=os.path.join(os.path.dirname(__file__),'web')
 @app.before_request
 def guard():
-    if request.path in ('/login','/health','/manifest.webmanifest','/sw.js','/icon-192.png','/icon-512.png','/bear-maskable.png','/dalgom-bear.webp','/favicon.ico'): return
+    if request.path in ('/login','/health','/api/insight/push-check','/manifest.webmanifest','/sw.js','/icon-192.png','/icon-512.png','/bear-maskable.png','/dalgom-bear.webp','/favicon.ico'): return
     if not os.environ.get('APP_PASSWORD'): return ('Cần cấu hình APP_PASSWORD trên server.',503)
     if not session.get('ok'):
         if request.path.startswith('/api/'): return jsonify(error='Hãy đăng nhập lại.'),401
@@ -31,7 +31,8 @@ def health():
     history=fabi_reports._a01_history()
     local_today=datetime.now(timezone(timedelta(hours=7))).date()
     previous_month_end=local_today.replace(day=1)-timedelta(days=1)
-    return jsonify(status="ok", release="studio-20261219.paper15", fabi_daily_slots=True,
+    return jsonify(status="ok", release="studio-20261220.paper16", fabi_daily_slots=True,
+                   paper_push=bool(os.environ.get("PAPER_PUSH_REDIS") and os.environ.get("PAPER_PUSH_VAPID")),
                    fabi_monthly_history=True,
                    fabi_monthly_fresh=max(history,default='')>=previous_month_end.isoformat())
 @app.route('/login',methods=['GET','POST'])
@@ -903,6 +904,8 @@ def valid_csrf():
 
 
 import fabi_reports
+import paper_push
+paper_push.register(app, lambda: datetime.now(timezone.utc), valid_csrf)
 
 
 @app.get("/api/insight/fabi")
@@ -1144,7 +1147,7 @@ def department_script():
 def agent_chat_script():
     return send_from_directory(WEB,'agent-chat.js')
 
-@app.get('/<any("island-ui.js","island-performance.js","island-office.js","island-ui.css","widget-bear.js","widget-install.js","widget-gallery.js","widget-template.txt","answer.js","answer.css","cost.js","cost-core.js","cost.css","workspace.js","paper.css","paper.js","paper-serif.woff2","paper-hoang-cau.svg","sales.js","sales-analysis.js","insight-room.js","workspace.css","weekly-content.js","studio.css","studio-cutout.js"):asset>')
+@app.get('/<any("island-ui.js","island-performance.js","island-office.js","island-ui.css","widget-bear.js","widget-install.js","widget-gallery.js","widget-template.txt","answer.js","answer.css","cost.js","cost-core.js","cost.css","workspace.js","paper.css","paper.js","paper-push.js","paper-serif.woff2","paper-hoang-cau.svg","sales.js","sales-analysis.js","insight-room.js","workspace.css","weekly-content.js","studio.css","studio-cutout.js"):asset>')
 def workspace_asset(asset):
     return send_from_directory(WEB, asset)
 

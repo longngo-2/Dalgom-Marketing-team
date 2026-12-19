@@ -4754,7 +4754,9 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
       <div class="paper-toolbar">
         <label>Số báo <select id="paper-edition" disabled></select></label>
         <button id="paper-latest" type="button" hidden>Số mới nhất</button>
+        <button id="paper-push" type="button" aria-pressed="false" hidden>Bật thông báo Báo</button>
       </div>
+      <p id="paper-push-note" class="paper-create-status" role="status"></p>
       <p id="paper-status" role="status">Đang mở báo…</p>
       <div id="paper-book" class="paper-book" hidden>
         <article class="paper-page" id="paper-page" aria-label="Trang báo"></article>
@@ -4832,6 +4834,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
 <script src="/widget-install.js" defer></script>
 <script src="/widget-gallery.js" defer></script>
 <script src="/paper.js" defer></script>
+<script src="/paper-push.js" defer></script>
 <script src="/workspace.js" defer></script>
 <script src="/weekly-content.js" defer></script>
 </body></html>
