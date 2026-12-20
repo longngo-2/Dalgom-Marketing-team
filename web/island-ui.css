@@ -467,7 +467,7 @@ body[data-tab-direction=vertical]:not(.paper-reader-mobile,.recipe-reading) #wor
   font:650 var(--rail-label)/1.13 system-ui,sans-serif;text-align:center;
   white-space:normal;overflow-wrap:break-word;box-shadow:none
  }
- body[data-tab-direction=vertical] .paper-dock.paper-dock>#workspace-nav>a[aria-current]{
+ body[data-tab-direction=vertical] .paper-dock.paper-dock>#workspace-nav#workspace-nav>a[aria-current]{
   background:var(--workspace-accent);color:#fff;border-color:var(--workspace-accent)
  }
  body[data-tab-direction=vertical] .paper-dock.paper-dock>#workspace-nav>#workspace-more[open]>summary{background:#f2e4d4}
