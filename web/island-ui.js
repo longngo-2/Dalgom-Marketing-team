@@ -104,6 +104,89 @@
   animate(head);animate(head.nextElementSibling);
  }
  window.dalgomUI={decorate,icon,line,animate};
+ function mountTabSettings(nav,more,menu,toggle) {
+   const config=[['insight','Insight','a[href="#ban-tin"]',true],
+    ['recipe','Công thức','#recipe-entry',true],['cost','Bảng cost','a[href="#cost"]',true],
+    ['menu','Menu','a[href="#menu"]',true],['writing','Lịch quay','a[href="#noi-dung"]',false],
+    ['photo','Chỉnh ảnh','a[href="#poster"]',false]];
+   const ids=config.map(([key])=>key);
+   const key='dalgom-tab-layout-v1';
+   function clean(raw={}) {
+     return {direction:raw?.direction==='vertical'?'vertical':'horizontal',
+       size:['small','medium','large'].includes(raw?.size)?raw.size:'medium',
+       pinned:ids.filter(k=>Array.isArray(raw?.pinned)&&raw.pinned.includes(k))};
+   }
+   let state=clean();
+   try{state=clean(JSON.parse(localStorage.getItem(key)))}catch{}
+   const gear=document.createElement('button');
+   gear.type='button';gear.id='workspace-settings';gear.setAttribute('aria-label','Cài đặt giao diện');
+   gear.setAttribute('aria-haspopup','dialog');gear.title='Cài đặt giao diện';
+   gear.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.4 2 .9 2.2-1.2 2.8 2.8-1.2 2.2.9 2L24 12v2l-2.7.6-.9 2 1.2 2.2-2.8 2.8-2.2-1.2-2 .9L14 24h-4l-.6-2.7-2-.9-2.2 1.2-2.8-2.8 1.2-2.2-.9-2L0 14v-2l2.7-.9.9-2L2.4 7 5.2 4.2l2.2 1.2 2-.9Z" transform="translate(2 1) scale(.83)"/><circle cx="12" cy="12" r="3"/></svg>';
+   nav.append(gear);
+   const dialog=document.createElement('dialog');
+   dialog.id='workspace-layout-dialog';dialog.setAttribute('aria-labelledby','workspace-layout-title');
+   dialog.innerHTML='<header><h2 id="workspace-layout-title">Cài đặt giao diện</h2><button type="button" data-close-layout aria-label="Đóng cài đặt">×</button></header><div class="layout-options"><fieldset><legend>Hướng thanh tab</legend><label><input type="radio" name="direction" value="horizontal"> Ngang</label><label><input type="radio" name="direction" value="vertical"> Dọc</label></fieldset><fieldset><legend>Cỡ tab</legend><label><input type="radio" name="size" value="small"> Nhỏ</label><label><input type="radio" name="size" value="medium"> Vừa</label><label><input type="radio" name="size" value="large"> Lớn</label></fieldset><fieldset data-pins><legend>Ghim lên thanh tab</legend><p>Đảo, Báo và Gấu Dot giữ nguyên. Bỏ ghim để thu gọn thanh tab.</p></fieldset></div><footer><button type="button" data-reset-layout>Về mặc định</button><button type="button" data-done-layout>Xong</button></footer>';
+   document.body.append(dialog);
+   const nodes=config.map(([id,label,selector,defaultInMore])=>{
+     const node=nav.querySelector(selector);
+     const labelNode=document.createElement('label'),input=document.createElement('input');
+     input.type='checkbox';input.name='pin';input.value=id;
+     labelNode.append(input,document.createTextNode(' '+label));
+     dialog.querySelector('[data-pins]').append(labelNode);
+     return {id,node,input,defaultInMore};
+   });
+   const observe=()=>{
+     const dock=nav.parentElement;
+     if(!dock.classList.contains('paper-dock'))return;
+     const height=dock.getBoundingClientRect().height;
+     if(height>0)document.body.style.setProperty('--nav-measured',Math.ceil(height)+'px');
+   };
+   function apply(save=false){
+     document.body.dataset.tabDirection=state.direction;
+     document.body.dataset.tabSize=state.size;
+     nav.classList.toggle('has-pinned-shortcuts',state.pinned.length>0);
+     dialog.querySelectorAll('input[type="radio"]').forEach(el=>{el.checked=state[el.name]===el.value});
+     for(const row of nodes){
+       const pinned=state.pinned.includes(row.id);
+       row.input.checked=pinned;
+       if(!row.node)continue;
+       row.node.hidden=!pinned&&!row.defaultInMore;
+       row.node.classList.toggle('pinned-shortcut',pinned);
+       if(pinned)nav.insertBefore(row.node,more);else menu.append(row.node);
+     }
+     more.hidden=!nodes.some(r=>r.node&&!r.node.hidden&&!state.pinned.includes(r.id));
+     if(more.hidden)more.open=false;
+     if(save)try{localStorage.setItem(key,JSON.stringify(state))}catch{}
+     requestAnimationFrame(observe);
+   }
+   apply();
+   if(typeof ResizeObserver==='function'){
+     const ro=new ResizeObserver(observe);
+     ro.observe(nav.parentElement);ro.observe(nav);
+   }
+   window.addEventListener('resize',observe);
+   gear.onclick=()=>{
+     more.open=false;
+     if(!dialog.open)dialog.showModal();
+   };
+   const close=()=>{if(dialog.open)dialog.close()};
+   dialog.querySelector('[data-close-layout]').onclick=close;
+   dialog.querySelector('[data-done-layout]').onclick=close;
+   dialog.querySelector('[data-reset-layout]').onclick=()=>{state=clean();apply(true)};
+   dialog.addEventListener('close',()=>gear.focus({preventScroll:true}));
+   dialog.addEventListener('click',e=>{
+     if(e.target!==dialog)return;
+     const r=dialog.getBoundingClientRect();
+     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();
+   });
+   dialog.addEventListener('change',e=>{
+     const el=e.target;
+     if(el.name==='pin')state=clean({...state,pinned:nodes.filter(x=>x.input.checked).map(x=>x.id)});
+     else if(el.name==='size'||el.name==='direction')state=clean({...state,[el.name]:el.value});
+     else return;
+     apply(true);
+   });
+ }
  document.addEventListener('DOMContentLoaded',()=>{
    const bar=document.getElementById('agentTabs');
    for(const b of bar.querySelectorAll('button[data-bear]')){
@@ -142,6 +225,7 @@
    const shop=navigation.querySelector('a[href="#menu"]');
    if(shop)menu.append(shop);
    more.append(menu);navigation.append(more);
+   mountTabSettings(navigation,more,menu,toggle);
    menu.addEventListener('click',e=>{if(e.target.closest('a,button'))more.open=false;});
    document.addEventListener('pointerdown',e=>{if(more.open&&!more.contains(e.target))more.open=false;});
    document.addEventListener('keydown',e=>{if(more.open&&e.key==='Escape'){e.preventDefault();more.open=false;toggle.focus();}});

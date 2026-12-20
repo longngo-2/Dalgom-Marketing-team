@@ -17,12 +17,44 @@
     document.querySelector('#workspace-nav a[href="#tro-li-gau"]')?.focus({preventScroll:true});
   };
   const close=button('×',dismiss);close.setAttribute('aria-label','Thu gọn Gấu Dot');
-  head.append(title,close);
+  const tools=$('div');tools.className='gau-dialog-tools';
+  let expanded=false;
+  const resize=button('Mở rộng',()=>{
+    panel.style.removeProperty('--gau-width');panel.style.removeProperty('--gau-height');
+    showSize(!expanded);
+  });
+  resize.className='gau-dialog-expand';
+  function showSize(open){
+    expanded=open;panel.classList.toggle('gau-dialog-expanded',open);
+    resize.textContent=open?'Thu nhỏ':'Mở rộng';
+    resize.setAttribute('aria-pressed',String(open));
+    resize.setAttribute('aria-label',open?'Thu nhỏ cửa sổ chat':'Mở rộng cửa sổ chat');
+  }
+  showSize(false);tools.append(resize,close);head.append(title,tools);
+  const handle=$('span');handle.className='gau-dialog-resize';handle.setAttribute('aria-hidden','true');
+  handle.title='Kéo để đổi kích thước';
+  handle.addEventListener('pointerdown',e=>{
+    if(e.button!==0||e.pointerType!=='mouse')return;
+    e.preventDefault();const id=e.pointerId,x=e.clientX,y=e.clientY,start=panel.getBoundingClientRect();
+    handle.setPointerCapture(id);
+    function move(ev){
+      if(ev.pointerId!==id)return;
+      const w=Math.max(300,Math.min(start.right-12,start.width+x-ev.clientX));
+      const h=Math.max(240,Math.min(start.bottom-12,start.height+y-ev.clientY));
+      panel.style.setProperty('--gau-width',w+'px');panel.style.setProperty('--gau-height',h+'px');
+      if(!expanded)showSize(true);
+    }
+    function stop(ev){
+      if(ev.pointerId!==id)return;
+      handle.removeEventListener('pointermove',move);handle.removeEventListener('lostpointercapture',stop);
+    }
+    handle.addEventListener('pointermove',move);handle.addEventListener('lostpointercapture',stop);
+  });
   const room=$('div');room.className='gau-dialog-room';room.setAttribute('role','log');
   room.setAttribute('aria-label','Tin nhắn giữa bạn và Gấu Dot');
   room.setAttribute('aria-live','polite');room.setAttribute('aria-relevant','additions text');
   const status=$('p','Đang kết nối…');status.className='gau-dialog-status';status.setAttribute('role','status');
-  panel.replaceChildren(head,room,status);
+  panel.replaceChildren(head,room,status,handle);
   panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();dismiss();}});
   const req=async (path,opts)=>{
     const r=await fetch(api+path,{credentials:'same-origin',cache:'no-store',...opts});

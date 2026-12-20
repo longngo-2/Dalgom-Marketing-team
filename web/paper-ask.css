@@ -23,3 +23,15 @@ body.gau-chat-open #rd-camera-help{display:none!important}
  .gau-dialog{right:10px;width:calc(100% - 20px);height:min(420px,calc(var(--visible-height,100dvh) * .57),calc(var(--visible-height,100dvh) - var(--workspace-bottom) - 10px))}
 }
 body.gau-chat-open.d-keyboard .gau-dialog{bottom:var(--workspace-bottom);height:min(490px,calc(var(--visible-height,100dvh) - 8px))}
+
+.gau-dialog-tools{display:flex;align-items:center;gap:4px}
+.gau-dialog header .gau-dialog-expand{font:650 .82rem system-ui,sans-serif;padding:0 8px}
+.gau-dialog .gau-dialog-resize{display:none}
+.gau-dialog.gau-dialog-expanded{width:min(var(--gau-width,760px),calc(100vw - 28px));height:min(var(--gau-height,760px),calc(var(--visible-height,100dvh) - var(--workspace-bottom) - 12px))}
+@media (min-width:601px) and (pointer:fine){
+ .gau-dialog .gau-dialog-resize{display:block;position:absolute;top:0;left:0;width:20px;height:20px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 36%,#a78172 37% 41%,transparent 42% 50%,#a78172 51% 55%,transparent 56%)}
+}
+@media(max-width:600px){
+ .gau-dialog.gau-dialog-expanded{width:calc(100% - 20px);height:calc(var(--visible-height,100dvh) - var(--workspace-bottom) - 10px)}
+}
+body.gau-chat-open.d-keyboard .gau-dialog.gau-dialog-expanded{height:calc(var(--visible-height,100dvh) - var(--workspace-bottom) - 8px)}

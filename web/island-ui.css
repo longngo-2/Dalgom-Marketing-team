@@ -385,3 +385,71 @@ body.ui-off:not(.workspace-open) #workspace-nav,body.recipe-reading #workspace-n
 #workspace-nav #workspace-more .workspace-more-menu :is(a,button) .d-line{
  width:19px;height:19px;flex:0 0 19px
 }
+
+/* Workspace tabs: optional pinned routes, accessible layout controls. */
+#workspace-more[hidden],#workspace-nav>.pinned-shortcut[hidden]{display:none!important}
+#workspace-settings,#workspace-nav>.pinned-shortcut{
+ appearance:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;
+ min-width:44px;min-height:44px;margin:0;padding:6px 9px;border:0;border-radius:13px;background:transparent;
+ color:var(--workspace-ink);font:650 var(--nav-tab-font, .875rem)/1.15 system-ui,sans-serif;cursor:pointer;
+}
+#workspace-settings{flex:none}
+#workspace-settings:hover,#workspace-nav>button.pinned-shortcut:hover{background:#f2e4d4}
+#workspace-settings:focus-visible,#workspace-nav>.pinned-shortcut:focus-visible{outline:2px solid #942f4b;outline-offset:1px}
+#workspace-nav>.pinned-shortcut .d-line{flex:none}
+body[data-tab-size=small]{--nav-tab-font:.75rem;--nav-scaled-height:44px}
+body[data-tab-size=large]{--nav-tab-font:1rem;--nav-scaled-height:60px}
+body:is([data-tab-size=small],[data-tab-size=large]) #workspace-nav>:is(a,button),
+body:is([data-tab-size=small],[data-tab-size=large]) #workspace-nav #workspace-more>summary{
+ font-size:var(--nav-tab-font);min-height:var(--nav-scaled-height)
+}
+body:not(.ui-off) #workspace-nav.has-pinned-shortcuts{flex-wrap:wrap;justify-content:center}
+body:not(.paper-reader-mobile,.recipe-reading,.d-keyboard,.ui-off):is([data-tab-size=large],:has(#workspace-nav.has-pinned-shortcuts)){
+ --workspace-bottom:calc(var(--nav-measured,72px) + 19px + env(safe-area-inset-bottom));
+}
+body[data-tab-direction=vertical]:not(.paper-reader-mobile,.recipe-reading,.d-keyboard,.ui-off){--workspace-bottom:calc(16px + env(safe-area-inset-bottom));--nav-rail:150px}
+body[data-tab-direction=vertical] .paper-dock.paper-dock{
+ left:calc(10px + env(safe-area-inset-left));right:auto;transform:none;width:var(--nav-rail,150px);
+ display:flex;align-items:stretch;flex-direction:column-reverse;gap:5px;
+}
+body[data-tab-direction=vertical] .paper-dock.paper-dock>#workspace-nav{
+ width:100%;flex-direction:column;flex-wrap:nowrap;align-items:stretch;max-height:calc(100dvh - 108px);overflow-y:auto
+}
+body[data-tab-direction=vertical] .paper-dock>#paper-launch{align-self:stretch;min-width:0}
+body[data-tab-direction=vertical] #workspace-nav :is(a,.pinned-shortcut,#workspace-more>summary,#workspace-settings){flex-direction:row;justify-content:flex-start;padding-inline:9px}
+body[data-tab-direction=vertical] #workspace-nav #workspace-more .workspace-more-menu{
+ position:fixed;left:max(calc(var(--nav-rail,150px) + 18px),calc(18px + env(safe-area-inset-left)));right:auto;
+ bottom:calc(10px + env(safe-area-inset-bottom));max-width:calc(100vw - var(--nav-rail,150px) - 32px);
+}
+body[data-tab-direction=vertical]:not(.paper-reader-mobile,.recipe-reading) #workspace-panel{
+ padding-inline-start:calc(var(--nav-rail,150px) + 18px)
+}
+#workspace-layout-dialog{
+ box-sizing:border-box;width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 26px);overflow:auto;
+ margin:auto;padding:16px;border:1px solid #dcc8b4;border-radius:19px;background:#fffaf2;color:#493229;
+ box-shadow:0 18px 58px #30241f50;font: .93rem/1.45 system-ui,sans-serif;
+}
+#workspace-layout-dialog::backdrop{background:#35251b65}
+#workspace-layout-dialog header,#workspace-layout-dialog footer{display:flex;align-items:center;justify-content:space-between;gap:9px}
+#workspace-layout-dialog h2{font-size:1.2rem;margin:0}
+#workspace-layout-dialog fieldset{display:flex;flex-wrap:wrap;gap:5px 8px;margin:12px 0;padding:5px 8px 7px;border:1px solid #e5d4c1;border-radius:11px}
+#workspace-layout-dialog legend{font-weight:700;padding:0 4px}
+#workspace-layout-dialog fieldset label{display:inline-flex;align-items:center;gap:4px;padding:2px 5px;min-height:38px;cursor:pointer}
+#workspace-layout-dialog fieldset p{margin:0;width:100%;color:#6d5246;font-size:.82rem}
+#workspace-layout-dialog input{accent-color:#852e44}
+#workspace-layout-dialog button{border:1px solid #dcc8b4;border-radius:9px;padding:7px 11px;min-width:44px;min-height:44px;background:#fffdfa;color:inherit;font:inherit;cursor:pointer}
+#workspace-layout-dialog button[data-done-layout]{color:white;background:#852e44;border-color:#852e44}
+@media(max-width:760px){
+ #workspace-settings{padding-inline:4px}
+ #workspace-nav>.pinned-shortcut{font-size:var(--nav-tab-font,.72rem);gap:4px;padding-inline:7px}
+ body[data-tab-direction=vertical]:not(.paper-reader-mobile,.recipe-reading,.d-keyboard,.ui-off){--nav-rail:72px}
+ body[data-tab-direction=vertical] .paper-dock.paper-dock>#workspace-nav{max-height:min(50dvh,calc(100dvh - 96px))}
+ body[data-tab-direction=vertical] #workspace-nav>:is(a,.pinned-shortcut,#workspace-settings),body[data-tab-direction=vertical] #workspace-nav #workspace-more>summary{
+  justify-content:center;flex-direction:column;padding-inline:2px;gap:2px;min-width:0;font-size:min(var(--nav-tab-font,.68rem),.76rem)
+ }
+ body[data-tab-direction=vertical] .paper-dock>#paper-launch{padding:3px;gap:1px;flex-direction:column;font-size:.74rem}
+ body[data-tab-direction=vertical] .paper-dock .paper-launch-art{width:34px;height:28px}
+ body[data-tab-direction=vertical] .paper-dock .paper-launch-image{top:-7px}
+ body[data-tab-direction=vertical]:not(.paper-reader-mobile,.recipe-reading) #workspace-panel{padding-inline-start:80px}
+}
+#workspace-nav>button.pinned-shortcut{position:static!important;box-shadow:none;background:transparent}
