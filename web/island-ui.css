@@ -405,7 +405,7 @@ body:is([data-tab-size=small],[data-tab-size=large]) #workspace-nav #workspace-m
 }
 body:not(.ui-off) #workspace-nav.has-pinned-shortcuts{flex-wrap:wrap;justify-content:center}
 body:not(.paper-reader-mobile,.recipe-reading,.d-keyboard,.ui-off):is([data-tab-size=large],:has(#workspace-nav.has-pinned-shortcuts)){
- --workspace-bottom:calc(var(--nav-measured,72px) + 19px + env(safe-area-inset-bottom));
+ --workspace-bottom:calc(min(140px,var(--nav-measured,72px)) + 19px + env(safe-area-inset-bottom));
 }
 body[data-tab-direction=vertical]:not(.paper-reader-mobile,.recipe-reading,.d-keyboard,.ui-off){--workspace-bottom:calc(16px + env(safe-area-inset-bottom));--nav-rail:150px}
 body[data-tab-direction=vertical] .paper-dock.paper-dock{
@@ -453,3 +453,25 @@ body[data-tab-direction=vertical]:not(.paper-reader-mobile,.recipe-reading) #wor
  body[data-tab-direction=vertical]:not(.paper-reader-mobile,.recipe-reading) #workspace-panel{padding-inline-start:80px}
 }
 #workspace-nav>button.pinned-shortcut{position:static!important;box-shadow:none;background:transparent}
+
+/* The desktop newspaper owns its reading viewport and its paging controls.
+   Do not let the configurable dock determine how much of each spread is visible. */
+#workspace-panel:has(#workspace-paper:not([hidden]):not(.paper-mobile)){
+ --paper-foot:min(112px,var(--workspace-bottom));
+ box-sizing:border-box;
+ padding-bottom:calc(var(--paper-foot) + 58px);
+}
+#workspace-panel:has(#workspace-paper:not([hidden]):not(.paper-mobile)) #workspace-scroll{
+ overflow-y:auto;min-height:0;overscroll-behavior-y:contain;
+}
+#workspace-paper:not(.paper-mobile) .paper-controls:not([hidden]){
+ position:fixed;z-index:12;bottom:var(--paper-foot,72px);left:16px;right:16px;
+ width:auto;max-width:1030px;margin:0 auto;min-height:44px;box-sizing:border-box;
+ padding:3px 6px;flex-wrap:nowrap;gap:5px;
+ background:#fffaf2;border:1px solid #dcc8b4;border-radius:10px;box-shadow:0 5px 18px #49322920;
+}
+body[data-tab-direction=vertical] #workspace-paper:not(.paper-mobile) .paper-controls:not([hidden]){
+ left:calc(var(--nav-rail,150px) + 18px);
+}
+#workspace-paper:not(.paper-mobile) .paper-controls button{min-height:42px}
+@media(max-width:480px){#workspace-paper:not(.paper-mobile) .paper-controls button{padding-inline:5px;font-size:.76rem}}
