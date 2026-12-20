@@ -428,6 +428,42 @@ def paper_extra():
         _paper_extra_lock.release()
 
 
+def _editorial_snapshots():
+    """Owner-only issue snapshots; metadata is returned behind the app login."""
+    import json
+    from datetime import date
+    out = {}
+    for key, raw in os.environ.items():
+        if (key != "FABI_PAPER_INTRADAY_V1" and not key.startswith("FABI_EDITORIAL_")) or len(raw) > 24_000:
+            continue
+        try:
+            row = json.loads(raw)
+            day = date.fromisoformat(row["date"]).isoformat()
+            title = row["editorial"]["title"]
+            if (day == row["date"] and isinstance(title, str) and 0 < len(title) <= 200
+                    and (key == "FABI_PAPER_INTRADAY_V1" or key == "FABI_EDITORIAL_" + day.replace("-", ""))):
+                if day not in out or key != "FABI_PAPER_INTRADAY_V1":
+                    out[day] = row
+        except (ValueError, TypeError, KeyError, AttributeError):
+            continue
+    return out
+
+
+def _revenue_editions(today):
+    editions = {}
+    try:
+        days, _ = fabi_reports._paper_records(fabi_reports.load(), today)
+        for day, record in days.items():
+            if record.get("p") is not None:
+                editions[day] = dict(date=day, title="Báo cáo doanh thu đã chốt", editorial=False)
+    except (ValueError, TypeError):
+        pass
+    for day, row in _editorial_snapshots().items():
+        if day <= today.isoformat():
+            editions[day] = dict(date=day, title=row["editorial"]["title"], editorial=True)
+    return [editions[day] for day in sorted(editions, reverse=True)]
+
+
 @app.route("/api/insight/daily")
 def insight_daily():
     with _daily_lock:
@@ -437,17 +473,18 @@ def insight_daily():
         now=datetime.now(timezone(timedelta(hours=7)))
         expected=(now if now.hour>=9 else now-timedelta(days=1)).date().isoformat()
         report=_daily_cache["report"]
+        revenue_editions = _revenue_editions(now.date())
         if request.args.get("dates") == "1":
             dates = set(_archive)
             if report:
                 dates.add(report["date"])
-            return jsonify(dates=sorted(dates, reverse=True)[:30])
+            return jsonify(dates=sorted(dates, reverse=True)[:30], revenue_editions=revenue_editions)
         if request.args.get("latest")=="1":
             return jsonify(report=report,expected=expected,stale=not report or report["date"]<expected,checking=_daily_cache["busy"],error=_daily_cache["error"])
         history = dict(_archive)
         if report:
             history[report["date"]] = _compact_report(report)
-        return jsonify(history=[history[d] for d in sorted(history, reverse=True)[:30]],report=report,expected=expected,stale=not report or report["date"]<expected,checking=_daily_cache["busy"],error=_daily_cache["error"])
+        return jsonify(history=[history[d] for d in sorted(history, reverse=True)[:30]],revenue_editions=revenue_editions,report=report,expected=expected,stale=not report or report["date"]<expected,checking=_daily_cache["busy"],error=_daily_cache["error"])
 
 
 # Fresh, on-demand promotion discovery. No paid search or generation API.
@@ -986,9 +1023,12 @@ def paper_sales():
     except ValueError:
         return jsonify(error="Số liệu FABi chưa khớp."), 503
     # Stamp the snapshot with actual coverage, not the current clock or a claimed live sync.
-    payload = fabi_reports.paper(ledger, issue)
+    today = datetime.now(timezone(timedelta(hours=7))).date()
+    report_issue = min(issue + timedelta(days=1), today) if request.args.get("edition") == "revenue" else issue
+    payload = fabi_reports.paper(ledger, report_issue)
     try:
-        intraday = json.loads(os.environ.get("FABI_PAPER_INTRADAY_V1", "null"))
+        archived = _editorial_snapshots().get(issue.isoformat())
+        intraday = archived if archived is not None else json.loads(os.environ.get("FABI_PAPER_INTRADAY_V1", "null"))
         if (isinstance(intraday, dict) and intraday.get("date") == issue.isoformat()
                 and all(type(intraday.get(k)) is int and intraday[k] >= 0 for k in ("net", "orders", "qty"))
                 and isinstance(intraday.get("at"), str) and len(intraday["at"]) == 5
