@@ -122,6 +122,7 @@
    gear.type='button';gear.id='workspace-settings';gear.setAttribute('aria-label','Cài đặt giao diện');
    gear.setAttribute('aria-haspopup','dialog');gear.title='Cài đặt giao diện';
    gear.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.4 2 .9 2.2-1.2 2.8 2.8-1.2 2.2.9 2L24 12v2l-2.7.6-.9 2 1.2 2.2-2.8 2.8-2.2-1.2-2 .9L14 24h-4l-.6-2.7-2-.9-2.2 1.2-2.8-2.8 1.2-2.2-.9-2L0 14v-2l2.7-.9.9-2L2.4 7 5.2 4.2l2.2 1.2 2-.9Z" transform="translate(2 1) scale(.83)"/><circle cx="12" cy="12" r="3"/></svg>';
+   gear.insertAdjacentHTML('beforeend','<span class="workspace-settings-text" aria-hidden="true">Cài đặt</span>');
    nav.append(gear);
    const dialog=document.createElement('dialog');
    dialog.id='workspace-layout-dialog';dialog.setAttribute('aria-labelledby','workspace-layout-title');
@@ -269,11 +270,11 @@
    const toggle=document.createElement('summary');
    toggle.innerHTML=line('more')+'<span>Thêm</span>';more.append(toggle);
    const menu=document.createElement('div');menu.className='workspace-more-menu';
-   menu.innerHTML='<a href="#cost">'+line('cost')+'Bảng cost</a>';
+   menu.innerHTML='<a href="#cost">'+line('cost')+'<span>Bảng cost</span></a>';
    const insight=navigation.querySelector('a[href="#ban-tin"]');
    if(insight)menu.append(insight);
    const recipe=document.getElementById('recipe-entry');
-   if(recipe){recipe.innerHTML=line('recipe')+'Công thức';menu.append(recipe)}
+   if(recipe){recipe.innerHTML=line('recipe')+'<span>Công thức</span>';menu.append(recipe)}
    const shop=navigation.querySelector('a[href="#menu"]');
    if(shop)menu.append(shop);
    more.append(menu);navigation.append(more);
