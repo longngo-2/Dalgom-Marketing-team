@@ -1,4 +1,4 @@
-"""Items and prices transcribed from the Dalgom menu board in web/dalgom-menu.webp."""
+"""Items and prices from the dalgom coffee menu board and owner-approved additions."""
 
 MENU_GROUPS = (
     ("Cà phê", (
@@ -13,6 +13,7 @@ MENU_GROUPS = (
     )),
     ("Matcha", (
         ("Matcha Latte", 60), ("Matcha Caramel", 65), ("Matcha Latte Dâu", 65),
+        ("Coco Matcha", 60),
     )),
     ("Soda", (
         ("Soda thanh yên", 55), ("Soda vải", 50), ("Soda đào", 50),
