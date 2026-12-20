@@ -475,3 +475,43 @@ body[data-tab-direction=vertical] #workspace-paper:not(.paper-mobile) .paper-con
 }
 #workspace-paper:not(.paper-mobile) .paper-controls button{min-height:42px}
 @media(max-width:480px){#workspace-paper:not(.paper-mobile) .paper-controls button{padding-inline:5px;font-size:.76rem}}
+
+/* Phone settings: isolated panels and comfortably spaced touch targets. */
+#workspace-layout-dialog .layout-section-tabs[hidden],
+#workspace-layout-dialog .layout-section[hidden],
+#workspace-layout-dialog .layout-phone-hint{display:none}
+@media(max-width:760px){
+ #workspace-layout-dialog{
+  width:min(430px,calc(100vw - 24px));height:min(515px,calc(100dvh - 24px));max-height:calc(100dvh - 24px);
+  padding:16px;overflow:hidden
+ }
+ #workspace-layout-dialog[open]{display:flex;flex-direction:column;gap:12px}
+ #workspace-layout-dialog header,#workspace-layout-dialog footer{flex:none}
+ #workspace-layout-dialog .layout-section-tabs{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;
+  background:#f3e9de;border-radius:12px;flex:none
+ }
+ #workspace-layout-dialog .layout-section-tabs button{
+  font-size:.875rem;font-weight:650;min-width:0;padding:5px;border-color:transparent;background:transparent
+ }
+ #workspace-layout-dialog .layout-section-tabs [aria-selected=true]{
+  background:#fffdfa;color:#7c2841;border-color:#e4d2c4
+ }
+ #workspace-layout-dialog .layout-options{
+  min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain
+ }
+ #workspace-layout-dialog fieldset{
+  display:grid;grid-template-columns:minmax(0,1fr);min-inline-size:0;gap:6px;
+  padding:0;margin:0;border:0
+ }
+ #workspace-layout-dialog legend{font-size:.95rem;margin-bottom:4px;padding:0}
+ #workspace-layout-dialog .layout-phone-hint{display:block}
+ #workspace-layout-dialog fieldset p{margin:0 0 3px;line-height:1.45}
+ #workspace-layout-dialog fieldset label{
+  box-sizing:border-box;min-height:44px;padding:6px 10px;gap:9px;
+  border:1px solid #eaded2;border-radius:9px;background:#fffdfa
+ }
+ #workspace-layout-dialog fieldset label:has(input:checked){border-color:#ba7486;background:#fcf0f1}
+ #workspace-layout-dialog fieldset input{width:17px;height:17px;margin:0;flex:none}
+ #workspace-layout-dialog footer{padding-top:10px;border-top:1px solid #eaded2}
+}

@@ -126,6 +126,58 @@
    const dialog=document.createElement('dialog');
    dialog.id='workspace-layout-dialog';dialog.setAttribute('aria-labelledby','workspace-layout-title');
    dialog.innerHTML='<header><h2 id="workspace-layout-title">Cài đặt giao diện</h2><button type="button" data-close-layout aria-label="Đóng cài đặt">×</button></header><div class="layout-options"><fieldset><legend>Hướng thanh tab</legend><label><input type="radio" name="direction" value="horizontal"> Ngang</label><label><input type="radio" name="direction" value="vertical"> Dọc</label></fieldset><fieldset><legend>Cỡ tab</legend><label><input type="radio" name="size" value="small"> Nhỏ</label><label><input type="radio" name="size" value="medium"> Vừa</label><label><input type="radio" name="size" value="large"> Lớn</label></fieldset><fieldset data-pins><legend>Ghim lên thanh tab</legend><p>Đảo, Báo và Gấu Dot giữ nguyên. Bỏ ghim để thu gọn thanh tab.</p></fieldset></div><footer><button type="button" data-reset-layout>Về mặc định</button><button type="button" data-done-layout>Xong</button></footer>';
+   // Keep the desktop form intact; on narrow screens show one category at a time.
+   const phone=matchMedia('(max-width:760px)');
+   const options=dialog.querySelector('.layout-options');
+   const tabs=document.createElement('div');
+   tabs.className='layout-section-tabs';tabs.setAttribute('role','tablist');
+   tabs.setAttribute('aria-label','Các mục cài đặt');tabs.hidden=true;
+   const sections=[
+     ['direction','Vị trí','Chọn đặt thanh tab dưới màn hình hoặc bên trái.'],
+     ['size','Kích thước','Chọn cỡ chữ và nút trên thanh tab.'],
+     ['pins','Ghim tab','']
+   ].map(([id,label,hint],i)=>{
+     const fields=options.children[i];
+     const panel=document.createElement('div');panel.className='layout-section';
+     panel.id='layout-panel-'+id;
+     fields.before(panel);panel.append(fields);
+     if(hint){
+       const note=document.createElement('p');note.className='layout-phone-hint';note.textContent=hint;
+       fields.querySelector('legend').after(note);
+     }
+     const tab=document.createElement('button');tab.type='button';tab.textContent=label;
+     tab.id='layout-tab-'+id;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',panel.id);
+     tabs.append(tab);
+     tab.onclick=()=>selectSection(i);
+     return {tab,panel};
+   });
+   options.before(tabs);
+   let section=0;
+   function selectSection(index){
+     section=index;tabs.hidden=!phone.matches;
+     for(const [i,{tab,panel}] of sections.entries()){
+       tab.setAttribute('aria-selected',String(i===section));tab.tabIndex=i===section?0:-1;
+       panel.hidden=phone.matches&&i!==section;
+       if(phone.matches){
+         panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',tab.id);
+       }else{
+         panel.removeAttribute('role');panel.removeAttribute('aria-labelledby');
+       }
+     }
+     options.scrollTop=0;
+   }
+   tabs.addEventListener('keydown',e=>{
+     const index={ArrowRight:(section+1)%sections.length,ArrowLeft:(section+sections.length-1)%sections.length,Home:0,End:sections.length-1}[e.key];
+     if(index===undefined)return;
+     e.preventDefault();selectSection(index);sections[index].tab.focus();
+   });
+   phone.addEventListener('change',()=>{
+     const focus=document.activeElement;
+     const focused=sections.findIndex(({panel})=>panel.contains(focus));
+     selectSection(phone.matches&&focused>=0?focused:section);
+     if(!phone.matches&&tabs.contains(focus))dialog.querySelector('[data-close-layout]').focus();
+   });
+   selectSection(0);
    document.body.append(dialog);
    const nodes=config.map(([id,label,selector,defaultInMore])=>{
      const node=nav.querySelector(selector);
