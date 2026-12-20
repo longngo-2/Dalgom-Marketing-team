@@ -469,6 +469,18 @@
     const section=element('section',null,'paper-revenue-chapter paper-revenue-intraday');
     section.append(element('h3','Cập nhật FABi tối '+dayLabel(now.date)),
       element('p','Lúc '+now.at+' (giờ Hà Nội), A01 và B04 cùng ghi '+money(now.net)+' doanh thu thuần. A01 có '+now.orders+' hóa đơn; B04 có '+now.qty+' phần, gồm cả topping. Bình quân '+money(now.orders>0?Math.round(now.net/now.orders):null)+'/bill.','paper-deck'));
+    if(now.editorial) {
+      const editor=now.editorial, ref=editor.reference;
+      const asDay=r=>({start:r.date,end:r.date,days:1,net:r.net,orders:r.orders,
+        average:r.orders?Math.round(r.net/r.orders):null});
+      const comparison=reportBars({delta:{},current:asDay(now),reference:asDay(ref)});
+      if(comparison)section.append(comparison);
+      for(const [heading,body] of editor.sections) {
+        const chapter=element('section',null,'paper-revenue-chapter');
+        chapter.append(element('h3',heading),element('p',body));
+        section.append(chapter);
+      }
+    }
     const list=element('ul',null,'paper-report-items');
     for(const [name,qty,net] of [...now.groups].sort((a,b)=>b[2]-a[2]))list.append(element('li',name+': '+qty+' phần · '+money(net)));
     section.append(list,element('p','Số tại thời điểm kiểm tra, chưa xác nhận chốt ngày. Không đưa số này vào các kỳ đóng sổ bên dưới.'));
@@ -483,9 +495,10 @@
     const title=current?.net<0&&recent?.net>0?'Bảy ngày tốt hơn, vì sao tháng vẫn hụt?':
       current?.net>0&&recent?.net<0?'Tháng còn tăng, nhưng bảy ngày gần nhất đang chậm lại':
       'Doanh thu đổi vì số hóa đơn hay tiền mỗi bill?';
-    article.append(element('h2',title));
+    article.append(element('h2',data?.intraday?.editorial?.title||title));
     if(!data){article.append(element('p','Đang lấy số đã chốt từ FABi…'));return;}
     renderIntraday(data.intraday);
+    if(data.intraday?.editorial&&data.snapshot)article.append(element('h3','Bối cảnh từ các kỳ đã chốt'));
     if(!data.snapshot){article.append(element('p',data.error||'Chưa có số FABi đã chốt để viết phân tích.'));return;}
     const daily=data.daily;
     article.append(element('p','Dữ liệu nội bộ FABi đã chốt đến '+dayLabel(data.snapshot)+' · không phải số đang chạy trong ca hôm nay.','paper-range'));

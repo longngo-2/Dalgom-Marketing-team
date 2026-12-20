@@ -998,6 +998,19 @@ def paper_sales():
                 and sum(g[1] for g in intraday["groups"]) == intraday["qty"]
                 and sum(g[2] for g in intraday["groups"]) == intraday["net"]):
             payload["intraday"] = {k: intraday[k] for k in ("date", "at", "net", "orders", "qty", "groups")}
+            editor = intraday.get("editorial")
+            if isinstance(editor, dict):
+                title, ref, sections = editor.get("title"), editor.get("reference"), editor.get("sections")
+                if (isinstance(title, str) and 0 < len(title) <= 200
+                        and isinstance(ref, dict) and isinstance(ref.get("date"), str)
+                        and date.fromisoformat(ref["date"]).isoformat() == ref["date"] < issue.isoformat()
+                        and all(type(ref.get(k)) is int and ref[k] >= 0 for k in ("net", "orders"))
+                        and isinstance(sections, list) and 1 <= len(sections) <= 8
+                        and all(isinstance(s, list) and len(s) == 2
+                                and isinstance(s[0], str) and 0 < len(s[0]) <= 150
+                                and isinstance(s[1], str) and 0 < len(s[1]) <= 1800 for s in sections)):
+                    payload["intraday"]["editorial"] = {
+                        "title": title, "reference": {k: ref[k] for k in ("date", "net", "orders")}, "sections": sections}
     except (ValueError, TypeError):
         pass
     return jsonify(payload)
