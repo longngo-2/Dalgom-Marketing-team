@@ -619,6 +619,11 @@
       else{
         article.append(element('h2',report?.title||'Báo doanh thu'),
           element('p',data?(data.error||'Chưa có dữ liệu FABi cho số này.'):'Đang đọc số FABi…'));
+        if(data?.error){
+          const retry=element('button','Tải lại số báo','paper-link-button');
+          retry.type='button';retry.onclick=()=>{sales.delete(selected);render();};
+          article.append(retry);
+        }
         return;
       }
     }
@@ -701,7 +706,7 @@
     count.parentElement.hidden=false;
     latestButton.hidden=!latest||selected===latest;
     latestButton.textContent=isRevenue(report)||isExtra(report)?'Mở báo thị trường mới nhất':'Số mới nhất';
-    if(pages[index-1]?.kind)void loadSales(report.date);
+    if(pages[index-1]?.kind)void loadSales(selected);
     if(openFromLaunch&&!paged()&&index===0&&totalPages>1){
       openFromLaunch=false;enterPending=false;
       const date=selected;
@@ -718,9 +723,13 @@
     sales.set(date,null);
     try {
       const report=editions.get(date), standalone=isRevenue(report);
-      const result = await fetch('/api/insight/paper-sales?issue='+encodeURIComponent(standalone?report.date:date)+(standalone?'&edition=revenue':''));
+      const opts={cache:'no-store'};
+      if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)opts.signal=AbortSignal.timeout(70000);
+      const result = await fetch('/api/insight/paper-sales?issue='+encodeURIComponent(standalone?report.date:date)+(standalone?'&edition=revenue':''),opts);
+      if(result.status===401)throw Error('Phiên đã hết hạn. Đăng nhập lại để đọc báo.');
+      if(!result.ok)throw Error('Chưa tải được số báo FABi.');
       sales.set(date,await result.json());
-    } catch {sales.set(date,{error:'Chưa tải được báo cáo FABi.'});}
+    } catch (error) {sales.set(date,{error:error?.message||'Chưa tải được báo cáo FABi.'});}
     if (date===selected && pageList(editions.get(selected))[index-1]?.kind) render();
   }
   function select(date) {
