@@ -63,7 +63,23 @@ button{margin-top:10px;background:#962e40;color:white;border:0;cursor:pointer}.e
 @app.route('/logout',methods=['POST'])
 def logout(): session.clear();return redirect('/login')
 @app.route('/')
-def home(): return send_from_directory(WEB,'index.html')
+def home():
+    # Owner-only R&D is supplied by service configuration, never by the public repository.
+    import json
+    raw = os.environ.get('PRIVATE_RECIPE_TRIAL_V1', '')
+    if not raw or len(raw) > 8000:
+        return send_from_directory(WEB, 'index.html')
+    try:
+        data = json.loads(raw)
+        assert isinstance(data, dict) and data.get('id') == 'coco-matcha-trial-1220'
+        payload = json.dumps(data, ensure_ascii=True, allow_nan=False).replace('<', r'\u003c')
+    except (ValueError, TypeError, AssertionError):
+        return send_from_directory(WEB, 'index.html')
+    marker = '<!-- PRIVATE_RECIPE_TRIAL -->'
+    with open(os.path.join(WEB, 'index.html'), encoding='utf-8') as source:
+        page = source.read()
+    node = '<script type="application/json" id="private-recipe-trial">' + payload + '</script>'
+    return app.response_class(page.replace(marker, node, 1), mimetype='text/html')
 @app.get('/paper-launch-icon.webp')
 def paper_launch_icon():
     # Owner-supplied art stays private, behind the same sign-in as the webapp.
