@@ -13,7 +13,7 @@ app.config.update(MAX_CONTENT_LENGTH=25*1024*1024, SESSION_COOKIE_HTTPONLY=True,
 WEB=os.path.join(os.path.dirname(__file__),'web')
 @app.before_request
 def guard():
-    if request.path in ('/login','/health','/api/insight/push-check','/manifest.webmanifest','/sw.js','/icon-192.png','/icon-512.png','/bear-maskable.png','/dalgom-bear.webp','/favicon.ico'): return
+    if request.path in ('/login','/health','/gau-ready','/api/insight/push-check','/manifest.webmanifest','/sw.js','/icon-192.png','/icon-512.png','/bear-maskable.png','/dalgom-bear.webp','/favicon.ico'): return
     if request.endpoint in ('paper_requests.claim','paper_requests.finish','paper_requests.probe','paper_requests.probe_status','paper_requests.activate'): return
     if not os.environ.get('APP_PASSWORD'): return ('Cần cấu hình APP_PASSWORD trên server.',503)
     if not session.get('ok'):
@@ -26,7 +26,13 @@ def headers(r):
         r.headers['X-Request-ID'] = ref
         if r.status_code >= 400 or request.method == 'POST':
             app.logger.warning("STUDIO ref=%s route=%s status=%d", ref, request.url_rule, r.status_code)
+    if request.path in ('/', '/login', '/gau-ready'):
+        r.headers['X-Gau-Origin'] = '1'
     r.headers['X-Content-Type-Options']='nosniff'; r.headers['Referrer-Policy']='same-origin';r.headers['Cache-Control']='no-store'; return r
+@app.get('/gau-ready')
+def gau_ready():
+    return '', 204
+
 @app.route('/health')
 def health():
     history=fabi_reports._a01_history()

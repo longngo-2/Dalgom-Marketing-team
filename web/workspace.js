@@ -363,6 +363,10 @@
     } finally { menuLoading = false; }
   }
 
+  // Save only a tab name, not recipes, sales data, or drafts.
+  const resumeKey = "dalgom-last-tab-v1";
+  const canResume = hash => ["#dao","#bao","#menu","#ban-tin","#cost","#tro-li-gau"].includes(hash);
+
   function showPage(moveFocus = false) {
     const hash = ["#doanh-so","#quoc-te","#quet-them","#ket-noi","#fanpage"].includes(location.hash)?"#ban-tin":location.hash;
     const reader=document.getElementById("recipe-reader");
@@ -434,6 +438,10 @@
       if(fromMenu&&current){current.dataset.fromMenu="yes";current.querySelector("[data-close]").textContent="← Menu quán"}
     }
     window.dalgomLastPane=hash;
+    try {
+      if (canResume(hash)) localStorage.setItem(resumeKey, hash);
+      else if (hash.startsWith("#cost/")) localStorage.setItem(resumeKey, "#cost");
+    } catch {}
     if (active === poster && !poster.hasAttribute("src")) poster.src = "/studio?embed=1";
     scroll.scrollTop = 0;
     if (moveFocus && active) title.focus({ preventScroll: true });
@@ -441,7 +449,14 @@
     else if (moveFocus && !active && wasOpen) homeLink.focus();
   }
   if (location.hash==='#van-phong') history.replaceState(null,"",location.pathname+location.search+"#dao");
-  if (!location.hash) history.replaceState(null,"",location.pathname+location.search+"#bao");
+  if (!location.hash) {
+    let resume = "#bao";
+    try {
+      const last = localStorage.getItem(resumeKey);
+      if (!location.search && canResume(last)) resume = last;
+    } catch {}
+    history.replaceState(null,"",location.pathname+location.search+resume);
+  }
   window.addEventListener("hashchange", () => showPage(true));
   showPage();
 })();
