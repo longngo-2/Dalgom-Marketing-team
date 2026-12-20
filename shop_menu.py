@@ -4,7 +4,7 @@ MENU_GROUPS = (
     ("Cà phê", (
         ("Iced Americano", 45), ("Peach Americano", 50), ("Coco Americano", 50),
         ("Cu Latte", 55), ("Caramel Macchiato", 65), ("Orange Americano", 55),
-        ("Hazelnut Latte", 55), ("Coco Ice-Cream Latte", 60), ("Bạc sỉu", 50),
+        ("Hazelnut Latte", 55), ("Coco Ice-Cream Latte", 60), ("Bạc sỉu", 50), ("Cà phê muối", 50),
         ("Espresso đen đá", 40), ("Nâu đá", 45), ("Cà phê kem béo", 55),
     )),
     ("Trà", (
