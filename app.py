@@ -3,6 +3,7 @@ from flask import Flask, request, session, redirect, send_from_directory, jsonif
 from PIL import Image, ImageOps, UnidentifiedImageError
 from cloudflare_ai import AgentError, IMAGE_MODEL, VISION_MODEL, configured as cloudflare_configured, edit_image
 from shop_menu import MENU_GROUPS
+from photo_relay import WORKER_ENDPOINTS as PHOTO_WORKER_ENDPOINTS, PhotoJobs, create_photo_blueprint
 from dalgom_agents import generate as agent_generate, status as agent_status, ROLE, brand_copy, report_copy
 import requests
 import public_fanpage
@@ -14,6 +15,7 @@ WEB=os.path.join(os.path.dirname(__file__),'web')
 @app.before_request
 def guard():
     if request.path in ('/login','/health','/gau-ready','/api/insight/push-check','/manifest.webmanifest','/sw.js','/icon-192.png','/icon-512.png','/bear-maskable.png','/dalgom-bear.webp','/favicon.ico'): return
+    if request.endpoint in PHOTO_WORKER_ENDPOINTS: return
     if request.endpoint in ('paper_requests.claim','paper_requests.finish','paper_requests.probe','paper_requests.probe_status','paper_requests.activate'): return
     if not os.environ.get('APP_PASSWORD'): return ('Cần cấu hình APP_PASSWORD trên server.',503)
     if not session.get('ok'):
@@ -40,6 +42,7 @@ def health():
     previous_month_end=local_today.replace(day=1)-timedelta(days=1)
     return jsonify(status="ok", release="studio-20261220.relay1", fabi_daily_slots=True,
                    agent_workflows=len(agent_status()["workflows"]),
+                   photo_relay=bool(_gau_queue and len(_photo_key)>=48),
                    paper_push=bool(os.environ.get("PAPER_PUSH_REDIS") and os.environ.get("PAPER_PUSH_VAPID")),
                    gau_relay=bool(_gau_queue and _gau_open()),
                    fabi_monthly_history=True,
@@ -1030,6 +1033,9 @@ def _gau_worker():
     return len(_gau_key)>=48 and hmac.compare_digest(value,('Bearer '+_gau_key).encode('utf-8'))
 
 app.register_blueprint(paper_requests(_gau_queue,_gau_worker,_gau_open))
+_photo_key=os.environ.get('GAU_PHOTO_WORKER_KEY','')
+_photo_queue=PhotoJobs(_gau_queue.redis,_gau_sender.send) if _gau_queue else None
+app.register_blueprint(create_photo_blueprint(_photo_queue,_photo_key,valid_csrf))
 
 
 
@@ -1301,7 +1307,7 @@ def department_script():
 def agent_chat_script():
     return send_from_directory(WEB,'agent-chat.js')
 
-@app.get('/<any("island-ui.js","island-performance.js","island-office.js","island-ui.css","widget-bear.js","widget-install.js","widget-gallery.js","widget-template.txt","answer.js","answer.css","cost.js","cost-core.js","cost.css","workspace.js","paper.css","paper.js","paper-ask.css","paper-ask.js","paper-push.js","paper-serif.woff2","paper-hoang-cau.svg","sales.js","sales-analysis.js","insight-room.js","workspace.css","weekly-content.js","studio.css","studio-cutout.js"):asset>')
+@app.get('/<any("island-ui.js","island-performance.js","island-office.js","island-ui.css","widget-bear.js","widget-install.js","widget-gallery.js","widget-template.txt","answer.js","answer.css","cost.js","cost-core.js","cost.css","workspace.js","paper.css","paper.js","paper-ask.css","paper-ask.js","paper-push.js","paper-serif.woff2","paper-hoang-cau.svg","sales.js","sales-analysis.js","insight-room.js","workspace.css","weekly-content.js","studio.css","studio-cutout.js","photo-jobs.js","photo-jobs.css","work-board.css","work-board.js"):asset>')
 def workspace_asset(asset):
     return send_from_directory(WEB, asset)
 
