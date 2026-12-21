@@ -39,6 +39,7 @@ def health():
     local_today=datetime.now(timezone(timedelta(hours=7))).date()
     previous_month_end=local_today.replace(day=1)-timedelta(days=1)
     return jsonify(status="ok", release="studio-20261220.relay1", fabi_daily_slots=True,
+                   agent_workflows=len(agent_status()["workflows"]),
                    paper_push=bool(os.environ.get("PAPER_PUSH_REDIS") and os.environ.get("PAPER_PUSH_VAPID")),
                    gau_relay=bool(_gau_queue and _gau_open()),
                    fabi_monthly_history=True,

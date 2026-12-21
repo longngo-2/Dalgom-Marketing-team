@@ -11,6 +11,7 @@ import zipfile
 from functools import lru_cache
 
 from shop_menu import MENU
+from agent_workflows import workflow_prompt, workflow_catalog
 
 from cloudflare_ai import AgentError, TEXT_MODEL, VISION_MODEL, cloudflare_request, configured
 
@@ -38,6 +39,7 @@ def status():
         return {
             "configured": configured(), "provider": "Cloudflare Workers AI", "model": TEXT_MODEL,
             "state": _state["status"], "used": _state["count"], "limit": LIMIT,
+            "workflows": workflow_catalog(),
             "busy": _state["active"] > 0, "retry_after": max(0, int(_state["retry_until"] - time.monotonic())),
         }
 
@@ -218,6 +220,7 @@ def generate(role, question, context="", history=None, skill="", image=None, rep
                 "Chỉ dùng bảng khi cần đối chiếu nhiều dòng. Khi có bảng, dùng bảng Markdown chuẩn tối đa 4 cột, "
                 "mỗi hàng một dòng, có hàng phân cách sau tiêu đề. Không dùng HTML."
             )
+        system += "\nQuy trình Gấu áp dụng theo yêu cầu:\n" + workflow_prompt(role, question)
         # Put the task first so context can be bounded independently.
         prompt = "\n\n".join((
             "Ngày Hà Nội: " + datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).date().isoformat(),
