@@ -449,18 +449,54 @@ def _editorial_snapshots():
     return out
 
 
+def _weekly_editorial(day):
+    """Private, reconciled weekly edition; only read from server configuration."""
+    from datetime import date
+    try:
+        end = date.fromisoformat(day)
+        if end.weekday() != 6 or end.isoformat() != day:
+            return None
+        raw = os.environ.get("FABI_WEEKLY_" + day.replace("-", ""), "")
+        if not raw or len(raw) > 22000:
+            return None
+        obj = json.loads(raw)
+        if obj.get("end") != day or not isinstance(obj.get("title"), str) or not (0 < len(obj["title"]) <= 150):
+            return None
+        for side in ("current", "reference"):
+            val = obj[side]
+            if not all(type(val.get(k)) is int and val[k] > 0 for k in ("net", "orders", "qty")):
+                return None
+        sections = obj["sections"]
+        if not 1 <= len(sections) <= 8 or not all(
+            isinstance(x, list) and len(x) == 2 and all(isinstance(t, str) and 0 < len(t) <= 1400 for t in x)
+            for x in sections
+        ):
+            return None
+        return obj
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return None
+
+
 def _revenue_editions(today):
+    from datetime import date
     editions = {}
     try:
         days, _ = fabi_reports._paper_records(fabi_reports.load(), today)
         for day, record in days.items():
             if record.get("p") is not None:
                 editions[day] = dict(date=day, title="Báo cáo doanh thu đã chốt", editorial=False)
+        for date_key in list(editions):
+            day = date.fromisoformat(date_key)
+            if day.weekday() == 6 and all((day - timedelta(days=i)).isoformat() in days for i in range(14)):
+                editions[date_key]["weekly"] = True
     except (ValueError, TypeError):
         pass
     for day, row in _editorial_snapshots().items():
         if day <= today.isoformat():
-            editions[day] = dict(date=day, title=row["editorial"]["title"], editorial=True)
+            editions[day] = dict(editions.get(day, {}), date=day, title=row["editorial"]["title"], editorial=True)
+    for day in list(editions):
+        if day < today.isoformat() and _weekly_editorial(day):
+            editions[day]["weekly"] = True
     return [editions[day] for day in sorted(editions, reverse=True)]
 
 
@@ -1024,8 +1060,21 @@ def paper_sales():
         return jsonify(error="Số liệu FABi chưa khớp."), 503
     # Stamp the snapshot with actual coverage, not the current clock or a claimed live sync.
     today = datetime.now(timezone(timedelta(hours=7))).date()
-    report_issue = min(issue + timedelta(days=1), today) if request.args.get("edition") == "revenue" else issue
+    report_issue = min(issue + timedelta(days=1), today) if request.args.get("edition") in ("revenue", "weekly") else issue
     payload = fabi_reports.paper(ledger, report_issue)
+    if request.args.get("edition") == "weekly":
+        if issue >= today or issue.weekday() != 6:
+            return jsonify(error="Tuần chưa chốt hoặc ngày kết thúc không hợp lệ."), 400
+        weekly = payload["comparisons"][1]
+        verified = _weekly_editorial(issue.isoformat())
+        if verified:
+            # Match the named, read-only A01+B04 audit to the standing A01 history.
+            if all(weekly[k].get("net") == verified[k]["net"] and weekly[k].get("orders") == verified[k]["orders"]
+                   for k in ("current", "reference")):
+                weekly.update(product_complete=True, gains=[], losses=[])
+                payload["weekly_editorial"] = verified
+        return jsonify(weekly_comparison=weekly, weekly_editorial=payload.get("weekly_editorial"),
+                       snapshot=payload["snapshot"])
     try:
         archived = _editorial_snapshots().get(issue.isoformat())
         intraday = archived if archived is not None else json.loads(os.environ.get("FABI_PAPER_INTRADAY_V1", "null"))
