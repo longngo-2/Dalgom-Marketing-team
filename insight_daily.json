@@ -1,389 +1,502 @@
 {
   "version": 1,
-  "date": "2026-12-20",
-  "title": "Hai ly, một phép thử: đọc menu quanh Hoàng Cầu trước khi đổi giá",
-  "summary": "SOLUS công bố ngày chạy thử ở Bà Triệu; quanh Đống Đa, tên matcha dừa và cà phê muối đã xuất hiện ở nhiều kiểu menu. Điều quán có thể kiểm tra ngay: khách chọn vì vị gì, và một dòng mô tả có giúp họ chọn nhanh hơn không.",
-  "coverage": "Số 20/12 · 4 bài Việt Nam, 4 bài đối chiếu quốc tế, 2 trang quyết định. Menu công khai không phải dữ liệu bán.",
+  "date": "2026-12-21",
+  "title": "Menu nói được gì trước khi khách gọi món?",
+  "summary": "Ba điều đáng thử trong tuần: gọi đúng nền và kết cấu thay vì chỉ ghi “dừa” hay “trái cây”; dùng cách mô tả vị để giúp khách chọn thay vì đổi giá ngay; chỉ thử một lựa chọn ghép bánh ở một ca trước khi làm combo.",
+  "coverage": "Số 21/12: 4 đối chiếu Việt Nam, 4 quốc tế, 2 trang quyết định. Chủ yếu là menu chính chủ được kiểm tra trong kỳ; bài Mega MGC có ngày công bố nguồn 10/12. Không coi menu là bằng chứng bán, không xác nhận có khuyến mãi mới.",
   "items": [
     {
-      "id": "dec20-1",
+      "id": "dec21-1",
       "market": "VN",
-      "region": "Hà Nội · Bà Triệu",
-      "brand": "SOLUS",
-      "segment": "Cà phê và trà",
-      "title": "Một chi nhánh mới, không phải một menu mới",
-      "signal": "20/12 là ngày chạy thử SOLUS công bố cho địa chỉ 171 Bà Triệu. Điều đáng nhìn là cách họ giữ menu quen khi đổi mặt bằng.",
-      "why": "Theo trang chi nhánh, trà, matcha, cà phê, cold brew và bánh giữ giá như Phố Huế trong giai đoạn thử. Matcha Ceremonial là ngoại lệ, chỉ có ở Phố Huế. Đây là khác biệt về phạm vi phục vụ, không phải bằng chứng khách chấp nhận giá mới.",
-      "action": "Giữ nguyên hai món, giá và cách pha. Chỉ đổi vị trí bảng giới thiệu giữa hai ca tương đương; ghi số khách nhìn bảng rồi hỏi món trên tổng số lượt đứng quầy. Nếu chưa đủ 20 lượt quan sát mỗi cách, chưa chốt. Không suy từ công bố chạy thử ra độ đông.",
-      "short_action": "Giữ nguyên hai món, giá và cách pha.",
-      "cons": "Mặt bằng ba tầng và khung giờ đến 3 giờ sáng khiến lượng khách và mục đích ghé khó so trực tiếp với quán một điểm bán. Phần học được là giữ nguyên những gì cần đối chiếu, rồi thay đúng một thứ.",
-      "category": "coffee",
-      "kind": "Đối chiếu menu",
-      "status": "Kiểm nguồn công khai 20/12; không suy doanh số",
-      "period": "2026-12-20",
-      "sources": [
-        {
-          "name": "Trang chạy thử SOLUS",
-          "url": "https://solushanoi.vn/ba-trieu/"
-        }
-      ],
-      "editorial": [
-        {
-          "title": "Quan sát",
-          "text": "20/12 là ngày chạy thử SOLUS công bố cho địa chỉ 171 Bà Triệu. Điều đáng nhìn là cách họ giữ menu quen khi đổi mặt bằng."
-        },
-        {
-          "title": "So sánh đúng phạm vi",
-          "text": "Theo trang chi nhánh, trà, matcha, cà phê, cold brew và bánh giữ giá như Phố Huế trong giai đoạn thử. Matcha Ceremonial là ngoại lệ, chỉ có ở Phố Huế. Đây là khác biệt về phạm vi phục vụ, không phải bằng chứng khách chấp nhận giá mới."
-        },
-        {
-          "title": "Ý nghĩa và giới hạn",
-          "text": "Mặt bằng ba tầng và khung giờ đến 3 giờ sáng khiến lượng khách và mục đích ghé khó so trực tiếp với quán một điểm bán. Phần học được là giữ nguyên những gì cần đối chiếu, rồi thay đúng một thứ."
-        },
-        {
-          "title": "Cách thử tại quán",
-          "text": "Giữ nguyên hai món, giá và cách pha. Chỉ đổi vị trí bảng giới thiệu giữa hai ca tương đương; ghi số khách nhìn bảng rồi hỏi món trên tổng số lượt đứng quầy. Nếu chưa đủ 20 lượt quan sát mỗi cách, chưa chốt. Không suy từ công bố chạy thử ra độ đông."
-        }
-      ]
-    },
-    {
-      "id": "dec20-2",
-      "market": "VN",
-      "region": "Đống Đa · Hoàng Cầu",
-      "brand": "Sincerely / Là Nhà",
-      "segment": "Matcha",
-      "title": "Cùng chữ dừa, khác hẳn kỳ vọng khi uống",
-      "signal": "Ở Sincerely, Matcha Dừa Deo Dẻo ghi 75.000đ, có foam matcha, nước dừa và trà nhài ủ lạnh. Listing của Là Nhà trên beFood có Sen Dừa Matcha 40.000đ.",
-      "why": "Đặt hai mức giá cạnh nhau chỉ để thấy đây không phải một sản phẩm chuẩn hóa. Chưa có dung tích và chi tiết nền của ly Sen Dừa Matcha để so ngang; giá beFood cũng không đại diện giá tại quầy.",
-      "action": "Thử hai dòng menu cùng vị trí và hình ảnh: tên riêng hoặc tên kèm 'nền nước dừa'. Nhân viên quầy ghi câu hỏi về nền ly và số lượt gọi giữa hai ca 14–16h tương đương. Không sửa giá hay công thức cùng lượt thử.",
-      "short_action": "Thử hai dòng menu cùng vị trí và hình ảnh: tên riêng hoặc tên kèm 'nền nước dừa'.",
-      "cons": "Với Coco Matcha, ghi nước dừa ở dòng ngay dưới tên giúp khách phân biệt với ly dùng sữa dừa hoặc nền trà nhài. Khách hỏi nhiều cũng có thể chỉ vì tên tiếng Anh chưa rõ, không hẳn do khách muốn vị khác.",
-      "category": "matcha",
-      "kind": "Đối chiếu menu",
-      "status": "Kiểm nguồn công khai 20/12; không suy doanh số",
-      "period": "2026-12-20",
-      "sources": [
-        {
-          "name": "Menu chính chủ Hanoi Neighbors",
-          "url": "https://hanoineighbors.com/menu/"
-        },
-        {
-          "name": "Listing beFood của Là Nhà",
-          "url": "https://food.be.com.vn/ha-noi/la-nha-coffee-tea-thai-thinh-136591"
-        }
-      ],
-      "editorial": [
-        {
-          "title": "Quan sát",
-          "text": "Ở Sincerely, Matcha Dừa Deo Dẻo ghi 75.000đ, có foam matcha, nước dừa và trà nhài ủ lạnh. Listing của Là Nhà trên beFood có Sen Dừa Matcha 40.000đ."
-        },
-        {
-          "title": "So sánh đúng phạm vi",
-          "text": "Đặt hai mức giá cạnh nhau chỉ để thấy đây không phải một sản phẩm chuẩn hóa. Chưa có dung tích và chi tiết nền của ly Sen Dừa Matcha để so ngang; giá beFood cũng không đại diện giá tại quầy."
-        },
-        {
-          "title": "Ý nghĩa và giới hạn",
-          "text": "Với Coco Matcha, ghi nước dừa ở dòng ngay dưới tên giúp khách phân biệt với ly dùng sữa dừa hoặc nền trà nhài. Khách hỏi nhiều cũng có thể chỉ vì tên tiếng Anh chưa rõ, không hẳn do khách muốn vị khác."
-        },
-        {
-          "title": "Cách thử tại quán",
-          "text": "Thử hai dòng menu cùng vị trí và hình ảnh: tên riêng hoặc tên kèm 'nền nước dừa'. Nhân viên quầy ghi câu hỏi về nền ly và số lượt gọi giữa hai ca 14–16h tương đương. Không sửa giá hay công thức cùng lượt thử."
-        }
-      ]
-    },
-    {
-      "id": "dec20-3",
-      "market": "VN",
-      "region": "Đống Đa · Võ Văn Dũng",
-      "brand": "Lén Lút / Phanh Coffee",
+      "region": "Hà Nội · Hoàng Cầu",
+      "brand": "Sincerely",
       "segment": "Cà phê",
-      "title": "Cà phê muối có đối thủ gần: nên thử lời mời, chưa thử giảm giá",
-      "signal": "Hai menu giao hàng khu Đống Đa đều có mục cà phê muối: Lén Lút ở Võ Văn Dũng và Phanh Coffee ở Nguyễn Lương Bằng.",
-      "why": "Listing cho biết món hiện diện, không cho biết đơn bán, giá khách thực trả hay độ mặn. Không dùng danh sách đối thủ thay khảo sát trực tiếp. Cách quán mô tả ly có thể tạo khác biệt ngay cả khi tên món giống nhau.",
-      "action": "Trong hai ca tương đương, theo dõi số ly cà phê muối trên tổng đơn cà phê, một ca nhắc đúng một câu, một ca không nhắc. Không chào chủ động lúc đang ùn quầy. Tạm ngừng nếu khách phản ánh mặn hoặc cuốn vào tư vấn lâu.",
-      "short_action": "Trong hai ca tương đương, theo dõi số ly cà phê muối trên tổng đơn cà phê, một ca nhắc đúng một câu, một ca không nhắc.",
-      "cons": "Tận dụng cà phê nâu và kem muối sẵn có: giới thiệu nền cà phê sữa và lớp kem mặn nhẹ bằng một câu. Một khả năng khác là khách quen sẽ vẫn chọn nâu vì muốn uống nhanh; khi đó giới thiệu rõ hơn chưa chắc làm họ đổi món.",
+      "kind": "Sản phẩm",
       "category": "coffee",
-      "kind": "Đối chiếu menu",
-      "status": "Kiểm nguồn công khai 20/12; không suy doanh số",
-      "period": "2026-12-20",
+      "priority": "Cao",
+      "title": "Cold brew trái cây: khác nhau từ lớp kem",
+      "status": "Menu chính chủ đọc ngày 21/12; không khẳng định món mới",
+      "period": "2026-12-21",
+      "signal": "Menu Sincerely ở 131 Hoàng Cầu ghi cold brew kem chanh vàng 70.000đ, chanh muối 68.000đ và bưởi hồng 68.000đ. Cùng nằm trong nhóm cold brew nhưng tên món cho biết loại trải nghiệm khác nhau.",
+      "why": "Menu ghi cùng hai dòng hạt Catimor Sơn La và Ethiopia Sidamo trên ba món. Với chanh vàng, mô tả có kem; với chanh muối, mô tả có soda chanh muối. Đây là ví dụ đổi kết cấu trên cùng nhóm nền, không phải ba hương vị tương đương để so giá đơn thuần.",
+      "pros": "Một đối chiếu có thể kiểm tra từ chính nguồn menu hoặc trang hãng.",
+      "cons": "Người khách thích cà phê trái cây không nhất thiết thích lớp kem. Vì vậy, tên gọi nên cho người đọc biết ly thiên thanh, có ga hay có kem. Menu không cho biết dung tích, món nào dẫn bán hoặc giá thực trả sau ưu đãi.",
+      "action": "Với cold brew đang có, trong hai ca 14–16h tương đương, thử một dòng mô tả vị và kết cấu đúng thực tế bên cạnh tên món, giữ nguyên ảnh/giá. Ghi số lượt hỏi lại về vị trên 20 lượt xem menu mỗi cách. Bỏ dòng mới nếu khách hiểu nhầm ly có kem hoặc lời giải thích dài hơn trước.",
+      "short_action": "Với cold brew đang có, trong hai ca 14–16h tương đương, thử một dòng mô tả vị và kết cấu đúng thực tế bên cạnh tên món, giữ nguyên ảnh/giá.",
+      "recipe": "Không suy ra công thức gốc từ menu.",
+      "poster": "Nếu cần minh họa, dùng ảnh ly thật và ghi rõ nền uống.",
       "sources": [
         {
-          "name": "Menu beFood Lén Lút",
-          "url": "https://food.be.com.vn/ha-noi/len-lut-coffee-vo-van-dung-147868"
-        },
-        {
-          "name": "Menu beFood Phanh Coffee",
-          "url": "https://food.be.com.vn/ha-noi/phanh-coffee-nguyen-luong-bang-113448"
+          "name": "Menu Hanoi Neighbors",
+          "url": "https://hanoineighbors.com/menu/"
         }
       ],
       "editorial": [
         {
-          "title": "Quan sát",
-          "text": "Hai menu giao hàng khu Đống Đa đều có mục cà phê muối: Lén Lút ở Võ Văn Dũng và Phanh Coffee ở Nguyễn Lương Bằng."
+          "title": "Đọc nguồn",
+          "text": "Menu Sincerely ở 131 Hoàng Cầu ghi cold brew kem chanh vàng 70.000đ, chanh muối 68.000đ và bưởi hồng 68.000đ. Cùng nằm trong nhóm cold brew nhưng tên món cho biết loại trải nghiệm khác nhau."
         },
         {
-          "title": "So sánh đúng phạm vi",
-          "text": "Listing cho biết món hiện diện, không cho biết đơn bán, giá khách thực trả hay độ mặn. Không dùng danh sách đối thủ thay khảo sát trực tiếp. Cách quán mô tả ly có thể tạo khác biệt ngay cả khi tên món giống nhau."
+          "title": "Đặt cạnh nhau",
+          "text": "Menu ghi cùng hai dòng hạt Catimor Sơn La và Ethiopia Sidamo trên ba món. Với chanh vàng, mô tả có kem; với chanh muối, mô tả có soda chanh muối. Đây là ví dụ đổi kết cấu trên cùng nhóm nền, không phải ba hương vị tương đương để so giá đơn thuần."
         },
         {
-          "title": "Ý nghĩa và giới hạn",
-          "text": "Tận dụng cà phê nâu và kem muối sẵn có: giới thiệu nền cà phê sữa và lớp kem mặn nhẹ bằng một câu. Một khả năng khác là khách quen sẽ vẫn chọn nâu vì muốn uống nhanh; khi đó giới thiệu rõ hơn chưa chắc làm họ đổi món."
+          "title": "Điều chưa biết",
+          "text": "Người khách thích cà phê trái cây không nhất thiết thích lớp kem. Vì vậy, tên gọi nên cho người đọc biết ly thiên thanh, có ga hay có kem. Menu không cho biết dung tích, món nào dẫn bán hoặc giá thực trả sau ưu đãi."
         },
         {
-          "title": "Cách thử tại quán",
-          "text": "Trong hai ca tương đương, theo dõi số ly cà phê muối trên tổng đơn cà phê, một ca nhắc đúng một câu, một ca không nhắc. Không chào chủ động lúc đang ùn quầy. Tạm ngừng nếu khách phản ánh mặn hoặc cuốn vào tư vấn lâu."
+          "title": "Thử nhỏ tại quầy",
+          "text": "Với cold brew đang có, trong hai ca 14–16h tương đương, thử một dòng mô tả vị và kết cấu đúng thực tế bên cạnh tên món, giữ nguyên ảnh/giá. Ghi số lượt hỏi lại về vị trên 20 lượt xem menu mỗi cách. Bỏ dòng mới nếu khách hiểu nhầm ly có kem hoặc lời giải thích dài hơn trước."
         }
       ]
     },
     {
-      "id": "dec20-4",
+      "id": "dec21-2",
       "market": "VN",
-      "region": "Hà Nội · Phố Huế",
-      "brand": "SOLUS",
-      "segment": "Cold brew",
-      "title": "Một ly cold brew chanh vàng có thể bán bằng vị, không bằng danh sách nguyên liệu",
-      "signal": "SOLUS ghi Cold Brew Khế Chanh Vàng 70.000đ trong menu Bà Triệu, nhưng đó là phiên bản có khế, không phải giá chuẩn cho ly chanh vàng.",
-      "why": "Cùng là cà phê ủ lạnh và chanh, khế tạo một điểm phân biệt mà khách đọc được ngay. Một tên món dài chưa chắc tốt hơn; người uống cần biết ly thiên chua thanh hay thiên ngọt trước khi cần biết toàn bộ nguyên liệu.",
-      "action": "Cho hai nhân viên nếm mù hai mẫu hiện có trước ca, thống nhất mỗi ly một nét vị. Thử hiển thị đúng hai dòng mô tả trong một ca vắng; ghi số lượt hỏi 'hai món khác gì nhau'. Nếu hai người chưa nhất trí về mô tả, hoãn đổi bảng.",
-      "short_action": "Cho hai nhân viên nếm mù hai mẫu hiện có trước ca, thống nhất mỗi ly một nét vị.",
-      "cons": "Chanh vàng và thanh yên có thể đứng cạnh nhau nếu người bán nói được chúng khác nhau ở đâu. Nếu chưa nếm đối chiếu cùng độ lạnh và lượng đá, không viết lời quảng cáo theo cảm tính.",
+      "region": "Việt Nam",
+      "brand": "Cộng Cà Phê",
+      "segment": "Cà phê",
+      "kind": "Sản phẩm",
       "category": "coffee",
-      "kind": "Đối chiếu menu",
-      "status": "Kiểm nguồn công khai 20/12; không suy doanh số",
-      "period": "2026-12-20",
+      "priority": "Cao",
+      "title": "Một chữ “dừa”, hai lời hứa khác nhau",
+      "status": "Menu chính chủ đọc ngày 21/12; không khẳng định món mới",
+      "period": "2026-12-21",
+      "signal": "Trang món của Cộng niêm yết Cốt Dừa Cà Phê 59.000đ ly nhỏ và 69.000đ ly lớn. Hãng dùng cảm hứng kem Tràng Tiền và nhấn vào chất dừa béo đi với cà phê đắng.",
+      "why": "Đây là một chuẩn để phân biệt cách mô tả, không phải để lấy giá áp vào món khác. Cốt dừa, sữa dừa, nước dừa và kem dừa không phải cùng một nền; ly matcha và ly cà phê cũng khác nhóm khách lựa chọn.",
+      "pros": "Một đối chiếu có thể kiểm tra từ chính nguồn menu hoặc trang hãng.",
+      "cons": "Điều đáng học là gọi đúng cảm giác ngay từ menu. Nếu sản phẩm dùng nước dừa thì nêu nước dừa, nếu có kem nổi thì nói riêng phần kem. Đừng dùng từ 'thanh' hoặc 'béo' chung cho mọi ly dừa. Mức chênh 10.000đ là giữa hai cỡ của đúng món đã đọc, không chứng minh nên mở hai cỡ ở quán khác.",
+      "action": "Cho nhân viên đọc thử hai nhãn 'dừa' và 'nước dừa' trên cùng thẻ món trong hai ca tương đương. Đếm câu hỏi 'nền là gì' và đơn gọi món; giữ lại cách gọi rõ hơn nếu không tăng nhầm ly. Không đổi nguyên liệu trong thử nghiệm.",
+      "short_action": "Cho nhân viên đọc thử hai nhãn 'dừa' và 'nước dừa' trên cùng thẻ món trong hai ca tương đương.",
+      "recipe": "Không suy ra công thức gốc từ menu.",
+      "poster": "Nếu cần minh họa, dùng ảnh ly thật và ghi rõ nền uống.",
       "sources": [
         {
-          "name": "Menu SOLUS Bà Triệu",
-          "url": "https://solushanoi.vn/menu/?cs=2"
+          "name": "Cộng · Cốt Dừa Cà Phê",
+          "url": "https://www.congcaphe.com/product/556/cot-dua-ca-phe"
         }
       ],
       "editorial": [
         {
-          "title": "Quan sát",
-          "text": "SOLUS ghi Cold Brew Khế Chanh Vàng 70.000đ trong menu Bà Triệu, nhưng đó là phiên bản có khế, không phải giá chuẩn cho ly chanh vàng."
+          "title": "Đọc nguồn",
+          "text": "Trang món của Cộng niêm yết Cốt Dừa Cà Phê 59.000đ ly nhỏ và 69.000đ ly lớn. Hãng dùng cảm hứng kem Tràng Tiền và nhấn vào chất dừa béo đi với cà phê đắng."
         },
         {
-          "title": "So sánh đúng phạm vi",
-          "text": "Cùng là cà phê ủ lạnh và chanh, khế tạo một điểm phân biệt mà khách đọc được ngay. Một tên món dài chưa chắc tốt hơn; người uống cần biết ly thiên chua thanh hay thiên ngọt trước khi cần biết toàn bộ nguyên liệu."
+          "title": "Đặt cạnh nhau",
+          "text": "Đây là một chuẩn để phân biệt cách mô tả, không phải để lấy giá áp vào món khác. Cốt dừa, sữa dừa, nước dừa và kem dừa không phải cùng một nền; ly matcha và ly cà phê cũng khác nhóm khách lựa chọn."
         },
         {
-          "title": "Ý nghĩa và giới hạn",
-          "text": "Chanh vàng và thanh yên có thể đứng cạnh nhau nếu người bán nói được chúng khác nhau ở đâu. Nếu chưa nếm đối chiếu cùng độ lạnh và lượng đá, không viết lời quảng cáo theo cảm tính."
+          "title": "Điều chưa biết",
+          "text": "Điều đáng học là gọi đúng cảm giác ngay từ menu. Nếu sản phẩm dùng nước dừa thì nêu nước dừa, nếu có kem nổi thì nói riêng phần kem. Đừng dùng từ 'thanh' hoặc 'béo' chung cho mọi ly dừa. Mức chênh 10.000đ là giữa hai cỡ của đúng món đã đọc, không chứng minh nên mở hai cỡ ở quán khác."
         },
         {
-          "title": "Cách thử tại quán",
-          "text": "Cho hai nhân viên nếm mù hai mẫu hiện có trước ca, thống nhất mỗi ly một nét vị. Thử hiển thị đúng hai dòng mô tả trong một ca vắng; ghi số lượt hỏi 'hai món khác gì nhau'. Nếu hai người chưa nhất trí về mô tả, hoãn đổi bảng."
+          "title": "Thử nhỏ tại quầy",
+          "text": "Cho nhân viên đọc thử hai nhãn 'dừa' và 'nước dừa' trên cùng thẻ món trong hai ca tương đương. Đếm câu hỏi 'nền là gì' và đơn gọi món; giữ lại cách gọi rõ hơn nếu không tăng nhầm ly. Không đổi nguyên liệu trong thử nghiệm."
         }
       ]
     },
     {
-      "id": "dec20-5",
-      "market": "Quốc tế",
-      "region": "Hàn Quốc",
-      "brand": "Starbucks Korea",
-      "segment": "Matcha",
-      "title": "Cùng một tên matcha Jeju, hai lựa chọn nóng và đá",
-      "signal": "Menu Starbucks Korea có Jeju Matcha Latte nóng và lạnh dưới cùng một dòng vị matcha. Đây là cách cấu trúc menu, không phải tin ra mắt hôm nay.",
-      "why": "Nóng và đá là hai quyết định phục vụ khác nhau, không nhất thiết là hai câu chuyện mới. Khi khách đã thích vị nền, việc chọn nhiệt độ ít tốn công hơn nhìn thêm ba tên món.",
-      "action": "Nếu quầy đã có phiên bản nóng ổn định, thử đặt lựa chọn nóng/đá trên cùng một dòng trong hai buổi sáng. Đếm yêu cầu chọn nhiệt độ, thời gian gọi và lỗi ghi món; trả về cách cũ nếu phát sinh nhầm lệnh pha.",
-      "short_action": "Nếu quầy đã có phiên bản nóng ổn định, thử đặt lựa chọn nóng/đá trên cùng một dòng trong hai buổi sáng.",
-      "cons": "Không lấy thông tin dinh dưỡng giữa các phiên bản nếu chưa khớp cỡ ly; cũng không suy khách Hà Nội muốn matcha nóng chỉ từ menu Hàn. Khách có thể đang tìm đúng món lạnh quen thuộc bất kể thời tiết.",
-      "category": "matcha",
-      "kind": "Đối chiếu menu",
-      "status": "Kiểm nguồn công khai 20/12; không suy doanh số",
-      "period": "2026-12-20",
+      "id": "dec21-3",
+      "market": "VN",
+      "region": "Việt Nam",
+      "brand": "Highlands Coffee",
+      "segment": "Cà phê",
+      "kind": "Sản phẩm",
+      "category": "coffee",
+      "priority": "Tham khảo",
+      "title": "Ba lựa chọn phin, một mốc giá",
+      "status": "Menu chính chủ đọc ngày 21/12; không khẳng định món mới",
+      "period": "2026-12-21",
+      "signal": "Trang bán hàng liệt kê phin đen đá, phin sữa đá và bạc xỉu đá cùng mức hiển thị 29.000đ; cả ba có lựa chọn nóng cũng được liệt kê cùng mức trong danh mục.",
+      "why": "Đối chiếu đúng ba món đá trong cùng danh mục: khoảng cách giá hiển thị bằng 0đ, nhưng vai trò khác nhau. Khách có thể chọn đen, sữa hay nhẹ vị cà phê mà không phải tính chênh giá trên màn hình danh mục.",
+      "pros": "Một đối chiếu có thể kiểm tra từ chính nguồn menu hoặc trang hãng.",
+      "cons": "Đây là giá hiển thị trên kênh của Highlands, không phải giá chuẩn cho quán độc lập, không xác thực giá từng cỡ hay trên ứng dụng giao hàng. Không có dữ liệu cho biết khách chọn vì giá ngang nhau hay vì quen cách gọi. Điều đáng thử trước là phân biệt vị bằng một câu ngắn.",
+      "action": "Ca trưởng cho thử câu hỏi 'bạn thích đậm cà phê hay mềm vị sữa?' ở một cặp ca cùng giờ. Đo số lượt phải giải thích thêm và tỷ trọng món trên đơn cà phê; giữ giá, ảnh và vị trí menu. Dừng nếu làm chậm quầy ở giờ đông.",
+      "short_action": "Ca trưởng cho thử câu hỏi 'bạn thích đậm cà phê hay mềm vị sữa?' ở một cặp ca cùng giờ.",
+      "recipe": "Không suy ra công thức gốc từ menu.",
+      "poster": "Nếu cần minh họa, dùng ảnh ly thật và ghi rõ nền uống.",
       "sources": [
         {
-          "name": "Menu trà Starbucks Korea",
-          "url": "https://www.starbucks.co.kr/menu/drink_list.do?CATE_CD=product_tea"
+          "name": "Highlands · danh mục cà phê truyền thống",
+          "url": "https://order.highlandscoffee.com.vn/ca-phe-truyen-thong"
         }
       ],
       "editorial": [
         {
-          "title": "Quan sát",
-          "text": "Menu Starbucks Korea có Jeju Matcha Latte nóng và lạnh dưới cùng một dòng vị matcha. Đây là cách cấu trúc menu, không phải tin ra mắt hôm nay."
+          "title": "Đọc nguồn",
+          "text": "Trang bán hàng liệt kê phin đen đá, phin sữa đá và bạc xỉu đá cùng mức hiển thị 29.000đ; cả ba có lựa chọn nóng cũng được liệt kê cùng mức trong danh mục."
         },
         {
-          "title": "So sánh đúng phạm vi",
-          "text": "Nóng và đá là hai quyết định phục vụ khác nhau, không nhất thiết là hai câu chuyện mới. Khi khách đã thích vị nền, việc chọn nhiệt độ ít tốn công hơn nhìn thêm ba tên món."
+          "title": "Đặt cạnh nhau",
+          "text": "Đối chiếu đúng ba món đá trong cùng danh mục: khoảng cách giá hiển thị bằng 0đ, nhưng vai trò khác nhau. Khách có thể chọn đen, sữa hay nhẹ vị cà phê mà không phải tính chênh giá trên màn hình danh mục."
         },
         {
-          "title": "Ý nghĩa và giới hạn",
-          "text": "Không lấy thông tin dinh dưỡng giữa các phiên bản nếu chưa khớp cỡ ly; cũng không suy khách Hà Nội muốn matcha nóng chỉ từ menu Hàn. Khách có thể đang tìm đúng món lạnh quen thuộc bất kể thời tiết."
+          "title": "Điều chưa biết",
+          "text": "Đây là giá hiển thị trên kênh của Highlands, không phải giá chuẩn cho quán độc lập, không xác thực giá từng cỡ hay trên ứng dụng giao hàng. Không có dữ liệu cho biết khách chọn vì giá ngang nhau hay vì quen cách gọi. Điều đáng thử trước là phân biệt vị bằng một câu ngắn."
         },
         {
-          "title": "Cách thử tại quán",
-          "text": "Nếu quầy đã có phiên bản nóng ổn định, thử đặt lựa chọn nóng/đá trên cùng một dòng trong hai buổi sáng. Đếm yêu cầu chọn nhiệt độ, thời gian gọi và lỗi ghi món; trả về cách cũ nếu phát sinh nhầm lệnh pha."
+          "title": "Thử nhỏ tại quầy",
+          "text": "Ca trưởng cho thử câu hỏi 'bạn thích đậm cà phê hay mềm vị sữa?' ở một cặp ca cùng giờ. Đo số lượt phải giải thích thêm và tỷ trọng món trên đơn cà phê; giữ giá, ảnh và vị trí menu. Dừng nếu làm chậm quầy ở giờ đông."
         }
       ]
     },
     {
-      "id": "dec20-6",
-      "market": "Quốc tế",
-      "region": "Trung Quốc · đối chiếu menu quốc tế",
-      "brand": "CHAGEE",
-      "segment": "Trà sữa",
-      "title": "Tên nền trà có thể làm việc thay cả một đoạn quảng cáo",
-      "signal": "Hồ sơ doanh nghiệp CHAGEE mô tả trà nhài xanh và sữa tươi như nền của một dòng chính. Trọng tâm mô tả là mùi trà trước khi nói thêm về topping.",
-      "why": "Khác với truyền thông xoay quanh độ béo hay lớp kem, cách đó giúp khách hiểu mình chọn gu hương nào. Là mô tả từ doanh nghiệp, nguồn không cho biết khách Hà Nội sẽ gọi bao nhiêu ly vì đọc dòng đó.",
-      "action": "Thử giữ ảnh cũ, chỉ đưa 'ô long nhài' lên đầu phần mô tả hai ca chiều. Đếm số người hỏi nền trà và lượt gọi trên số đơn trà. Nếu khách tưởng đây là một món mới khác với món quen, dùng lại tên cũ và đưa mô tả xuống dòng hai.",
-      "short_action": "Thử giữ ảnh cũ, chỉ đưa 'ô long nhài' lên đầu phần mô tả hai ca chiều.",
-      "cons": "Quán nhỏ không cần dựng thêm nhóm đồ uống. Có thể làm rõ nền ô long nhài trên một món đang có, giữ tên gọi quen của khách. Một cách giải thích khác: khách nhận ra lớp kem trong ảnh nhanh hơn khi đọc tên nền trà.",
+      "id": "dec21-4",
+      "market": "VN",
+      "region": "Việt Nam",
+      "brand": "The Coffee House",
+      "segment": "Khác",
+      "kind": "Sản phẩm",
       "category": "tea",
-      "kind": "Đối chiếu menu",
-      "status": "Kiểm nguồn công khai 20/12; không suy doanh số",
-      "period": "2026-12-20",
+      "priority": "Tham khảo",
+      "title": "Bậc giá trà đào: đọc cùng một món",
+      "status": "Menu chính chủ đọc ngày 21/12; không khẳng định món mới",
+      "period": "2026-12-21",
+      "signal": "Trang món công khai ghi trà đào cam sả đá 49.000đ cho cỡ nhỏ, thêm 10.000đ cỡ vừa và 16.000đ cỡ lớn. Thành phần được mô tả gồm đào, cam vàng, trà đen và sả.",
+      "why": "Cùng sản phẩm và cùng trang bán, ba mức là 49.000đ, 59.000đ và 65.000đ. Bước từ nhỏ lên vừa là 10.000đ, từ vừa lên lớn là 6.000đ. Chưa có dung tích thì không thể tính giá theo 100 ml hay kết luận cỡ lớn có lợi nhất.",
+      "pros": "Một đối chiếu có thể kiểm tra từ chính nguồn menu hoặc trang hãng.",
+      "cons": "Điều đáng học không phải mở ba cỡ mà là cho khách biết rõ có gì trong ly trước khi cân nhắc nâng cỡ. Ở một quán nhỏ, thêm một cỡ sẽ kéo theo đồ đựng, chuẩn đá và quy trình; chưa biết nhu cầu thì không đáng tăng việc ở quầy.",
+      "action": "Giữ cỡ hiện tại trong bốn ca. Nhân viên chỉ ghi khi khách tự hỏi về ly lớn hơn hoặc muốn ít đá, tách hai yêu cầu để tránh hiểu sai. Chỉ xem lại nếu câu hỏi tăng cỡ lặp lại ở nhiều ca; chưa đổi cỡ khi chỉ có một vài lượt.",
+      "short_action": "Giữ cỡ hiện tại trong bốn ca.",
+      "recipe": "Không suy ra công thức gốc từ menu.",
+      "poster": "Nếu cần minh họa, dùng ảnh ly thật và ghi rõ nền uống.",
       "sources": [
         {
-          "name": "Hồ sơ doanh nghiệp CHAGEE",
-          "url": "https://investor.chagee.com/node/7271/html"
+          "name": "The Coffee House · Trà Đào Cam Sả đá",
+          "url": "https://info.thecoffeehouse.com/products/tra-dao-cam-sa-da"
         }
       ],
       "editorial": [
         {
-          "title": "Quan sát",
-          "text": "Hồ sơ doanh nghiệp CHAGEE mô tả trà nhài xanh và sữa tươi như nền của một dòng chính. Trọng tâm mô tả là mùi trà trước khi nói thêm về topping."
+          "title": "Đọc nguồn",
+          "text": "Trang món công khai ghi trà đào cam sả đá 49.000đ cho cỡ nhỏ, thêm 10.000đ cỡ vừa và 16.000đ cỡ lớn. Thành phần được mô tả gồm đào, cam vàng, trà đen và sả."
         },
         {
-          "title": "So sánh đúng phạm vi",
-          "text": "Khác với truyền thông xoay quanh độ béo hay lớp kem, cách đó giúp khách hiểu mình chọn gu hương nào. Là mô tả từ doanh nghiệp, nguồn không cho biết khách Hà Nội sẽ gọi bao nhiêu ly vì đọc dòng đó."
+          "title": "Đặt cạnh nhau",
+          "text": "Cùng sản phẩm và cùng trang bán, ba mức là 49.000đ, 59.000đ và 65.000đ. Bước từ nhỏ lên vừa là 10.000đ, từ vừa lên lớn là 6.000đ. Chưa có dung tích thì không thể tính giá theo 100 ml hay kết luận cỡ lớn có lợi nhất."
         },
         {
-          "title": "Ý nghĩa và giới hạn",
-          "text": "Quán nhỏ không cần dựng thêm nhóm đồ uống. Có thể làm rõ nền ô long nhài trên một món đang có, giữ tên gọi quen của khách. Một cách giải thích khác: khách nhận ra lớp kem trong ảnh nhanh hơn khi đọc tên nền trà."
+          "title": "Điều chưa biết",
+          "text": "Điều đáng học không phải mở ba cỡ mà là cho khách biết rõ có gì trong ly trước khi cân nhắc nâng cỡ. Ở một quán nhỏ, thêm một cỡ sẽ kéo theo đồ đựng, chuẩn đá và quy trình; chưa biết nhu cầu thì không đáng tăng việc ở quầy."
         },
         {
-          "title": "Cách thử tại quán",
-          "text": "Thử giữ ảnh cũ, chỉ đưa 'ô long nhài' lên đầu phần mô tả hai ca chiều. Đếm số người hỏi nền trà và lượt gọi trên số đơn trà. Nếu khách tưởng đây là một món mới khác với món quen, dùng lại tên cũ và đưa mô tả xuống dòng hai."
+          "title": "Thử nhỏ tại quầy",
+          "text": "Giữ cỡ hiện tại trong bốn ca. Nhân viên chỉ ghi khi khách tự hỏi về ly lớn hơn hoặc muốn ít đá, tách hai yêu cầu để tránh hiểu sai. Chỉ xem lại nếu câu hỏi tăng cỡ lặp lại ở nhiều ca; chưa đổi cỡ khi chỉ có một vài lượt."
         }
       ]
     },
     {
-      "id": "dec20-7",
-      "market": "Quốc tế",
+      "id": "dec21-5",
+      "market": "INT",
+      "region": "Hàn Quốc",
+      "brand": "Mega MGC Coffee",
+      "segment": "Khác",
+      "kind": "Sản phẩm",
+      "category": "tea",
+      "priority": "Tham khảo",
+      "title": "Menu mùa đông không chỉ có một vị",
+      "status": "Nguồn đăng 2026-12-10; không khẳng định ra mắt hôm nay",
+      "period": "2026-12-10",
+      "signal": "Website Mega MGC đăng lại tin ngày 10/12 về nhóm mùa đông gồm trà hồng sâm mật ong, bagel mochi kiểu hotteok và đồ uống dâu. Đây là tin từ 10/12, không phải món vừa ra hôm nay.",
+      "why": "Ba nhóm gợi ba dịp mua: thức uống ấm, món ăn nhẹ và đồ uống có vị trái cây. So sánh có ích là cách tách nhu cầu, không phải đếm số nguyên liệu để làm một menu mùa đông tương tự.",
+      "pros": "Một đối chiếu có thể kiểm tra từ chính nguồn menu hoặc trang hãng.",
+      "cons": "Mô tả cho thấy cách hãng định vị nhóm sản phẩm, không cho biết doanh số, quy mô mẫu thử hay khách Bắc Việt có thích hồng sâm. Nếu quán nhỏ chạy cùng lúc nhiều món, rất khó biết thứ gì thực sự đem khách đến và dễ tăng tồn nguyên liệu.",
+      "action": "Chỉ đưa một lựa chọn ghép đồ uống và bánh sẵn có lên thẻ quầy trong hai ca ngắn. Giữ nguyên giá từng món, ghi số đơn gọi kèm và phần bỏ cuối ca; dừng nếu bánh bỏ tăng hoặc nhân viên cần giải thích quá lâu.",
+      "short_action": "Chỉ đưa một lựa chọn ghép đồ uống và bánh sẵn có lên thẻ quầy trong hai ca ngắn.",
+      "recipe": "Không suy ra công thức gốc từ menu.",
+      "poster": "Nếu cần minh họa, dùng ảnh ly thật và ghi rõ nền uống.",
+      "sources": [
+        {
+          "name": "Mega MGC · bài đăng lại trên website hãng",
+          "url": "https://www.mega-mgccoffee.com/bbs/detail/?YmJzX2lkeD03MzEmYmJzX2NhdGVnb3J5PTcmYmJzX2RldGFpbF9jYXRlZ29yeT0mYmJzX3BhZ2U9MQ=%3D"
+        }
+      ],
+      "editorial": [
+        {
+          "title": "Đọc nguồn",
+          "text": "Website Mega MGC đăng lại tin ngày 10/12 về nhóm mùa đông gồm trà hồng sâm mật ong, bagel mochi kiểu hotteok và đồ uống dâu. Đây là tin từ 10/12, không phải món vừa ra hôm nay."
+        },
+        {
+          "title": "Đặt cạnh nhau",
+          "text": "Ba nhóm gợi ba dịp mua: thức uống ấm, món ăn nhẹ và đồ uống có vị trái cây. So sánh có ích là cách tách nhu cầu, không phải đếm số nguyên liệu để làm một menu mùa đông tương tự."
+        },
+        {
+          "title": "Điều chưa biết",
+          "text": "Mô tả cho thấy cách hãng định vị nhóm sản phẩm, không cho biết doanh số, quy mô mẫu thử hay khách Bắc Việt có thích hồng sâm. Nếu quán nhỏ chạy cùng lúc nhiều món, rất khó biết thứ gì thực sự đem khách đến và dễ tăng tồn nguyên liệu."
+        },
+        {
+          "title": "Thử nhỏ tại quầy",
+          "text": "Chỉ đưa một lựa chọn ghép đồ uống và bánh sẵn có lên thẻ quầy trong hai ca ngắn. Giữ nguyên giá từng món, ghi số đơn gọi kèm và phần bỏ cuối ca; dừng nếu bánh bỏ tăng hoặc nhân viên cần giải thích quá lâu."
+        }
+      ]
+    },
+    {
+      "id": "dec21-6",
+      "market": "INT",
+      "region": "Singapore",
+      "brand": "Luckin Coffee",
+      "segment": "Matcha",
+      "kind": "Sản phẩm",
+      "category": "matcha",
+      "priority": "Tham khảo",
+      "title": "Matcha dừa của Luckin dùng sữa dừa",
+      "status": "Menu chính chủ đọc ngày 21/12; không khẳng định món mới",
+      "period": "2026-12-21",
+      "signal": "Trang Luckin Singapore liệt kê Matcha Latte, Matcha Oat Latte và Coconut Matcha Latte; phiên bản yến mạch nêu rõ dùng OATLY Barista Edition, còn bản dừa ghi rõ sữa dừa.",
+      "why": "Ba món chia sẻ chữ matcha nhưng không chỉ đổi hương liệu: tên gọi cho khách nhận ra nhóm nền trước khi đọc mô tả. Cũng trên trang có dòng frappe riêng, tức thay nền và thay kết cấu được trình bày là những việc khác nhau.",
+      "pros": "Một đối chiếu có thể kiểm tra từ chính nguồn menu hoặc trang hãng.",
+      "cons": "Không coi sữa dừa tương đương nước dừa, không gọi mọi matcha dừa là cùng công thức. Trang menu không có ngày ra mắt cụ thể cho món này, không cho biết độ ngọt hay doanh số, và Singapore không đại diện cho nhu cầu ở Hà Nội.",
+      "action": "Dùng một dòng mô tả đúng nền ly trên menu thử; không mua thêm sữa để bám theo nhãn của chuỗi. Trong hai khung giờ tương đương, đếm khách hỏi có sữa hay không trên số người xem mục matcha. Ngừng thử nếu cách gọi dẫn khách đến hiểu nhầm về dị ứng hoặc thành phần.",
+      "short_action": "Dùng một dòng mô tả đúng nền ly trên menu thử; không mua thêm sữa để bám theo nhãn của chuỗi.",
+      "recipe": "Không suy ra công thức gốc từ menu.",
+      "poster": "Nếu cần minh họa, dùng ảnh ly thật và ghi rõ nền uống.",
+      "sources": [
+        {
+          "name": "Luckin Singapore · danh mục matcha",
+          "url": "https://www.luckincoffee.com/menu/matcha"
+        }
+      ],
+      "editorial": [
+        {
+          "title": "Đọc nguồn",
+          "text": "Trang Luckin Singapore liệt kê Matcha Latte, Matcha Oat Latte và Coconut Matcha Latte; phiên bản yến mạch nêu rõ dùng OATLY Barista Edition, còn bản dừa ghi rõ sữa dừa."
+        },
+        {
+          "title": "Đặt cạnh nhau",
+          "text": "Ba món chia sẻ chữ matcha nhưng không chỉ đổi hương liệu: tên gọi cho khách nhận ra nhóm nền trước khi đọc mô tả. Cũng trên trang có dòng frappe riêng, tức thay nền và thay kết cấu được trình bày là những việc khác nhau."
+        },
+        {
+          "title": "Điều chưa biết",
+          "text": "Không coi sữa dừa tương đương nước dừa, không gọi mọi matcha dừa là cùng công thức. Trang menu không có ngày ra mắt cụ thể cho món này, không cho biết độ ngọt hay doanh số, và Singapore không đại diện cho nhu cầu ở Hà Nội."
+        },
+        {
+          "title": "Thử nhỏ tại quầy",
+          "text": "Dùng một dòng mô tả đúng nền ly trên menu thử; không mua thêm sữa để bám theo nhãn của chuỗi. Trong hai khung giờ tương đương, đếm khách hỏi có sữa hay không trên số người xem mục matcha. Ngừng thử nếu cách gọi dẫn khách đến hiểu nhầm về dị ứng hoặc thành phần."
+        }
+      ]
+    },
+    {
+      "id": "dec21-7",
+      "market": "INT",
       "region": "Đài Loan",
       "brand": "Chun Shui Tang",
-      "segment": "Trà và bánh",
-      "title": "Kết cấu là một lựa chọn, không phải lý do thêm topping hàng loạt",
-      "signal": "Chun Shui Tang có nhóm trà sữa dùng trân châu và nhóm trà với sữa tươi. Menu dùng tên vị nền và kết cấu để phân biệt lựa chọn.",
-      "why": "Một bên bán cảm giác nhai cùng ly, bên kia có thể chọn trải nghiệm uống gọn. Không có dữ liệu để nói thêm topping luôn tăng hóa đơn; hàng bổ sung còn làm tăng khâu chuẩn bị và phần dư cuối ca.",
-      "action": "Chọn đúng một bánh sẵn trong quầy và một ly trà hợp vị. Gợi ý ở một ca 15–17h, so với ca cùng giờ không gợi ý; đếm đơn kèm bánh trên tổng đơn trà và bánh tồn. Không tiếp tục nếu tăng tồn hay khách thấy bị mời quá tay.",
-      "short_action": "Chọn đúng một bánh sẵn trong quầy và một ly trà hợp vị.",
-      "cons": "Quán có thể thử đặt kết cấu ở bánh ăn kèm, thay vì thêm nguyên liệu vào trà. Điều cần đo là một cặp gợi ý có giúp chọn nhanh hay khách vốn đã định mua bánh.",
+      "segment": "Trà sữa",
+      "kind": "Sản phẩm",
       "category": "tea",
-      "kind": "Đối chiếu menu",
-      "status": "Kiểm nguồn công khai 20/12; không suy doanh số",
-      "period": "2026-12-20",
+      "priority": "Tham khảo",
+      "title": "Trân châu ngon có cửa sổ phục vụ",
+      "status": "Menu chính chủ đọc ngày 21/12; không khẳng định món mới",
+      "period": "2026-12-21",
+      "signal": "Trang sản phẩm của Chun Shui Tang mô tả trà sữa với trân châu làm từ bột sắn; hãng đặt mốc thưởng thức tốt nhất cho trân châu khoảng ba giờ và kể lịch sử món từ 1987 theo tài liệu của mình.",
+      "why": "Chi tiết ba giờ có giá trị để nhìn vận hành: topping phục vụ sớm và cuối ca có thể cho trải nghiệm khác nhau dù giữ nguyên công thức. Nó là mốc chất lượng riêng của hãng, không phải hạn an toàn thực phẩm hay quy chuẩn áp cho mọi mẻ.",
+      "pros": "Một đối chiếu có thể kiểm tra từ chính nguồn menu hoặc trang hãng.",
+      "cons": "Với một quán bán theo ca, phần cần kiểm tra là có đủ lượt gọi để chuẩn bị theo mẻ hay không. Có thể chất lượng không ổn do thời gian chờ sau pha chứ không phải do thiếu topping. Trang hãng không cho biết lượng bỏ hay mức cầu tại Hà Nội.",
+      "action": "Không thêm trân châu chỉ vì thấy có trên menu. Chọn một cấu phần đang có, đặt kiểm tra chất lượng ngay sau chuẩn bị và theo mốc nội bộ đã duyệt. Ghi phần hao và lỗi kết cấu theo ca; điều chỉnh lượng chuẩn bị nếu lỗi hoặc phần bỏ lặp lại.",
+      "short_action": "Không thêm trân châu chỉ vì thấy có trên menu.",
+      "recipe": "Không suy ra công thức gốc từ menu.",
+      "poster": "Nếu cần minh họa, dùng ảnh ly thật và ghi rõ nền uống.",
       "sources": [
         {
-          "name": "Menu trà sữa Chun Shui Tang",
-          "url": "https://www.chunshuitang.com.tw/en/drink/milk-tea/"
-        },
-        {
-          "name": "Menu trà với sữa tươi",
-          "url": "https://www.chunshuitang.com.tw/drink/fresh-milktea/"
+          "name": "Chun Shui Tang · trang trà sữa trân châu",
+          "url": "https://www.chunshuitang.com.tw/drink-detail/bubble_tea/"
         }
       ],
       "editorial": [
         {
-          "title": "Quan sát",
-          "text": "Chun Shui Tang có nhóm trà sữa dùng trân châu và nhóm trà với sữa tươi. Menu dùng tên vị nền và kết cấu để phân biệt lựa chọn."
+          "title": "Đọc nguồn",
+          "text": "Trang sản phẩm của Chun Shui Tang mô tả trà sữa với trân châu làm từ bột sắn; hãng đặt mốc thưởng thức tốt nhất cho trân châu khoảng ba giờ và kể lịch sử món từ 1987 theo tài liệu của mình."
         },
         {
-          "title": "So sánh đúng phạm vi",
-          "text": "Một bên bán cảm giác nhai cùng ly, bên kia có thể chọn trải nghiệm uống gọn. Không có dữ liệu để nói thêm topping luôn tăng hóa đơn; hàng bổ sung còn làm tăng khâu chuẩn bị và phần dư cuối ca."
+          "title": "Đặt cạnh nhau",
+          "text": "Chi tiết ba giờ có giá trị để nhìn vận hành: topping phục vụ sớm và cuối ca có thể cho trải nghiệm khác nhau dù giữ nguyên công thức. Nó là mốc chất lượng riêng của hãng, không phải hạn an toàn thực phẩm hay quy chuẩn áp cho mọi mẻ."
         },
         {
-          "title": "Ý nghĩa và giới hạn",
-          "text": "Quán có thể thử đặt kết cấu ở bánh ăn kèm, thay vì thêm nguyên liệu vào trà. Điều cần đo là một cặp gợi ý có giúp chọn nhanh hay khách vốn đã định mua bánh."
+          "title": "Điều chưa biết",
+          "text": "Với một quán bán theo ca, phần cần kiểm tra là có đủ lượt gọi để chuẩn bị theo mẻ hay không. Có thể chất lượng không ổn do thời gian chờ sau pha chứ không phải do thiếu topping. Trang hãng không cho biết lượng bỏ hay mức cầu tại Hà Nội."
         },
         {
-          "title": "Cách thử tại quán",
-          "text": "Chọn đúng một bánh sẵn trong quầy và một ly trà hợp vị. Gợi ý ở một ca 15–17h, so với ca cùng giờ không gợi ý; đếm đơn kèm bánh trên tổng đơn trà và bánh tồn. Không tiếp tục nếu tăng tồn hay khách thấy bị mời quá tay."
+          "title": "Thử nhỏ tại quầy",
+          "text": "Không thêm trân châu chỉ vì thấy có trên menu. Chọn một cấu phần đang có, đặt kiểm tra chất lượng ngay sau chuẩn bị và theo mốc nội bộ đã duyệt. Ghi phần hao và lỗi kết cấu theo ca; điều chỉnh lượng chuẩn bị nếu lỗi hoặc phần bỏ lặp lại."
         }
       ]
     },
     {
-      "id": "dec20-8",
-      "market": "Quốc tế",
-      "region": "Indonesia",
-      "brand": "CHAGEE Indonesia",
-      "segment": "Trà trái cây",
-      "title": "Một nền nhài, hai hướng nhẹ và béo",
-      "signal": "Menu Indonesia của CHAGEE tách trà trái cây với Jasmine Lemon Tea khỏi nhóm trà sữa tươi có trà nhài. Hai nhóm này chung tín hiệu hương hoa nhưng khác kỳ vọng khi uống.",
-      "why": "Điểm so sánh hữu ích là cấu trúc lựa chọn: chanh hướng thanh, sữa hướng êm; không thể lấy menu làm bằng chứng nguyên liệu pha giống nhau hay sức bán vượt trội.",
-      "action": "Cho quầy dùng một câu hỏi về gu vị, ghi nhanh câu trả lời cùng món được chọn. Sau hai ca cùng giờ, nếu khách vẫn phải hỏi lại khác biệt giữa hai món thì sửa câu mô tả, không đổi công thức.",
-      "short_action": "Cho quầy dùng một câu hỏi về gu vị, ghi nhanh câu trả lời cùng món được chọn.",
-      "cons": "Ở một quán nhỏ, có thể dùng hai từ khóa vị để khách chọn giữa hai món sẵn có, không thêm dòng sản phẩm. Khách chọn có thể vì tránh sữa chứ không vì thích vị thanh; nhân viên không nên nói hai điều này như một.",
+      "id": "dec21-8",
+      "market": "INT",
+      "region": "Singapore",
+      "brand": "Starbucks",
+      "segment": "Khác",
+      "kind": "Sản phẩm",
       "category": "tea",
-      "kind": "Đối chiếu menu",
-      "status": "Kiểm nguồn công khai 20/12; không suy doanh số",
-      "period": "2026-12-20",
+      "priority": "Tham khảo",
+      "title": "Hojicha chọn vị rang thay vì thêm tầng vị",
+      "status": "Menu chính chủ đọc ngày 21/12; không khẳng định món mới",
+      "period": "2026-12-21",
+      "signal": "Trang Starbucks Singapore dùng một đặc điểm để mô tả Hojicha Tea Latte: hương ấm, rang trên than, khác kỳ vọng thường gặp về trà xanh. Đây là mô tả món của hãng, không phải thông báo ra mắt.",
+      "why": "Cùng là trà pha kiểu latte, hojicha có hướng thơm rang còn người mua matcha có thể chờ vị trà xanh rõ hơn. So theo mô tả hương là hợp lý; không so giá, sức bán hay lượng caffeine vì trang món không cho các dữ kiện đó.",
+      "pros": "Một đối chiếu có thể kiểm tra từ chính nguồn menu hoặc trang hãng.",
+      "cons": "Bài học cho quầy nhỏ là chọn một tín hiệu vị khách nhận ra được, không cần biến tên món thành danh sách nguyên liệu. Trà rang có thể hấp dẫn với một nhóm khách, nhưng trang ở Singapore không đủ căn cứ để nhập nguyên liệu mới ở Hà Nội.",
+      "action": "Chọn một món hiện có và bổ sung đúng một từ mô tả hương do nhân viên đã nếm thống nhất. Đổi thẻ theo ca, đếm lượt khách hiểu đúng vị khi được hỏi; bỏ mô tả nếu gia tăng phản hồi 'không giống tưởng tượng'.",
+      "short_action": "Chọn một món hiện có và bổ sung đúng một từ mô tả hương do nhân viên đã nếm thống nhất.",
+      "recipe": "Không suy ra công thức gốc từ menu.",
+      "poster": "Nếu cần minh họa, dùng ảnh ly thật và ghi rõ nền uống.",
       "sources": [
         {
-          "name": "Menu trà trái cây CHAGEE Indonesia",
-          "url": "https://global.chagee.com/id/en/product/Fruit%20Tea%20Series"
-        },
-        {
-          "name": "Menu trà sữa tươi CHAGEE Indonesia",
-          "url": "https://global.chagee.com/id/en/product/fresh-milk-tea-series"
+          "name": "Starbucks Singapore · trang hojicha latte",
+          "url": "https://www.starbucks.com.sg/menu/beverages/teavana-tea/hojicha-tea-latte"
         }
       ],
       "editorial": [
         {
-          "title": "Quan sát",
-          "text": "Menu Indonesia của CHAGEE tách trà trái cây với Jasmine Lemon Tea khỏi nhóm trà sữa tươi có trà nhài. Hai nhóm này chung tín hiệu hương hoa nhưng khác kỳ vọng khi uống."
+          "title": "Đọc nguồn",
+          "text": "Trang Starbucks Singapore dùng một đặc điểm để mô tả Hojicha Tea Latte: hương ấm, rang trên than, khác kỳ vọng thường gặp về trà xanh. Đây là mô tả món của hãng, không phải thông báo ra mắt."
         },
         {
-          "title": "So sánh đúng phạm vi",
-          "text": "Điểm so sánh hữu ích là cấu trúc lựa chọn: chanh hướng thanh, sữa hướng êm; không thể lấy menu làm bằng chứng nguyên liệu pha giống nhau hay sức bán vượt trội."
+          "title": "Đặt cạnh nhau",
+          "text": "Cùng là trà pha kiểu latte, hojicha có hướng thơm rang còn người mua matcha có thể chờ vị trà xanh rõ hơn. So theo mô tả hương là hợp lý; không so giá, sức bán hay lượng caffeine vì trang món không cho các dữ kiện đó."
         },
         {
-          "title": "Ý nghĩa và giới hạn",
-          "text": "Ở một quán nhỏ, có thể dùng hai từ khóa vị để khách chọn giữa hai món sẵn có, không thêm dòng sản phẩm. Khách chọn có thể vì tránh sữa chứ không vì thích vị thanh; nhân viên không nên nói hai điều này như một."
+          "title": "Điều chưa biết",
+          "text": "Bài học cho quầy nhỏ là chọn một tín hiệu vị khách nhận ra được, không cần biến tên món thành danh sách nguyên liệu. Trà rang có thể hấp dẫn với một nhóm khách, nhưng trang ở Singapore không đủ căn cứ để nhập nguyên liệu mới ở Hà Nội."
         },
         {
-          "title": "Cách thử tại quán",
-          "text": "Cho quầy dùng một câu hỏi về gu vị, ghi nhanh câu trả lời cùng món được chọn. Sau hai ca cùng giờ, nếu khách vẫn phải hỏi lại khác biệt giữa hai món thì sửa câu mô tả, không đổi công thức."
+          "title": "Thử nhỏ tại quầy",
+          "text": "Chọn một món hiện có và bổ sung đúng một từ mô tả hương do nhân viên đã nếm thống nhất. Đổi thẻ theo ca, đếm lượt khách hiểu đúng vị khi được hỏi; bỏ mô tả nếu gia tăng phản hồi 'không giống tưởng tượng'."
         }
       ]
     }
   ],
+  "changes": "So với số 20/12 tập trung cách giới thiệu đồ uống mới, số này xem khách hiểu gì từ tên, nền, cỡ và cấu trúc menu. Không có căn cứ nói các món được ghi nhận vừa ra mắt vào 21/12.",
+  "overlaps": [
+    {
+      "title": "Có chữ dừa không có nghĩa là cùng ly",
+      "brands": "Cộng và Luckin: hai ví dụ khác thị trường",
+      "analysis": "Một món cà phê dùng cốt dừa và một món matcha dùng sữa dừa; chỉ chung tên nguyên liệu dừa, không chung nền, công thức hay kết cấu. Không suy độ phổ biến từ hai ví dụ."
+    }
+  ],
+  "behavior": [
+    {
+      "title": "Tên rõ vị có giúp gọi nhanh?",
+      "evidence": "Các menu công khai phân biệt nền ly, kết cấu hoặc mức vị. Không có dữ liệu hành vi khách dalgom coffee từ các nguồn này.",
+      "hypothesis": "Mô tả đúng nền giúp bớt hỏi lại, nhưng chữ nhiều quá có thể làm khách đứng quầy lâu hơn.",
+      "test": "Đổi duy nhất dòng mô tả trong các ca cùng giờ; ghi số lượt hỏi lại và số lượt chọn món."
+    }
+  ],
+  "social_checks": [],
+  "gaps": [
+    "Katinat",
+    "Phê La",
+    "Gong Cha Việt Nam"
+  ],
+  "note": "Giá là giá hiển thị tại nguồn được dẫn, không phải giá thanh toán của mọi chi nhánh. Phần FABi được xử lý riêng sau đăng nhập.",
+  "plan": [
+    "Ưu tiên thẻ mô tả một dòng.",
+    "Không đổi giá hoặc tung combo trước khi có quan sát tại quán."
+  ],
+  "articles_vi": [
+    {
+      "url": "https://www.mega-mgccoffee.com/bbs/detail/?YmJzX2lkeD03MzEmYmJzX2NhdGVnb3J5PTcmYmJzX2RldGFpbF9jYXRlZ29yeT0mYmJzX3BhZ2U9MQ=%3D",
+      "source": "Mega MGC · bài đăng lại trên website hãng",
+      "region": "Hàn Quốc",
+      "language": "Tiếng Hàn",
+      "date": "2026-12-10",
+      "scope": "article",
+      "title": "Menu mùa đông không chỉ có một vị",
+      "summary": "Website Mega MGC đăng lại tin ngày 10/12 về nhóm mùa đông gồm trà hồng sâm mật ong, bagel mochi kiểu hotteok và đồ uống dâu. Đây là tin từ 10/12, không phải món vừa ra hôm nay.",
+      "points": [
+        "Ba nhóm gợi ba dịp mua: thức uống ấm, món ăn nhẹ và đồ uống có vị trái cây. So sánh có ích là cách tách nhu cầu, không phải đếm số nguyên liệu để làm một menu mùa đông tương tự.",
+        "Mô tả cho thấy cách hãng định vị nhóm sản phẩm, không cho biết doanh số, quy mô mẫu thử hay khách Bắc Việt có thích hồng sâm. Nếu quán nhỏ chạy cùng lúc nhiều món, rất khó biết thứ gì thực sự đem khách đến và dễ tăng tồn nguyên liệu."
+      ],
+      "analysis": "Một đối chiếu có thể kiểm tra từ chính nguồn menu hoặc trang hãng.",
+      "limits": "Mô tả cho thấy cách hãng định vị nhóm sản phẩm, không cho biết doanh số, quy mô mẫu thử hay khách Bắc Việt có thích hồng sâm. Nếu quán nhỏ chạy cùng lúc nhiều món, rất khó biết thứ gì thực sự đem khách đến và dễ tăng tồn nguyên liệu.",
+      "action": "Chỉ đưa một lựa chọn ghép đồ uống và bánh sẵn có lên thẻ quầy trong hai ca ngắn. Giữ nguyên giá từng món, ghi số đơn gọi kèm và phần bỏ cuối ca; dừng nếu bánh bỏ tăng hoặc nhân viên cần giải thích quá lâu."
+    },
+    {
+      "url": "https://www.luckincoffee.com/menu/matcha",
+      "source": "Luckin Singapore · danh mục matcha",
+      "region": "Singapore",
+      "language": "Tiếng Anh",
+      "date": "",
+      "scope": "article",
+      "title": "Matcha dừa của Luckin dùng sữa dừa",
+      "summary": "Trang Luckin Singapore liệt kê Matcha Latte, Matcha Oat Latte và Coconut Matcha Latte; phiên bản yến mạch nêu rõ dùng OATLY Barista Edition, còn bản dừa ghi rõ sữa dừa.",
+      "points": [
+        "Ba món chia sẻ chữ matcha nhưng không chỉ đổi hương liệu: tên gọi cho khách nhận ra nhóm nền trước khi đọc mô tả. Cũng trên trang có dòng frappe riêng, tức thay nền và thay kết cấu được trình bày là những việc khác nhau.",
+        "Không coi sữa dừa tương đương nước dừa, không gọi mọi matcha dừa là cùng công thức. Trang menu không có ngày ra mắt cụ thể cho món này, không cho biết độ ngọt hay doanh số, và Singapore không đại diện cho nhu cầu ở Hà Nội."
+      ],
+      "analysis": "Một đối chiếu có thể kiểm tra từ chính nguồn menu hoặc trang hãng.",
+      "limits": "Không coi sữa dừa tương đương nước dừa, không gọi mọi matcha dừa là cùng công thức. Trang menu không có ngày ra mắt cụ thể cho món này, không cho biết độ ngọt hay doanh số, và Singapore không đại diện cho nhu cầu ở Hà Nội.",
+      "action": "Dùng một dòng mô tả đúng nền ly trên menu thử; không mua thêm sữa để bám theo nhãn của chuỗi. Trong hai khung giờ tương đương, đếm khách hỏi có sữa hay không trên số người xem mục matcha. Ngừng thử nếu cách gọi dẫn khách đến hiểu nhầm về dị ứng hoặc thành phần."
+    },
+    {
+      "url": "https://www.chunshuitang.com.tw/drink-detail/bubble_tea/",
+      "source": "Chun Shui Tang · trang trà sữa trân châu",
+      "region": "Đài Loan",
+      "language": "Tiếng Trung",
+      "date": "",
+      "scope": "article",
+      "title": "Trân châu ngon có cửa sổ phục vụ",
+      "summary": "Trang sản phẩm của Chun Shui Tang mô tả trà sữa với trân châu làm từ bột sắn; hãng đặt mốc thưởng thức tốt nhất cho trân châu khoảng ba giờ và kể lịch sử món từ 1987 theo tài liệu của mình.",
+      "points": [
+        "Chi tiết ba giờ có giá trị để nhìn vận hành: topping phục vụ sớm và cuối ca có thể cho trải nghiệm khác nhau dù giữ nguyên công thức. Nó là mốc chất lượng riêng của hãng, không phải hạn an toàn thực phẩm hay quy chuẩn áp cho mọi mẻ.",
+        "Với một quán bán theo ca, phần cần kiểm tra là có đủ lượt gọi để chuẩn bị theo mẻ hay không. Có thể chất lượng không ổn do thời gian chờ sau pha chứ không phải do thiếu topping. Trang hãng không cho biết lượng bỏ hay mức cầu tại Hà Nội."
+      ],
+      "analysis": "Một đối chiếu có thể kiểm tra từ chính nguồn menu hoặc trang hãng.",
+      "limits": "Với một quán bán theo ca, phần cần kiểm tra là có đủ lượt gọi để chuẩn bị theo mẻ hay không. Có thể chất lượng không ổn do thời gian chờ sau pha chứ không phải do thiếu topping. Trang hãng không cho biết lượng bỏ hay mức cầu tại Hà Nội.",
+      "action": "Không thêm trân châu chỉ vì thấy có trên menu. Chọn một cấu phần đang có, đặt kiểm tra chất lượng ngay sau chuẩn bị và theo mốc nội bộ đã duyệt. Ghi phần hao và lỗi kết cấu theo ca; điều chỉnh lượng chuẩn bị nếu lỗi hoặc phần bỏ lặp lại."
+    },
+    {
+      "url": "https://www.starbucks.com.sg/menu/beverages/teavana-tea/hojicha-tea-latte",
+      "source": "Starbucks Singapore · trang hojicha latte",
+      "region": "Singapore",
+      "language": "Tiếng Anh",
+      "date": "",
+      "scope": "article",
+      "title": "Hojicha chọn vị rang thay vì thêm tầng vị",
+      "summary": "Trang Starbucks Singapore dùng một đặc điểm để mô tả Hojicha Tea Latte: hương ấm, rang trên than, khác kỳ vọng thường gặp về trà xanh. Đây là mô tả món của hãng, không phải thông báo ra mắt.",
+      "points": [
+        "Cùng là trà pha kiểu latte, hojicha có hướng thơm rang còn người mua matcha có thể chờ vị trà xanh rõ hơn. So theo mô tả hương là hợp lý; không so giá, sức bán hay lượng caffeine vì trang món không cho các dữ kiện đó.",
+        "Bài học cho quầy nhỏ là chọn một tín hiệu vị khách nhận ra được, không cần biến tên món thành danh sách nguyên liệu. Trà rang có thể hấp dẫn với một nhóm khách, nhưng trang ở Singapore không đủ căn cứ để nhập nguyên liệu mới ở Hà Nội."
+      ],
+      "analysis": "Một đối chiếu có thể kiểm tra từ chính nguồn menu hoặc trang hãng.",
+      "limits": "Bài học cho quầy nhỏ là chọn một tín hiệu vị khách nhận ra được, không cần biến tên món thành danh sách nguyên liệu. Trà rang có thể hấp dẫn với một nhóm khách, nhưng trang ở Singapore không đủ căn cứ để nhập nguyên liệu mới ở Hà Nội.",
+      "action": "Chọn một món hiện có và bổ sung đúng một từ mô tả hương do nhân viên đã nếm thống nhất. Đổi thẻ theo ca, đếm lượt khách hiểu đúng vị khi được hỏi; bỏ mô tả nếu gia tăng phản hồi 'không giống tưởng tượng'."
+    }
+  ],
   "editorial_desk": [
     {
-      "title": "Chốt việc ở quầy: giữ giá, làm rõ vị",
-      "intro": "Ưu tiên một việc cho món mới, một việc để tránh nhầm ý khách. Đây là đề xuất thử, không phải quyết định đổi menu.",
+      "title": "Giữ giá, ưu tiên làm rõ vị",
+      "intro": "Ba lựa chọn ở mức quầy nhỏ. Làm một việc trước để biết điều gì tạo thay đổi.",
       "sections": [
         {
-          "title": "Ưu tiên 1 · Coco Matcha",
-          "text": "Ca trưởng cho hai phiên bản mô tả xuất hiện ở hai ca 14–16h tương đương: tên đứng một mình, rồi tên kèm 'nền nước dừa'. Giữ nguyên ảnh, giá và định lượng; ghi tỷ lệ gọi và số câu hỏi về nền ly."
+          "title": "1 · Ưu tiên: nói rõ nền ly",
+          "text": "Trong 22–27/12, ca trưởng so hai cặp ca 14–16h: tên món đứng riêng và tên có mô tả đúng nền. Giữ giá, ảnh, công thức. Ghi câu hỏi về nền trên số lượt xem mục; tối thiểu 20 lượt mỗi cách rồi mới đánh giá, giữ nếu bớt câu hỏi mà tỷ lệ gọi không giảm."
         },
         {
-          "title": "Ưu tiên 2 · Cà phê muối",
-          "text": "So hai ca có và không có lời giới thiệu. Chốt bằng tỷ lệ ly muối trên đơn cà phê và phản hồi về vị mặn; tránh tư vấn khi quầy đang đông."
+          "title": "2 · Cà phê: dùng lời tư vấn ngắn",
+          "text": "Ở hai ca vắng tương đương, nhân viên thử hỏi 'đậm cà phê hay mềm vị sữa?'. So lượt hỏi lại trong nhóm khách chưa biết chọn. Dừng nếu cản khách gọi hoặc làm hàng chờ dài hơn. Chưa cần đổi giá."
         },
         {
-          "title": "Chưa làm",
-          "text": "Không hạ giá để chạy theo giá trên app khác; chưa ôm thêm nguyên liệu hoặc kéo dài giờ mở vì một chi nhánh đối thủ."
+          "title": "3 · Bánh: chỉ ghép một lựa chọn",
+          "text": "Ở hai ca cùng giờ, thêm một thẻ gợi ý gọi kèm bánh sẵn có, giữ nguyên giá món. Theo dõi phần bánh trên 100 đơn đồ uống và phần bỏ. Dừng nếu phát sinh hao hoặc không đủ mẫu để tách khỏi biến động theo ca."
         }
       ]
     },
     {
-      "title": "Sổ thử nghiệm: ít biến, có điểm dừng",
-      "intro": "Ghi dữ liệu tại quầy, không lấy số món trên menu đối thủ làm bằng chứng bán tốt.",
+      "title": "Sổ thử: cùng một ca, chỉ đổi một thứ",
+      "intro": "Một ví dụ tốt về so sánh cùng đơn vị: giá niêm yết trong cùng trang Trà Đào Cam Sả đá của The Coffee House, không so ngang với quán khác.",
       "sections": [
         {
-          "title": "Ba cột để đọc",
-          "text": "Ghi số đơn đủ điều kiện, số khách gọi món thử và số khách hỏi lại. Khi đủ mẫu, vẽ hai cột tỷ lệ gọi ở ca A và B cùng gốc 0%, kèm số đơn thực; không vẽ dự đoán."
+          "title": "Cùng món, ba cỡ (nghìn đồng)",
+          "text": "Nhỏ 49 · Vừa 59 · Lớn 65. Cộng 10 từ nhỏ lên vừa; cộng 6 từ vừa lên lớn. Nguồn: trang Trà Đào Cam Sả đá chính chủ, đọc 21/12. Không có dung tích để so giá theo ml."
         },
         {
-          "title": "Giảm nhiễu",
-          "text": "So cùng giờ, cùng loại ngày. Ghi riêng ca mưa, hết món, có đoàn đông hoặc ưu đãi khác; thời tiết và lượng khách quen cũng có thể giải thích chênh lệch."
+          "title": "Ghi đúng mẫu thử",
+          "text": "Mỗi ca ghi khung giờ, phiên bản thẻ, số lượt xem mục, số câu hỏi về nền và số đơn chọn. Không biến 1–2 lượt thành xu hướng; ghi 'chưa đủ' nếu chưa đạt 20 lượt mỗi phiên bản."
         },
         {
-          "title": "Chốt sau hai cặp ca",
-          "text": "Chưa đủ 20 lượt đủ điều kiện mỗi cách thì kéo dài hoặc ghi 'chưa đủ'. Chỉ giữ câu mô tả nếu tỷ lệ hỏi lại giảm và tỷ lệ gọi không giảm ở cả hai cặp ca. Dừng ngay nếu khách hiểu nhầm thành phần."
+          "title": "Đọc sai số trước khi giữ",
+          "text": "Nếu lượng khách, thời tiết hoặc thời gian chờ khác nhiều giữa hai ca, lặp lại ở cặp ca tương đương. Nếu khách hiểu nhầm thành phần, bỏ mô tả thử ngay; chưa ôm thêm nguyên liệu để đuổi theo menu đối thủ."
         }
       ]
     }
