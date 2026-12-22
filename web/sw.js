@@ -61,17 +61,19 @@ self.addEventListener('push', event => {
   let data = {};
   try { data = event.data?.json() || {}; } catch {}
   const sales = data.url === '/?paper=revenue#bao';
-  const url = sales ? '/?paper=revenue#bao' : '/#bao';
-  const tag = typeof data.tag==='string' && /^gau-(paper|sales)-\d{4}-\d{2}-\d{2}$/.test(data.tag) ? data.tag : 'gau-bao';
+  const update = data.url === '/#dao' && typeof data.tag==='string' && /^gau-update-[0-9a-f]{40}$/.test(data.tag);
+  const url = update ? '/#dao' : sales ? '/?paper=revenue#bao' : '/#bao';
+  const tag = typeof data.tag==='string' && (/^(gau-(paper|sales)-\d{4}-\d{2}-\d{2}|gau-update-[0-9a-f]{40})$/.test(data.tag)) ? data.tag : 'gau-bao';
   event.waitUntil(self.registration.showNotification(
-    sales ? 'Báo cáo mới đã lên' : 'Báo mới đã lên',
-    {body: sales ? 'Mở Gấu để đọc báo cáo đã đối chiếu.' : 'Mở tab Báo để đọc số mới của dalgom coffee.',
+    update ? 'Gấu có bản cập nhật mới' : sales ? 'Báo cáo mới đã lên' : 'Báo mới đã lên',
+    {body: update ? 'Mở Gấu để dùng bản cập nhật mới nhất.' : sales ? 'Mở Gấu để đọc báo cáo đã đối chiếu.' : 'Mở tab Báo để đọc số mới của dalgom coffee.',
       icon:'/icon-192.png', tag, data:{url}}
   ));
 });
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const url = event.notification.data?.url === '/?paper=revenue#bao' ? '/?paper=revenue#bao' : '/#bao';
+  const target = event.notification.data?.url;
+  const url = target === '/#dao' ? '/#dao' : target === '/?paper=revenue#bao' ? '/?paper=revenue#bao' : '/#bao';
   event.waitUntil((async () => {
     const target = new URL(url, self.location.origin).href;
     const windows = await self.clients.matchAll({type:'window', includeUncontrolled:true});
@@ -85,3 +87,5 @@ self.addEventListener('notificationclick', event => {
     return self.clients.openWindow(target);
   })());
 });
+
+self.addEventListener('message',e=>{if(e.data==='gau-update-push-ready')e.ports[0]?.postMessage(true);});

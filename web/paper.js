@@ -242,14 +242,14 @@
   function pageList(report) {
     if(!report)return [];
     if(isWeekly(report))return [{group:groups[2],kind:"weeklyEdition"},{group:groups[3],kind:"weeklyDecisions"}];
-    if(isRevenue(report))return [{group:groups[2],kind:"revenueEdition"}];
+    if(isRevenue(report))return [{group:groups[2],kind:"revenueEdition"},{group:groups[3],kind:"revenueDecisions"}];
     const pages=[];
     for(const [n,local] of [true,false].entries()){
       const group=groups[n], rows=marketPages(report,local);
       for(let start=0;start<rows.length;start+=2)pages.push({group,rows:rows.slice(start,start+2),part:start/2});
-      if(!isExtra(report)&&rows.length>=3&&rows.some(row=>row.action))pages.push({group,watch:rows});
+
     }
-    if(!isExtra(report))pages.push({group:groups[2],kind:'revenue'},{group:groups[2],kind:'daily'},{group:groups[2],kind:'weekly'});
+    if(!isExtra(report))pages.push({group:groups[2],kind:'revenue'},{group:groups[2],kind:'daily'},{group:groups[2],kind:'weekly'},{group:groups[3],kind:'revenueDecisions'});
     pages.push({group:groups[3],desk:0},{group:groups[3],desk:1});
     return pages;
   }
@@ -364,18 +364,13 @@
     const lead = row.signal || row.summary;
     if(lead)target.append(element('p',lead,'paper-deck'));
     target.append(figure(row,eager));
-    const body=element('div',null,'paper-columns');
-    const details=Array.isArray(row.editorial)&&row.editorial.length
-      ? row.editorial.slice(0,6).map(b=>[b?.title,b?.text])
-      : [['Vì sao đáng đọc',row.why||row.analysis],['Gợi ý cho quán',row.action],['Giới hạn nguồn',row.limits||row.cons]];
-    for (const [label,detail] of details) {
-      if (typeof detail === 'string' && detail.trim()) {
-        const section=element('section');
-        section.append(element('h4',label || 'Phân tích'),element('p',detail));
-        body.append(section);
-      }
-    }
-    target.append(body);
+    const detailRows=[];
+    if(row.period)detailRows.push(['Thời gian',row.period]);
+    if(row.status)detailRows.push(['Tình trạng',row.status]);
+    const sourceWhy=row.why||row.analysis;
+    if(sourceWhy)detailRows.push(['So sánh / ý nghĩa',sourceWhy]);
+    if(row.cons||row.limits)detailRows.push(['Giới hạn',row.cons||row.limits]);
+    if(detailRows.length){const facts=reportTable(['Dữ kiện','Nội dung'],detailRows);facts.classList.add('paper-market-facts');target.append(facts);}
     const sources=element('div',null,'paper-sources');
     for (const link of sourceLinks(row)) {
       const wrap = element('p');
@@ -391,10 +386,21 @@
   const chgMoney=n=>signed(n)+money(n);
   const percent=n=>n==null?'':(' ('+signed(n)+n.toLocaleString('vi-VN')+'%)');
   const rate=n=>n==null?'–':n.toLocaleString('vi-VN');
+  function reportTable(headers, rows) {
+    const table=element('table',null,'paper-metrics');
+    const head=element('thead'), line=element('tr');
+    for(const h of headers){const th=element('th',h);th.scope='col';line.append(th);}
+    head.append(line);table.append(head);
+    const body=element('tbody');
+    for(const values of rows){
+      const row=element('tr'), th=element('th',values[0]);th.scope='row';
+      row.append(th,...values.slice(1).map(v=>element('td',v)));body.append(row);
+    }
+    table.append(body);
+    const wrap=element('div',null,'paper-table-scroll');wrap.append(table);return wrap;
+  }
   function rowList(items) {
-    const ul=element('ul',null,'paper-report-items');
-    for (const item of items || []) ul.append(element('li',item.name+' · '+item.qty+' phần'+(Number.isFinite(item.net)?' · '+money(item.net):'')));
-    return ul;
+    return reportTable(['Món','Phần','Doanh thu'],(items||[]).map(i=>[i.name,rate(i.qty),money(i.net)]));
   }
   function reportBars(cmp) {
     if(!cmp?.delta||!cmp.current||!cmp.reference||
@@ -459,11 +465,10 @@
     if(details){
       for(const [label,list] of [['Đóng góp tăng doanh thu',cmp.gains],['Đóng góp giảm doanh thu',cmp.losses]]){
         if(!list?.length)continue;
-        const ul=element('ul',null,'paper-report-items');
-        for(const item of list)ul.append(element('li',item.name+': '+item.old_qty+' → '+item.this_qty+' phần, '+chgMoney(item.delta_net)+'. Trên 100 hóa đơn: '+rate(item.old_rate)+' → '+rate(item.this_rate)+' phần.'));
-        block.append(element('h4',label),ul);
+        block.append(element('h4',label),reportTable(['Món','Kỳ trước','Kỳ xem','Δ tiền'],
+          list.map(item=>[item.name,rate(item.old_qty),rate(item.this_qty),chgMoney(item.delta_net)])));
       }
-      if(cmp.gains?.length || cmp.losses?.length)block.append(element('p','Số phần trên 100 hóa đơn không phải tỷ lệ hóa đơn có món. Kiểm tra hết hàng, đổi mã, khuyến mãi hoặc thay đổi ca trước khi giải thích biến động.','paper-range'));
+      if(cmp.gains?.length || cmp.losses?.length)block.append(element('p','Đơn vị số phần bán, không phải số khách. Kiểm tra hết hàng hoặc đổi mã trước khi suy nguyên nhân.','paper-range'));
     }
     return block;
   }
@@ -509,108 +514,67 @@
     section.append(list,element('p','Số tại thời điểm kiểm tra, chưa xác nhận chốt ngày. Không đưa số này vào các kỳ đóng sổ bên dưới.'));
     article.append(section);
   }
+  function shiftTable(data){
+    const s=data?.shift_summary;
+    if(!s||s.current?.length!==4||s.previous?.length!==4)return null;
+    const block=element('section',null,'paper-revenue-chapter');
+    block.append(element('h3','Ba ca · '+dayLabel(s.date)+' và '+dayLabel(s.reference)));
+    const labels=['07:00–12:30','12:30–17:30','17:30–23:00','Ngoài ca'];
+    block.append(reportTable(['Ca','Doanh thu','Cùng thứ trước','Δ tiền'],
+      labels.map((label,i)=>[label,money(s.current[i][0]),money(s.previous[i][0]),chgMoney(s.current[i][0]-s.previous[i][0])])));
+    block.append(reportTable(['Ca','Đơn','Đơn kỳ so','TB/đơn kỳ xem','Thu/giờ kỳ xem'],
+      labels.map((label,i)=>{const [net,n]=s.current[i];return [label,rate(n),rate(s.previous[i][1]),n?money(Math.round(net/n)):'—',i<3?money(Math.round(net/[5.5,5,5.5][i])):'—'];})));
+    block.append(element('p','FABi C03: thời điểm thanh toán đến phút; cả hai kỳ đã khớp tổng A01. Ngoài ca không phân bổ lại.','paper-range'));
+    return block;
+  }
   function renderRevenue(data) {
-    const rolling=data?.comparisons?.[0];
-    const month=data?.comparisons?.[2];
-    const prior=data?.comparisons?.[3];
-    const recent=rolling?.delta, current=month?.delta;
-    const weekday=data?.same_weekday;
-    const title=current?.net<0&&recent?.net>0?'Bảy ngày tốt hơn, vì sao tháng vẫn hụt?':
-      current?.net>0&&recent?.net<0?'Tháng còn tăng, nhưng bảy ngày gần nhất đang chậm lại':
-      'Doanh thu đổi vì số hóa đơn hay tiền mỗi bill?';
-    article.append(element('h2',data?.intraday?.editorial?.title||title));
+    article.append(element('h2','Doanh thu · nhìn qua số liệu'));
     if(!data){article.append(element('p','Đang lấy số đã chốt từ FABi…'));return;}
     renderIntraday(data.intraday);
-    if(data.intraday?.editorial&&data.snapshot)article.append(element('h3','Bối cảnh từ các kỳ đã chốt'));
-    if(!data.snapshot){article.append(element('p',data.error||'Chưa có số FABi đã chốt để viết phân tích.'));return;}
+    if(!data.snapshot){article.append(element('p',data.error||'Chưa có số FABi đã chốt.'));return;}
+    article.append(element('p','FABi chốt đến '+dayLabel(data.snapshot)+' · Không gồm ngày đang bán.','paper-range'));
     const daily=data.daily;
-    article.append(element('p','Dữ liệu nội bộ FABi đã chốt đến '+dayLabel(data.snapshot)+' · không phải số đang chạy trong ca hôm nay.','paper-range'));
     if(daily&&!daily.missing?.length&&Number.isFinite(daily.net)){
-      article.append(element('p',dayLabel(daily.end)+': '+money(daily.net)+' doanh thu thuần từ '+daily.orders+' hóa đơn, trung bình '+money(daily.average)+'/bill.','paper-deck'));
+      article.append(reportTable(['Ngày chốt','Thuần','Hóa đơn','TB/đơn'],[[dayLabel(daily.end),money(daily.net),rate(daily.orders),money(daily.average)]]));
     }
-    if(!recent&&!current&&!weekday?.delta){
-      article.append(element('p','Chưa có đủ kỳ đối chiếu. Không lấy một ngày bán hàng để suy ra xu hướng.'));
-      return;
+    const periods=[['Cùng thứ',data.same_weekday],['7 ngày',data.comparisons?.[0]],['Tuần',data.comparisons?.[1]],['Tháng',data.comparisons?.[2]],['2 tháng',data.comparisons?.[3]]].filter(([,c])=>c);
+    article.append(element('h3','So sánh theo kỳ'));
+    const available=periods.filter(([,c])=>c.delta);
+    if(available.length){
+      article.append(reportTable(['Kỳ','Hiện tại','Đối chiếu','±%'],
+        available.map(([label,c])=>[label,money(c.current.net),money(c.reference.net),c.delta.net_pct==null?'–':signed(c.delta.net_pct)+pctLabel(c.delta.net_pct)])));
+      article.append(element('p','Mỗi dòng so hai khoảng thời gian tương đương. Xem ngày cụ thể và số đơn tại phần chi tiết.','paper-range'));
     }
-    const strips=element('div',null,'paper-revenue-strip');
-    for(const [label,cmp] of [['Cùng thứ tuần trước',weekday],['Bảy ngày gần nhất',rolling],['Cùng kỳ tháng trước',month]]){
-      if(!cmp?.delta)continue;
-      const card=element('section');
-      card.append(element('h3',label),element('strong',cmp.delta.net_pct==null?chgMoney(cmp.delta.net):signed(cmp.delta.net_pct)+cmp.delta.net_pct.toLocaleString('vi-VN')+'%'),
-        element('p',money(cmp.current.net)+' so với '+money(cmp.reference.net)));
-      strips.append(card);
+    for(const [label,c] of periods.filter(([,c])=>!c.delta))article.append(element('p',label+': chưa đủ ngày để so sánh.','paper-range'));
+    const main=data.comparisons?.[0]?.delta?data.comparisons[0]:data.same_weekday?.delta?data.same_weekday:data.comparisons?.[2];
+    if(main?.delta){
+      const chart=reportBars(main);if(chart)article.append(chart);
+      const d=main.delta;
+      if(Number.isFinite(d.volume)&&Number.isFinite(d.basket)){
+        article.append(element('h3','Chênh lệch đến từ đâu?'),reportTable(['Thành phần','Đóng góp'],
+          [['Số hóa đơn',chgMoney(d.volume)],['Tiền mỗi đơn',chgMoney(d.basket)],['Tổng thay đổi',chgMoney(d.net)]]));
+        article.append(element('p',Math.abs(d.volume)>=Math.abs(d.basket)?'Biến động lượng hóa đơn lớn hơn. Ưu tiên kiểm ca nào thay đổi số lượt mua.':'Biến động tiền mỗi đơn lớn hơn. Kiểm giỏ hàng và cơ cấu món trước khi đổi giá.','paper-deck'));
+      }
     }
-    article.append(strips);
-    const chart=reportBars(weekday?.delta?weekday:rolling?.delta?rolling:month);
-    if(chart)article.append(chart);
-    if(recent&&Number.isFinite(recent.volume)){
-      const a=rolling.current,b=rolling.reference;
-      const weeklyRead=recent.net>0&&recent.basket>0&&Math.abs(recent.basket)>Math.abs(recent.volume)
-        ?'Tín hiệu đáng giữ là tiền mỗi bill tăng, không phải số hóa đơn đã phục hồi tương ứng.'
-        : 'Hai phần này mô tả số học, không nói được khách đến vì món gì hay quay lại bao nhiêu lần.';
-      revenueNote('01 / Bảy ngày: phần tăng đến từ đâu?',
-        'Từ '+range(a)+' so với '+range(b)+', quán ghi '+a.orders+' so với '+b.orders+' hóa đơn. Tiền trung bình mỗi bill là '+money(a.average)+' so với '+money(b.average)+'.',
-        'Trong chênh lệch '+chgMoney(recent.net)+', phần do thay đổi số hóa đơn là '+chgMoney(recent.volume)+', phần do tiền trên bill là '+chgMoney(recent.basket)+'. '+weeklyRead);
+    article.append(element('p','Nguồn: FABi A01 và B04 đã đối chiếu khi có. Chênh lệch là phép tách số học, không xác định nguyên nhân hoặc lợi nhuận.','paper-range'));
+  }
+  function renderRevenueDecisions(data){
+    article.append(element('h2','Góc đề xuất · việc cần làm'));
+    if(!data?.snapshot){article.append(element('p','Chưa đủ số đã chốt. Chưa quyết định đổi giá hay nhập thêm món.'));return;}
+    const current=data.same_weekday?.delta || data.comparisons?.[0]?.delta;
+    const picks=element('ol',null,'paper-report-picks');
+    const first=current?.volume<0?'Ưu tiên khung giờ hụt số đơn:':'Ưu tiên tìm ca tăng trưởng còn có thể duy trì:';
+    const second=current?.basket<0?'Ưu tiên cải thiện tiền mỗi đơn:':'Thử tăng giá trị mỗi đơn mà không đổi giá:';
+    for(const [title,text] of [[first,'Ca trưởng ghi ba ca 07–12:30, 12:30–17:30, 17:30–23:00; so số đơn và doanh thu/giờ cùng thứ. Đo hai cặp ca rồi xem lại, chưa đổi lịch nếu kết quả không lặp lại.'],
+      [second,'Thử gợi ý một món bánh còn hàng trong hai ca tương đương. So tiền mỗi đơn, số phần bán và bánh bỏ. Chỉ tính tỷ lệ hóa đơn có bánh khi có số liệu hóa đơn. Dừng nếu tăng hao hoặc làm chậm phục vụ.'],
+      ['Tìm thêm nguồn khách đến:','Thử một nội dung về món thật và vị trí quán trong 7 ngày; giữ nguyên giá và menu. Ghi lượt chọn món, đơn và nguồn khách tự nhắc. Không lấy lượt xem làm doanh thu.']]){
+      const li=element('li');li.append(element('strong',title),element('p',text));picks.append(li);
     }
-    const split=weekWithoutLastDay(rolling,weekday);
-    if(split){
-      const {a,b,day}=split,change=pctChange(a.net,b.net);
-      const share=recent.net>0&&weekday.delta.net>0 ? ' Riêng cặp ngày này chiếm '+pctLabel(100*weekday.delta.net/recent.net)+' mức tăng của cả kỳ.' : '';
-      const read=a.orders<b.orders&&average(a)>average(b) ? 'Ở sáu ngày này hóa đơn ít hơn nhưng bill cao hơn: doanh thu lên không đồng nghĩa số lượt mua đã lên.' :
-        'Đọc cả hóa đơn lẫn tiền mỗi bill; bỏ riêng một ngày chỉ là kiểm tra mức độ tập trung, không loại nó khỏi báo cáo.';
-      revenueNote('02 / Tách '+day.toLocaleLowerCase('vi-VN')+' ra để nhìn phần còn lại',
-        day+' '+dayLabel(weekday.current.end)+' so với '+dayLabel(weekday.reference.end)+': doanh thu '+chgMoney(weekday.delta.net)+', hóa đơn '+signed(weekday.delta.orders)+weekday.delta.orders+'.'+share,
-        'Sáu ngày còn lại ghi '+money(a.net)+' so với '+money(b.net)+(change===null?'': ' ('+signed(change)+pctLabel(change)+')')+'; '+a.orders+' so với '+b.orders+' hóa đơn. Tiền/bill '+money(average(a)===null?null:Math.round(average(a)))+' so với '+money(average(b)===null?null:Math.round(average(b)))+'. '+read,
-        'Chưa có số theo giờ, kênh hoặc nhóm đơn trong phép so này để gán cú tăng cho một ca, sự kiện hay chương trình nào.');
-    }
-    const main=month?.delta&&Number.isFinite(month.delta.volume)?month:rolling?.delta&&Number.isFinite(rolling.delta.volume)?rolling:weekday;
-    const d=main?.delta;
-    if(Number.isFinite(d?.volume)){
-      article.append(element('h3',main===month?'03 / Vì sao tháng vẫn hụt?':'Điểm cần đọc kỹ'),
-        element('p',main.label+': '+main.current.orders+' so với '+main.reference.orders+' hóa đơn, '+money(main.current.average)+' so với '+money(main.reference.average)+'/bill. Tách phần chênh lệch: số hóa đơn '+chgMoney(d.volume)+'; giá trị mỗi bill '+chgMoney(d.basket)+'. Đây là phép tách số học, không chứng minh nguyên nhân.'));
-    }
-    if(main===month&&d?.net<0&&d.volume<0&&d.basket>0&&main.current.average>0){
-      const bills=Math.ceil(Math.abs(d.net)/main.current.average);
-      article.append(element('p','Bill cao hơn bù được '+pctLabel(100*d.basket/Math.abs(d.volume))+' phần hụt do ít hóa đơn. Nếu mức chi trung bình giữ nguyên, phần doanh thu còn thiếu tương đương khoảng '+bills+' bill trong kỳ. Đây là quy đổi để hình dung, không phải dự báo hay mục tiêu đặt cho nhân viên.'));
-    }
-    if(prior?.delta)article.append(element('p','Đặt cạnh '+range(prior.reference)+' của hai tháng trước: '+money(prior.reference.net)+' và '+prior.reference.orders+' hóa đơn. '+range(prior.current)+' đạt '+money(prior.current.net)+percent(prior.delta.net_pct)+' so với kỳ đó. Một tháng thấp hơn tháng liền trước chưa đồng nghĩa đang giảm dài hạn.'));
-    if(weekday?.product_complete&&weekday.gains?.length){
-      const lead=weekday.gains[0];
-      article.append(element('h3','Một món đáng xem lại'),element('p',lead.name+' tăng từ '+lead.old_qty+' lên '+lead.this_qty+' phần và đóng góp '+chgMoney(lead.delta_net)+' so cùng thứ trước. Xem lại món còn hàng và khung giờ bán trước khi gọi đây là món kéo khách.'));
-    }else article.append(element('p','Chưa đủ B04 đối chiếu để quy phần thay đổi cho từng món. Không suy tỷ lệ mua kèm từ số phần trên 100 hóa đơn.','paper-range'));
-    if(daily?.items?.length&&!daily.missing_items?.length&&daily.orders>0){
-      const items=daily.items.slice(0,3).filter(row=>row.name&&Number.isFinite(row.qty));
-      if(items.length)revenueNote('Món nào đáng kiểm tra ở ca kế tiếp?',
-        'B04 ngày '+dayLabel(daily.end)+' ghi: '+items.map(row=>row.name+' '+row.qty+' phần').join('; ')+'. Đây là số phần bán ra, không phải số khách hay số hóa đơn có món.',
-        'Muốn biết món nào tạo thêm tiền/bill, cần kiểm các dòng món theo hóa đơn và giá vốn đúng kỳ. Món bán nhiều chưa chắc là món nên dùng để bán kèm.');
-    }
-    article.append(element('h3',split?'04 / Tuần tới: kiểm một giả thuyết, chưa cần giảm giá':'Thử đúng một việc trong tuần tới'));
-    if(d?.volume<0&&Math.abs(d.volume)>=Math.abs(d.basket)){
-      article.append(element('p','Việc đầu tiên là kiểm FABi theo các khung 2 giờ, cùng thứ và cùng kênh. Lấy hai ca tương đương làm nền; đánh dấu mưa, sự kiện, đóng sớm hoặc hết món trước khi gọi một khung là vắng. Dùng hóa đơn/giờ mở bán để tránh so ca dài với ca ngắn.'),element('p','Sau đó chỉ thử một cách mời khách ghé lại trong đúng khung đã xác định, giữ nguyên giá, menu và số người phục vụ. Đo số hóa đơn/giờ trước, theo dõi tiền/bill và thời gian chờ để bảo đảm thêm bill không đổi lấy trải nghiệm tệ. Chỉ giữ cách làm nếu tín hiệu lặp lại ở hai cặp ca; nếu mẫu còn ít thì đo tiếp, không vội chạy khuyến mãi.'));
-    }else if(d?.basket<0||recent?.basket>0){
-      article.append(element('p','Giữ nguyên giá; thử một lời gợi ý croffle kèm đồ uống ở một nhóm ca, sau khi kiểm tra lãi đóng góp của chiếc bánh. So tiền/bill và số bánh trên 100 hóa đơn ở ca cùng thứ, cùng kênh; chỉ tính tỷ lệ hóa đơn mua kèm khi có dòng món theo từng hóa đơn.'));
-    }else{
-      article.append(element('p','Chưa đổi giá hay chạy voucher chỉ vì một ngày. Đếm số hóa đơn và tiền/bill theo từng ca, rồi so với ca cùng thứ trước khi chọn thử kéo khách hay bán kèm.'));
-    }
-    const picks=element('section',null,'paper-report-picks');
-    picks.append(element('h3','Ba lựa chọn cho ca kế tiếp'));
-    const options=element('ol');
-    const ideas=[
-      [d?.volume<0?'Ưu tiên: kiểm ca nào hụt hóa đơn':'Đo theo ca trước khi đổi lịch người',
-       'Trưởng ca ghi hóa đơn theo từng khung 2 giờ trong hai ca cùng thứ, cùng kênh; đánh dấu ngày mưa, sự kiện hoặc hết món. Nếu mức hụt không lặp lại thì chưa đổi lịch hay chạy ưu đãi.'],
-      [d?.basket<0?'Ưu tiên: thử một lời gợi ý, giữ giá':'Thử gợi ý một món kèm, giữ giá',
-       'Ca trưởng chọn một món kèm còn hàng và đã kiểm lãi góp. Nhân viên chỉ gợi ý ở một ca, giữ một ca cùng thứ làm đối chiếu. Xem tiền/hóa đơn và số phần kèm trên 100 hóa đơn; dừng nếu bill không cải thiện hoặc quầy chậm hơn.'],
-      ['Đo phản hồi món mới trước khi nhập thêm',
-       'Trong hai ca, bar ghi số ly Coco Matcha hoặc cà phê muối được hỏi, bán và phải làm lại. Chốt sau hai ca cùng khung giờ; chưa thêm tồn nếu chưa có đủ mẫu hoặc có phản hồi lặp về vị/thời gian chờ.']
-    ];
-    for(const [name,action] of ideas){
-      const li=element('li');li.append(element('strong',name),element('p',action));options.append(li);
-    }
-    picks.append(options);article.append(picks);
-    article.append(element('p','Nguồn: FABi A01 (doanh thu, hóa đơn) và B04 đã đối chiếu khi có. Doanh thu thuần không phải lợi nhuận; khi tính kênh Grab dùng tiền về thực tế, không trừ 29% lần nữa nếu số đã sau phí.','paper-range'));
+    article.append(picks,element('p','Mỗi lượt chỉ thay một biến. Đây là đề xuất kiểm chứng, không phải kết luận nguyên nhân.','paper-range'));
   }
   function renderSales(kind) {
     const data = sales.get(selected);
+    if(kind==='revenueDecisions'){renderRevenueDecisions(data);return;}
     if(kind==='weeklyEdition'||kind==='weeklyDecisions'){
       const cmp=data?.weekly_comparison, editorial=data?.weekly_editorial;
       article.append(element('h2',kind==='weeklyDecisions'?'Việc nên làm tuần tới':editorial?.title||'Phân tích tuần FABi'));
@@ -632,7 +596,7 @@
         revenueNote(heading,text);
       }
       if(kind==='weeklyDecisions'&&!sections.length){
-        revenueNote('Đo một thay đổi mỗi lần','Dùng cùng thứ và khung giờ để kiểm tra số hóa đơn, tiền mỗi hóa đơn và số phần trên 100 hóa đơn. Nếu thiếu B04 hoặc chưa đủ ca đối chứng, chưa kết luận về từng món.');
+        revenueNote('Đo một thay đổi mỗi lần','Dùng cùng thứ và khung giờ để kiểm tra số hóa đơn, tiền mỗi hóa đơn và số phần bán thực tế. Nếu thiếu B04 hoặc chưa đủ ca đối chứng, chưa kết luận về từng món.');
       }
       article.append(element('p','Nguồn: FABi A01 (doanh thu thuần, hóa đơn) và B04 khi đã đối chiếu. Đây không phải lợi nhuận.','paper-range'));
       return;
@@ -672,14 +636,13 @@
         if(row.missing_items?.length)article.append(element('p','Có A01, chưa có B04 đã đối chiếu cho ngày này.'));
         else article.append(element('h4','Nhóm món bán nhiều'),rowList(row.items));
       }
-      if(data.same_weekday) article.append(renderCompare(data.same_weekday,{details:true}));
-      article.append(element('h3','Việc kiểm tra ở ca tới'),
-        element('p','Dùng cùng thứ tuần trước làm nền trước khi đổi lịch người hoặc khuyến mãi. Chỉ kiểm tra một thay đổi mỗi lượt: số hóa đơn, số phần của món chủ lực trên 100 hóa đơn, hoặc trung bình tiền mỗi hóa đơn.'));
+      if(data.same_weekday){const chart=reportBars(data.same_weekday);if(chart)article.append(chart);article.append(renderCompare(data.same_weekday,{details:true}));}
+      const shift=shiftTable(data);if(shift)article.append(shift);
+
     }else{
-      for (const [n,c] of (data.comparisons||[]).entries())article.append(renderCompare(c,{details:n<2}));
+      for (const [n,c] of (data.comparisons||[]).entries()){if(!c)continue;const chart=reportBars(c);if(chart)article.append(chart);article.append(renderCompare(c,{details:n<2}));}
       if(!(data.comparisons||[]).length)article.append(element('p','Ứng dụng chưa trả được so sánh nhiều kỳ cho số này.'));
-      article.append(element('h3','Chọn một việc để thử'),
-        element('p','Nếu lượng hóa đơn là phần giảm lớn hơn, ưu tiên kiểm tra khung giờ và cách kéo khách. Nếu tiền/hóa đơn giảm dù lượng hóa đơn ổn, thử lời gợi ý bán kèm thay vì giảm giá. So lại đúng nhóm ca sau 7 ngày; chưa đủ dữ liệu thì không mở rộng thử nghiệm.'));
+
       article.append(element('p','Đây là doanh thu thuần, không phải lãi. Muốn kết luận về lãi cần giá vốn, phí kênh và chi phí vận hành.','paper-range'));
     }
   }
@@ -691,7 +654,7 @@
     const body=element('div',null,'paper-columns');
     const fallback=[
       {title:'Đọc trước khi thử',text:'Chọn một việc từ số này và đọc đối chiếu số ngày, số tuần ở hai trang FABi trước khi quyết định.'},
-      {title:'Đo được thì mới làm tiếp',text:'Giữ nguyên giá và công thức khi chỉ thử nội dung. Đếm số phần trên 100 hóa đơn và đối chiếu các ca cùng thứ. Không coi biến động một ngày là xu hướng.'}
+      {title:'Đo được thì mới làm tiếp',text:'Giữ nguyên giá và công thức khi chỉ thử nội dung. Đếm số phần bán thực tế và đối chiếu các ca cùng thứ. Không coi biến động một ngày là xu hướng.'}
     ];
     for(const row of (Array.isArray(summary?.sections)?summary.sections:fallback).slice(0,6)){
       if(typeof row?.text!=='string') continue;
@@ -853,29 +816,27 @@
     if (!full || !active) return;
     syncOptions();
     if (!latest && !revenue.length) {status.textContent='Chưa có số báo đã xuất bản.';return;}
-    const requestedKey=landWeekly?weekId(requestedIssue):revenueId(requestedIssue);
+    const requestedKey=paperQuery.get('paper')==='market'?requestedIssue:landWeekly?weekId(requestedIssue):revenueId(requestedIssue);
     const preferred=day(requestedIssue)&&editions.has(requestedKey)?requestedKey:null;
-    if(!selected && !preferred && !revenue.length && payload.stale && payload.checking && warmRetries<2){
+    if(payload.stale && payload.checking && warmRetries<2){
       warmRetries++;
-      status.textContent='Đang lấy số đã xuất bản mới nhất…';
-      setTimeout(()=>{if(active && !selected)void refresh(true);},3000);
-      return;
-    }
+      setTimeout(()=>{if(active)void refresh(true);},3000);
+    }else if(!payload.stale){warmRetries=0;}
     const newestRevenue=revenue[0];
     const first=preferred || (landRevenue&&newestRevenue) || (newestRevenue&&(!latest||editions.get(newestRevenue).date>=latest)?newestRevenue:latest);
-    status.textContent=payload.stale&&!revenue.length?'Chưa thấy số mới cho '+payload.expected+'. Đang hiện số đã xuất bản.':'';
+    status.textContent=payload.stale?(payload.checking?'Đang kiểm tra số thị trường mới nhất…':'Chưa thấy số thị trường '+payload.expected+'. Đang hiện số đã xuất bản.') : '';
     if (!selected) select(first);
     else{
       edition.value=selected;
       if(!turning&&JSON.stringify(previous)!==JSON.stringify(editions.get(selected)))render();
     }
   }
-  async function refresh(full=false) {
+  async function refresh(full=false,force=false) {
     if (full && fullCheck) return fullCheck;
     if (!full && pending) return pending;
     const work=(async()=>{
       try {
-        const response = await fetch('/api/insight/daily'+(full?'':'?dates=1'));
+        const response = await fetch('/api/insight/daily'+(force?'?refresh=1':full?'':'?dates=1'),{cache:'no-store'});
         if (!response.ok) throw Error(String(response.status));
         sync(await response.json(),full);
         if (full) fullChecked=Date.now();
@@ -1094,10 +1055,15 @@
     openFromLaunch=true;
   });
   window.dalgomPaper={
+    async refresh(){
+      warmRetries=0;
+      if(fullCheck)await fullCheck;
+      return refresh(true,true);
+    },
     open(){
       if(!active){
         enterPending=true;
-        if(openFromLaunch&&selected){index=0;leaf=0;}
+        if(openFromLaunch&&selected){if(latest&&editions.has(latest))select(latest);else{index=0;leaf=0;}}
       }
       active=true;setMobileReader(paged());
       if(selected)render();

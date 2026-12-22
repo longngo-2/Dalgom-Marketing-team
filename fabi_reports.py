@@ -161,6 +161,10 @@ def _paper_records(ledger, issue):
             if sum(v[1] for v in items.values()) != net or (orders == 0 and net != 0):
                 continue
             days[day.isoformat()] = dict(s=[net, orders], p=items)
+            # Optional aggregate checkout-time data, never invoice rows.
+            shifts = row.get('shifts')
+            if isinstance(shifts, dict):
+                days[day.isoformat()]['shifts'] = shifts
             catalog.update(labels)
         except (TypeError, AttributeError, IndexError, KeyError, ValueError):
             continue
@@ -259,6 +263,18 @@ def paper(ledger, issue):
     weeks=compare("Tuần đã chốt so với tuần liền trước",weekly,previous)
     month1=compare("Từ đầu tháng so cùng số ngày tháng trước",*month_to_date(1))
     month2=compare("Từ đầu tháng so cùng số ngày của hai tháng trước",*month_to_date(2))
-    return dict(snapshot=max(days,default=None),coverage_start=min(days,default=None),daily=public(daily),weekly=public(weekly),previous=public(previous),
+    shift_summary = None
+    shift_day = yesterday.isoformat()
+    reference_day = (yesterday-timedelta(days=7)).isoformat()
+    candidate = days.get(shift_day,{}).get('shifts')
+    if isinstance(candidate,dict) and candidate.get('reference') == reference_day:
+        def valid_shifts(rows, expected):
+            return (isinstance(rows,list) and len(rows)==4 and isinstance(expected,list) and
+                    all(isinstance(r,list) and len(r)==2 and all(type(v) is int and v>=0 for v in r) for r in rows)
+                    and [sum(r[i] for r in rows) for i in range(2)] == expected)
+        a,b=candidate.get('current'),candidate.get('previous')
+        if valid_shifts(a,days.get(shift_day,{}).get('s')) and valid_shifts(b,days.get(reference_day,{}).get('s')):
+            shift_summary={'date':shift_day,'reference':reference_day,'current':a,'previous':b}
+    return dict(snapshot=max(days,default=None),coverage_start=min(days,default=None),daily=public(daily),weekly=public(weekly),previous=public(previous),shift_summary=shift_summary,
                 same_weekday=compare("Ngày chốt so cùng thứ tuần trước",daily,period(yesterday-timedelta(days=7),1)),
                 comparisons=[rolling,weeks,month1,month2])

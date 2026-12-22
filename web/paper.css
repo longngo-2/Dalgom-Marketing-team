@@ -326,3 +326,9 @@ body.paper-reader-mobile .workspace-header #workspace-title{
 #workspace-paper.paper-mobile .paper-archive-picker select{flex:1;min-height:32px}
 #workspace-paper.paper-mobile .paper-edition-options{flex:none}
 #workspace-paper.paper-mobile .paper-options-popup{inset:36px 0 auto}
+
+.paper-market-facts{margin:.65rem 0}
+.paper-market-facts .paper-metrics :is(th,td){text-align:left;vertical-align:top;white-space:normal;line-height:1.45;overflow-wrap:anywhere}
+.paper-market-facts .paper-metrics th:first-child{width:27%;font-weight:700;color:#71393c}
+.paper-market-facts .paper-metrics td{font-size:clamp(.75rem,2.6vw,.93rem);padding:.42rem .35rem}
+.paper-report-chart-cell,.paper-table-scroll .paper-metrics tbody tr{break-inside:avoid}

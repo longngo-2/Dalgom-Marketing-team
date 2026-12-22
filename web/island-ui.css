@@ -597,3 +597,18 @@ body[data-tab-direction=vertical] #workspace-paper:not(.paper-mobile) .paper-con
 @media(min-width:600px) and (max-width:760px){
  body[data-tab-direction=horizontal] .paper-dock.paper-dock:has(>#workspace-nav.has-pinned-shortcuts){--dock-columns:5}
 }
+
+/* A light, tactile glass surface for controls, not for newspaper content or the 3D scene. */
+:root{--gau-glass:#fffaf2ef;--gau-glass-edge:#fffdf6bd;--gau-glass-shadow:0 9px 28px #4b312321,inset 0 1px 0 #ffffffb3}
+@supports ((backdrop-filter:blur(18px)) or (-webkit-backdrop-filter:blur(18px))){
+ body:not(.ui-off) #workspace-nav,.paper-dock>#paper-launch,#workspace-more .workspace-more-menu,
+ #today-strip a,#today-strip .gau-board-open,#workspace-layout-dialog,.gphoto,.gau-board{
+   background:linear-gradient(155deg,#fffdf8e8,#f6eee3d9)!important;
+   border:1px solid var(--gau-glass-edge);box-shadow:var(--gau-glass-shadow);
+   -webkit-backdrop-filter:saturate(135%) blur(18px);backdrop-filter:saturate(135%) blur(18px)
+ }
+ #workspace-nav :is(a,button)[aria-current=page]{background:linear-gradient(155deg,#ac5a6a,#783041);box-shadow:inset 0 1px 1px #ffffff35}
+ #workspace-more .workspace-more-menu{background:#fffaf4f2!important}
+ .gphoto,.gau-board{background:linear-gradient(160deg,#fffdf9f6,#f4ece3f1)!important}
+}
+@media(prefers-reduced-transparency:reduce){body:not(.ui-off) #workspace-nav,.paper-dock>#paper-launch,#workspace-more .workspace-more-menu,#today-strip a,#today-strip .gau-board-open,#workspace-layout-dialog,.gphoto,.gau-board{background:#fffaf2!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}

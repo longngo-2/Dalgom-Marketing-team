@@ -19,11 +19,17 @@
   const send=button('Gửi cho Dot','gphoto-send');send.type='submit';send.disabled=true;
   const state=make('p','','gphoto-muted');state.setAttribute('role','status');
   form.append(files,parentRow,desc,send,state);
-  const history=make('section'),historyTitle=make('h3','Lịch sử ảnh'),list=make('div','','gphoto-list');history.append(historyTitle,list);
-  body.append(form,history);dialog.append(body);document.body.append(launch,dialog);
-  close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>{clearTimeout(poll);launch.focus();});
-  launch.onclick=()=>{if(!dialog.open){dialog.showModal();close.focus();load(true);}};
-  window.dalgomOpenPhoto=()=>launch.click();
+  const history=make('section'),historyTitle=make('h3','Ảnh gần đây'),list=make('div','','gphoto-list');history.append(historyTitle,list);
+  body.append(form,history);dialog.append(body);document.body.append(dialog);
+  // A normal menu entry, never a fixed floating button over the configurable docks.
+  const menu=document.querySelector('#workspace-more .workspace-more-menu');
+  if(menu){menu.append(launch);}else{launch.hidden=true;document.body.append(launch);}
+  close.onclick=()=>dialog.close();
+  let opener=null;
+  dialog.addEventListener('close',()=>{clearTimeout(poll);if(opener?.isConnected&&opener.getClientRects().length)opener.focus();else document.querySelector('#workspace-more summary')?.focus();});
+  dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+  function openPhoto(){if(dialog.open)return;opener=document.activeElement;const more=document.getElementById('workspace-more');if(more)more.open=false;dialog.showModal();close.focus();load(true);}
+  launch.onclick=openPhoto;window.dalgomOpenPhoto=openPhoto;
   clear.onclick=()=>{parent='';parentRow.hidden=true;requestId='';};
   [product,template,prompt].forEach(n=>n.addEventListener('input',()=>requestId=''));
   const statuses={waiting:'Đã gửi · đang chờ Dot nhận',working:'Dot đang chỉnh',done:'Đã xong',failed:'Chưa hoàn tất',expired:'Yêu cầu đã hết hạn'};

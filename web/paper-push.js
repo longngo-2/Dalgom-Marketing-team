@@ -24,11 +24,16 @@
   const paint = () => {
     btn.disabled = busy;
     btn.setAttribute('aria-pressed',existing?'true':'false');
-    btn.textContent = existing ? 'Tắt thông báo Báo' : 'Bật thông báo Báo';
+    btn.textContent = existing ? 'Tắt thông báo Gấu' : 'Bật thông báo Gấu';
     if(test)test.hidden=!existing||typeof reg?.showNotification!=='function';
   };
   const keyArray = x => Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-x.length%4)%4)), c=>c.charCodeAt(0));
+  async function supportsUpdate(){
+    if(!reg?.active||typeof MessageChannel==='undefined')return false;
+    return new Promise(resolve=>{const port=new MessageChannel();const timer=setTimeout(()=>{port.port1.close();resolve(false)},700);port.port1.onmessage=e=>{clearTimeout(timer);port.port1.close();resolve(e.data===true)};reg.active.postMessage('gau-update-push-ready',[port.port2]);});
+  }
   const send = async (method, obj) => {
+    if(method==='POST')obj={...obj,update_ready:await supportsUpdate()};
     const res = await fetch('/api/insight/push-subscription',{method, credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':cfg.csrf},body:JSON.stringify(obj)});
     if(!res.ok) throw Error('not-saved');
   };
@@ -64,7 +69,7 @@
         try {await send('POST',sub.toJSON());}
         catch(e){await sub.unsubscribe().catch(()=>{});throw e;}
         existing=sub;remember('on');
-        note.textContent='Đã bật thông báo số Báo và báo cáo quán mới.';
+        note.textContent='Đã bật thông báo bài báo, báo cáo và bản cập nhật Gấu.';
       }
     } catch {note.textContent='Chưa lưu được cài đặt thông báo. Thử lại sau.';}
     finally{busy=false;paint();}
@@ -85,7 +90,7 @@
       btn.hidden=false; paint();
       if(existing && Notification.permission==='granted'){
         await send('POST',existing.toJSON());
-        note.textContent='Đã bật thông báo Báo trên thiết bị này.';
+        note.textContent='Đã bật thông báo Báo và cập nhật Gấu trên thiết bị này.';
       }
     } catch {
       note.textContent='Chưa đồng bộ được thông báo trên thiết bị này. Bạn tải lại Gấu rồi mở mục Báo nhé.';

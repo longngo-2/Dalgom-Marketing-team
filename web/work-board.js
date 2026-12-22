@@ -17,7 +17,7 @@
   actions.append(link('Đọc Báo','#bao',true),photo,link('Hỏi Gấu','#tro-li-gau'),link('Công thức và cost','#cost'));shell.append(actions);
   const cards=make('div','','gau-board-grid');
   function card(title){const c=make('section','','gau-board-card'),h=make('h3',title),p=make('strong','—'),list=make('ul');c.append(h,p,list);cards.append(c);return {p,list};}
-  const news=card('Ngày có Báo'),images=card('Ảnh xong'),notes=card('Lịch quay trên máy');shell.append(cards);
+  const news=card('Ngày có Báo'),images=card('Ảnh gần đây'),notes=card('Lịch quay trên máy');shell.append(cards);
   const status=make('p','Dữ liệu lấy từ kho Báo, Gấu Ảnh và lịch lưu trên trình duyệt.','gau-board-note');shell.append(status);
   board.append(shell);document.body.append(board);
   const labelDate=date=>/^\d{4}-\d{2}-\d{2}$/.test(date||'')?date.split('-').reverse().join('/'):'';
@@ -36,7 +36,7 @@
     const values=await Promise.allSettled([fetchJson('/api/insight/daily?dates=1'),fetchJson('/api/photo-jobs/')]);if(controller.signal.aborted)return;
     const w=values[0].value, data=values[1].value;
     if(w){const dates=[...new Set([...(w.dates||[]),...(w.revenue_editions||[]).map(x=>x.date)].filter(labelDate))].sort().reverse();
-      show(news,dates.length,dates.slice(0,4).map(x=>({text:labelDate(x),href:'/?issue='+x+'#bao'})),'Chưa có số báo.');
+      show(news,dates.length,dates.slice(0,4).map(x=>({text:labelDate(x),href:'/?paper=market&issue='+x+'#bao'})),'Chưa có số báo.');
     }else show(news,'—',[],'Không đọc được kho Báo.');
     if(data?.enabled){const done=(data.items||[]).filter(x=>x.state==='done');show(images,done.length,done.slice(0,3).map(x=>({text:String(x.prompt||'Ảnh đã chỉnh').slice(0,80)})),'Chưa có ảnh xong.');}
     else show(images,'—',[],data?'Gấu Ảnh chưa kết nối.':'Chưa đọc được lịch sử ảnh.');

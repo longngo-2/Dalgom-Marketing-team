@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 import json
 import os
 import re
+import time
 
 import requests
 from flask import jsonify, request, session
@@ -23,6 +24,7 @@ HOSTS = frozenset(('web.push.apple.com', 'fcm.googleapis.com', 'updates.push.ser
 TEXT = {
     'paper': ('Báo mới đã lên', 'Mở tab Báo để đọc số mới của dalgom coffee.', '/#bao'),
     'sales': ('Báo cáo mới đã lên', 'Mở Gấu để đọc báo cáo đã đối chiếu.', '/?paper=revenue#bao'),
+    'update': ('Gấu có bản cập nhật mới', 'Mở Gấu để dùng bản cập nhật mới nhất.', '/#dao'),
 }
 
 
@@ -50,6 +52,11 @@ def validate_sub(obj):
     return dict(endpoint=endpoint(obj.get('endpoint')), keys=dict(
         auth=_b64(obj['keys'].get('auth'), 16),
         p256dh=_b64(obj['keys'].get('p256dh'), 65, 4)))
+
+
+def _load_release():
+    sha = os.environ.get('RENDER_GIT_COMMIT', '')
+    return sha if re.fullmatch(r'[0-9a-f]{40}', sha) else None
 
 
 def _stamp(now):
@@ -129,7 +136,12 @@ class _IdempotentPush:
                 self.store.hdel(SUBS, sub_id)
                 continue
             for kind, version in publications.items():
-                if not version or version < saved.get('when_from', {}).get(kind, '9999-01-01'):
+                if not version:
+                    continue
+                if kind == 'update':
+                    if not saved.get('update_ready') or version == saved.get('release_baseline') or not re.fullmatch(r'[0-9a-f]{40}', version):
+                        continue
+                elif version < saved.get('when_from', {}).get(kind, '9999-01-01'):
                     continue
                 marker = f'{P}sent:{kind}:{version}:{sub_id}'
                 if not self.store.set(marker, 'sending', nx=True, ex=300):
@@ -195,7 +207,9 @@ def register(app, clock, csrf):
             if old_sales:
                 from_sales = today
             store.hset(SUBS, sub_id, json.dumps({
-                'sub':sub, 'enrolled':today, 'when_from':{'paper':from_paper,'sales':from_sales}
+                'sub':sub, 'enrolled':today, 'when_from':{'paper':from_paper,'sales':from_sales},
+                'release_baseline':prev.get('release_baseline') if prev.get('update_ready') else _load_release(),
+                'update_ready':bool(prev.get('update_ready') or data.get('update_ready') is True)
             }))
             return jsonify(ok=True)
         except (TypeError,ValueError):
@@ -213,13 +227,29 @@ def register(app, clock, csrf):
         if not store:
             return '', 503
         try:
-            if not store.set(P+'check', '1', nx=True, ex=45):
+            if not store.set(P+'check:'+(_load_release() or 'legacy'), '1', nx=True, ex=45):
                 return '', 204
             subs = store.hgetall(SUBS)
             if subs:
                 today = _stamp(clock().astimezone(HANOI))
                 # Separate checks and delivery markers, so a market failure can't swallow FABi.
-                _IdempotentPush(store, key).do(today, {'paper':_load_market(today), 'sales':_load_sales(today)}, subs)
+                _IdempotentPush(store, key).do(today, {'paper':_load_market(today), 'sales':_load_sales(today), 'update':_load_release()}, subs)
             return '', 204
         except RedisError:
             return '', 503
+
+
+def notify_release_when_live(sha):
+    if not sha or not re.fullmatch(r'[0-9a-f]{40}', sha) or not _store()[0]:
+        return
+    origin = 'https://dalgom-ai-studio.onrender.com'
+    for _ in range(9):
+        time.sleep(8)
+        try:
+            res = requests.get(origin+'/health', timeout=(3,5), allow_redirects=False)
+            if res.status_code != 200 or res.json().get('app_build') != sha:
+                continue
+            requests.post(origin+'/api/insight/push-check',headers={'X-Gau-Paper-Check':'1'},timeout=(3,10),allow_redirects=False)
+            return
+        except (requests.RequestException,ValueError):
+            continue

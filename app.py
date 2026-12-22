@@ -40,7 +40,7 @@ def health():
     history=fabi_reports._a01_history()
     local_today=datetime.now(timezone(timedelta(hours=7))).date()
     previous_month_end=local_today.replace(day=1)-timedelta(days=1)
-    return jsonify(status="ok", release="studio-20261220.relay1", fabi_daily_slots=True,
+    return jsonify(status="ok", release="studio-20261222.refresh1", app_build=os.environ.get("RENDER_GIT_COMMIT", "studio-20261222.refresh1"), fabi_daily_slots=True,
                    agent_workflows=len(agent_status()["workflows"]),
                    photo_relay=bool(_gau_queue and len(_photo_key)>=48),
                    paper_push=bool(os.environ.get("PAPER_PUSH_REDIS") and os.environ.get("PAPER_PUSH_VAPID")),
@@ -282,6 +282,8 @@ import json, time
 from datetime import datetime, timezone, timedelta
 _daily_lock=threading.Lock()
 _daily_cache={"report":None,"checked":0,"error":None,"busy":False}
+_daily_ready=threading.Event()
+_daily_ready.set()
 _REPORT_BRANCH = "insight-daily-data"
 _REPO = "longngo-2/Dalgom-Marketing-team"
 _archive = {}
@@ -390,6 +392,7 @@ def _pull_daily():
             _daily_cache["error"]=None
         with _daily_lock:
             _daily_cache["checked"] = time.monotonic()
+        _daily_ready.set()
         try:
             _refresh_archive()
         except (requests.RequestException, KeyError, ValueError, TypeError):
@@ -398,6 +401,7 @@ def _pull_daily():
         with _daily_lock: _daily_cache["error"]="Chưa kết nối được nguồn bản tin. Đang giữ bản tin gần nhất."
     finally:
         with _daily_lock: _daily_cache["checked"]=time.monotonic();_daily_cache["busy"]=False
+        _daily_ready.set()
 
 _paper_extra_lock=threading.Lock()
 _paper_extra_checked=None
@@ -506,10 +510,17 @@ def _revenue_editions(today):
 
 @app.route("/api/insight/daily")
 def insight_daily():
+    manual = request.args.get("refresh") == "1"
     with _daily_lock:
-        if not _daily_cache["busy"] and (not _daily_cache["checked"] or time.monotonic()-_daily_cache["checked"]>120):
+        if not _daily_cache["busy"] and (not _daily_cache["checked"] or time.monotonic()-_daily_cache["checked"]>(15 if manual else 120)):
             _daily_cache["busy"]=True
+            _daily_ready.clear()
             threading.Thread(target=_pull_daily,daemon=True).start()
+    if manual:
+        # Manual gestures wait briefly for the new issue instead of returning a stale index.
+        # No lock held while waiting; concurrent readers share the same fetch.
+        _daily_ready.wait(timeout=6)
+    with _daily_lock:
         now=datetime.now(timezone(timedelta(hours=7)))
         expected=(now if now.hour>=9 else now-timedelta(days=1)).date().isoformat()
         report=_daily_cache["report"]
@@ -1307,7 +1318,7 @@ def department_script():
 def agent_chat_script():
     return send_from_directory(WEB,'agent-chat.js')
 
-@app.get('/<any("island-ui.js","island-performance.js","island-office.js","island-ui.css","widget-bear.js","widget-install.js","widget-gallery.js","widget-template.txt","answer.js","answer.css","cost.js","cost-core.js","cost.css","workspace.js","paper.css","paper.js","paper-ask.css","paper-ask.js","paper-push.js","paper-serif.woff2","paper-hoang-cau.svg","sales.js","sales-analysis.js","insight-room.js","workspace.css","weekly-content.js","studio.css","studio-cutout.js","photo-jobs.js","photo-jobs.css","work-board.css","work-board.js"):asset>')
+@app.get('/<any("island-ui.js","island-performance.js","island-office.js","island-ui.css","widget-bear.js","widget-install.js","widget-gallery.js","widget-template.txt","answer.js","answer.css","cost.js","cost-core.js","cost.css","workspace.js","paper.css","paper.js","paper-ask.css","paper-ask.js","paper-push.js","paper-serif.woff2","paper-hoang-cau.svg","sales.js","sales-analysis.js","insight-room.js","workspace.css","weekly-content.js","studio.css","studio-cutout.js","photo-jobs.js","photo-jobs.css","work-board.css","work-board.js","pull-refresh.js"):asset>')
 def workspace_asset(asset):
     return send_from_directory(WEB, asset)
 
