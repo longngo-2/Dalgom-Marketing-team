@@ -74,8 +74,9 @@ def dismiss_cookie_consent(page, active_blocker=False):
                 if candidate.count()==1 and candidate.is_visible():
                     candidate.click(timeout=15000,no_wait_after=True);return True
         return False
+    necessary=re.compile(r"^\s*(Chỉ (?:chấp nhận )?(?:cookie )?(?:cần thiết|bắt buộc)|Chấp nhận cookie cần thiết|Chỉ sử dụng cookie cần thiết|Only necessary(?: cookies)?|Necessary(?: cookies)? only|Essential(?: cookies)? only|Accept essential(?: cookies)?(?: only)?|Use necessary cookies)\s*$",re.I)
     try:
-        if choose(reject,global_safe=True) or choose(close):
+        if choose(necessary,global_safe=True) or choose(reject,global_safe=True) or choose(close):
             try:host.wait_for(state="hidden",timeout=12000)
             except Exception:pass
             return True
@@ -218,26 +219,54 @@ def login(page):
         except Exception:pass
     else:
         raise ValueError("login-submit-missing")
-    # The landing screen may show a brand selector rather than the header
-    # button. Wait for login to leave the sign-in route, then verify D06.
-    try:
-        page.wait_for_function("()=>location.origin==='https://fabi.ipos.vn'&&!location.pathname.includes('/login')",timeout=45000)
-    except Exception:
-        txt=page.locator("body").inner_text().casefold()
-        if any(t in txt for t in ("captcha","mã xác thực","xác minh")):
-            raise ValueError("login-verification")
-        if any(t in txt for t in ("không đúng","không chính xác","sai mật khẩu","không hợp lệ","incorrect password")):
-            raise ValueError("login-rejected")
-        raise ValueError("login-not-completed")
-    # If a verified brand chooser is shown, select the exact existing brand.
+    # Observe visible outcome shortly after normal submission. Some SPA login
+    # versions display a message or brand chooser without changing path.
+    def messages():
+        out=[]
+        try:
+            for item in page.locator('[role="alert"],.p-toast-message,.p-message,.p-inline-message,[aria-live="assertive"]').all():
+                if item.is_visible():
+                    txt=item.inner_text().strip()
+                    if txt:out.append(txt[:350])
+        except Exception:pass
+        raw=" ".join(out)
+        for k in ("FABI_USERNAME","FABI_PASSWORD"):
+            v=os.environ.get(k)
+            if v:raw=raw.replace(v,"[redacted]")
+        return re.sub(r'[A-Za-z0-9_.+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}',"[redacted-email]",raw)[:600]
+    def failed_diagnostic(reason):
+        global BLOCKER
+        diag={"messages":messages(),"route":"/login" if "/login" in page.url else "other"}
+        try:
+            t=page.locator("body").inner_text()[:450]
+            for k in ("FABI_USERNAME","FABI_PASSWORD"):
+                v=os.environ.get(k)
+                if v:t=t.replace(v,"[redacted]")
+            diag["visible_text"]=re.sub(r'[A-Za-z0-9_.+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}',"[redacted-email]",t)
+            img=page.screenshot(type="jpeg",quality=32,mask=[page.locator("input"),page.locator("textarea")],timeout=6000)
+            if len(img)<=120000:diag["masked_jpeg"]=base64.b64encode(img).decode("ascii")
+        except Exception:pass
+        BLOCKER=diag
+        raise ValueError(reason)
+    for _ in range(14):
+        txt=messages().casefold()
+        if any(t in txt for t in ("captcha","mã xác thực","xác minh","verify you are human")):
+            failed_diagnostic("login-verification")
+        if any(t in txt for t in ("không đúng","không chính xác","sai mật khẩu","không hợp lệ","incorrect password","invalid credentials","đăng nhập thất bại")):
+            failed_diagnostic("login-rejected")
+        if "/login" not in page.url or page.get_by_text("DALGOM COFFEE",exact=True).count():break
+        page.wait_for_timeout(1500)
     brand=page.get_by_text("DALGOM COFFEE",exact=True)
     if brand.count()==1 and not page.get_by_role("button",name="DALGOM COFFEE",exact=True).count():
         try:brand.click(timeout=2000)
         except Exception:pass
+    # A single normal navigation verifies whether authentication completed.
+    if not page.url.startswith(BASE+"/"):failed_diagnostic("login-origin")
     try:
-        page.goto(BASE+"/report/accounting/sale-group-by-day",wait_until="domcontentloaded")
-        page.get_by_role("button",name="DALGOM COFFEE",exact=True).wait_for(timeout=30000)
-    except Exception:raise ValueError("login-store-scope")
+        page.goto(BASE+"/report/accounting/sale-group-by-day",wait_until="domcontentloaded",timeout=25000)
+        page.get_by_role("button",name="DALGOM COFFEE",exact=True).wait_for(timeout=20000)
+    except Exception:
+        failed_diagnostic("login-not-completed" if "/login" in page.url else "login-store-scope")
     require(page.url.startswith(BASE+"/") and "/login" not in page.url,"login-not-completed")
 def choose_range(page,start,end,today):
     box=page.get_by_placeholder("Chọn thời gian")
