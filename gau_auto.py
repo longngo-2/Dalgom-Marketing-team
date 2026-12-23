@@ -6,7 +6,7 @@ from flask import request,jsonify,session
 HANOI=ZoneInfo("Asia/Ho_Chi_Minh")
 PREFIX="gau:auto:v1:"
 LOCK=threading.Lock()
-STAGES={"browser-install","browser-launch","fabi-login","fabi-current","fabi-previous","validation","timeout","unavailable","login-password-field","login-identifier-field","login-submit","login-origin","login-verification","login-rejected","login-not-completed","login-network","login-access-denied","login-field-interaction","login-store-scope","login-identifier-format","login-submit-disabled","login-submit-action","login-submit-missing","login-submit-overlay","login-submit-invisible","login-submit-unstable","login-browser-closed"}
+STAGES={"browser-install","browser-launch","fabi-login","fabi-current","fabi-previous","validation","timeout","unavailable","login-password-field","login-identifier-field","login-submit","login-origin","login-verification","login-rejected","login-not-completed","login-network","login-access-denied","login-field-interaction","login-store-scope","login-identifier-format","login-submit-disabled","login-submit-action","login-submit-missing","login-submit-overlay","login-submit-invisible","login-submit-unstable","login-browser-closed","login-field-state"}
 def register_auto(app,store_factory,compact,report_copy):
     def keys(now):
         return now.date().isoformat(),(now.date()-timedelta(days=1)).isoformat()
@@ -137,6 +137,7 @@ def register_auto(app,store_factory,compact,report_copy):
         "login-submit-unstable":"Biểu mẫu FABi chưa tải ổn định.",
         "login-browser-closed":"Phiên trình duyệt FABi đã đóng trong lúc đăng nhập.",
         "login-field-interaction":"Chưa nhập được tài khoản FABi vào biểu mẫu.",
+        "login-field-state":"Biểu mẫu FABi không giữ được đầy đủ hai trường đăng nhập.",
         "fabi-login":"Chưa đăng nhập FABi thành công.",
         "fabi-current":"Chưa đối chiếu đủ ba báo cáo FABi cho kỳ đã chọn.",
         "browser-launch":"Trình đọc FABi chưa khởi động được.",

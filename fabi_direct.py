@@ -135,7 +135,7 @@ def login(page):
     except Exception:raise ValueError("login-network")
     if response is not None and response.status>=400:
         raise ValueError("login-access-denied" if response.status in (403,429) else "login-network")
-    dismiss_cookie_consent(page)
+    dismiss_cookie_consent(page,active_blocker=True)
     pwd=page.locator('input[type="password"]').filter(visible=True)
     try:pwd.wait_for(timeout=25000)
     except Exception:
@@ -155,8 +155,19 @@ def login(page):
     email=next((c for c in candidates if c.count()==1),None)
     require(email is not None,"login-identifier-field")
     require(page.url.startswith(BASE+"/"),"login-origin")
-    try:
-        email.fill(os.environ["FABI_USERNAME"].strip());pwd.fill(os.environ["FABI_PASSWORD"])
+    expected_user=os.environ["FABI_USERNAME"].strip()
+    expected_password=os.environ["FABI_PASSWORD"]
+    def credentials_match():
+        try:return email.input_value()==expected_user and pwd.input_value()==expected_password
+        except Exception:return False
+    def enter_credentials():
+        # Ordinary typing dispatches keyboard/input events needed by the
+        # component's validators. Never log or return credential values.
+        email.click();email.fill("");email.press_sequentially(expected_user,delay=10)
+        pwd.click();pwd.fill("");pwd.press_sequentially(expected_password,delay=10)
+        if not credentials_match():raise ValueError("login-field-state")
+    try:enter_credentials()
+    except ValueError:raise
     except Exception:raise ValueError("login-field-interaction")
     dismiss_cookie_consent(page)
     # Prefer the unique native submit in the actual credential form; FABi's
@@ -166,6 +177,7 @@ def login(page):
         raise ValueError("login-identifier-format")
     pwd.press("Tab")
     dismiss_cookie_consent(page,active_blocker=True)
+    if not credentials_match():enter_credentials()
     form=pwd.locator("xpath=ancestor::form[1]")
     label=re.compile(r"^\s*(Đăng nhập|Log\s*in|Sign\s*in)(?:\s+FABi)?\s*$",re.I)
     submitters=[]
@@ -185,6 +197,8 @@ def login(page):
             cookie_block=submits.evaluate("e=>{let r=e.getBoundingClientRect(),x=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return x?.id==='ipos-cookie-consent'}")
             if cookie_block and not dismiss_cookie_consent(page,active_blocker=True):
                 raise ValueError("login-submit-overlay")
+            if not credentials_match():enter_credentials()
+            if not credentials_match():raise ValueError("login-field-state")
             submits.click(timeout=25000,no_wait_after=True)
         except ValueError:raise
         except Exception as e:
@@ -200,6 +214,8 @@ def login(page):
                     try:
                         clear=submits.evaluate("e=>{let r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&e.contains(hit)}")
                         if not clear:raise ValueError("login-submit-overlay")
+                        if not credentials_match():enter_credentials()
+                        if not credentials_match():raise ValueError("login-field-state")
                         submits.click(timeout=25000,no_wait_after=True)
                         # Continue normal verification instead of classifying the old timeout.
                         reason=""
@@ -236,7 +252,7 @@ def login(page):
         return re.sub(r'[A-Za-z0-9_.+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}',"[redacted-email]",raw)[:600]
     def failed_diagnostic(reason):
         global BLOCKER
-        diag={"messages":messages(),"route":"/login" if "/login" in page.url else "other"}
+        diag={"messages":messages(),"route":"/login" if "/login" in page.url else "other","credentials_still_match":credentials_match()}
         try:
             t=page.locator("body").inner_text()[:450]
             for k in ("FABI_USERNAME","FABI_PASSWORD"):
