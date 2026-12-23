@@ -41,20 +41,43 @@ def aggregate(d, reports):
 
 def login(page):
     page.goto(BASE+"/login",wait_until="domcontentloaded")
-    # Only standard visible email/password login; stop for CAPTCHA, OTP or unexpected UI.
     pwd=page.locator('input[type="password"]').filter(visible=True)
-    pwd.wait_for(timeout=20000)
-    email=page.locator('input[type="email"],input[autocomplete="email"],input[name="email"],input[autocomplete="username"]').filter(visible=True)
-    if email.count()!=1:
-        email=page.get_by_placeholder(re.compile(r"Email|địa chỉ email|tài khoản",re.I))
-    pwd=page.locator('input[type="password"]').filter(visible=True)
-    require(email.count()==1 and pwd.count()==1,"FABi login form needs verification")
+    pwd.wait_for(timeout=25000)
+    require(pwd.count()==1,"login-password-field")
+    # The documented FABi page labels Email and Mật khẩu, but some versions
+    # use text type without a placeholder/name. Select only a unique visible
+    # identifier on this verified same-origin sign-in page.
+    candidates=[
+      page.get_by_label(re.compile(r"^Email$",re.I)),
+      page.locator('input[type="email"],input[autocomplete="email"],input[name="email"],input[autocomplete="username"]').filter(visible=True),
+      page.get_by_placeholder(re.compile(r"Email|địa chỉ email|tài khoản",re.I)),
+      page.locator('input[type="text"]:not([readonly])').filter(visible=True)]
+    email=next((c for c in candidates if c.count()==1),None)
+    require(email is not None,"login-identifier-field")
+    require(page.url.startswith(BASE+"/"),"login-origin")
     email.fill(os.environ["FABI_USERNAME"]);pwd.fill(os.environ["FABI_PASSWORD"])
-    login_button=page.get_by_role("button",name=re.compile(r"^Đăng nhập$|^Login$",re.I))
-    require(login_button.count()==1,"FABi login action requires verification")
-    login_button.click()
-    page.get_by_role("button",name="DALGOM COFFEE",exact=True).wait_for(timeout=25000)
-    require(page.url.startswith(BASE+"/") and "/login" not in page.url,"FABi login not verified")
+    button=page.get_by_role("button",name=re.compile(r"^Đăng nhập$|^Login$",re.I))
+    require(button.count()==1,"login-submit")
+    button.click()
+    # The landing screen may show a brand selector rather than the header
+    # button. Wait for login to leave the sign-in route, then verify D06.
+    try:
+        page.wait_for_function("()=>location.origin==='https://fabi.ipos.vn'&&!location.pathname.includes('/login')",timeout=30000)
+    except Exception:
+        txt=page.locator("body").inner_text().casefold()
+        if any(t in txt for t in ("captcha","mã xác thực","xác minh")):
+            raise ValueError("login-verification")
+        if any(t in txt for t in ("không đúng","không chính xác","sai mật khẩu","không hợp lệ","incorrect password")):
+            raise ValueError("login-rejected")
+        raise ValueError("login-not-completed")
+    # If a verified brand chooser is shown, select the exact existing brand.
+    brand=page.get_by_text("DALGOM COFFEE",exact=True)
+    if brand.count()==1 and not page.get_by_role("button",name="DALGOM COFFEE",exact=True).count():
+        try:brand.click(timeout=2000)
+        except Exception:pass
+    page.goto(BASE+"/report/accounting/sale-group-by-day",wait_until="domcontentloaded")
+    page.get_by_role("button",name="DALGOM COFFEE",exact=True).wait_for(timeout=30000)
+    require(page.url.startswith(BASE+"/") and "/login" not in page.url,"login-not-completed")
 def choose_date(page,d,today):
     box=page.get_by_placeholder("Chọn thời gian")
     box.wait_for();box.click()
@@ -118,7 +141,8 @@ def main():
             doc["shifts"]={"reference":prior.isoformat(),"current":current,"previous":previous}
             browser.close()
         print(json.dumps({"ok":True,"document":doc},ensure_ascii=False,separators=(",",":")))
-    except Exception:
-        print(json.dumps({"ok":False,"stage":stage}));sys.exit(1)
+    except Exception as e:
+        code=str(e) if isinstance(e,ValueError) and str(e).startswith("login-") else stage
+        print(json.dumps({"ok":False,"stage":code}));sys.exit(1)
 if __name__=="__main__":
     main()

@@ -1451,6 +1451,58 @@ from relay_web import paper_requests
 from relay_core import GitHubWake
 from relay_store import RedisQueue
 
+# Gấu Dot UI keeps its history and request format, but answers on this server.
+# Only existing configured AI is used, bounded by the current daily quota.
+def _gau_local_run(job_id):
+    job=_gau_queue.claim(job_id) if _gau_queue else None
+    if not job:
+        return
+    question=job["question"]
+    answer=None
+    sales=False
+    context="Bạn là Gấu AI chạy riêng của dalgom coffee, không phải phiên Dot."
+    report=None
+    try:
+        intent=_market_norm(question)
+        sales=any(x in intent for x in ("fabi","ipos","doanh thu","hoa don","so don","ban chay","theo ca","tien ban","bao cao hom nay"))
+        role="so" if sales else "team"
+        if sales:
+            ledger=_pub_chat_ledger()
+            if ledger:
+                summary=fabi_reports.report(ledger)
+                context+="\n"+fabi_reports.for_agent(summary)
+                paper=_pub_paper(fabi_reports.load(),datetime.now(timezone(timedelta(hours=7))).date())
+                # Aggregate-only evidence; never include a customer/invoice identifier.
+                context+="\nSố ngày và so sánh đã chốt: "+json.dumps(paper,ensure_ascii=False)[:11000]
+            else:
+                context+="\nChưa có báo cáo đã đối chiếu. Không đặt số liệu."
+        else:
+            day=datetime.now(timezone(timedelta(hours=7))).date().isoformat()
+            report=_pub_stored("market",day) or _daily_cache.get("report")
+        if sales and intent.strip(" .?!") in ("fabi","tom tat fabi","xem bao cao fabi") and ledger:
+            answer=fabi_reports.quick(summary)
+        else:
+            answer=agent_generate(role,question,context,job.get("context") or [],report=report,discussion=sales)
+    except Exception:
+        if sales and 'summary' in locals():
+            answer=fabi_reports.quick(summary)
+        else:
+            answer="Gấu AI trên Render chưa trả được nội dung ở lượt này. Không chuyển yêu cầu sang Dot; anh có thể thử lại sau."
+    answer=brand_copy(str(answer)).strip() or "Chưa có câu trả lời."
+    # Preserve full response up to UI article schema limit without pretending chat is a published paper.
+    deck=answer[:700]
+    remaining=answer[700:700+8*2200]
+    sections=[{"heading":"Tiếp theo","text":remaining[i:i+2200]} for i in range(0,len(remaining),2200)]
+    result={"mode":"chat","title":"Gấu AI · Render","deck":deck,"sections":sections,"sources":[]}
+    try:
+        _gau_queue.finish(job_id,job["attempts"],result)
+    except Exception:
+        app.logger.warning("Local Gấu AI reply not stored")
+
+def _gau_local_send(job_id):
+    threading.Thread(target=_gau_local_run,args=(job_id,),daemon=True).start()
+
+
 _gau_key=os.environ.get('GAU_RELAY_WORKER_KEY','')
 _gau_gh_token=os.environ.get('GAU_RELAY_GITHUB_TOKEN','')
 _gau_redis_url=os.environ.get('PAPER_PUSH_REDIS','')
@@ -1458,12 +1510,12 @@ _gau_queue=None
 if len(_gau_key)>=48 and _gau_gh_token and _gau_redis_url:
     _gau_sender=GitHubWake('hipelnino/gau-relay',1,_gau_gh_token,public_id=1503527732)
     _gau_queue=RedisQueue(Redis.from_url(_gau_redis_url,decode_responses=True,
-                         socket_timeout=3,socket_connect_timeout=2),_gau_sender.send)
+                         socket_timeout=3,socket_connect_timeout=2),_gau_local_send)
 
 def _gau_open():
     if not _gau_queue: return False
     try:
-        return _gau_queue.ready()
+        return bool(_gau_queue.redis.ping() and (cloudflare_configured() or _pub_available()))
     except Exception:
         return False
 

@@ -6,7 +6,7 @@ from flask import request,jsonify
 HANOI=ZoneInfo("Asia/Ho_Chi_Minh")
 PREFIX="gau:auto:v1:"
 LOCK=threading.Lock()
-STAGES={"browser-install","browser-launch","fabi-login","fabi-current","fabi-previous","validation","timeout","unavailable"}
+STAGES={"browser-install","browser-launch","fabi-login","fabi-current","fabi-previous","validation","timeout","unavailable","login-password-field","login-identifier-field","login-submit","login-origin","login-verification","login-rejected","login-not-completed"}
 def register_auto(app,store_factory,compact,report_copy):
     def keys(now):
         return now.date().isoformat(),(now.date()-timedelta(days=1)).isoformat()
@@ -64,7 +64,8 @@ def register_auto(app,store_factory,compact,report_copy):
             store.redis.set(prefix+":status","ready",ex=172800)
         except Exception:
             store.redis.set(prefix+":status","failed",ex=172800)
-    def acquire(store,prefix,max_attempts):
+    def acquire(store,prefix,max_attempts,probe=False):
+        if probe and store.redis.get(prefix+":status")=="failed":store.redis.delete(prefix+":lock")
         if not store.redis.set(prefix+":lock","1",nx=True,ex=420):return False
         count=store.redis.incr(prefix+":attempts")
         if count==1:store.redis.expire(prefix+":attempts",172800)
@@ -81,7 +82,7 @@ def register_auto(app,store_factory,compact,report_copy):
             configured=bool(os.environ.get("FABI_USERNAME") and os.environ.get("FABI_PASSWORD"))
             if configured and (probe or not store.read("fabi-day",previous)):
                 p=PREFIX+("probe" if probe else "fabi-day")+":"+previous
-                if acquire(store,p,2 if probe else 4):run_fabi(store,now,probe)
+                if acquire(store,p,2 if probe else 4,probe=probe):run_fabi(store,now,probe)
         finally:LOCK.release()
     @app.route("/api/insight/auto-tick",methods=["GET","POST"])
     def auto_tick():
