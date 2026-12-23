@@ -61,7 +61,7 @@ def dismiss_cookie_consent(page, active_blocker=False):
     # overlay, click through it, or opt into optional tracking.
     global BLOCKER
     host=page.locator("#ipos-cookie-consent")
-    if not host.count() or not host.is_visible():return False
+    if not host.count() or (not active_blocker and not host.is_visible()):return False
     roots=[host]
     if host.locator("iframe").count()==1:
         roots.append(page.frame_locator("#ipos-cookie-consent iframe"))
@@ -102,7 +102,7 @@ def dismiss_cookie_consent(page, active_blocker=False):
                     if label and re.search(r"cookie|từ chối|reject|necessary|chấp nhận|đồng ý|accept|consent|tùy chọn",label,re.I):
                         labels.append(label[:100])
         except Exception:pass
-    if host.is_visible():
+    if active_blocker or host.is_visible():
         try:
             if not labels:
                 txt=host.inner_text().strip()
@@ -121,6 +121,7 @@ def dismiss_cookie_consent(page, active_blocker=False):
                 img=page.screenshot(type="jpeg",quality=32,mask=[page.locator("input"),page.locator("textarea")],timeout=10000)
                 if len(img)<=120000:BLOCKER["masked_jpeg"]=base64.b64encode(img).decode("ascii")
                 BLOCKER["shadow_open"]=host.evaluate("e=>!!e.shadowRoot")
+                BLOCKER["host_visible"]=host.is_visible()
                 BLOCKER["iframe_count"]=host.locator("iframe").count()
             except Exception:pass
         # If the host is visually present but no choice is available, do
@@ -180,6 +181,9 @@ def login(page):
         try:
             submits.wait_for(state="visible",timeout=8000)
             if not submits.is_enabled(): raise ValueError("login-submit-disabled")
+            cookie_block=submits.evaluate("e=>{let r=e.getBoundingClientRect(),x=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return x?.id==='ipos-cookie-consent'}")
+            if cookie_block and not dismiss_cookie_consent(page,active_blocker=True):
+                raise ValueError("login-submit-overlay")
             submits.click(timeout=25000,no_wait_after=True)
         except ValueError:raise
         except Exception as e:
