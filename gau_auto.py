@@ -64,6 +64,27 @@ def register_auto(app,store_factory,compact,report_copy):
             store.redis.set(prefix+":status","ready",ex=172800)
         except Exception:
             store.redis.set(prefix+":status","failed",ex=172800)
+    def market_probe_key(now):
+        return PREFIX+"market-supplement:"+now.date().isoformat()
+    def market_probe_read(store,now):
+        raw=store.redis.get(market_probe_key(now))
+        return json.loads(raw) if raw else {"state":"idle"}
+    def market_probe_save(store,now,obj):
+        store.redis.set(market_probe_key(now),json.dumps(obj,ensure_ascii=False,separators=(",",":")),ex=172800)
+    def market_probe_work(store,now):
+        try:
+            from paper_updates import build
+            old=store.read("market",now.date().isoformat())
+            seen=[src.get("url") for item in (old or {}).get("items",[]) for src in item.get("sources",[]) if isinstance(src.get("url"),str)]
+            scan={}
+            doc=build(now,seen,diagnostics=scan)
+            if not doc or not doc.get("items"):
+                market_probe_save(store,now,{"state":"failed","source_checks":scan});return
+            compact(report_copy(doc))
+            market_probe_save(store,now,{"state":"ready","report":doc,"source_checks":scan,"generated_on":"render"})
+        except Exception:
+            market_probe_save(store,now,{"state":"failed"})
+        finally:LOCK.release()
     def acquire(store,prefix,max_attempts,probe=False):
         if probe and store.redis.get(prefix+":status")=="failed":store.redis.delete(prefix+":lock")
         if not store.redis.set(prefix+":lock","1",nx=True,ex=420):return False
@@ -92,6 +113,37 @@ def register_auto(app,store_factory,compact,report_copy):
             current=status(store,now)
             key=os.environ.get("GAU_PUBLICATION_KEY","")
             authorized=bool(len(key)>=48 and hmac.compare_digest(request.headers.get("Authorization","").encode(),("Bearer "+key).encode()))
+            if request.args.get("probe_market") in ("1","publish"):
+                if not authorized:return jsonify(error="unauthorized"),401
+                if set(request.args)!={"probe_market"}:return jsonify(error="invalid request"),400
+                result=market_probe_read(store,now)
+                if request.method=="GET":return jsonify(result)
+                if request.content_length not in (None,0):return jsonify(error="invalid request"),400
+                if request.args["probe_market"]=="publish":
+                    if result.get("state")=="published":return jsonify(result),200
+                    if result.get("state")!="ready":return jsonify(error="not ready"),409
+                    if not LOCK.acquire(blocking=False):return jsonify(error="report running"),409
+                    try:
+                        doc=result["report"];stamp=now.date().isoformat();old=store.read("market",stamp)
+                        if not old:return jsonify(error="main edition missing"),409
+                        original=old.get("items",[]);items=doc.get("items",[])
+                        seen={x.get("url") for item in original for x in item.get("sources",[])}
+                        new=[item for item in items if not any(x.get("url") in seen for x in item.get("sources",[]))]
+                        if len(new)<1 or len(original)+len(new)>40:return jsonify(error="no new articles or edition full"),409
+                        merged={**old,"items":original+new,"title":old["title"]+" · Bổ sung "+now.strftime("%H:%M"),"checked_at":now.isoformat(timespec="seconds"),"supplement_generated_on":"render","supplement_edition_id":doc["edition_id"]}
+                        compact(report_copy(merged))
+                        store.redis.set(market_probe_key(now)+":original",json.dumps(old,ensure_ascii=False),ex=604800)
+                        receipt=store.put("market",merged,now.date())
+                        if store.read("market",stamp)!=merged:raise ValueError("publication readback failed")
+                        result.update(state="published",new_articles=len(new),receipt=receipt)
+                        market_probe_save(store,now,result)
+                        return jsonify(result),200
+                    finally:LOCK.release()
+                if result.get("state") in ("running","ready","published"):return jsonify(result),200
+                if not LOCK.acquire(blocking=False):return jsonify(error="report running"),409
+                market_probe_save(store,now,{"state":"running"})
+                threading.Thread(target=market_probe_work,args=(store,now),daemon=True).start()
+                return jsonify(state="running"),202
             p=request.args.get("probe_period")
             if p is not None:
                 if not authorized:return jsonify(error="unauthorized"),401
