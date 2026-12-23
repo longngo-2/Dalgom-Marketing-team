@@ -55,12 +55,67 @@ def inspect_blocker(locator):
         BLOCKER=json.loads(raw[:6000]) if len(raw)<=6000 else None
     except Exception:BLOCKER=None
 
+def dismiss_cookie_consent(page):
+    # FABi exposes a cookie-consent host that can cover the normal login form.
+    # Use visible reject/necessary-only or dismiss controls; never remove an
+    # overlay, click through it, or opt into optional tracking.
+    global BLOCKER
+    host=page.locator("#ipos-cookie-consent")
+    if not host.count() or not host.is_visible():return
+    roots=[host]
+    if host.locator("iframe").count()==1:
+        roots.append(page.frame_locator("#ipos-cookie-consent iframe"))
+    reject=re.compile(r"^\s*(Từ chối(?: tất cả)?|Không đồng ý|Chỉ (?:chấp nhận )?(?:cookie )?(?:cần thiết|bắt buộc)|Chấp nhận cookie cần thiết|Chỉ sử dụng cookie cần thiết|Tắt cookie không cần thiết|Tiếp tục với cookie cần thiết|Reject(?: all)?|Decline(?: all)?|Deny(?: all)?|Only necessary|Necessary only|Essential only|Accept essential(?: only)?|Use necessary cookies|Continue without accepting)\s*$",re.I)
+    close=re.compile(r"^\s*(Đóng|Bỏ qua|Close|Dismiss|Skip)\s*$",re.I)
+    settings=re.compile(r"^\s*(Cài đặt(?: cookie)?|Tùy chỉnh(?: cookie)?|Tuỳ chỉnh(?: cookie)?|Quản lý (?:cookie|tùy chọn)|Cookie settings|Customize(?: cookies)?|Manage (?:preferences|cookies)|Preferences)\s*$",re.I)
+    def choose(pattern):
+        for root in roots:
+            for candidate in [root.get_by_role("button",name=pattern),root.get_by_text(pattern)]:
+                if candidate.count()==1 and candidate.is_visible():
+                    candidate.click(timeout=15000,no_wait_after=True);return True
+        return False
+    try:
+        if choose(reject) or choose(close):
+            try:host.wait_for(state="hidden",timeout=12000)
+            except Exception:pass
+            return
+        if choose(settings):
+            if choose(reject) or choose(close):
+                try:host.wait_for(state="hidden",timeout=12000)
+                except Exception:pass
+                return
+    except Exception:pass
+    # Only collect visible UI labels, not input values, cookies, or whole source.
+    labels=[]
+    for root in roots:
+        try:
+            for b in root.get_by_role("button").all():
+                if b.is_visible():
+                    label=(b.get_attribute("aria-label") or b.inner_text()).strip()
+                    if label:labels.append(label[:100])
+        except Exception:pass
+    if host.is_visible():
+        try:
+            if not labels:
+                txt=host.inner_text().strip()
+                if txt:labels.append(txt[:350])
+        except Exception:pass
+        raw=json.dumps({"cookie_labels":labels[:12]},ensure_ascii=False)
+        for k in ("FABI_USERNAME","FABI_PASSWORD"):
+            v=os.environ.get(k)
+            if v:raw=raw.replace(v,"[redacted]")
+        raw=re.sub(r'[A-Za-z0-9_.+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}',"[redacted-email]",raw)
+        BLOCKER=json.loads(raw)
+        # If the host is visually present but no choice is available, do
+        # not bypass it; return owner-safe diagnostics when it blocks login.
+
 def login(page):
     try:
         response=page.goto(BASE+"/login",wait_until="domcontentloaded",timeout=30000)
     except Exception:raise ValueError("login-network")
     if response is not None and response.status>=400:
         raise ValueError("login-access-denied" if response.status in (403,429) else "login-network")
+    dismiss_cookie_consent(page)
     pwd=page.locator('input[type="password"]').filter(visible=True)
     try:pwd.wait_for(timeout=25000)
     except Exception:
@@ -83,6 +138,7 @@ def login(page):
     try:
         email.fill(os.environ["FABI_USERNAME"].strip());pwd.fill(os.environ["FABI_PASSWORD"])
     except Exception:raise ValueError("login-field-interaction")
+    dismiss_cookie_consent(page)
     # Prefer the unique native submit in the actual credential form; FABi's
     # accessible button name can include extra decoration or vary by locale.
     # Do not submit if the form is disabled or a verification challenge appears.
@@ -112,7 +168,8 @@ def login(page):
             # Never submit a second time; inspect the resulting page instead.
             reason=str(e).lower()
             if "intercepts pointer events" in reason:
-                inspect_blocker(submits);raise ValueError("login-submit-overlay")
+                if not BLOCKER:inspect_blocker(submits)
+                raise ValueError("login-submit-overlay")
             if "not visible" in reason:raise ValueError("login-submit-invisible")
             if "not stable" in reason:raise ValueError("login-submit-unstable")
             if "not enabled" in reason:raise ValueError("login-submit-disabled")
