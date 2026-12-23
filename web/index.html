@@ -6428,6 +6428,7 @@ body[data-tab-direction=vertical]:not(.d-keyboard,.ui-off) .gau-dialog{max-width
 #today-strip .gau-board-open{pointer-events:auto;flex-shrink:0}.gau-board-fallback{display:none!important}
 </style>
 <style id="gau-analysis-ui">
+#gau-analysis-open[hidden]{display:none!important}
 #app #today-strip>#gau-analysis-open{flex:0 1 auto;min-width:0;min-height:40px;padding:6px 10px;white-space:normal;text-align:center;line-height:1.2;margin:0;color:#7e2b40;background:#fff8ed;border:1px solid #e1d0c5;border-radius:14px;box-shadow:0 6px 18px #4b312320;font:650 13px/1.2 system-ui;pointer-events:auto;cursor:pointer}
 @media(max-width:760px){#app #today-strip>div:first-child{display:none!important}#app #today-strip{gap:5px;justify-content:flex-start;width:auto}#app #today-strip>#gau-analysis-open{font-size:12px;min-height:43px;max-width:145px}#app #today-strip>.gau-board-open,#app #today-strip>a{margin:0;padding-inline:8px;font-size:12px;min-height:43px;flex:0 1 auto;white-space:normal;text-align:center}}
 @media(max-width:760px){body[data-tab-direction=vertical] #app #today-strip{left:80px;right:8px;max-width:calc(100% - 88px)}}
@@ -6437,7 +6438,7 @@ body[data-tab-direction=vertical]:not(.d-keyboard,.ui-off) .gau-dialog{max-width
 document.addEventListener('DOMContentLoaded',()=>{
  const strip=document.getElementById('today-strip');if(!strip||!window.HTMLDialogElement?.prototype?.showModal)return;
  const make=(tag,text='',cls='')=>{const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;return el;};
- const open=make('button','Phân tích doanh thu');open.id='gau-analysis-open';open.type='button';open.setAttribute('aria-haspopup','dialog');open.setAttribute('aria-controls','gau-analysis-dialog');strip.append(open);
+ const open=make('button','Phân tích doanh thu');open.id='gau-analysis-open';open.hidden=true;open.type='button';open.setAttribute('aria-haspopup','dialog');open.setAttribute('aria-controls','gau-analysis-dialog');strip.append(open);fetch('/api/insight/analyze-live?available=1',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(r=>{if(r?.available===true)open.hidden=false}).catch(()=>{});
  const dialog=make('dialog');dialog.id='gau-analysis-dialog';dialog.setAttribute('aria-labelledby','gau-analysis-title');const shell=make('div','','ga-shell');const head=make('header','','ga-head');const title=make('h2','Phân tích doanh thu');title.id='gau-analysis-title';const close=make('button','Đóng');close.type='button';head.append(title,close);const period=make('div','','ga-period');period.setAttribute('role','group');period.setAttribute('aria-label','Chọn khoảng thời gian');const status=make('p','Chọn khoảng thời gian để lấy trực tiếp số liệu FABi.','ga-status');status.setAttribute('role','status');const result=make('section');shell.append(head,period,status,result);dialog.append(shell);document.body.append(dialog);
  const labels={today:'Hôm nay','3d':'3 ngày','7d':'7 ngày','last-month':'Tháng trước'};const buttons=[];let job=0;const money=v=>Number.isFinite(v)?new Intl.NumberFormat('vi-VN').format(v)+' đ':'—';const count=v=>Number.isFinite(v)?new Intl.NumberFormat('vi-VN').format(v):'—';
  function table(heading,headers,rows){if(heading)result.append(make('h3',heading));const t=make('table','','ga-table'),thead=make('thead'),h=make('tr'),body=make('tbody');for(const v of headers){const th=make('th',v);th.scope='col';h.append(th)}thead.append(h);for(const row of rows){const tr=make('tr');row.forEach((v,i)=>{const cell=make(i?'td':'th',String(v));if(!i)cell.scope='row';tr.append(cell)});body.append(tr)}t.append(thead,body);result.append(t)}
@@ -6448,4 +6449,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 },{once:true});
 </script>
 
+<style id="gau-rail-fit">
+@media(max-width:760px){body[data-tab-direction=vertical] .paper-dock.paper-dock>#workspace-nav{max-height:calc(100dvh - 92px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overscroll-behavior:contain;flex-shrink:1}body[data-tab-direction=vertical] .paper-dock.paper-dock{max-height:calc(100dvh - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}
+</style>
 </body></html>

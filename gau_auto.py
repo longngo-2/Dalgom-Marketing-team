@@ -6,7 +6,7 @@ from flask import request,jsonify,session
 HANOI=ZoneInfo("Asia/Ho_Chi_Minh")
 PREFIX="gau:auto:v1:"
 LOCK=threading.Lock()
-STAGES={"browser-install","browser-launch","fabi-login","fabi-current","fabi-previous","validation","timeout","unavailable","login-password-field","login-identifier-field","login-submit","login-origin","login-verification","login-rejected","login-not-completed","login-network","login-access-denied","login-field-interaction","login-store-scope"}
+STAGES={"browser-install","browser-launch","fabi-login","fabi-current","fabi-previous","validation","timeout","unavailable","login-password-field","login-identifier-field","login-submit","login-origin","login-verification","login-rejected","login-not-completed","login-network","login-access-denied","login-field-interaction","login-store-scope","login-identifier-format","login-submit-disabled","login-submit-action","login-submit-missing"}
 def register_auto(app,store_factory,compact,report_copy):
     def keys(now):
         return now.date().isoformat(),(now.date()-timedelta(days=1)).isoformat()
@@ -18,10 +18,10 @@ def register_auto(app,store_factory,compact,report_copy):
         if not(os.environ.get("FABI_USERNAME") and os.environ.get("FABI_PASSWORD")) and fabi!="ready":fabi="disabled"
         market=state("market",today)
         if market!="ready" and now.hour<8:market="not_due"
-        return {"date":today,"fabi":fabi,"market":market,"fabi_probe":store.redis.get(PREFIX+"probe:"+previous+":status") or "pending","fabi_stage":store.redis.get(PREFIX+"fabi-day:"+previous+":stage") or ""}
+        return {"date":today,"fabi":fabi,"market":market,"fabi_probe":store.redis.get(PREFIX+"probe-v2:"+previous+":status") or "pending","fabi_stage":store.redis.get(PREFIX+"fabi-day:"+previous+":stage") or ""}
     def run_fabi(store,now,probe):
         previous=keys(now)[1]
-        prefix=PREFIX+("probe" if probe else "fabi-day")+":"+previous
+        prefix=PREFIX+("probe-v2" if probe else "fabi-day")+":"+previous
         real=PREFIX+"fabi-day:"+previous
         try:
             script=os.path.join(os.path.dirname(__file__),"fabi_direct.py")
@@ -81,7 +81,7 @@ def register_auto(app,store_factory,compact,report_copy):
             if due_market and acquire(store,PREFIX+"market:"+today,4):run_market(store,now)
             configured=bool(os.environ.get("FABI_USERNAME") and os.environ.get("FABI_PASSWORD"))
             if configured and (probe or not store.read("fabi-day",previous)):
-                p=PREFIX+("probe" if probe else "fabi-day")+":"+previous
+                p=PREFIX+("probe-v2" if probe else "fabi-day")+":"+previous
                 if acquire(store,p,2 if probe else 4,probe=probe):run_fabi(store,now,probe)
         finally:LOCK.release()
     @app.route("/api/insight/auto-tick",methods=["GET","POST"])
@@ -90,10 +90,22 @@ def register_auto(app,store_factory,compact,report_copy):
         if not store:return jsonify(error="not configured"),503
         try:
             current=status(store,now)
+            key=os.environ.get("GAU_PUBLICATION_KEY","")
+            authorized=bool(len(key)>=48 and hmac.compare_digest(request.headers.get("Authorization","").encode(),("Bearer "+key).encode()))
+            p=request.args.get("probe_period")
+            if p is not None:
+                if not authorized:return jsonify(error="unauthorized"),401
+                if p not in periods or set(request.args)!={"probe_period"}:return jsonify(error="invalid period"),400
+                rk=live_key(p,now)
+                if request.method=="GET":return jsonify(live_read(store,rk)),200
+                if request.content_length not in (None,0):return jsonify(error="invalid request"),400
+                if not LOCK.acquire(blocking=False):return jsonify(error="report running"),409
+                live_save(store,rk,{"state":"running"})
+                threading.Thread(target=live_work,args=(store,rk,p),daemon=True).start()
+                return jsonify(state="running"),202
             if request.method=="GET":return jsonify(current)
             if request.content_length not in (None,0):return jsonify(error="invalid request"),400
-            key=os.environ.get("GAU_PUBLICATION_KEY","")
-            probe=bool(len(key)>=48 and hmac.compare_digest(request.headers.get("Authorization","").encode(),("Bearer "+key).encode()) and request.args.get("probe")=="1")
+            probe=bool(authorized and request.args.get("probe")=="1")
             if not probe:
                 if request.headers.get("X-Gau-Schedule")!="1" or request.args:return jsonify(error="invalid request"),400
                 if now.hour>=10:return jsonify(current),200
@@ -116,6 +128,10 @@ def register_auto(app,store_factory,compact,report_copy):
         "login-store-scope":"Chưa xác minh được đúng chi nhánh DALGOM COFFEE sau đăng nhập.",
         "login-not-completed":"Chưa đăng nhập FABi thành công.",
         "login-submit":"Không thể xác nhận bước gửi thông tin đăng nhập.",
+        "login-identifier-format":"FABi cần địa chỉ email đăng nhập trong FABI_USERNAME.",
+        "login-submit-disabled":"FABi chưa cho gửi biểu mẫu. Kiểm tra lại thông tin tài khoản.",
+        "login-submit-action":"FABi chưa thực hiện được thao tác đăng nhập.",
+        "login-submit-missing":"Render không nhận diện được nút gửi đăng nhập FABi.",
         "login-field-interaction":"Chưa nhập được tài khoản FABi vào biểu mẫu.",
         "fabi-login":"Chưa đăng nhập FABi thành công.",
         "fabi-current":"Chưa đối chiếu đủ ba báo cáo FABi cho kỳ đã chọn.",
@@ -139,6 +155,7 @@ def register_auto(app,store_factory,compact,report_copy):
             if report["period"]!=period or len(report["shifts"])!=4 or sum(x[0] for x in report["shifts"])!=report["net"] or sum(x[2] for x in report["items"])!=report["net"] or sum(x[2] for x in report["days"])!=report["orders"]:
                 raise ValueError("report not verified")
             live_save(store,key,{"state":"ready","report":report})
+            store.redis.set(PREFIX+"verified:"+period,"1",ex=2592000)
         except Exception:
             live_save(store,key,{"state":"failed","error":"Chưa lấy được báo cáo đã đối chiếu. Anh thử lại sau."})
         finally:
@@ -150,6 +167,9 @@ def register_auto(app,store_factory,compact,report_copy):
         now=datetime.now(HANOI);store=store_factory()
         if not store:return jsonify(error="Kho báo chưa hoạt động."),503
         if request.method=="GET":
+            if request.args.get("available")=="1":
+                try:return jsonify(available=all(store.redis.get(PREFIX+"verified:"+p)=="1" for p in periods))
+                except Exception:return jsonify(available=False)
             period=request.args.get("period")
             if period not in periods:return jsonify(error="Khoảng thời gian không hợp lệ."),400
             try:return jsonify(live_read(store,live_key(period,now))),200
@@ -159,6 +179,7 @@ def register_auto(app,store_factory,compact,report_copy):
         body=request.get_json(silent=True)
         if not isinstance(body,dict) or set(body)!={"period"} or not isinstance(body["period"],str) or body["period"] not in periods:return jsonify(error="Chọn khoảng thời gian hợp lệ."),400
         if not(os.environ.get("FABI_USERNAME") and os.environ.get("FABI_PASSWORD")):return jsonify(error="Chưa có tài khoản FABi trên Render."),503
+        if not all(store.redis.get(PREFIX+"verified:"+p)=="1" for p in periods):return jsonify(error="Đang kiểm thử kết nối FABi; tính năng chưa được bật."),503
         period=body["period"];key=live_key(period,now)
         if not LOCK.acquire(blocking=False):
             obj=live_read(store,key)

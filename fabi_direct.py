@@ -67,10 +67,38 @@ def login(page):
     try:
         email.fill(os.environ["FABI_USERNAME"].strip());pwd.fill(os.environ["FABI_PASSWORD"])
     except Exception:raise ValueError("login-field-interaction")
-    button=page.get_by_role("button",name=re.compile(r"^Đăng nhập$|^Login$",re.I))
-    require(button.count()==1,"login-submit")
-    try:button.click()
-    except Exception:raise ValueError("login-submit")
+    # Prefer the unique native submit in the actual credential form; FABi's
+    # accessible button name can include extra decoration or vary by locale.
+    # Do not submit if the form is disabled or a verification challenge appears.
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+",os.environ["FABI_USERNAME"].strip()):
+        raise ValueError("login-identifier-format")
+    pwd.press("Tab")
+    form=pwd.locator("xpath=ancestor::form[1]")
+    label=re.compile(r"^\s*(Đăng nhập|Log\s*in|Sign\s*in)(?:\s+FABi)?\s*$",re.I)
+    submitters=[]
+    if form.count()==1:
+        submitters += [form.locator('button[type="submit"],input[type="submit"]').filter(visible=True),
+                       form.get_by_role("button",name=label)]
+    submitters += [page.get_by_role("button",name=label),
+                   page.locator('button,[role="button"]').filter(has_text=label,visible=True)]
+    submits=next((x for x in submitters if x.count()==1),None)
+    body=page.locator("body").inner_text().casefold()
+    if any(t in body for t in ("verify you are human","xác minh bạn là người","captcha required","automated traffic")):
+        raise ValueError("login-verification")
+    if submits is not None:
+        try:
+            submits.wait_for(state="visible",timeout=8000)
+            if not submits.is_enabled(): raise ValueError("login-submit-disabled")
+            submits.click(timeout=10000)
+        except ValueError:raise
+        except Exception:raise ValueError("login-submit-action")
+    elif form.count()==1:
+        # Native form supports Enter from its password field. No second submit
+        # is attempted after clicking a button.
+        try:pwd.press("Enter",timeout=8000)
+        except Exception:raise ValueError("login-submit-action")
+    else:
+        raise ValueError("login-submit-missing")
     # The landing screen may show a brand selector rather than the header
     # button. Wait for login to leave the sign-in route, then verify D06.
     try:
