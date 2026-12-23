@@ -1,5 +1,5 @@
 """Read-only FABi CMS report collector. Credentials are injected by the owner's CI."""
-import os, re, json, sys, subprocess, pathlib
+import os, re, json, sys, subprocess, pathlib, base64
 from datetime import datetime, timedelta, date
 from zoneinfo import ZoneInfo
 from playwright.sync_api import sync_playwright
@@ -55,35 +55,35 @@ def inspect_blocker(locator):
         BLOCKER=json.loads(raw[:6000]) if len(raw)<=6000 else None
     except Exception:BLOCKER=None
 
-def dismiss_cookie_consent(page):
+def dismiss_cookie_consent(page, active_blocker=False):
     # FABi exposes a cookie-consent host that can cover the normal login form.
     # Use visible reject/necessary-only or dismiss controls; never remove an
     # overlay, click through it, or opt into optional tracking.
     global BLOCKER
     host=page.locator("#ipos-cookie-consent")
-    if not host.count() or not host.is_visible():return
+    if not host.count() or not host.is_visible():return False
     roots=[host]
     if host.locator("iframe").count()==1:
         roots.append(page.frame_locator("#ipos-cookie-consent iframe"))
-    reject=re.compile(r"^\s*(Từ chối(?: tất cả)?|Không đồng ý|Chỉ (?:chấp nhận )?(?:cookie )?(?:cần thiết|bắt buộc)|Chấp nhận cookie cần thiết|Chỉ sử dụng cookie cần thiết|Tắt cookie không cần thiết|Tiếp tục với cookie cần thiết|Reject(?: all)?|Decline(?: all)?|Deny(?: all)?|Only necessary|Necessary only|Essential only|Accept essential(?: only)?|Use necessary cookies|Continue without accepting)\s*$",re.I)
+    reject=re.compile(r"^\s*(Từ chối(?: tất cả)?(?: cookie)?|Không đồng ý|Chỉ (?:chấp nhận )?(?:cookie )?(?:cần thiết|bắt buộc)|Chấp nhận cookie cần thiết|Chỉ sử dụng cookie cần thiết|Tắt cookie không cần thiết|Tiếp tục với cookie cần thiết|Reject(?: all| non-essential)?(?: cookies)?|Decline(?: all)?(?: cookies)?|Deny(?: all)?|Only necessary(?: cookies)?|Necessary(?: cookies)? only|Essential(?: cookies)? only|Accept essential(?: cookies)?(?: only)?|Use necessary cookies|Continue without accepting)\s*$",re.I)
     close=re.compile(r"^\s*(Đóng|Bỏ qua|Close|Dismiss|Skip)\s*$",re.I)
     settings=re.compile(r"^\s*(Cài đặt(?: cookie)?|Tùy chỉnh(?: cookie)?|Tuỳ chỉnh(?: cookie)?|Quản lý (?:cookie|tùy chọn)|Cookie settings|Customize(?: cookies)?|Manage (?:preferences|cookies)|Preferences)\s*$",re.I)
-    def choose(pattern):
-        for root in roots:
+    def choose(pattern,global_safe=False):
+        for root in roots+([page] if active_blocker and global_safe else []):
             for candidate in [root.get_by_role("button",name=pattern),root.get_by_text(pattern)]:
                 if candidate.count()==1 and candidate.is_visible():
                     candidate.click(timeout=15000,no_wait_after=True);return True
         return False
     try:
-        if choose(reject) or choose(close):
+        if choose(reject,global_safe=True) or choose(close):
             try:host.wait_for(state="hidden",timeout=12000)
             except Exception:pass
-            return
+            return True
         if choose(settings):
-            if choose(reject) or choose(close):
+            if choose(reject,global_safe=True) or choose(close):
                 try:host.wait_for(state="hidden",timeout=12000)
                 except Exception:pass
-                return
+                return True
     except Exception:pass
     # Only collect visible UI labels, not input values, cookies, or whole source.
     labels=[]
@@ -93,6 +93,14 @@ def dismiss_cookie_consent(page):
                 if b.is_visible():
                     label=(b.get_attribute("aria-label") or b.inner_text()).strip()
                     if label:labels.append(label[:100])
+        except Exception:pass
+    if active_blocker:
+        try:
+            for b in page.get_by_role("button").all():
+                if b.is_visible():
+                    label=(b.get_attribute("aria-label") or b.inner_text()).strip()
+                    if label and re.search(r"cookie|từ chối|reject|necessary|chấp nhận|đồng ý|accept|consent|tùy chọn",label,re.I):
+                        labels.append(label[:100])
         except Exception:pass
     if host.is_visible():
         try:
@@ -106,8 +114,18 @@ def dismiss_cookie_consent(page):
             if v:raw=raw.replace(v,"[redacted]")
         raw=re.sub(r'[A-Za-z0-9_.+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}',"[redacted-email]",raw)
         BLOCKER=json.loads(raw)
+        if active_blocker:
+            # Private-only masked diagnostic of the visible consent dialog.
+            # No credentials, no raw form values, no screenshot in public logs.
+            try:
+                img=page.screenshot(type="jpeg",quality=32,mask=[page.locator("input"),page.locator("textarea")],timeout=10000)
+                if len(img)<=120000:BLOCKER["masked_jpeg"]=base64.b64encode(img).decode("ascii")
+                BLOCKER["shadow_open"]=host.evaluate("e=>!!e.shadowRoot")
+                BLOCKER["iframe_count"]=host.locator("iframe").count()
+            except Exception:pass
         # If the host is visually present but no choice is available, do
         # not bypass it; return owner-safe diagnostics when it blocks login.
+    return False
 
 def login(page):
     try:
@@ -145,6 +163,7 @@ def login(page):
     if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+",os.environ["FABI_USERNAME"].strip()):
         raise ValueError("login-identifier-format")
     pwd.press("Tab")
+    dismiss_cookie_consent(page,active_blocker=True)
     form=pwd.locator("xpath=ancestor::form[1]")
     label=re.compile(r"^\s*(Đăng nhập|Log\s*in|Sign\s*in)(?:\s+FABi)?\s*$",re.I)
     submitters=[]
@@ -168,8 +187,20 @@ def login(page):
             # Never submit a second time; inspect the resulting page instead.
             reason=str(e).lower()
             if "intercepts pointer events" in reason:
-                if not BLOCKER:inspect_blocker(submits)
-                raise ValueError("login-submit-overlay")
+                inspect_blocker(submits)
+                is_cookie=bool(BLOCKER and any(x.get("id")=="ipos-cookie-consent" for x in BLOCKER.get("chain",[])))
+                # The click was rejected before dispatch. Resolve ordinary visible cookie
+                # consent controls once at the actual blocking moment; no force click.
+                if is_cookie and dismiss_cookie_consent(page,active_blocker=True):
+                    try:
+                        clear=submits.evaluate("e=>{let r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&e.contains(hit)}")
+                        if not clear:raise ValueError("login-submit-overlay")
+                        submits.click(timeout=25000,no_wait_after=True)
+                        # Continue normal verification instead of classifying the old timeout.
+                        reason=""
+                    except ValueError:raise
+                    except Exception:raise ValueError("login-submit-action")
+                else:raise ValueError("login-submit-overlay")
             if "not visible" in reason:raise ValueError("login-submit-invisible")
             if "not stable" in reason:raise ValueError("login-submit-unstable")
             if "not enabled" in reason:raise ValueError("login-submit-disabled")
