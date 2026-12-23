@@ -2,11 +2,11 @@
 import json, os, sys, subprocess, threading, hmac
 from datetime import datetime,timedelta
 from zoneinfo import ZoneInfo
-from flask import request,jsonify
+from flask import request,jsonify,session
 HANOI=ZoneInfo("Asia/Ho_Chi_Minh")
 PREFIX="gau:auto:v1:"
 LOCK=threading.Lock()
-STAGES={"browser-install","browser-launch","fabi-login","fabi-current","fabi-previous","validation","timeout","unavailable","login-password-field","login-identifier-field","login-submit","login-origin","login-verification","login-rejected","login-not-completed"}
+STAGES={"browser-install","browser-launch","fabi-login","fabi-current","fabi-previous","validation","timeout","unavailable","login-password-field","login-identifier-field","login-submit","login-origin","login-verification","login-rejected","login-not-completed","login-network","login-access-denied","login-field-interaction","login-store-scope"}
 def register_auto(app,store_factory,compact,report_copy):
     def keys(now):
         return now.date().isoformat(),(now.date()-timedelta(days=1)).isoformat()
@@ -102,3 +102,76 @@ def register_auto(app,store_factory,compact,report_copy):
             return jsonify(status(store,now)),202
         except Exception:
             return jsonify(error="store unavailable"),503
+
+    # Owner-only, on-demand FABi analysis, using the same cloud worker and raw
+    # accounting table reconciliation as the nightly task. No Dot/Gmail route.
+    periods={"today","3d","7d","last-month"}
+    explanations={
+        "login-network":"Render chưa kết nối được trang đăng nhập FABi.",
+        "login-access-denied":"FABi từ chối truy cập từ máy chủ Render.",
+        "login-verification":"FABi yêu cầu xác minh khi đăng nhập; cần thao tác của chủ tài khoản.",
+        "login-rejected":"FABi báo thông tin đăng nhập không hợp lệ.",
+        "login-password-field":"Render chưa xác minh được ô mật khẩu FABi.",
+        "login-identifier-field":"Render chưa xác minh được ô tài khoản FABi.",
+        "login-store-scope":"Chưa xác minh được đúng chi nhánh DALGOM COFFEE sau đăng nhập.",
+        "login-not-completed":"Chưa đăng nhập FABi thành công.",
+        "login-submit":"Không thể xác nhận bước gửi thông tin đăng nhập.",
+        "login-field-interaction":"Chưa nhập được tài khoản FABi vào biểu mẫu.",
+        "fabi-login":"Chưa đăng nhập FABi thành công.",
+        "fabi-current":"Chưa đối chiếu đủ ba báo cáo FABi cho kỳ đã chọn.",
+        "browser-launch":"Trình đọc FABi chưa khởi động được.",
+        "browser-install":"Trình đọc FABi chưa chuẩn bị xong."
+    }
+    def live_key(period,now):return PREFIX+"live:"+now.date().isoformat()+":"+period
+    def live_read(store,key):
+        raw=store.redis.get(key)
+        return json.loads(raw) if raw else {"state":"idle"}
+    def live_save(store,key,result):store.redis.set(key,json.dumps(result,ensure_ascii=False,separators=(",",":")),ex=7200)
+    def live_work(store,key,period):
+        try:
+            script=os.path.join(os.path.dirname(__file__),"fabi_direct.py")
+            proc=subprocess.run([sys.executable,script,period],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=235,text=True)
+            outcome=json.loads(proc.stdout.strip())
+            if not outcome.get("ok"):
+                live_save(store,key,{"state":"failed","error":explanations.get(outcome.get("stage"),"Chưa lấy được dữ liệu FABi đã đối chiếu.")})
+                return
+            report=outcome["document"]
+            if report["period"]!=period or len(report["shifts"])!=4 or sum(x[0] for x in report["shifts"])!=report["net"] or sum(x[2] for x in report["items"])!=report["net"] or sum(x[2] for x in report["days"])!=report["orders"]:
+                raise ValueError("report not verified")
+            live_save(store,key,{"state":"ready","report":report})
+        except Exception:
+            live_save(store,key,{"state":"failed","error":"Chưa lấy được báo cáo đã đối chiếu. Anh thử lại sau."})
+        finally:
+            LOCK.release()
+    @app.route("/api/insight/analyze-live",methods=["GET","POST"])
+    def analyze_live():
+        if not session.get("ok"):
+            return jsonify(error="Đăng nhập Gấu trước."),401
+        now=datetime.now(HANOI);store=store_factory()
+        if not store:return jsonify(error="Kho báo chưa hoạt động."),503
+        if request.method=="GET":
+            period=request.args.get("period")
+            if period not in periods:return jsonify(error="Khoảng thời gian không hợp lệ."),400
+            try:return jsonify(live_read(store,live_key(period,now))),200
+            except Exception:return jsonify(error="Kho báo chưa phản hồi."),503
+        token=session.get("csrf") or ""
+        if not token or not hmac.compare_digest(token,request.headers.get("X-CSRF-Token","")):return jsonify(error="Phiên đăng nhập hết hạn."),403
+        body=request.get_json(silent=True)
+        if not isinstance(body,dict) or set(body)!={"period"} or not isinstance(body["period"],str) or body["period"] not in periods:return jsonify(error="Chọn khoảng thời gian hợp lệ."),400
+        if not(os.environ.get("FABI_USERNAME") and os.environ.get("FABI_PASSWORD")):return jsonify(error="Chưa có tài khoản FABi trên Render."),503
+        period=body["period"];key=live_key(period,now)
+        if not LOCK.acquire(blocking=False):
+            obj=live_read(store,key)
+            if obj.get("state")=="running":return jsonify(obj),202
+            return jsonify(error="Gấu đang đồng bộ một báo cáo khác. Đợi một chút rồi thử lại."),409
+        try:
+            rate=PREFIX+"live-limit:"+now.strftime("%Y%m%d%H")
+            count=store.redis.incr(rate)
+            if count==1:store.redis.expire(rate,3600)
+            if count>8:
+                LOCK.release();return jsonify(error="Đã chạm giới hạn truy xuất FABi trong giờ."),429
+            live_save(store,key,{"state":"running"})
+            threading.Thread(target=live_work,args=(store,key,period),daemon=True).start()
+            return jsonify(state="running"),202
+        except Exception:
+            LOCK.release();return jsonify(error="Không khởi động được báo cáo."),503

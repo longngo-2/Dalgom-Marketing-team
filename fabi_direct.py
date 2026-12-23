@@ -1,6 +1,6 @@
 """Read-only FABi CMS report collector. Credentials are injected by the owner's CI."""
 import os, re, json, sys, subprocess, pathlib
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, date
 from zoneinfo import ZoneInfo
 from playwright.sync_api import sync_playwright
 
@@ -40,9 +40,18 @@ def aggregate(d, reports):
     return {"date":d.isoformat(),"net":net,"orders":len(seen),"items":sorted(items.values())},current
 
 def login(page):
-    page.goto(BASE+"/login",wait_until="domcontentloaded")
+    try:
+        response=page.goto(BASE+"/login",wait_until="domcontentloaded",timeout=30000)
+    except Exception:raise ValueError("login-network")
+    if response is not None and response.status>=400:
+        raise ValueError("login-access-denied" if response.status in (403,429) else "login-network")
     pwd=page.locator('input[type="password"]').filter(visible=True)
-    pwd.wait_for(timeout=25000)
+    try:pwd.wait_for(timeout=25000)
+    except Exception:
+        text=page.locator("body").inner_text().casefold()
+        if any(w in text for w in ("captcha","verify you are human","xác minh bạn là","access denied","automated traffic")):
+            raise ValueError("login-verification")
+        raise ValueError("login-password-field")
     require(pwd.count()==1,"login-password-field")
     # The documented FABi page labels Email and Mật khẩu, but some versions
     # use text type without a placeholder/name. Select only a unique visible
@@ -55,10 +64,13 @@ def login(page):
     email=next((c for c in candidates if c.count()==1),None)
     require(email is not None,"login-identifier-field")
     require(page.url.startswith(BASE+"/"),"login-origin")
-    email.fill(os.environ["FABI_USERNAME"]);pwd.fill(os.environ["FABI_PASSWORD"])
+    try:
+        email.fill(os.environ["FABI_USERNAME"].strip());pwd.fill(os.environ["FABI_PASSWORD"])
+    except Exception:raise ValueError("login-field-interaction")
     button=page.get_by_role("button",name=re.compile(r"^Đăng nhập$|^Login$",re.I))
     require(button.count()==1,"login-submit")
-    button.click()
+    try:button.click()
+    except Exception:raise ValueError("login-submit")
     # The landing screen may show a brand selector rather than the header
     # button. Wait for login to leave the sign-in route, then verify D06.
     try:
@@ -75,36 +87,44 @@ def login(page):
     if brand.count()==1 and not page.get_by_role("button",name="DALGOM COFFEE",exact=True).count():
         try:brand.click(timeout=2000)
         except Exception:pass
-    page.goto(BASE+"/report/accounting/sale-group-by-day",wait_until="domcontentloaded")
-    page.get_by_role("button",name="DALGOM COFFEE",exact=True).wait_for(timeout=30000)
+    try:
+        page.goto(BASE+"/report/accounting/sale-group-by-day",wait_until="domcontentloaded")
+        page.get_by_role("button",name="DALGOM COFFEE",exact=True).wait_for(timeout=30000)
+    except Exception:raise ValueError("login-store-scope")
     require(page.url.startswith(BASE+"/") and "/login" not in page.url,"login-not-completed")
-def choose_date(page,d,today):
+def choose_range(page,start,end,today):
     box=page.get_by_placeholder("Chọn thời gian")
     box.wait_for();box.click()
-    if d==today-timedelta(days=1):
+    if start==end==today:
+        page.get_by_role("button",name="Hôm nay",exact=True).click()
+    elif start==end==today-timedelta(days=1):
         page.get_by_role("button",name="Hôm qua",exact=True).click()
+    elif end==today.replace(day=1)-timedelta(days=1) and start==end.replace(day=1):
+        page.get_by_role("button",name="Tháng trước",exact=True).click()
     else:
         groups=page.locator(".p-datepicker-calendar")
-        for _ in range(4):
-            heads=groups.locator(".p-datepicker-header").all_inner_texts()
-            target=f"Tháng {d.month}\n{d.year}"
-            matches=[i for i,h in enumerate(heads) if h.strip()==target]
-            if len(matches)==1:break
-            page.get_by_role("button",name="Previous Month",exact=True).click()
-        require(len(matches)==1,"Date month not verified")
-        cell=groups.nth(matches[0]).locator(f'td[aria-label="{d.day}"] span.p-datepicker-day[aria-disabled="false"]')
-        require(cell.count()==1,"Calendar date ambiguous")
-        cell.click();cell.click()
-    ds=d.strftime("%d/%m/%Y")
-    page.wait_for_function("(v)=>document.querySelector('input[placeholder=\"Chọn thời gian\"]')?.value===v",arg=f"{ds} - {ds}")
-    page.get_by_text(re.compile(r"Báo cáo được tính từ "+re.escape(ds)+r" 00:00.*"+re.escape(ds)+r" 23:59")).wait_for()
-def collect_one(page, kind, d, today):
-    path, cols=REPORTS[kind]
+        def select(d):
+            for _ in range(5):
+                headers=groups.locator(".p-datepicker-header").all_inner_texts()
+                target=f"Tháng {d.month}\n{d.year}"
+                matches=[i for i,h in enumerate(headers) if h.strip()==target]
+                if len(matches)==1:break
+                page.get_by_role("button",name="Previous Month",exact=True).click()
+            require(len(matches)==1,"Date month not verified")
+            cell=groups.nth(matches[0]).locator(f'td[aria-label="{d.day}"] span.p-datepicker-day[aria-disabled="false"]')
+            require(cell.count()==1,"Calendar date ambiguous")
+            cell.click()
+        select(start);select(end)
+    ds=start.strftime("%d/%m/%Y");de=end.strftime("%d/%m/%Y")
+    page.wait_for_function("(v)=>document.querySelector('input[placeholder=\"Chọn thời gian\"]')?.value===v",arg=f"{ds} - {de}")
+    page.get_by_text(re.compile(r"Báo cáo được tính từ "+re.escape(ds)+r" 00:00.*"+re.escape(de)+r" 23:59")).wait_for()
+def collect_one(page, kind, d, today, end=None):
+    path,cols=REPORTS[kind]
     page.goto(BASE+"/report/accounting/"+path,wait_until="domcontentloaded")
     page.get_by_role("button",name="DALGOM COFFEE",exact=True).wait_for(timeout=25000)
     page.locator('[title="DALGOM COFFEE"]').filter(has_text="1/1").wait_for(timeout=20000)
     page.wait_for_function("(k)=>document.title.includes(k)",arg=kind,timeout=20000)
-    choose_date(page,d,today)
+    choose_range(page,d,end or d,today)
     # Wait for visible table to settle; reject pagination instead of partial publish.
     table=page.locator("table").filter(has=page.get_by_role("columnheader",name=cols[0],exact=True))
     table.wait_for(timeout=20000)
@@ -115,9 +135,43 @@ def collect_one(page, kind, d, today):
     return rows
 def collect(page,d,today):
     return aggregate(d,{k:collect_one(page,k,d,today) for k in REPORTS})
+def period_bounds(period,today):
+    if period=="today":return today,today
+    if period=="3d":return today-timedelta(days=3),today-timedelta(days=1)
+    if period=="7d":return today-timedelta(days=7),today-timedelta(days=1)
+    if period=="last-month":
+        end=today.replace(day=1)-timedelta(days=1)
+        return end.replace(day=1),end
+    raise ValueError("invalid period")
+def aggregate_range(period,start,end,reports,now):
+    def dt(s):return datetime.strptime(s,"%d/%m/%Y").date()
+    daily={};check={}
+    for stamp,amount in reports["D06"]:
+        d=dt(stamp);require(start<=d<=end and d not in daily,"D06 invalid date")
+        daily[d]=money(amount)
+    seen=set();shifts=[[0,0] for _ in range(4)];items={}
+    for id_,stamp,hh,amount in reports["D07"]:
+        d=dt(stamp);require(start<=d<=end and id_ and (d,id_) not in seen,"D07 wrong date/duplicate")
+        seen.add((d,id_));m=money(amount);p=check.setdefault(d,[0,0]);p[0]+=m;p[1]+=1
+        z=shift(hh);shifts[z][0]+=m;shifts[z][1]+=1
+    require(all(daily.get(d,0)==check.get(d,[0,0])[0] for d in set(daily)|set(check)),"D06/D07 daily mismatch")
+    for sku,label,qty,total in reports["D08"]:
+        require(sku and label and len(label)<=180,"D08 invalid item")
+        row=items.setdefault(sku,[label,0,0]);require(row[0]==label,"SKU mismatch")
+        row[1]+=money(qty);row[2]+=money(total)
+    net=sum(daily.values());orders=len(seen)
+    require(net==sum(x[0] for x in shifts)==sum(x[2] for x in items.values()),"D08 total mismatch")
+    require(net==0 or orders>0,"invalid order count")
+    return {"period":period,"from":start.isoformat(),"to":end.isoformat(),"at":now.strftime("%H:%M %d/%m/%Y"),
+            "net":net,"orders":orders,"qty":sum(x[1] for x in items.values()),"average":round(net/orders) if orders else 0,
+            "shifts":shifts,"items":sorted(items.values(),key=lambda r:-r[2]),
+            "days":[[d.isoformat(),daily.get(d,0),check.get(d,[0,0])[1]] for d in sorted(set(daily)|set(check))],
+            "note":"Tạm tính theo giờ truy xuất; chưa chốt ngày" if period=="today" else "Các ngày đã chốt; đã đối chiếu D06, D07, D08"}
 def main():
     today=datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
     d=today-timedelta(days=1);prior=d-timedelta(days=7)
+    period=sys.argv[1] if len(sys.argv)==2 else None
+    if period is not None: start,end=period_bounds(period,today)
     # The native Render build installs the pinned driver. The first job installs
     # only its matching Chromium headless shell into an ephemeral private cache.
     os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH","/tmp/gau-fabi-browser")
@@ -135,10 +189,14 @@ def main():
             stage="fabi-login"
             login(page)
             stage="fabi-current"
-            doc,current=collect(page,d,today)
-            stage="fabi-previous"
-            _,previous=collect(page,prior,today)
-            doc["shifts"]={"reference":prior.isoformat(),"current":current,"previous":previous}
+            if period:
+                reports={k:collect_one(page,k,start,today,end=end) for k in REPORTS}
+                doc=aggregate_range(period,start,end,reports,datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")))
+            else:
+                doc,current=collect(page,d,today)
+                stage="fabi-previous"
+                _,previous=collect(page,prior,today)
+                doc["shifts"]={"reference":prior.isoformat(),"current":current,"previous":previous}
             browser.close()
         print(json.dumps({"ok":True,"document":doc},ensure_ascii=False,separators=(",",":")))
     except Exception as e:
