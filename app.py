@@ -15,7 +15,7 @@ WEB=os.path.join(os.path.dirname(__file__),'web')
 @app.before_request
 def guard():
     if request.path in ('/login','/health','/gau-ready','/api/insight/push-check','/manifest.webmanifest','/sw.js','/icon-192.png','/icon-512.png','/bear-maskable.png','/dalgom-bear.webp','/favicon.ico'): return
-    if request.endpoint in PHOTO_WORKER_ENDPOINTS: return
+    if request.endpoint in PHOTO_WORKER_ENDPOINTS or request.endpoint in ('publish_report','publication_manifest'): return
     if request.endpoint in ('paper_requests.claim','paper_requests.finish','paper_requests.probe','paper_requests.probe_status','paper_requests.activate'): return
     if not os.environ.get('APP_PASSWORD'): return ('Cần cấu hình APP_PASSWORD trên server.',503)
     if not session.get('ok'):
@@ -37,7 +37,8 @@ def gau_ready():
 
 @app.route('/health')
 def health():
-    history=fabi_reports._a01_history()
+    pub_ready=_pub_available()
+    history=_pub_history() if pub_ready else fabi_reports._a01_history()
     local_today=datetime.now(timezone(timedelta(hours=7))).date()
     previous_month_end=local_today.replace(day=1)-timedelta(days=1)
     return jsonify(status="ok", release="studio-20261222.refresh1", app_build=os.environ.get("RENDER_GIT_COMMIT", "studio-20261222.refresh1"), fabi_daily_slots=True,
@@ -45,7 +46,7 @@ def health():
                    photo_relay=bool(_gau_queue and len(_photo_key)>=48),
                    paper_push=bool(os.environ.get("PAPER_PUSH_REDIS") and os.environ.get("PAPER_PUSH_VAPID")),
                    gau_relay=bool(_gau_queue and _gau_open()),
-                   fabi_monthly_history=True,
+                   fabi_monthly_history=True, publication_ingest=pub_ready,
                    fabi_monthly_fresh=max(history,default='')>=previous_month_end.isoformat())
 @app.route('/login',methods=['GET','POST'])
 def login():
@@ -280,6 +281,412 @@ def insight_ask():
 # Daily research is published separately from app code, so updates do not redeploy the app.
 import json, time
 from datetime import datetime, timezone, timedelta
+import re
+from redis.exceptions import RedisError
+
+import hashlib
+from datetime import date
+
+_PUB_PREFIX = "gau:publication:v1:"
+_PUB_KINDS = {"market", "fabi-day", "fabi-history", "fabi-week"}
+_PUB_MAX_BYTES = 256_000
+
+def _pub_integer(v):
+    return type(v) is int and 0 <= v <= 10**13
+
+def _pub_validate(kind, obj, now):
+    if kind not in _PUB_KINDS or not isinstance(obj, dict):
+        raise ValueError("invalid publication kind")
+    key = "end" if kind == "fabi-week" else "date"
+    if kind == "fabi-history":
+        if obj.get("version") != 1 or obj.get("shop") != "dalgom coffee":
+            raise ValueError("wrong shop")
+        days = obj.get("days")
+        if not isinstance(days, dict) or not 1 <= len(days) <= 120:
+            raise ValueError("invalid history")
+        for d, vals in days.items():
+            if date.fromisoformat(d).isoformat() != d or d >= now.isoformat() or not isinstance(vals, list) or len(vals) != 2 or not all(_pub_integer(v) for v in vals):
+                raise ValueError("invalid history date or amounts")
+        return "history"
+    stamp = obj.get(key)
+    d = date.fromisoformat(stamp)
+    if d.isoformat() != stamp or d > now or (kind != "market" and d == now):
+        raise ValueError("open or invalid day")
+    if kind == "market":
+        if obj.get("version") != 1 or not isinstance(obj.get("items"), list) or not 1 <= len(obj["items"]) <= 40:
+            raise ValueError("invalid market issue")
+        if not all(isinstance(x, dict) and isinstance(x.get("title"), str) and bool(x["title"].strip()) for x in obj["items"]):
+            raise ValueError("invalid article")
+        if any(k in obj for k in ("sales", "fabi", "ledger", "revenue_editions", "orders", "net")):
+            raise ValueError("private fields in market issue")
+    if kind == "fabi-day":
+        if not set(obj) <= {"date","net","orders","items","shifts"} or not _pub_integer(obj.get("net")) or not _pub_integer(obj.get("orders")):
+            raise ValueError("invalid FABi totals")
+        items=obj.get("items")
+        if not isinstance(items,list) or len(items)>500:
+            raise ValueError("invalid items")
+        seen=set()
+        for item in items:
+            if not isinstance(item,list) or len(item)!=4:
+                raise ValueError("invalid row")
+            sku,label,qty,net=item
+            if not all(isinstance(x,str) and 0<len(x)<=180 for x in (sku,label)) or sku in seen or sku in ("__proto__","prototype","constructor") or not _pub_integer(qty) or not _pub_integer(net):
+                raise ValueError("invalid item")
+            seen.add(sku)
+        if sum(x[3] for x in items)!=obj["net"] or (obj["orders"]==0 and obj["net"]!=0):
+            raise ValueError("unreconciled items")
+        if "shifts" in obj:
+            s=obj["shifts"]
+            if not isinstance(s,dict) or set(s)!={"reference","current","previous"} or (d-date.fromisoformat(s["reference"])).days!=7:
+                raise ValueError("invalid shift reference")
+            for group in ("current","previous"):
+                if not isinstance(s[group], list) or len(s[group])!=4 or not all(isinstance(p,list) and len(p)==2 and all(_pub_integer(x) for x in p) for p in s[group]):
+                    raise ValueError("invalid shift data")
+            if [sum(p[i] for p in s["current"]) for i in (0,1)] != [obj["net"],obj["orders"]]:
+                raise ValueError("unreconciled current shifts")
+    if kind == "fabi-week":
+        if d.weekday()!=6 or not isinstance(obj.get("title"),str) or not 0<len(obj["title"])<=150:
+            raise ValueError("invalid weekly issue")
+        for side in ("current","reference"):
+            if not isinstance(obj.get(side),dict) or not all(_pub_integer(obj[side].get(k)) and obj[side][k]>0 for k in ("net","orders","qty")):
+                raise ValueError("invalid weekly totals")
+        sections=obj.get("sections")
+        if not isinstance(sections,list) or not 1<=len(sections)<=8 or not all(isinstance(s,list) and len(s)==2 and all(isinstance(t,str) and 0<len(t)<=1400 for t in s) for s in sections):
+            raise ValueError("invalid weekly sections")
+    return stamp
+
+class _PublicationStore:
+    def __init__(self, redis):
+        self.redis=redis
+    def put(self, kind, obj, now):
+        stamp=_pub_validate(kind,obj,now)
+        raw=json.dumps(obj,ensure_ascii=False,separators=(",",":"),sort_keys=True)
+        if len(raw.encode())>_PUB_MAX_BYTES:
+            raise ValueError("publication too large")
+        self.redis.hset(_PUB_PREFIX+kind,stamp,raw)
+        return {"kind":kind,"date":stamp,"digest":hashlib.sha256(raw.encode()).hexdigest()}
+    def read(self, kind, stamp):
+        if kind not in _PUB_KINDS:
+            return None
+        raw=self.redis.hget(_PUB_PREFIX+kind,stamp)
+        return json.loads(raw) if raw else None
+    def list(self, kind):
+        if kind not in _PUB_KINDS:
+            return {}
+        return {k:json.loads(v) for k,v in self.redis.hgetall(_PUB_PREFIX+kind).items()}
+    def authenticate(self, provided, secret):
+        return isinstance(secret,str) and len(secret)>=48 and isinstance(provided,str) and hmac.compare_digest(provided.encode(),("Bearer "+secret).encode())
+
+def _pub_configured():
+    """Live cache only. The publisher retains its independent private archive."""
+    import os
+    from redis import Redis
+    from redis.retry import Retry
+    from redis.backoff import NoBackoff
+    url=os.environ.get("PAPER_PUSH_REDIS","")
+    return _PublicationStore(Redis.from_url(url,decode_responses=True,socket_timeout=1,socket_connect_timeout=1,retry=Retry(NoBackoff(),0))) if url else None
+
+def _pub_stored(kind, stamp):
+    try:
+        store=_pub_configured()
+        return store.read(kind,stamp) if store else None
+    except Exception:
+        return None
+
+def _pub_stored_list(kind):
+    try:
+        store=_pub_configured()
+        return store.list(kind) if store else {}
+    except Exception:
+        return {}
+
+def _pub_available():
+    try:
+        s=_pub_configured()
+        return bool(s and len(os.environ.get("GAU_PUBLICATION_KEY",""))>=48 and s.redis.ping())
+    except Exception:
+        return False
+
+def _pub_history():
+    result=fabi_reports._a01_history()
+    obj=_pub_stored("fabi-history","history")
+    if obj is None:
+        return result
+    try:
+        _pub_validate("fabi-history",obj,datetime.now(timezone(timedelta(hours=7))).date())
+        return {**result,**obj["days"]}
+    except (TypeError,ValueError,KeyError,AttributeError):
+        return result
+
+_PUB_PAPER_DAY=re.compile(r"FABI_PAPER_DAY_([0-9]{2})")
+def _pub_records(ledger, issue):
+    """Merge private, reconciled nightly reports without altering the original snapshot."""
+    days = dict((ledger or {}).get('days', {}))
+    catalog = dict((ledger or {}).get('catalog', {}))
+    for k, totals in _pub_history().items():
+        if k >= issue.isoformat():
+            continue
+        # Keep reconciled product detail only if its A01 totals still match.
+        if k not in days or days[k]['s']!=totals:
+            days[k]={'s':totals,'p':None}
+    live=_pub_stored_list("fabi-day")
+    # Keep old environment snapshots available, let authenticated data replace same dates only.
+    slots=list(os.environ.items())
+    for stamp,row in live.items():
+        try:
+            day=date.fromisoformat(stamp)
+            slots.append((f"FABI_PAPER_DAY_{day.toordinal()%42:02d}",json.dumps(row,ensure_ascii=False)))
+        except (ValueError,TypeError):
+            continue
+    for key, raw in slots:
+        match = _PUB_PAPER_DAY.fullmatch(key)
+        if match is None or len(raw) > 64_000:
+            continue
+        try:
+            row = json.loads(raw)
+            day = date.fromisoformat(row['date'])
+            if day.isoformat() != row['date'] or day.toordinal() % 42 != int(match[1]):
+                continue
+            # Never accept an open business day. The API validates the issue date independently.
+            if day >= issue:
+                continue
+            net, orders = fabi_reports._metrics([row['net'], row['orders']], 2)
+            if orders < 0 or not isinstance(row['items'], list) or len(row['items']) > 500:
+                continue
+            items, labels = {}, {}
+            for sku, name, qty, amount in row['items']:
+                if (not isinstance(sku, str) or not isinstance(name, str) or
+                        not 0 < len(sku) <= 180 or not 0 < len(name) <= 180 or
+                        sku in items or sku in ('__proto__', 'prototype', 'constructor')):
+                    raise ValueError("Invalid FABi item labels")
+                items[sku] = fabi_reports._metrics([qty, amount, amount], 3)
+                labels[sku] = [name, '']
+            if sum(v[1] for v in items.values()) != net or (orders == 0 and net != 0):
+                continue
+            days[day.isoformat()] = dict(s=[net, orders], p=items)
+            # Optional aggregate checkout-time data, never invoice rows.
+            shifts = row.get('shifts')
+            if isinstance(shifts, dict):
+                days[day.isoformat()]['shifts'] = shifts
+            catalog.update(labels)
+        except (TypeError, AttributeError, IndexError, KeyError, ValueError):
+            continue
+    return days, catalog
+
+
+def _pub_paper(ledger, issue):
+    """Private analysis; compare complete equal windows without imputing missing dates."""
+    from calendar import monthrange
+
+    days, catalog = _pub_records(ledger, issue)
+    yesterday = issue - timedelta(days=1)
+    monday = issue - timedelta(days=issue.weekday())
+    end = monday - timedelta(days=1)
+    cache = {}
+
+    def sku_name(sku):
+        label = catalog.get(sku, [sku])[0]
+        return re.sub(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]+", "", label).strip() or sku
+
+    def period(last, width):
+        lookup = (last, width)
+        if lookup in cache:
+            return cache[lookup]
+        keys = [(last - timedelta(days=n)).isoformat() for n in range(width-1, -1, -1)]
+        out = dict(start=keys[0], end=keys[-1], missing=[k for k in keys if k not in days], days=width)
+        if out['missing']:
+            return out
+        net = orders = 0
+        products = {}
+        missing_items=[]
+        for key in keys:
+            amount, count = days[key]['s']
+            net += amount
+            orders += count
+            day_products=days[key]['p']
+            if day_products is None:
+                missing_items.append(key)
+                continue
+            for sku, (qty, revenue, _) in day_products.items():
+                v = products.setdefault(sku, [0, 0])
+                v[0] += qty
+                v[1] += revenue
+        out.update(net=net, orders=orders, average=round(net/orders) if orders else None,
+                   missing_items=missing_items,
+                   items=[] if missing_items else [dict(name=sku_name(sku), qty=v[0], net=v[1])
+                          for sku, v in sorted(products.items(), key=lambda item: (-item[1][0], -item[1][1], item[0]))[:5]],
+                   products=products)
+        cache[lookup] = out
+        return out
+
+    def public(p):
+        return {k:v for k,v in p.items() if k != "products"}
+
+    def compare(label, a, b):
+        out = dict(label=label, current=public(a), reference=public(b))
+        if a["missing"] or b["missing"]:
+            return out
+        dn, do = a["net"]-b["net"], a["orders"]-b["orders"]
+        percent = lambda delta, old: round(100*delta/old, 1) if old else None
+        delta = dict(net=dn, orders=do, net_pct=percent(dn,b['net']),
+                     orders_pct=percent(do,b['orders']),
+                     average=(a['average']-b['average'] if a['average'] is not None and b['average'] is not None else None))
+        if a['orders'] and b['orders']:
+            volume = round(do*b['net']/b['orders'])
+            delta.update(volume=volume, basket=dn-volume)
+        if a['missing_items'] or b['missing_items']:
+            out.update(delta=delta,gains=[],losses=[],product_complete=False)
+            return out
+        shifts = []
+        for sku in a["products"].keys() | b["products"].keys():
+            ac, an = a["products"].get(sku, (0, 0))
+            bc, bn = b["products"].get(sku, (0, 0))
+            if ac == bc and an == bn:
+                continue
+            ar = round(100*ac/a['orders'], 1) if a['orders'] else None
+            br = round(100*bc/b['orders'], 1) if b['orders'] else None
+            shifts.append(dict(name=sku_name(sku), this_qty=ac, old_qty=bc, delta_qty=ac-bc,
+                               delta_net=an-bn, this_rate=ar, old_rate=br))
+        out.update(delta=delta,product_complete=True,
+                   gains=sorted((x for x in shifts if x['delta_net']>0),key=lambda x:(-x['delta_net'],x['name']))[:3],
+                   losses=sorted((x for x in shifts if x['delta_net']<0),key=lambda x:(x['delta_net'],x['name']))[:3])
+        return out
+
+    def month_to_date(months):
+        month_index=yesterday.year*12 + yesterday.month-1-months
+        year, month0=divmod(month_index,12)
+        month=month0+1
+        span=min(yesterday.day,monthrange(year,month)[1])
+        return period(date(yesterday.year,yesterday.month,span),span), period(date(year,month,span),span)
+
+    daily=period(yesterday,1)
+    weekly=period(end,7)
+    previous=period(end-timedelta(days=7),7)
+    rolling=compare("7 ngày vừa chốt so với 7 ngày trước đó",period(yesterday,7),period(yesterday-timedelta(days=7),7))
+    weeks=compare("Tuần đã chốt so với tuần liền trước",weekly,previous)
+    month1=compare("Từ đầu tháng so cùng số ngày tháng trước",*month_to_date(1))
+    month2=compare("Từ đầu tháng so cùng số ngày của hai tháng trước",*month_to_date(2))
+    shift_summary = None
+    shift_day = yesterday.isoformat()
+    reference_day = (yesterday-timedelta(days=7)).isoformat()
+    candidate = days.get(shift_day,{}).get('shifts')
+    if isinstance(candidate,dict) and candidate.get('reference') == reference_day:
+        def valid_shifts(rows, expected):
+            return (isinstance(rows,list) and len(rows)==4 and isinstance(expected,list) and
+                    all(isinstance(r,list) and len(r)==2 and all(type(v) is int and v>=0 for v in r) for r in rows)
+                    and [sum(r[i] for r in rows) for i in range(2)] == expected)
+        a,b=candidate.get('current'),candidate.get('previous')
+        if valid_shifts(a,days.get(shift_day,{}).get('s')) and valid_shifts(b,days.get(reference_day,{}).get('s')):
+            shift_summary={'date':shift_day,'reference':reference_day,'current':a,'previous':b}
+    return dict(snapshot=max(days,default=None),coverage_start=min(days,default=None),daily=public(daily),weekly=public(weekly),previous=public(previous),shift_summary=shift_summary,
+                same_weekday=compare("Ngày chốt so cùng thứ tuần trước",daily,period(yesterday-timedelta(days=7),1)),
+                comparisons=[rolling,weeks,month1,month2])
+
+
+
+def _pub_chat_ledger():
+    base=fabi_reports.load()
+    days,catalog=_pub_records(base,datetime.now(timezone(timedelta(hours=7))).date())
+    detail={k:{"s":v["s"],"p":v["p"]} for k,v in days.items() if v.get("p") is not None}
+    return {"version":2,"days":detail,"catalog":catalog,"hours":[]} if detail else None
+
+
+def _pub_load_market(today):
+    doc=_pub_stored("market",today)
+    if isinstance(doc,dict) and doc.get("date")==today and doc.get("version")==1 and doc.get("items"):
+        return today
+    return paper_push._load_market(today)
+def _pub_load_sales(today):
+    issue=date.fromisoformat(today)
+    prev=(issue-timedelta(days=1)).isoformat()
+    doc=_pub_stored("fabi-day",prev)
+    if doc is not None:
+        try:
+            if _pub_validate("fabi-day",doc,issue)==prev:
+                return prev
+        except (ValueError,TypeError,KeyError,AttributeError):
+            pass
+    return paper_push._load_sales(today)
+
+def _pub_register_push(app, clock, csrf):
+    @app.get('/api/insight/push-config')
+    def paper_push_config():
+        store, key = paper_push._store()
+        if not store:
+            return jsonify(enabled=False)
+        try:
+            return jsonify(enabled=True, public_key=paper_push.public_key(key), csrf=session.get('csrf'))
+        except (ValueError, TypeError):
+            return jsonify(enabled=False)
+
+    @app.route('/api/insight/push-subscription', methods=['POST','DELETE'])
+    def paper_push_subscription():
+        if not csrf():
+            return jsonify(error='Hãy tải lại ứng dụng.'), 403
+        if request.content_length is None or request.content_length > 4500:
+            return jsonify(error='Dữ liệu thiết bị không hợp lệ.'), 400
+        store, _ = paper_push._store()
+        if not store:
+            return jsonify(error='Thông báo chưa bật được.'), 503
+        data = request.get_json(silent=True)
+        try:
+            if request.method == 'DELETE':
+                ep = paper_push.endpoint(data.get('endpoint') if isinstance(data, dict) else None)
+                store.hdel(paper_push.SUBS, hashlib.sha256(ep.encode()).hexdigest())
+                return jsonify(ok=True)
+            sub = paper_push.validate_sub(data)
+            sub_id = hashlib.sha256(sub['endpoint'].encode()).hexdigest()
+            now = clock().astimezone(paper_push.HANOI)
+            today = paper_push._stamp(now)
+            previous = (now.date() - timedelta(days=1)).isoformat()
+            previous_raw = store.hget(paper_push.SUBS, sub_id)
+            if not previous_raw and store.hlen(paper_push.SUBS) >= 12:
+                return jsonify(error='Đã đủ thiết bị bật thông báo.'), 429
+            prev = json.loads(previous_raw) if previous_raw else {}
+            versions = prev.get('when_from', {})
+            from_paper = versions.get('paper', today)
+            from_sales = versions.get('sales', previous)
+            # The first device enrollment does not send already published issues.
+            # Snapshot the actually available daily versions rather than infer by hour.
+            old_market = not previous_raw and _pub_load_market(today) == today
+            old_sales = not previous_raw and _pub_load_sales(today) == previous
+            if old_market:
+                from_paper = (now.date() + timedelta(days=1)).isoformat()
+            if old_sales:
+                from_sales = today
+            store.hset(paper_push.SUBS, sub_id, json.dumps({
+                'sub':sub, 'enrolled':today, 'when_from':{'paper':from_paper,'sales':from_sales},
+                'release_baseline':prev.get('release_baseline') if prev.get('update_ready') else paper_push._load_release(),
+                'update_ready':bool(prev.get('update_ready') or data.get('update_ready') is True)
+            }))
+            return jsonify(ok=True)
+        except (TypeError,ValueError):
+            return jsonify(error='Trình duyệt này chưa đăng ký được.'),400
+        except RedisError:
+            return jsonify(error='Chưa lưu được thiết bị. Thử lại sau.'),503
+
+    @app.post('/api/insight/push-check')
+    def paper_push_check():
+        # Any requester may ask to check the fixed publishing state. No notifications
+        # are emitted absent a fresh trusted issue, and no input is ever used.
+        if request.headers.get('X-Gau-Paper-Check') != '1' or request.content_length not in (None, 0):
+            return '', 400
+        store, key = paper_push._store()
+        if not store:
+            return '', 503
+        try:
+            if not store.set(paper_push.P+'check:'+(paper_push._load_release() or 'legacy'), '1', nx=True, ex=45):
+                return '', 204
+            subs = store.hgetall(paper_push.SUBS)
+            if subs:
+                today = paper_push._stamp(clock().astimezone(paper_push.HANOI))
+                # Separate checks and delivery markers, so a market failure can't swallow FABi.
+                paper_push._IdempotentPush(store, key).do(today, {'paper':_pub_load_market(today), 'sales':_pub_load_sales(today), 'update':paper_push._load_release()}, subs)
+            return '', 204
+        except RedisError:
+            return '', 503
+
+
 _daily_lock=threading.Lock()
 _daily_cache={"report":None,"checked":0,"error":None,"busy":False}
 _daily_ready=threading.Event()
@@ -364,7 +771,8 @@ def _refresh_archive():
         endpoint = None if reached_known else response.links.get("next", {}).get("url")
         params = None
     with _daily_lock:
-        _archive.update(pending)
+        for d, entry in pending.items():
+            _archive.setdefault(d, entry)
         for day in sorted(_archive, reverse=True)[30:]:
             del _archive[day]
         _archive_commits.update(visited)
@@ -372,6 +780,23 @@ def _refresh_archive():
 
 def _pull_daily():
     try:
+        published=_pub_stored_list("market")
+        if published:
+            fresh=sorted(published,reverse=True)
+            with _daily_lock:
+                for d in fresh[:30]:
+                    candidate=report_copy(published[d])
+                    candidate["articles_vi"]=validated_articles(candidate)
+                    entry=_compact_report(candidate)
+                    if not _daily_cache["report"] or d >= _daily_cache["report"]["date"]:
+                        old=_daily_cache["report"]
+                        if old and old["date"] < d:
+                            _archive[old["date"]]=_compact_report(old)
+                        _daily_cache["report"]=candidate
+                    else:
+                        _archive[d]=entry
+                _daily_cache["error"]=None
+            _daily_ready.set()
         url="https://raw.githubusercontent.com/longngo-2/Dalgom-Marketing-team/insight-daily-data/insight_daily.json"
         with requests.get(url,timeout=(4,8),stream=True,headers={"Cache-Control":"no-cache"}) as res:
             res.raise_for_status()
@@ -385,7 +810,7 @@ def _pull_daily():
         report["articles_vi"]=validated_articles(report)
         with _daily_lock:
             old=_daily_cache["report"]
-            if not old or report["date"] >= old["date"]:
+            if (not old or report["date"] >= old["date"]) and report["date"] not in published:
                 if old and report["date"] > old["date"]:
                     _archive[old["date"]] = _compact_report(old)
                 _daily_cache["report"] = report
@@ -398,7 +823,9 @@ def _pull_daily():
         except (requests.RequestException, KeyError, ValueError, TypeError):
             app.logger.warning("Daily brief archive refresh deferred")
     except Exception:
-        with _daily_lock: _daily_cache["error"]="Chưa kết nối được nguồn bản tin. Đang giữ bản tin gần nhất."
+        # A verified application publication is sufficient even if legacy GitHub is unavailable.
+        if not locals().get("published"):
+            with _daily_lock: _daily_cache["error"]="Chưa kết nối được nguồn bản tin. Đang giữ bản tin gần nhất."
     finally:
         with _daily_lock: _daily_cache["checked"]=time.monotonic();_daily_cache["busy"]=False
         _daily_ready.set()
@@ -464,7 +891,8 @@ def _weekly_editorial(day):
         end = date.fromisoformat(day)
         if end.weekday() != 6 or end.isoformat() != day:
             return None
-        raw = os.environ.get("FABI_WEEKLY_" + day.replace("-", ""), "")
+        saved = _pub_stored("fabi-week",day)
+        raw = json.dumps(saved,ensure_ascii=False) if saved is not None else os.environ.get("FABI_WEEKLY_" + day.replace("-", ""), "")
         if not raw or len(raw) > 22000:
             return None
         obj = json.loads(raw)
@@ -489,7 +917,7 @@ def _revenue_editions(today):
     from datetime import date
     editions = {}
     try:
-        days, _ = fabi_reports._paper_records(fabi_reports.load(), today)
+        days, _ = _pub_records(fabi_reports.load(), today)
         for day, record in days.items():
             if record.get("p") is not None:
                 editions[day] = dict(date=day, title="Báo cáo doanh thu đã chốt", editorial=False)
@@ -520,11 +948,11 @@ def insight_daily():
         # Manual gestures wait briefly for the new issue instead of returning a stale index.
         # No lock held while waiting; concurrent readers share the same fetch.
         _daily_ready.wait(timeout=6)
+    revenue_editions=_revenue_editions(datetime.now(timezone(timedelta(hours=7))).date())
     with _daily_lock:
         now=datetime.now(timezone(timedelta(hours=7)))
         expected=(now if now.hour>=9 else now-timedelta(days=1)).date().isoformat()
         report=_daily_cache["report"]
-        revenue_editions = _revenue_editions(now.date())
         if request.args.get("dates") == "1":
             dates = set(_archive)
             if report:
@@ -1017,7 +1445,7 @@ def valid_csrf():
 
 import fabi_reports
 import paper_push
-paper_push.register(app, lambda: datetime.now(timezone.utc), valid_csrf)
+_pub_register_push(app, lambda: datetime.now(timezone.utc), valid_csrf)
 from redis import Redis
 from relay_web import paper_requests
 from relay_core import GitHubWake
@@ -1050,6 +1478,67 @@ app.register_blueprint(create_photo_blueprint(_photo_queue,_photo_key,valid_csrf
 
 
 
+@app.post("/api/insight/publish")
+def publish_report():
+    # Dedicated application-level writer; never grants admin/configuration access.
+    from redis.exceptions import RedisError
+    store=_pub_configured()
+    secret=os.environ.get("GAU_PUBLICATION_KEY","")
+    if not store or len(secret)<48:
+        return jsonify(error="Publication not configured"),503
+    if not store.authenticate(request.headers.get("Authorization",""),secret):
+        return jsonify(error="Unauthorized"),401
+    if request.content_length is None or request.content_length>300000:
+        return jsonify(error="Publication too large"),413
+    data=request.get_json(silent=True)
+    if not isinstance(data,dict) or set(data)!={"kind","document"}:
+        return jsonify(error="Invalid publication"),422
+    kind,document=data["kind"],data["document"]
+    try:
+        if kind=="market":
+            # Reuse the existing article and editorial schema before committing.
+            _compact_report(report_copy(document))
+        now=datetime.now(timezone(timedelta(hours=7))).date()
+        result=store.put(kind,document,now)
+        saved=store.read(kind,result["date"])
+        if saved!=document:
+            return jsonify(error="Publication verification failed"),503
+    except (ValueError,TypeError,AttributeError,KeyError):
+        return jsonify(error="Invalid or unreconciled publication"),422
+    except RedisError:
+        return jsonify(error="Publication store unavailable"),503
+    if kind=="market":
+        with _daily_lock:
+            candidate=report_copy(document)
+            candidate["articles_vi"]=validated_articles(candidate)
+            old=_daily_cache["report"]
+            if not old or candidate["date"] >= old["date"]:
+                if old and old["date"]<candidate["date"]:
+                    _archive[old["date"]]=_compact_report(old)
+                _daily_cache["report"]=candidate
+            else:
+                _archive[candidate["date"]]=_compact_report(candidate)
+            _daily_cache["error"]=None
+    return jsonify(result),200
+
+
+
+@app.get("/api/insight/publications")
+def publication_manifest():
+    store=_pub_configured()
+    secret=os.environ.get("GAU_PUBLICATION_KEY","")
+    if not store or len(secret)<48:
+        return jsonify(error="Publication not configured"),503
+    if not store.authenticate(request.headers.get("Authorization",""),secret):
+        return jsonify(error="Unauthorized"),401
+    try:
+        docs={kind:{stamp:hashlib.sha256(raw.encode()).hexdigest()
+                    for stamp,raw in store.redis.hgetall(_PUB_PREFIX+kind).items()}
+              for kind in sorted(_PUB_KINDS)}
+    except RedisError:
+        return jsonify(error="Publication store unavailable"),503
+    return jsonify(publications=docs)
+
 @app.get("/api/insight/fabi")
 def fabi_read():
     try:
@@ -1079,7 +1568,7 @@ def paper_sales():
     # Stamp the snapshot with actual coverage, not the current clock or a claimed live sync.
     today = datetime.now(timezone(timedelta(hours=7))).date()
     report_issue = min(issue + timedelta(days=1), today) if request.args.get("edition") in ("revenue", "weekly") else issue
-    payload = fabi_reports.paper(ledger, report_issue)
+    payload = _pub_paper(ledger, report_issue)
     if request.args.get("edition") == "weekly":
         if issue >= today or issue.weekday() != 6:
             return jsonify(error="Tuần chưa chốt hoặc ngày kết thúc không hợp lệ."), 400
@@ -1242,7 +1731,7 @@ def agents_ask():
         any(k in intent for k in ("doanh thu","ban chay","so ban","so don","hoa don","ban duoc")))
     if fabi_ask:
         try:
-            ledger=fabi_reports.load()
+            ledger=_pub_chat_ledger()
         except ValueError:
             return jsonify(error="Chưa đối chiếu được báo cáo FABi."),503
         if ledger:
@@ -1411,3 +1900,4 @@ def content_workspace():
 def content_demo():
     # Only report configuration. Never submit a billable job to test startup.
     return jsonify(state="configured" if cloudflare_configured() else "missing", answer=None)
+
