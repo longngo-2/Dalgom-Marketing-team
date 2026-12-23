@@ -153,7 +153,7 @@ def register_auto(app,store_factory,compact,report_copy):
             proc=subprocess.run([sys.executable,script,period],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=235,text=True)
             outcome=json.loads(proc.stdout.strip())
             if not outcome.get("ok"):
-                live_save(store,key,{"state":"failed","error":explanations.get(outcome.get("stage"),"Chưa lấy được dữ liệu FABi đã đối chiếu.")})
+                live_save(store,key,{"state":"failed","error":explanations.get(outcome.get("stage"),"Chưa lấy được dữ liệu FABi đã đối chiếu."),"diagnostic":outcome.get("blocker") if outcome.get("stage")=="login-submit-overlay" else None})
                 return
             report=outcome["document"]
             if report["period"]!=period or len(report["shifts"])!=4 or sum(x[0] for x in report["shifts"])!=report["net"] or sum(x[2] for x in report["items"])!=report["net"] or sum(x[2] for x in report["days"])!=report["orders"]:
@@ -176,7 +176,8 @@ def register_auto(app,store_factory,compact,report_copy):
                 except Exception:return jsonify(available=False)
             period=request.args.get("period")
             if period not in periods:return jsonify(error="Khoảng thời gian không hợp lệ."),400
-            try:return jsonify(live_read(store,live_key(period,now))),200
+            try:
+                result=live_read(store,live_key(period,now));result.pop("diagnostic",None);return jsonify(result),200
             except Exception:return jsonify(error="Kho báo chưa phản hồi."),503
         token=session.get("csrf") or ""
         if not token or not hmac.compare_digest(token,request.headers.get("X-CSRF-Token","")):return jsonify(error="Phiên đăng nhập hết hạn."),403

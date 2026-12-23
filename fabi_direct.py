@@ -39,6 +39,22 @@ def aggregate(d, reports):
     require(len(items)<=500 and (seen or net==0),"Invalid item count")
     return {"date":d.isoformat(),"net":net,"orders":len(seen),"items":sorted(items.values())},current
 
+BLOCKER=None
+def inspect_blocker(locator):
+    # Observe normal on-screen hit target; never read input values or cookies.
+    # Only return tightly bounded public UI labels, redacted for safety.
+    global BLOCKER
+    try:
+        value=locator.evaluate(r"""e=>{const r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);let node=hit,chain=[];for(let i=0;node&&i<4&&node.tagName!=='BODY';i++,node=node.parentElement){chain.push({tag:node.tagName,role:node.getAttribute('role')||'',id:node.id||'',className:typeof node.className==='string'?node.className:'',label:node.getAttribute('aria-label')||'',text:(node.innerText||'').replace(/\s+/g,' ').slice(0,130)});}return {target:{tag:e.tagName,role:e.getAttribute('role'),className:typeof e.className==='string'?e.className:'',rect:[Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)]},chain}}""")
+        raw=json.dumps(value,ensure_ascii=False)
+        for k in ("FABI_USERNAME","FABI_PASSWORD"):
+            v=os.environ.get(k)
+            if v:raw=raw.replace(v,"[redacted]")
+        raw=re.sub(r'[A-Za-z0-9_.+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}',"[redacted-email]",raw)
+        raw=re.sub(r'(?<!\d)\d{9,}(?!\d)',"[redacted-number]",raw)
+        BLOCKER=json.loads(raw[:6000]) if len(raw)<=6000 else None
+    except Exception:BLOCKER=None
+
 def login(page):
     try:
         response=page.goto(BASE+"/login",wait_until="domcontentloaded",timeout=30000)
@@ -95,7 +111,8 @@ def login(page):
             # The click may have already been sent before a slow navigation.
             # Never submit a second time; inspect the resulting page instead.
             reason=str(e).lower()
-            if "intercepts pointer events" in reason:raise ValueError("login-submit-overlay")
+            if "intercepts pointer events" in reason:
+                inspect_blocker(submits);raise ValueError("login-submit-overlay")
             if "not visible" in reason:raise ValueError("login-submit-invisible")
             if "not stable" in reason:raise ValueError("login-submit-unstable")
             if "not enabled" in reason:raise ValueError("login-submit-disabled")
@@ -239,6 +256,6 @@ def main():
         print(json.dumps({"ok":True,"document":doc},ensure_ascii=False,separators=(",",":")))
     except Exception as e:
         code=str(e) if isinstance(e,ValueError) and str(e).startswith("login-") else stage
-        print(json.dumps({"ok":False,"stage":code}));sys.exit(1)
+        print(json.dumps({"ok":False,"stage":code,"blocker":BLOCKER},ensure_ascii=False));sys.exit(1)
 if __name__=="__main__":
     main()
