@@ -6,7 +6,7 @@ from flask import request,jsonify,session
 HANOI=ZoneInfo("Asia/Ho_Chi_Minh")
 PREFIX="gau:auto:v1:"
 LOCK=threading.Lock()
-STAGES={"browser-install","browser-launch","fabi-login","fabi-current","fabi-previous","validation","timeout","unavailable","login-password-field","login-identifier-field","login-submit","login-origin","login-verification","login-rejected","login-not-completed","login-network","login-access-denied","login-field-interaction","login-store-scope","login-identifier-format","login-submit-disabled","login-submit-action","login-submit-missing"}
+STAGES={"browser-install","browser-launch","fabi-login","fabi-current","fabi-previous","validation","timeout","unavailable","login-password-field","login-identifier-field","login-submit","login-origin","login-verification","login-rejected","login-not-completed","login-network","login-access-denied","login-field-interaction","login-store-scope","login-identifier-format","login-submit-disabled","login-submit-action","login-submit-missing","login-submit-overlay","login-submit-invisible","login-submit-unstable","login-browser-closed"}
 def register_auto(app,store_factory,compact,report_copy):
     def keys(now):
         return now.date().isoformat(),(now.date()-timedelta(days=1)).isoformat()
@@ -132,6 +132,10 @@ def register_auto(app,store_factory,compact,report_copy):
         "login-submit-disabled":"FABi chưa cho gửi biểu mẫu. Kiểm tra lại thông tin tài khoản.",
         "login-submit-action":"FABi chưa thực hiện được thao tác đăng nhập.",
         "login-submit-missing":"Render không nhận diện được nút gửi đăng nhập FABi.",
+        "login-submit-overlay":"Biểu mẫu FABi đang bị lớp giao diện khác che.",
+        "login-submit-invisible":"Nút đăng nhập FABi không hiển thị.",
+        "login-submit-unstable":"Biểu mẫu FABi chưa tải ổn định.",
+        "login-browser-closed":"Phiên trình duyệt FABi đã đóng trong lúc đăng nhập.",
         "login-field-interaction":"Chưa nhập được tài khoản FABi vào biểu mẫu.",
         "fabi-login":"Chưa đăng nhập FABi thành công.",
         "fabi-current":"Chưa đối chiếu đủ ba báo cáo FABi cho kỳ đã chọn.",

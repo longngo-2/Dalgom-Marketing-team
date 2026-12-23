@@ -89,20 +89,30 @@ def login(page):
         try:
             submits.wait_for(state="visible",timeout=8000)
             if not submits.is_enabled(): raise ValueError("login-submit-disabled")
-            submits.click(timeout=10000)
+            submits.click(timeout=25000,no_wait_after=True)
         except ValueError:raise
-        except Exception:raise ValueError("login-submit-action")
+        except Exception as e:
+            # The click may have already been sent before a slow navigation.
+            # Never submit a second time; inspect the resulting page instead.
+            reason=str(e).lower()
+            if "intercepts pointer events" in reason:raise ValueError("login-submit-overlay")
+            if "not visible" in reason:raise ValueError("login-submit-invisible")
+            if "not stable" in reason:raise ValueError("login-submit-unstable")
+            if "not enabled" in reason:raise ValueError("login-submit-disabled")
+            if "target closed" in reason:raise ValueError("login-browser-closed")
+            # If action timing was uncertain, continue to the positive signed-in
+            # verification below instead of assuming failure or clicking again.
     elif form.count()==1:
         # Native form supports Enter from its password field. No second submit
         # is attempted after clicking a button.
-        try:pwd.press("Enter",timeout=8000)
-        except Exception:raise ValueError("login-submit-action")
+        try:pwd.press("Enter",timeout=25000,no_wait_after=True)
+        except Exception:pass
     else:
         raise ValueError("login-submit-missing")
     # The landing screen may show a brand selector rather than the header
     # button. Wait for login to leave the sign-in route, then verify D06.
     try:
-        page.wait_for_function("()=>location.origin==='https://fabi.ipos.vn'&&!location.pathname.includes('/login')",timeout=30000)
+        page.wait_for_function("()=>location.origin==='https://fabi.ipos.vn'&&!location.pathname.includes('/login')",timeout=45000)
     except Exception:
         txt=page.locator("body").inner_text().casefold()
         if any(t in txt for t in ("captcha","mã xác thực","xác minh")):
