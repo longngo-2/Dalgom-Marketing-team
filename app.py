@@ -14,7 +14,7 @@ app.config.update(MAX_CONTENT_LENGTH=25*1024*1024, SESSION_COOKIE_HTTPONLY=True,
 WEB=os.path.join(os.path.dirname(__file__),'web')
 @app.before_request
 def guard():
-    if request.path in ('/login','/health','/gau-ready','/api/insight/push-check','/manifest.webmanifest','/sw.js','/icon-192.png','/icon-512.png','/bear-maskable.png','/dalgom-bear.webp','/favicon.ico'): return
+    if request.path in ('/login','/health','/gau-ready','/api/insight/push-check','/api/insight/auto-tick','/manifest.webmanifest','/sw.js','/icon-192.png','/icon-512.png','/bear-maskable.png','/dalgom-bear.webp','/favicon.ico'): return
     if request.endpoint in PHOTO_WORKER_ENDPOINTS or request.endpoint in ('publish_report','publication_manifest'): return
     if request.endpoint in ('paper_requests.claim','paper_requests.finish','paper_requests.probe','paper_requests.probe_status','paper_requests.activate'): return
     if not os.environ.get('APP_PASSWORD'): return ('Cần cấu hình APP_PASSWORD trên server.',503)
@@ -1901,3 +1901,8 @@ def content_demo():
     # Only report configuration. Never submit a billable job to test startup.
     return jsonify(state="configured" if cloudflare_configured() else "missing", answer=None)
 
+
+
+# Fixed-date independent schedule: no client-supplied data, only status.
+from gau_auto import register_auto
+register_auto(app, _pub_configured, _compact_report, report_copy)

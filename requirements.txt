@@ -7,3 +7,5 @@ openpyxl>=3.1.5,<3.2
 defusedxml>=0.7.1,<0.8
 pywebpush>=2.0,<3
 redis>=5,<7
+
+playwright==1.66.1
