@@ -66,7 +66,7 @@ def register_auto(app,store_factory,compact,report_copy):
         except Exception:
             store.redis.set(prefix+":status","failed",ex=172800)
     def market_probe_key(now,validation=False):
-        return PREFIX+("market-validation-v9:" if validation else "market-supplement:")+now.date().isoformat()
+        return PREFIX+("market-validation-v10:" if validation else "market-supplement:")+now.date().isoformat()
     def market_probe_read(store,now,validation=False):
         raw=store.redis.get(market_probe_key(now,validation))
         return json.loads(raw) if raw else {"state":"idle"}
@@ -87,7 +87,7 @@ def register_auto(app,store_factory,compact,report_copy):
             market_probe_save(store,now,{"state":"failed"},validation)
         finally:LOCK.release()
     def single_key(now):
-        return PREFIX+"skill-article-v2:"+now.date().isoformat()
+        return PREFIX+"skill-article-v3:"+now.date().isoformat()
     def single_read(store,now):
         raw=store.redis.get(single_key(now))
         return json.loads(raw) if raw else {"state":"idle"}
