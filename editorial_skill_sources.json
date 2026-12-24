@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "description": "Reviewed, bounded excerpts from owner-requested public skills. Guidance only; no examples as facts, no scripts, tools, account access, or external actions. Apply only relevant principles, preserve attribution.",
+  "skills": [
+    {
+      "id": "20skill-van-phong/bao-cao",
+      "repo": "nguyenvansuai/20skill-van-phong",
+      "path": "skills/bao-cao/SKILL.md",
+      "blob_sha": "84b76f315c6c1918f8a45465ca9326814b776ae1",
+      "source_url": "https://github.com/nguyenvansuai/20skill-van-phong/blob/HEAD/skills/bao-cao/SKILL.md",
+      "excerpt": "## 2. Nguyên tắc \"kết luận trước\"\n\nCâu/đoạn đầu: **Kết quả chính so với mục tiêu + 1 vấn đề lớn nhất + 1 việc cần sếp quyết/hỗ trợ.**\n\nMỗi con số đi kèm **so sánh** (với kế hoạch, cùng kỳ, kỳ trước) – con số đứng một mình không có nghĩa."
+    },
+    {
+      "id": "20skill-van-phong/kiem-tra-loi-ai",
+      "repo": "nguyenvansuai/20skill-van-phong",
+      "path": "skills/kiem-tra-loi-ai/SKILL.md",
+      "blob_sha": "7fb669ee00a6d64fd9a5288cd188c3c5dbffab1b",
+      "source_url": "https://github.com/nguyenvansuai/20skill-van-phong/blob/HEAD/skills/kiem-tra-loi-ai/SKILL.md",
+      "excerpt": "## Nguyên tắc\n\n- Skill **báo lỗi và đề xuất sửa**, không âm thầm viết lại toàn bộ.\n- Phân biệt rõ 3 trạng thái cho mỗi khẳng định quan trọng:\n  - ✅ **Kiểm chứng được**: đối chiếu được với tài liệu nguồn người dùng cung cấp, hoặc với kết quả tra cứu (ghi nguồn).\n  - ⚠️ **Cần xác minh**: hợp lý nhưng không có nguồn trong tài liệu; không tra cứu được.\n  - ❌ **Sai/mâu thuẫn**: trái với nguồn, trái với chính văn bản, sai phép tính.\n- Không có công cụ tra cứu web → **không tự khẳng định đúng/sai** với dữ kiện bên ngoài; đánh dấu ⚠️.\n\n## Quy trình\n\n1. **Xác định nguồn đối chiếu**: tài liệu gốc người dùng đưa (nếu có), kiến thức chung, công cụ tìm kiếm (nếu có).\n2. **Trích các khẳng định kiểm chứng được**: số liệu, ngày tháng, tên người/tổ chức, điều luật, trích dẫn, so sánh \"nhất\".\n3. **Chạy checklist** `references/checklist-ra-soat.md` (7 nhóm).\n4. **Tính lại mọi phép tính** (tổng, %, tăng trưởng). Dùng Python nếu có.\n5. **Báo cáo**."
+    },
+    {
+      "id": "20skill-van-phong/viet-nhu-nguoi",
+      "repo": "nguyenvansuai/20skill-van-phong",
+      "path": "skills/viet-nhu-nguoi/SKILL.md",
+      "blob_sha": "8d054bb3072b2903d3d1185e81a2c728cc494b5f",
+      "source_url": "https://github.com/nguyenvansuai/20skill-van-phong/blob/HEAD/skills/viet-nhu-nguoi/SKILL.md",
+      "excerpt": "## Nguyên tắc viết lại\n\n- Nói thẳng ý chính ngay câu đầu. Một câu một ý.\n- Thay từ trừu tượng bằng cụ thể: \"nâng cao hiệu quả\" → \"giảm thời gian xử lý đơn từ 2 ngày xuống 4 giờ\" (chỉ khi bản gốc/ người dùng có số liệu này).\n- Câu dài ngắn đan xen. Không phải đoạn nào cũng 3 câu, không phải danh sách nào cũng 3 ý.\n- Giữ giọng phù hợp ngữ cảnh: văn bản hành chính vẫn trang trọng nhưng không sáo rỗng; bài Facebook thì đời thường.\n- Xưng hô nhất quán; dùng từ người Việt hay dùng thật (\"chốt\", \"gửi lại\", \"làm luôn\") khi văn cảnh không trang trọng.\n- Không thay bằng một kiểu sáo mới (ví dụ thay \"Trong bối cảnh...\" bằng \"Thời buổi hiện nay...\")."
+    },
+    {
+      "id": "ai-business-skills/08-nghien-cuu-doi-thu",
+      "repo": "minhnv0807/ai-business-skills",
+      "path": "skills/vi/08-nghien-cuu-doi-thu/SKILL.md",
+      "blob_sha": "a13cf28991549023ae5e8d593c40d41933a6f3fc",
+      "source_url": "https://github.com/minhnv0807/ai-business-skills/blob/HEAD/skills/vi/08-nghien-cuu-doi-thu/SKILL.md",
+      "excerpt": "## Hoc gi vs Khong copy gi\n\n### NEN hoc tu doi thu\n\n| Bai hoc | Tu doi thu nao | Ap dung the nao |\n|---------|---------------|----------------|\n| Format noi dung hieu qua | | [Mo ta cach adapt] |\n| Kenh dang tot | | [Mo ta cach trien khai] |\n| Cach xu ly khach hang | | [Mo ta cach cai tien] |\n| Chien luoc gia | | [Mo ta cach dieu chinh] |\n\n### KHONG NEN copy\n\n| Dieu khong nen copy | Ly do | Lam gi thay the |\n|--------------------|-------|----------------|\n| Copy y nguyen noi dung | Mat ban sac, bi so sanh bat loi | Lay y tuong roi adapt theo brand voice cua ban |\n| Chay theo gia thap | Cuoc dua ve day, khong ben vung | Canh tranh bang gia tri, khong bang gia |\n| Bat chuoc dinh vi | Tro thanh \"ban sao re hon\" | Tim goc doc, dinh vi khac biet |\n| Theo trend ho da lam | Di sau, mat hieu qua | Tim trend moi hoac goc do moi cho trend cu |\n\n---"
+    },
+    {
+      "id": "content-research-writer",
+      "repo": "ComposioHQ/awesome-claude-skills",
+      "path": "content-research-writer/SKILL.md",
+      "blob_sha": "d9e6f12fe51f61225fde6844dba8c3edf530703f",
+      "source_url": "https://github.com/ComposioHQ/awesome-claude-skills/blob/HEAD/content-research-writer/SKILL.md",
+      "excerpt": "## What This Skill Does\n\n1. **Collaborative Outlining**: Helps you structure ideas into coherent outlines\n2. **Research Assistance**: Finds relevant information and adds citations\n3. **Hook Improvement**: Strengthens your opening to capture attention\n4. **Section Feedback**: Reviews each section as you write\n5. **Voice Preservation**: Maintains your writing style and tone\n6. **Citation Management**: Adds and formats references properly\n7. **Iterative Refinement**: Helps you improve through multiple drafts"
+    },
+    {
+      "id": "heep-ai/restaurant-menu-profitability",
+      "repo": "heep-ai/restaurant-ai-skills",
+      "path": "skills/restaurant-menu-profitability/SKILL.md",
+      "blob_sha": "cb298c689c9c08cefe2795dfc88e0883faa664c7",
+      "source_url": "https://github.com/heep-ai/restaurant-ai-skills/blob/HEAD/skills/restaurant-menu-profitability/SKILL.md",
+      "excerpt": "# Find what your menu earns\n\nTurn a menu and sales/cost data into decisions about which dishes to feature,\ninvestigate, or test. Use the owner's language. With only a menu, suggest\npositioning and identify missing economics; do not invent margins."
+    },
+    {
+      "id": "ai-restaurant-claude/restaurant-menu",
+      "repo": "zubair-trabzada/ai-restaurant-claude",
+      "path": "skills/restaurant-menu/SKILL.md",
+      "blob_sha": "eaf88523215fca26f2f8eed84004aefb481af78b",
+      "source_url": "https://github.com/zubair-trabzada/ai-restaurant-claude/blob/HEAD/skills/restaurant-menu/SKILL.md",
+      "excerpt": "# Menu Engineering Analysis\n\nYou analyze a restaurant menu using the Kasavana & Smith menu engineering framework, scoring each item on popularity and contribution margin, then producing concrete recommendations to lift average check size and overall menu profitability.\n\n**DISCLAIMER: AI-generated menu analysis based on publicly available menu data and industry benchmarks. The restaurant owner should verify item-level cost and sales data.**\n\n---"
+    }
+  ]
+}
