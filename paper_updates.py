@@ -180,6 +180,8 @@ def _official_fetch(url):
     page=Page();page.feed(raw.decode('utf-8','replace'))
     return page
 MENU_SOURCES=(
+    ('hn','Hà Nội','Miên Man','https://mienmancafe.vn/menu/','Trà sữa thủ công'),
+    ('hn','Hà Nội','Eggyolk Coffee','https://eggyolk.vn/thuc-don/','Vietnamese Milk Coffee'),
     ('hn','Hà Nội','SOLUS brew & tea','https://solushanoi.vn/menu/','Matcha Ceremonial'),
     ('kr','Hàn Quốc','EDIYA Coffee','https://ediya.com/contents/drink.html','메리베리 말차'),
 )
@@ -213,7 +215,7 @@ def _menu(site,now,excluded):
             is_logo=bool(logo)
         return [dict(region=region,place=place,brand=brand,url=url,source_title='Menu đang công bố: '+brand,
                      date=now.date().isoformat(),body=body,image=_safe_url(urljoin(url,logo)) if logo else '',
-                     official=True,brand_icon=is_logo,menu_snapshot=True)]
+                     official=True,brand_icon=is_logo or bool(re.search(r'logo[^/]*\.(?:svg|png|webp|jpg)',logo,re.I)),menu_snapshot=True)]
     except Exception:return []
 
 
