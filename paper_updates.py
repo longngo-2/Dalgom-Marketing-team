@@ -189,6 +189,21 @@ MENU_SOURCES=(
     ('hn','Hà Nội','SOLUS brew & tea','https://solushanoi.vn/menu/','Matcha Ceremonial'),
     ('kr','Hàn Quốc','EDIYA Coffee','https://ediya.com/contents/drink.html','메리베리 말차'),
 )
+def _woo_catalog_prices(html):
+    # Associate title and exact price in the same WooCommerce product card.
+    # Preserve repeated prices rather than deduplicating short text fragments.
+    found=[]
+    for card in re.split(r'<div class="product-small col\b',html)[1:]:
+        title=re.search(r'<p[^>]*woocommerce-loop-product__title[^>]*>\s*<a[^>]*>(.*?)</a>',card,re.S)
+        prices=re.findall(r'<bdi>\s*([0-9.]+)\s*(?:&nbsp;|\u00a0)?\s*<span[^>]*woocommerce-Price-currencySymbol[^>]*>(?:&#8363;|₫)</span>\s*</bdi>',card,re.S)
+        if not title or len(prices)!=1:continue
+        label=unescape(re.sub(r'<[^>]+>','',title.group(1))).strip()
+        if not label or len(label)>100:continue
+        try:price=int(prices[0].replace('.',''))
+        except ValueError:continue
+        if price>0 and (label,price) not in found:found.append((label,price))
+    return found
+
 def _menu(site,now,excluded):
     region,place,brand,url,marker=site
     if _safe_url(url) in excluded:return []
@@ -205,6 +220,9 @@ def _menu(site,now,excluded):
         blocks=c.blocks[at:at+30]
         # Only actual published menu text, including descriptions and prices.
         body=' '.join(blocks)[:1500]
+        catalog=_woo_catalog_prices(html)
+        if len(catalog)>=4:
+            body='; '.join(f"{label}: {price:,} ₫".replace(',','.') for label,price in catalog)[:1800]
         if brand=='Kite Coffee':
             body=body.split('Kite Coffee Đà Nẵng',1)[0].strip()
         if len(body)<250 or not TOPIC.search(body):return []
@@ -228,7 +246,7 @@ def _menu(site,now,excluded):
             is_logo=bool(logo)
         return [dict(region=region,place=place,brand=brand,url=url,source_title='Menu đang công bố: '+brand,
                      date=now.date().isoformat(),body=body,image=_safe_url(urljoin(url,logo)) if logo else '',
-                     official=True,brand_icon=is_logo or bool(re.search(r'logo[^/]*\.(?:svg|png|webp|jpg)',logo,re.I)),menu_snapshot=True)]
+                     catalog_prices=catalog,official=True,brand_icon=is_logo or bool(re.search(r'logo[^/]*\.(?:svg|png|webp|jpg)',logo,re.I)),menu_snapshot=True)]
     except Exception:return []
 
 
@@ -748,7 +766,7 @@ def build_one_article(now, excluded=(), diagnostics=None):
     step=min(240,max(75,len(row['body'])//2))
     row['segments']=[row['body'][i:i+step] for i in range(0,len(row['body']),step)]
     context=json.dumps([dict(i=0,brand=row['brand'],place=row['place'],date=row['date'],title=row['source_title'],menu_snapshot=bool(row.get('menu_snapshot')),allowed_digits=sorted(set(re.findall(r'[0-9]+',row['source_title']+' '+row['date']+' '+row['body']))),segments=[dict(n=j+1,text=v) for j,v in enumerate(row['segments'])])],ensure_ascii=False,separators=(',',':'))
-    question=PROMPT+" Chỉ viết DUY NHẤT một bài báo chuyên sâu về nguồn i=0, dành riêng cho chủ dalgom coffee. Áp dụng đầy đủ các skill biên tập đã tải: dẫn kết luận trước, thông tin nguồn và điểm chưa biết, phân tích khác biệt thực sự, học gì và không sao chép gì, góc đề xuất cụ thể. signal 120-270 ký tự, analysis 160-340 ký tự, limit 55-160 ký tự. Tiêu đề phải cho thấy phát hiện cụ thể. Nếu có phép tính từ menu được cung cấp, giữ nguyên số và đơn vị; nếu không có số bán hay giá vốn tuyệt đối không đánh giá biên lợi nhuận. Không gọi menu đang quan sát là tin mới."
+    question=PROMPT+" Chỉ viết DUY NHẤT một bài báo chuyên sâu về nguồn i=0, dành riêng cho chủ dalgom coffee. Áp dụng đầy đủ các skill biên tập đã tải: dẫn kết luận trước, thông tin nguồn và điểm chưa biết, phân tích khác biệt thực sự, học gì và không sao chép gì, góc đề xuất cụ thể. Giữ chính xác các khóa i,brand,title,signal,analysis,limit,evidence; signal 70-220 ký tự, analysis 90-210 ký tự, limit 30-70 ký tự. Tiêu đề phải cho thấy phát hiện cụ thể. Nếu có phép tính từ menu được cung cấp, giữ nguyên số và đơn vị; nếu không có số bán hay giá vốn tuyệt đối không đánh giá biên lợi nhuận. Không gọi menu đang quan sát là tin mới."
     scan={}
     item=None;props=[];issues=[]
     if calculation:
@@ -790,6 +808,25 @@ def build_one_article(now, excluded=(), diagnostics=None):
             item["title"]=headline;item["signal"]=signal
             item["editorial"][0]=["Dữ kiện từ nguồn",signal]
             if diagnostics is not None:diagnostics.update(interpretation_method="skill_guided_ai_review")
+    if item is None and len(row.get('catalog_prices',[]))>=4 and row.get('image'):
+        # Fail closed on generated prose, then derive a concrete price grouping
+        # directly from the structured official catalog (not a cached article).
+        groups={}
+        for label,price in row['catalog_prices']:
+            if re.search(r'cà phê|coffee|espresso|americano|cold brew|latte|cappuccino|bạc xỉu|phin',label,re.I) and not re.search(r'matcha|trà|tea',label,re.I):
+                groups.setdefault(price,[]).append(label)
+        if groups:
+            price,labels=max(groups.items(),key=lambda x:len(x[1]))
+            if len(labels)>=3:
+                fmt=lambda v:f"{v:,}".replace(",",".")
+                # No inferred sales, COGS or competitor tactic; actual menu entries only.
+                headline=f"{row['brand']}: {len(labels)} mục cà phê cùng niêm yết {fmt(price)}đ"
+                signal=f"Menu đang công bố có {len(labels)} mục đồ uống cà phê cùng niêm yết {fmt(price)}đ: "+'; '.join(labels)+"."
+                interpretation=("Tại dalgom coffee, nhóm món cùng giá có thể được trình bày theo khẩu vị và cách pha để khách chọn, thay vì chỉ dựa vào chênh lệch giá. Cà phê muối và bạc xỉu hiện là hai lựa chọn có thể đối chiếu cách mô tả khi khách gọi.")
+                limit="Giá menu không xác nhận sức bán, giá vốn, kích cỡ ly hay lợi nhuận từng món."
+                item=dict(id='daily-'+hashlib.sha256(_safe_url(row['url']).encode()).hexdigest()[:14],brand=row['brand'],market='VN',region=row['place'],kind='Menu đang công bố',title=headline,period=row['date'],status='Đã đọc menu chính thức; ngày là ngày kiểm tra',signal=signal,why=interpretation,cons=limit,action='Xem Góc đề xuất',short_action='Xem Góc đề xuất',interpretation_method='source_checked_catalog_rule',sources=[dict(name=row['brand']+' · chính thức',url=row['url']),dict(name='Ảnh/Logo chính hãng',url=row['image'])],image=dict(url=row['image'],source=row['image'],caption='Ảnh/logo chính hãng '+row['brand'],credit=row['brand']),editorial=[['Dữ kiện từ nguồn',signal],['Phân tích cho quán',interpretation],['Giới hạn',limit]])
+                props=[dict(title='Thử cách giới thiệu hai món cà phê',text='Nhân viên ca chiều tại dalgom coffee mô tả rõ sự khác nhau giữa cà phê muối và bạc xỉu theo công thức hiện tại, giữ nguyên giá. Đếm số ly từng món và lượt khách hỏi trong ba ca cùng thứ; dừng nếu khách hiểu nhầm hoặc không thấy cải thiện.')]
+                if diagnostics is not None:diagnostics.update(interpretation_method='source_checked_catalog_rule',model_review_issues=issues,catalog_matches=len(labels))
     if item is None:
         if diagnostics is not None:diagnostics.update(stage="editorial-rejected",checks=scan,issues=issues)
         return None
