@@ -518,7 +518,7 @@ def build_one_article(now, excluded=(), diagnostics=None):
         if diagnostics is not None:diagnostics.update(stage='no-unread-source')
         return None
     row=selected[0]
-    calculation=''
+    calculation='';pricing=None
     # Only calculate from explicit observed menu labels; never use assumed cost or customer sales.
     if row['brand']=='SOLUS brew & tea':
         body=row['body']
@@ -531,7 +531,8 @@ def build_one_article(now, excluded=(), diagnostics=None):
         grams=re.search(r'từ\s*(\d+)\s*g',body,re.I)
         if base and cold and leaf and grams and int(grams.group(1))==3:
             fmt=lambda v:f'{v:,}'.replace(',','.')
-            calculation=(f'Ví dụ theo công thức niêm yết và mức khuyến khích 3g: Saijoen {fmt(leaf)}đ/g, tiền bột {fmt(3*leaf)}đ; Usucha {fmt(base)} + {fmt(3*leaf)} = {fmt(base+3*leaf)}đ; cold-whisked {fmt(cold)} + {fmt(3*leaf)} = {fmt(cold+3*leaf)}đ. Đây là phép tính từ menu, không phải giá giao dịch thực tế.')
+            calculation=(f'Ví dụ theo công thức niêm yết và mức khuyến khích 3g: Saijoen {fmt(leaf)}đ/g, tiền bột {fmt(3*leaf)}đ; Usucha {fmt(base)} + {fmt(3*leaf)} = {fmt(base+3*leaf)}đ; cold-whisked {fmt(cold)} + {fmt(3*leaf)} = {fmt(cold+3*leaf)}đ. Cùng dòng bột và lượng gram, chênh giữa hai cách pha là {fmt(cold-base)}đ. Đây là phép tính từ menu, không phải giá giao dịch thực tế.')
+            pricing=dict(base=base,cold=cold,leaf=leaf,grams=int(grams.group(1)))
             row['body'] += '\nPhép tính kiểm chứng từ công thức menu: '+calculation
     step=min(240,max(75,len(row['body'])//2))
     row['segments']=[row['body'][i:i+step] for i in range(0,len(row['body']),step)]
@@ -540,7 +541,7 @@ def build_one_article(now, excluded=(), diagnostics=None):
     scan={}
     item=None;props=[];issues=[]
     if calculation:
-        question += " Với SOLUS, 25.000đ/g chỉ là giá bột Saijoen theo menu, không phải mọi dòng matcha; phép tính cộng tiền cách pha và tiền bột là GIÁ BÁN DỰ KIẾN THEO MENU, không phải giá thành/cost. Tiêu đề nêu cơ chế định giá chứ không chỉ tên menu. Không đề xuất bán mức giá SOLUS ở dalgom coffee; đánh giá cách cho khách chọn và giải thích hai sản phẩm hiện có của dalgom coffee: matcha latte và Coco Matcha, giữ nguyên giá lẫn công thức. Chưa có giá vốn, không tự đề xuất nhập nguyên liệu hoặc đổi menu."
+        question += " Với SOLUS, 25.000đ/g chỉ là giá bột Saijoen theo menu, không phải mọi dòng matcha; phép tính cộng tiền cách pha và tiền bột là GIÁ BÁN DỰ KIẾN THEO MENU, không phải giá thành/cost. Tiêu đề nêu cơ chế định giá chứ không chỉ tên menu. Không đề xuất bán mức giá SOLUS ở dalgom coffee; đánh giá cách cho khách chọn và giải thích hai sản phẩm hiện có của dalgom coffee: matcha latte và Coco Matcha, giữ nguyên giá lẫn công thức. Phần analysis CẤM mọi chữ số, mức giá, đề xuất tính giá tương đương; chỉ bàn cách trình bày sự lựa chọn và nhận biết hương vị; không gọi giá bán là chi phí nguyên liệu. Chưa có giá vốn, không tự đề xuất nhập nguyên liệu hoặc đổi menu."
     for attempt in range(2):
         check={}
         try:
@@ -554,15 +555,34 @@ def build_one_article(now, excluded=(), diagnostics=None):
             if calculation and 'saijoen' not in candidate['signal'].lower():issues.append("chưa nói rõ mức giá bột thuộc dòng Saijoen")
             clean_why=re.sub(r'không (?:tự )?(?:thử bán|đổi giá|nhập thêm|ra món mới|sao chép giá niêm yết\s*[\d.,]+)', '',candidate['why'],flags=re.I)
             if re.search(r'thử bán|đổi giá|bán.{0,30}giá niêm yết\s*\d|nhập thêm|ra món mới',clean_why,re.I):issues.append("đề xuất thay đổi giá, món hoặc nguyên liệu chưa được chứng minh")
+            if pricing and re.search(r'\d|áp dụng cùng cơ chế tính giá|chi phí nguyên liệu',candidate['why'],re.I):issues.append('analysis không được tự áp cơ chế giá, giá hoặc chi phí tại dalgom coffee')
             if not issues:
                 item=candidate;scan=check;break
         except Exception:
             issues=["cấu trúc hoặc dữ kiện không vượt kiểm tra",str(check.get("rejected",{}))]
         scan=check
+    # Source-first rendering: exact values are parsed and calculated by Gấu, never invented by the model.
+    # If model interpretation fails review, apply the source-checked rule, not the unsupported text.
+    if pricing:
+        fmt=lambda n:f"{n:,}".replace(",",".")
+        headline="SOLUS tách giá cách pha và tiền matcha theo gram"
+        signal=(f"Menu SOLUS ghi giá một ly bằng giá cách pha cộng giá matcha nhân số gram, khuyến khích từ {pricing['grams']}g. Dòng Saijoen niêm yết {fmt(pricing['leaf'])}đ/g; cách pha cold-whisked có giá nền {fmt(pricing['cold'])}đ.")
+        if item is None:
+            interpretation=("SOLUS biến sự lựa chọn dòng matcha và cách pha thành hai phần riêng trong menu; khách nhìn được phần chênh do cách pha hoặc lượng bột, thay vì chỉ thấy một giá cuối. Tại dalgom coffee, điều đáng học là giải thích rõ sự khác biệt giữa matcha latte và Coco Matcha đang bán, không sao chép cách tính giá khi chưa có dữ liệu chấp nhận giá và giá vốn.")
+            limit="Menu chỉ cho thấy giá niêm yết và cách lựa chọn; chưa có số bán, tỷ lệ chọn từng dòng matcha hoặc chi phí thực tế."
+            item=dict(id="daily-"+hashlib.sha256(_safe_url(row["url"]).encode()).hexdigest()[:14],brand=row["brand"],market="VN",region=row["place"],kind="Menu đang công bố",title=headline,period=row["date"],status="Đã đọc menu chính thức; ngày là ngày kiểm tra",signal=signal,why=interpretation,cons=limit,action="Xem Góc đề xuất",short_action="Xem Góc đề xuất",sources=[dict(name=row["brand"]+" · chính thức",url=row["url"])],editorial=[["Dữ kiện từ nguồn",signal],["Phân tích cho quán",interpretation],["Giới hạn",limit]])
+            if row.get("image"):
+                item["sources"].append(dict(name="Ảnh menu chính thức",url=row["image"]))
+                item["image"]=dict(url=row["image"],source=row["image"],caption="Ảnh trong menu chính thức của "+row["brand"],credit=row["brand"])
+            if diagnostics is not None:diagnostics.update(interpretation_method="source_checked_skill_rule",model_review_issues=issues)
+        else:
+            item["title"]=headline;item["signal"]=signal
+            item["editorial"][0]=["Dữ kiện từ nguồn",signal]
+            if diagnostics is not None:diagnostics.update(interpretation_method="skill_guided_ai_review")
     if item is None:
-        if diagnostics is not None:diagnostics.update(stage='editorial-rejected',checks=scan,issues=issues)
+        if diagnostics is not None:diagnostics.update(stage="editorial-rejected",checks=scan,issues=issues)
         return None
-    if calculation:item['editorial'].insert(1,['Kiểm chứng giá từ menu',calculation])
+    if calculation:item["editorial"].insert(1,["Kiểm chứng giá từ menu",calculation])
     # Keep a concrete source-linked test if the model's proposal did not pass review.
     if not props:
         candidate='matcha latte và Coco Matcha' if 'matcha' in norm(row['body']) else 'món đồ uống đang có'
