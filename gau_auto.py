@@ -55,7 +55,10 @@ def register_auto(app,store_factory,compact,report_copy):
             previous_urls=[src["url"] for item in prior.get("items",[]) for src in item.get("sources",[]) if isinstance(src,dict) and isinstance(src.get("url"),str)]
             doc=build(now,previous_urls=previous_urls)
             if not doc or not doc.get("items") or doc.get("source_method")!="verified_body_ai_editorial":raise ValueError("no verified market editorial")
-            doc["edition_label"]="Báo sáng "+now.strftime("%d/%m")+" · "+now.strftime("%H:%M")
+            vn=sum(1 for item in doc["items"] if item.get("market")=="VN")
+            intl=sum(1 for item in doc["items"] if item.get("market")=="INT")
+            doc["edition_label"]=("Báo sáng " if vn>=4 and intl>=4 else "Báo kiểm chứng, chưa đủ trang ")+now.strftime("%d/%m")+" · "+now.strftime("%H:%M")
+
             # Use authentic source links; never insert generated report illustrations.
             for item in doc["items"]:
                 item.pop("poster",None)
@@ -66,7 +69,7 @@ def register_auto(app,store_factory,compact,report_copy):
         except Exception:
             store.redis.set(prefix+":status","failed",ex=172800)
     def market_probe_key(now,validation=False):
-        return PREFIX+("market-validation-v10:" if validation else "market-supplement:")+now.date().isoformat()
+        return PREFIX+("market-validation-v11:" if validation else "market-supplement:")+now.date().isoformat()
     def market_probe_read(store,now,validation=False):
         raw=store.redis.get(market_probe_key(now,validation))
         return json.loads(raw) if raw else {"state":"idle"}
