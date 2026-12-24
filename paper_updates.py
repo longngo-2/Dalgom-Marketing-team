@@ -374,6 +374,126 @@ def _source_checked_interpretation(row, signal, headline):
     return "Tại dalgom coffee, chỉ coi quan sát này là một dấu hiệu về cách trình bày lựa chọn cho khách. Cần đối chiếu phản hồi tại quầy và số hóa đơn thực trước khi kết luận về nhu cầu."
 
 
+def _fact_review(row, doc):
+    """Source-specific extraction for recurring structured menus and exact campaign conditions.
+    Each rule requires the named source markers before constructing a Vietnamese observation.
+    Never infer a serving price or nutrient value from another row in a menu.
+    """
+    b=row['body']; brand=row['brand']; title=signal=why=limit=None
+    def has(*parts):return all(v.casefold() in b.casefold() for v in parts)
+    if brand=='Sincerely' and row.get('menu_snapshot'):
+        cold=re.search(r'(Coldbrew Khế Vải)\s*(\d+)K',b,re.I)
+        matcha=re.search(r'(Matcha Dừa Deo Dẻo)\s*(\d+)K',b,re.I)
+        if cold and matcha and has('Star Fruit, Lychee','Fuji Matcha Foam, Coconut Water, Jasmine Cold Brew Tea'):
+            title='Sincerely đặt khế vải cạnh matcha dừa trên menu'
+            signal=f"Menu Sincerely tại Hoàng Cầu ghi {cold[1]} {cold[2]}.000đ, phối khế và vải; {matcha[1]} {matcha[2]}.000đ dùng foam matcha, nước dừa và trà nhài cold brew. Đây là giá niêm yết."
+            why="Tại dalgom coffee, Coco Matcha dùng nước dừa và kem matcha, còn Cold Brew Thanh Yên có vị cà phê và thanh yên. Nêu rõ nền trà hoặc cà phê và vị trái cây để khách không nhầm giữa các món."
+            limit="Chưa có kích thước ly, số bán và giá vốn của đối thủ."
+    elif brand=='Skyline Coffee' and row.get('menu_snapshot') and has('Cà phê latte đá xay','Cà phê bạc xỉu','Cà phê cốt dừa'):
+        title='Skyline niêm yết cả cà phê đá xay, bạc xỉu và cốt dừa'
+        signal="Menu cà phê của Skyline ở Hoàng Cầu liệt kê latte đá xay, bạc xỉu và cà phê cốt dừa. Danh mục có tên món, nhưng phần văn bản đọc được không đủ để ghép chính xác từng mức giá."
+        why="Tại dalgom coffee, bạc xỉu và cà phê kem dừa có thể được phân biệt bằng vị sữa, cà phê và kết cấu kem. Điểm cần học là cách giúp khách chọn một ly đúng sở thích, không phải sao chép danh mục."
+        limit="Không xác định giá từng món, kích thước hoặc số bán từ phần đọc này."
+    elif brand=='The Cup Cafe' and has('100 điểm','voucher giảm 10K','Camellia Mật Nướng','Choco Mật Nướng','01 sản phẩm','01 lần'):
+        title='The Cup Cafe đổi điểm thành quyền lợi cho một món mùa lạnh'
+        signal="The Cup Cafe cho thành viên đổi 100 điểm lấy voucher 10.000đ dùng cho Camellia Mật Nướng hoặc Choco Mật Nướng. Mỗi thành viên chỉ đổi và dùng một lần, tối đa một sản phẩm."
+        why="Tại dalgom coffee, việc gắn quyền lợi với một món cụ thể khác với tăng sức hút cả menu. Muốn biết khách quay lại vì đồ uống hay vì quyền lợi, cần theo dõi hóa đơn lặp lại và lựa chọn thực tế."
+        limit="Không có tỷ lệ đổi điểm hoặc số khách quay lại."
+    elif brand=='EDIYA Coffee' and row.get('menu_snapshot') and has('ICED Strawberry Matcha Latte','딸기 과육','우유','말차를 층층이','Holiday Apple Vin Chaud','HOT Holiday Apple Vin Chaud'):
+        title='EDIYA đưa matcha dâu phân tầng và đồ uống táo vào menu mùa lạnh'
+        signal="Menu EDIYA đang công bố Strawberry Matcha Latte đá: lớp dâu tây, sữa và matcha tạo màu đỏ xanh. Holiday Apple Vin Chaud có phiên bản nóng và đá; mô tả nguồn nói đến táo, việt quất và lát táo sấy."
+        why="Tại dalgom coffee, matcha Sakura và matcha latte khác nhau về màu sắc và vị. Giải thích vị dâu so với vị matcha nền có ích hơn chỉ dựa vào ảnh đẹp; không suy ra sức bán từ màu sắc mùa lễ."
+        limit="Chưa có giá bán và lượng bán; không đối chiếu dinh dưỡng giữa các cỡ ly."
+    elif brand=='Da Yung’s' and has('12/15','12/19','會員限定','購買莓好系列飲品','新鮮大湖草莓 1kg（每日1名）','莓好時光','每日2名'):
+        title='Da Yung’s gắn chương trình thành viên với dâu tây theo mùa'
+        signal="Từ 15/12 đến 19/12, thành viên mua đồ uống thuộc dòng dâu 莓好 được tham gia rút thăm: mỗi ngày một giải 1 kg dâu tây và hai giải, mỗi giải một ly 莓好時光 cỡ L. Không áp dụng tại điểm Tainan Station 1936."
+        why="Tại dalgom coffee, cần phân biệt nhu cầu đối với vị trái cây với động lực từ quyền lợi đi kèm; số khách chọn Trà dâu chanh vàng và phản hồi về vị mới là dữ liệu có thể dùng để đánh giá sản phẩm."
+        limit="Chưa có số đơn của dòng dâu và tỷ lệ tham gia."
+    elif brand=='MACU Tea' and has('12月17日','金絨雪啡拿鐵','橙香雪啡','鮮奶','金絨芝芝','柳橙汁結合美式咖啡'):
+        title='MACU đưa cam và lớp kem mặn ngọt vào dòng cà phê mới'
+        signal="MACU công bố dòng cà phê ngày 17/12: 金絨雪啡拿鐵 phối cà phê rang vừa nhẹ, sữa tươi và lớp kem phô mai ngọt mặn; 橙香雪啡 phối nước cam với Americano. Hãng nói tới hương hoa quả từ hạt cà phê."
+        why="Tại dalgom coffee, Orange Americano đã có nền cam và espresso. Đáng chú ý là MACU diễn giải vị cam và hậu vị cà phê thành hai lớp trải nghiệm; có thể học cách mô tả vị thật của món hiện có, không đổi công thức."
+        limit="Nguồn không cho biết giá và lượng bán của từng món."
+    if not title:return doc
+    out={**doc,'title':title,'signal':signal,'why':why,'cons':limit,'interpretation_method':'source_checked_skill_rule','fact_review':'source_marker_verified'}
+    out['editorial']=[['Dữ kiện từ nguồn',signal],['Phân tích cho quán',why],['Giới hạn',limit]]
+    return out
+
+def review_cached_edition(now, doc, diagnostics=None):
+    """Re-read only sources in an existing autonomous draft; no additional AI or report writing by Dot."""
+    import copy
+    out=copy.deepcopy(doc)
+    olditems=out.get('items',[])
+    def reread(item):
+        first=item['sources'][0]['url']; brand=item['brand']; target=_safe_url(first).casefold()
+        if item.get('kind')=='Menu đang công bố':
+            site=next((q for q in MENU_SOURCES if _safe_url(q[3]).casefold()==target),None)
+            rs=_menu(site,now,set()) if site else []
+            row=rs[0] if rs else None
+        else:
+            row=None
+            # Exact previously selected URL; only this configured official brand's source.
+            candidates=[q for q in WP_SITES if q[2]==brand and urlsplit(q[3]).hostname==urlsplit(first).hostname]
+            if candidates:
+                try:
+                    row=next((r for r in _wp(candidates[0],now,set()) if _safe_url(r['url']).casefold()==target),None)
+                except Exception:pass
+            if row is None:
+                try:
+                    page=_official_fetch(first)
+                    if page:row=_full_row('tw' if item['market']=='INT' else 'vn',item['region'],brand,first,item['title'],item['period'],page,True)
+                except Exception:pass
+            # Some WordPress pages wrap the campaign terms in short div/list blocks rather than paragraphs.
+            # Use the same canonical public URL with normalized hexadecimal percent escapes, still no redirects.
+            if row is None and urlsplit(first).hostname=='www.dayungs.com':
+                try:
+                    canonical=re.sub(r'%[0-9a-fA-F]{2}',lambda m:m[0].upper(),first)
+                    class NoRedirect(urllib.request.HTTPRedirectHandler):
+                        def redirect_request(self,*a,**kw):return None
+                    req=urllib.request.Request(canonical,headers={'User-Agent':'Mozilla/5.0','Accept':'text/html'})
+                    with urllib.request.build_opener(NoRedirect()).open(req,timeout=12) as res:
+                        raw=res.read(2000001)
+                        if len(raw)>2000000 or 'text/html' not in res.headers.get('Content-Type',''):return None
+                    c=_Content();c.feed(raw.decode('utf8','replace'));c.flush()
+                    body=' '.join(c.blocks)[:6500]
+                    if len(body)>250:row={'brand':brand,'body':body,'url':first,'region':'tw','official':True}
+                except Exception:pass
+        if not row or not row.get('body') or not item.get('image',{}).get('url'):return None
+        # For the Christmas lemon campaign retain only source-supported conditions; no assumed sales.
+        if brand=='Da Yung’s' and '刺波輕檸' in row['body'] and '119' in row['body'] and '12/23' in row['body'] and '12/25' in row['body'] and '糖冰量需一致' in row['body'] and '每人每次限購1組' in row['body']:
+            signal="Da Yung’s thông báo chương trình từ 23/12 đến 25/12, hai ly 刺波輕檸 giá 119 TWD. Mỗi khách mua tối đa một bộ tại cửa hàng, cùng mức đường và đá; không cộng ưu đãi khác. Đây là giá trong thời gian chương trình."
+            why="Tại dalgom coffee, nên theo dõi số hóa đơn có hai ly đồ uống trái cây để hiểu nhu cầu của nhóm đi cùng nhau. Mức tiền của thị trường Đài Loan không phải cơ sở để định giá tại Hoàng Cầu."
+            item={**item,'title':'Da Yung’s chọn một thức uống chanh cho chương trình hai ly dịp Noel','signal':signal,'why':why,'cons':'Chưa có số bán; không suy ra hiệu quả chương trình.','interpretation_method':'source_checked_skill_rule','fact_review':'source_marker_verified'}
+            item['editorial']=[['Dữ kiện từ nguồn',signal],['Phân tích cho quán',why],['Giới hạn',item['cons']]]
+        else:
+            item=_fact_review(row,item)
+        if item.get('fact_review')!='source_marker_verified':
+            # Wiselands' exact duration and time slots, already validated in the original draft.
+            if brand=='The Wiselands Coffee' and all(x in row['body'] for x in ('30%','06:45','08:30','14:30','17:30','21:00','23:00','16/12/2026','30/01/2027')):
+                item={**item,'fact_review':'source_marker_verified'}
+            else:return None
+        return item
+    with ThreadPoolExecutor(max_workers=8) as pool:results=list(pool.map(reread,olditems))
+    if diagnostics is not None:diagnostics.update(reviewed_sources=sum(x is not None for x in results),failed_brands=[x['brand'] for x,r in zip(olditems,results) if r is None])
+    if any(x is None for x in results) or len(results)!=8:return None
+    out['items']=results
+    out['source_review']='reread_exact_sources_and_validate_markers'
+    out['title']='Menu Hoàng Cầu và tín hiệu đồ uống mùa lễ tại châu Á'
+    out['editorial_desk']=[
+        {'title':'Góc đề xuất', 'intro':'Thử nghiệm, không đổi giá hay công thức.', 'sections':[
+            {'title':'Sincerely · giải thích nền đồ uống', 'text':'Tại dalgom coffee, nhân viên ca chiều mô tả riêng nền nước dừa và kem matcha của Coco Matcha, đối chiếu với matcha latte. Trong ba ca cùng thứ, ghi số khách hỏi và số ly mỗi món thực bán; dừng nếu khách vẫn nhầm hoặc số ly không tăng.'},
+            {'title':'MACU · mô tả vị cam và cà phê', 'text':'Tại dalgom coffee, nhân viên giới thiệu Orange Americano bằng thành phần thật và vị cam, không đổi công thức. Ghi số ly Orange Americano và phản hồi tại ba ca chiều tương đương; dừng nếu không thêm lượt gọi hoặc khách hiểu sai món.'}]},
+        {'title':'Phạm vi dữ liệu','sections':[{'title':'Đọc và đối chiếu','text':'Quan sát menu hay chương trình không chứng minh số bán. Giá đối thủ không phải giá vốn. Đối chiếu hóa đơn thực và lãi góp theo ca trước khi thay đổi.'}]}
+    ]
+    out['checked_at']=now.isoformat(timespec='seconds')
+    # Translation pages must match corrected articles, not the superseded model text.
+    by_url={x['sources'][0]['url']:x for x in results}
+    for tr in out.get('articles_vi',[]):
+        item=by_url.get(tr.get('url'))
+        if item:tr.update(title=item['title'],summary=item['signal'],points=[item['signal']],analysis=item['why'],limits=item['cons'])
+    return out
+
+
 def _decode(response,rows,diagnostics=None,market_batch=False):
     raw=response.strip()
     if raw.startswith(' ```'):raw=raw.strip()
@@ -473,6 +593,7 @@ def _decode(response,rows,diagnostics=None,market_batch=False):
         if row['image'] and row['image']!=_safe_url(row['url']):
             doc['sources'].append(dict(name='Logo chính hãng' if row.get('brand_icon') else 'Ảnh gốc trong bài',url=row['image']))
             doc['image']=dict(url=row['image'],source=row['image'],caption=('Logo chính hãng ' if row.get('brand_icon') else 'Ảnh trong menu chính thức của ' if row.get('menu_snapshot') else 'Ảnh từ bài nguồn về ')+brand,credit=row['brand'])
+        doc=_fact_review(row,doc)
         accepted.append((row,doc))
     n=sum(a[1]['market']=='VN' for a in accepted)
     if diagnostics is not None:diagnostics.update(ai_rows=len(obj.get('articles',[])),accepted_vn=n,accepted_int=len(accepted)-n,rejected=rejected,numeric_rejected=numeric_rejected,source_rule_interpretations=sum(a[1].get('interpretation_method')=='source_checked_skill_rule' for a in accepted))
