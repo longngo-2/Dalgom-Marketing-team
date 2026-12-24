@@ -395,7 +395,10 @@ def _decode(response,rows,diagnostics=None,market_batch=False):
 
 
 def build(now, previous_urls=(), diagnostics=None):
-    from dalgom_agents import generate,status
+    from dalgom_agents import generate,status,editorial_skill_guides
+    skill_ids,_=editorial_skill_guides()
+    if diagnostics is not None:diagnostics.update(editorial_skills=list(skill_ids))
+    if len(skill_ids)!=3:return None
     excluded={v for u in previous_urls if (v:=_safe_url(u))}
     rows=[]; reached=0
     with ThreadPoolExecutor(max_workers=8) as pool:
@@ -477,6 +480,6 @@ def build(now, previous_urls=(), diagnostics=None):
             translations.append(dict(url=row['url'],source=row['brand'],region=row['place'],language={'kr':'Tiếng Hàn','tw':'Tiếng Trung','cn':'Tiếng Trung'}.get(row['region'],'Bản nguồn'),date=row['date'],scope='excerpt',title=doc['title'],summary=doc['signal'],points=[doc['signal']],analysis=doc['why'],limits=doc['cons'],action='Xem Góc đề xuất'))
     return dict(version=1,date=now.date().isoformat(),title=title,edition_id='editorial-'+now.strftime('%Y%m%d-%H%M%S'),
         edition_label='Báo đọc nguồn · '+now.strftime('%H:%M'),checked_at=now.isoformat(timespec='seconds'),
-        source_method='verified_body_ai_editorial',summary=f'{len(docs)} bài đã đọc nội dung nguồn, {vn} Việt Nam / {intl} quốc tế. Đủ chi tiết mới xuất bản.',
+        source_method='verified_body_ai_editorial',editorial_skills=list(skill_ids),summary=f'{len(docs)} bài đã đọc nội dung nguồn, {vn} Việt Nam / {intl} quốc tế. Đủ chi tiết mới xuất bản.',
         coverage='Mục tiêu 4 Việt Nam / 4 quốc tế; chỉ xuất bản bài có phần thân nguồn đọc được, hai đoạn tham chiếu nội dung. Không tính đầu mối RSS; chưa đủ thì ghi số thực.',
         items=docs,articles_vi=translations,editorial_desk=[dict(title='Góc đề xuất',intro='Đề xuất thử nghiệm, không phải quyết định đã chốt.',sections=proposals),dict(title='Phạm vi dữ liệu',sections=[dict(title='Đọc và đối chiếu',text='Tin nguồn không đồng nghĩa doanh số. Đánh giá dựa trên số đơn và lãi góp thực tế tại quán; không suy rộng từ chuỗi hay thị trường nước ngoài.')])])
