@@ -65,26 +65,26 @@ def register_auto(app,store_factory,compact,report_copy):
             store.redis.set(prefix+":status","ready",ex=172800)
         except Exception:
             store.redis.set(prefix+":status","failed",ex=172800)
-    def market_probe_key(now):
-        return PREFIX+"market-supplement:"+now.date().isoformat()
-    def market_probe_read(store,now):
-        raw=store.redis.get(market_probe_key(now))
+    def market_probe_key(now,validation=False):
+        return PREFIX+("market-validation-v2:" if validation else "market-supplement:")+now.date().isoformat()
+    def market_probe_read(store,now,validation=False):
+        raw=store.redis.get(market_probe_key(now,validation))
         return json.loads(raw) if raw else {"state":"idle"}
-    def market_probe_save(store,now,obj):
-        store.redis.set(market_probe_key(now),json.dumps(obj,ensure_ascii=False,separators=(",",":")),ex=172800)
-    def market_probe_work(store,now):
+    def market_probe_save(store,now,obj,validation=False):
+        store.redis.set(market_probe_key(now,validation),json.dumps(obj,ensure_ascii=False,separators=(",",":")),ex=172800)
+    def market_probe_work(store,now,validation=False):
         try:
             from paper_updates import build
-            old=store.read("market",now.date().isoformat())
+            old=store.read("market",(now.date()-timedelta(days=1) if validation else now.date()).isoformat())
             seen=[src.get("url") for item in (old or {}).get("items",[]) for src in item.get("sources",[]) if isinstance(src.get("url"),str)]
             scan={}
             doc=build(now,seen,diagnostics=scan)
             if not doc or not doc.get("items"):
-                market_probe_save(store,now,{"state":"failed","source_checks":scan});return
+                market_probe_save(store,now,{"state":"failed","source_checks":scan},validation);return
             compact(report_copy(doc))
-            market_probe_save(store,now,{"state":"ready","report":doc,"source_checks":scan,"generated_on":"render"})
+            market_probe_save(store,now,{"state":"ready","report":doc,"source_checks":scan,"generated_on":"render"},validation)
         except Exception:
-            market_probe_save(store,now,{"state":"failed"})
+            market_probe_save(store,now,{"state":"failed"},validation)
         finally:LOCK.release()
     def acquire(store,prefix,max_attempts,probe=False):
         if probe and store.redis.get(prefix+":status")=="failed":store.redis.delete(prefix+":lock")
@@ -114,10 +114,11 @@ def register_auto(app,store_factory,compact,report_copy):
             current=status(store,now)
             key=os.environ.get("GAU_PUBLICATION_KEY","")
             authorized=bool(len(key)>=48 and hmac.compare_digest(request.headers.get("Authorization","").encode(),("Bearer "+key).encode()))
-            if request.args.get("probe_market") in ("1","publish"):
+            if request.args.get("probe_market") in ("1","publish","validate"):
                 if not authorized:return jsonify(error="unauthorized"),401
                 if set(request.args)!={"probe_market"}:return jsonify(error="invalid request"),400
-                result=market_probe_read(store,now)
+                validation=request.args["probe_market"]=="validate"
+                result=market_probe_read(store,now,validation)
                 if request.method=="GET":return jsonify(result)
                 if request.content_length not in (None,0):return jsonify(error="invalid request"),400
                 if request.args["probe_market"]=="publish":
@@ -142,8 +143,8 @@ def register_auto(app,store_factory,compact,report_copy):
                     finally:LOCK.release()
                 if result.get("state") in ("running","ready","published"):return jsonify(result),200
                 if not LOCK.acquire(blocking=False):return jsonify(error="report running"),409
-                market_probe_save(store,now,{"state":"running"})
-                threading.Thread(target=market_probe_work,args=(store,now),daemon=True).start()
+                market_probe_save(store,now,{"state":"running"},validation)
+                threading.Thread(target=market_probe_work,args=(store,now,validation),daemon=True).start()
                 return jsonify(state="running"),202
             p=request.args.get("probe_period")
             if p is not None:
