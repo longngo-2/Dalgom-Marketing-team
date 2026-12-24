@@ -277,6 +277,8 @@ def generate(role, question, context="", history=None, skill="", image=None, rep
             "max_tokens": 6500 if editorial else 3600,
             "temperature": .15 if editorial else .4,
         }
+        if editorial:
+            payload["response_format"]={"type":"json_object"}
         if not image:
             payload["reasoning_effort"] = "medium" if discussion else "low"
         data = cloudflare_request("/v1/chat/completions", json=payload, timeout=(5, 85 if editorial else 60))
