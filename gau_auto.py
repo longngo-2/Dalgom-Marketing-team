@@ -69,7 +69,7 @@ def register_auto(app,store_factory,compact,report_copy):
         except Exception:
             store.redis.set(prefix+":status","failed",ex=172800)
     def market_probe_key(now,validation=False):
-        return PREFIX+("market-validation-v13:" if validation else "market-supplement:")+now.date().isoformat()
+        return PREFIX+("market-validation-v14:" if validation else "market-supplement:")+now.date().isoformat()
     def market_probe_read(store,now,validation=False):
         raw=store.redis.get(market_probe_key(now,validation))
         return json.loads(raw) if raw else {"state":"idle"}
@@ -77,11 +77,19 @@ def register_auto(app,store_factory,compact,report_copy):
         store.redis.set(market_probe_key(now,validation),json.dumps(obj,ensure_ascii=False,separators=(",",":")),ex=172800)
     def market_probe_work(store,now,validation=False):
         try:
-            from paper_updates import build
+            from paper_updates import build,review_cached_edition
             old=store.read("market",(now.date()-timedelta(days=1) if validation else now.date()).isoformat())
             seen=[src.get("url") for item in (old or {}).get("items",[]) for src in item.get("sources",[]) if isinstance(src.get("url"),str)]
             scan={}
-            doc=build(now,seen,diagnostics=scan)
+            raw=store.redis.get(PREFIX+"market-validation-v13:"+now.date().isoformat()) if validation else None
+            prior=json.loads(raw) if raw else {}
+            if prior.get("state")=="ready" and prior.get("generated_on")=="render" and len(prior.get("report",{}).get("items",[]))==8:
+                scan=dict(prior.get("source_checks",{}))
+                doc=review_cached_edition(now,prior["report"],scan)
+                scan["reused_autonomous_draft"]=True
+                scan["stage"]="source_review_verified" if doc else "source_review_failed"
+            else:
+                doc=build(now,seen,diagnostics=scan)
             if not doc or not doc.get("items"):
                 market_probe_save(store,now,{"state":"failed","source_checks":scan},validation);return
             compact(report_copy(doc))
@@ -196,6 +204,19 @@ def register_auto(app,store_factory,compact,report_copy):
                         new=[item for item in items if not any(x.get("url") in seen for x in item.get("sources",[]))]
                         if len(new)<1 or len(original)+len(new)>40:return jsonify(error="no new articles or edition full"),409
                         merged={**old,"items":original+new,"title":old["title"][:90]+" · Bổ sung "+now.strftime("%H:%M"),"checked_at":now.isoformat(timespec="seconds"),"supplement_generated_on":"render","supplement_edition_id":doc["edition_id"],"supplement_editorial_skills":doc.get("editorial_skills",[])}
+                        if validation:
+                            new_urls={x["sources"][0]["url"] for x in new}
+                            existing_trans=old.get("articles_vi",[])
+                            existing_urls={x.get("url") for x in existing_trans}
+                            merged["articles_vi"]=existing_trans+[x for x in doc.get("articles_vi",[]) if x.get("url") in new_urls and x.get("url") not in existing_urls]
+                            # Preserve the original decision pages; add the new source-linked proposals within the same page.
+                            import copy
+                            desks=copy.deepcopy(old.get("editorial_desk",[]))
+                            reviewed=doc.get("editorial_desk",[])
+                            if desks and reviewed:
+                                desks[0]["sections"]=desks[0].get("sections",[])+reviewed[0].get("sections",[])
+                            elif reviewed:desks=reviewed
+                            merged["editorial_desk"]=desks
                         compact(report_copy(merged))
                         store.redis.set(market_probe_key(now,validation)+":original",json.dumps(old,ensure_ascii=False),ex=604800)
                         receipt=store.put("market",merged,now.date())
