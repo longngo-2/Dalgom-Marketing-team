@@ -1530,6 +1530,18 @@ app.register_blueprint(create_photo_blueprint(_photo_queue,_photo_key,valid_csrf
 
 
 
+def _fabi_google_auth(authorization):
+    verifier=os.environ.get("GAU_FABI_BRIDGE_KEY_SHA256","").strip().lower()
+    if not re.fullmatch(r"[a-f0-9]{64}",verifier):
+        return False
+    if not isinstance(authorization,str) or not authorization.startswith("Bearer "):
+        return False
+    token=authorization[7:]
+    if not re.fullmatch(r"[a-f0-9]{96}",token):
+        return False
+    return hmac.compare_digest(hashlib.sha256(token.encode("ascii")).hexdigest(),verifier)
+
+
 @app.post("/api/insight/publish")
 def publish_report():
     # Dedicated application-level writer; never grants admin/configuration access.
@@ -1538,7 +1550,9 @@ def publish_report():
     secret=os.environ.get("GAU_PUBLICATION_KEY","")
     if not store or len(secret)<48:
         return jsonify(error="Publication not configured"),503
-    if not store.authenticate(request.headers.get("Authorization",""),secret):
+    authorization=request.headers.get("Authorization","")
+    google_bridge=_fabi_google_auth(authorization)
+    if not google_bridge and not store.authenticate(authorization,secret):
         return jsonify(error="Unauthorized"),401
     if request.content_length is None or request.content_length>300000:
         return jsonify(error="Publication too large"),413
@@ -1546,12 +1560,33 @@ def publish_report():
     if not isinstance(data,dict) or set(data)!={"kind","document"}:
         return jsonify(error="Invalid publication"),422
     kind,document=data["kind"],data["document"]
+    if google_bridge and kind!="fabi-day":
+        return jsonify(error="Forbidden publication kind"),403
     try:
         if kind=="market":
             # Reuse the existing article and editorial schema before committing.
             _compact_report(report_copy(document))
         now=datetime.now(timezone(timedelta(hours=7))).date()
-        result=store.put(kind,document,now)
+        if google_bridge:
+            stamp=_pub_validate(kind,document,now)
+            raw=json.dumps(document,ensure_ascii=False,separators=(",",":"),sort_keys=True)
+            if len(raw.encode())>_PUB_MAX_BYTES:
+                return jsonify(error="Publication too large"),413
+            if request.args.get("verify")=="1":
+                # Read-only check against the existing day. No private records returned.
+                existing=store.read(kind,stamp)
+                def normalized(doc):
+                    if not doc:return None
+                    return {**doc,"items":sorted(doc["items"],key=lambda row:row[0])}
+                matches=existing is not None and normalized(existing)==normalized(document)
+                return jsonify(kind=kind,date=stamp,validated=True,existing_matches=matches,digest=hashlib.sha256(raw.encode()).hexdigest()),200
+            # Insert-only: preserve any previously verified edition.
+            store.redis.hsetnx(_PUB_PREFIX+kind,stamp,raw)
+            if store.redis.hget(_PUB_PREFIX+kind,stamp)!=raw:
+                return jsonify(error="A different verified edition already exists"),409
+            result={"kind":kind,"date":stamp,"digest":hashlib.sha256(raw.encode()).hexdigest()}
+        else:
+            result=store.put(kind,document,now)
         saved=store.read(kind,result["date"])
         if saved!=document:
             return jsonify(error="Publication verification failed"),503
@@ -1581,12 +1616,14 @@ def publication_manifest():
     secret=os.environ.get("GAU_PUBLICATION_KEY","")
     if not store or len(secret)<48:
         return jsonify(error="Publication not configured"),503
-    if not store.authenticate(request.headers.get("Authorization",""),secret):
+    authorization=request.headers.get("Authorization","")
+    google_bridge=_fabi_google_auth(authorization)
+    if not google_bridge and not store.authenticate(authorization,secret):
         return jsonify(error="Unauthorized"),401
     try:
         docs={kind:{stamp:hashlib.sha256(raw.encode()).hexdigest()
                     for stamp,raw in store.redis.hgetall(_PUB_PREFIX+kind).items()}
-              for kind in sorted(_PUB_KINDS)}
+              for kind in (["fabi-day"] if google_bridge else sorted(_PUB_KINDS))}
     except RedisError:
         return jsonify(error="Publication store unavailable"),503
     return jsonify(publications=docs)
