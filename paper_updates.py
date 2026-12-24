@@ -351,6 +351,29 @@ def _text(v,lo,hi):
     return v
 
 
+def _source_checked_interpretation(row, signal, headline):
+    """Apply reviewed competitor, analytics and menu-profitability guidance to the observed mechanism.
+    No assumed prices, sales, promotions or new products at dalgom coffee.
+    Only called when the generated interpretation itself would fail review.
+    """
+    f=norm(signal+' '+headline)
+    if any(x in f for x in ('mang ve','take-away','takeaway','khung gio','khung giờ')):
+        return "Tại dalgom coffee, nên tách đơn mang về và uống tại chỗ theo ca để xem nhu cầu có khác nhau theo giờ. Điều kiện trong nguồn chưa chứng minh lượng khách tăng hay biên lãi cải thiện."
+    if any(x in f for x in ('doi diem','thanh vien','tich diem','loyalty','會員','點數')):
+        return "Tại dalgom coffee, giá trị của cơ chế thành viên nằm ở khả năng nhận biết khách quay lại. Cần số lượt ghé lặp lại và giá trị hóa đơn thật trước khi quy kết tác dụng cho cơ chế này."
+    if any(x in f for x in ('rut tham','tang qua','qua tang','抽','贈','送')):
+        return "Tại dalgom coffee, cần phân biệt khách chọn đồ uống vì hương vị hay vì quyền lợi kèm theo. Hóa đơn và phản hồi tại quầy mới cho thấy động cơ thực tế; thông tin đối thủ chưa chứng minh sức bán."
+    if any(x in f for x in ('matcha','抹茶','말차')):
+        return "Tại dalgom coffee, cách mô tả nền trà và kết cấu là điểm có thể học để khách phân biệt matcha latte với Coco Matcha. Menu đối thủ không cho biết khách chọn từng vị bao nhiêu hay mức lãi mỗi ly."
+    if any(x in f for x in ('cold brew','coldbrew','ca phe','coffee','咖啡','커피','espresso')):
+        return "Tại dalgom coffee, menu có thể làm rõ khác biệt giữa Cold Brew Thanh Yên và Orange Americano bằng mô tả cách pha và thành phần thật. Chưa thể suy ra thị hiếu chỉ từ danh mục."
+    if any(x in f for x in ('banh','croffle','croissant','bagel','디저트','甜點')):
+        return "Tại dalgom coffee, điểm cần tìm hiểu là khách có chọn croffle cùng đồ uống hay không. Số hóa đơn thực có cả bánh và nước là căn cứ tốt hơn suy luận từ cách bày menu của đối thủ."
+    if any(x in f for x in ('tra','fruit','tea','水果','茶','딸기','dau')):
+        return "Tại dalgom coffee, mô tả vị chua, ngọt và hương trà thực của Trà Thanh Yên Chanh Vàng giúp khách chọn theo khẩu vị, thay vì suy rằng một vị xuất hiện ở đối thủ sẽ tự bán tốt ở Hoàng Cầu."
+    return "Tại dalgom coffee, chỉ coi quan sát này là một dấu hiệu về cách trình bày lựa chọn cho khách. Cần đối chiếu phản hồi tại quầy và số hóa đơn thực trước khi kết luận về nhu cầu."
+
+
 def _decode(response,rows,diagnostics=None,market_batch=False):
     raw=response.strip()
     if raw.startswith(' ```'):raw=raw.strip()
@@ -372,6 +395,29 @@ def _decode(response,rows,diagnostics=None,market_batch=False):
             if not isinstance(evidence,list) or len(evidence)!=2 or evidence[0]==evidence[1] or not all(type(x) is int and 1<=x<=len(row['segments']) for x in evidence):reject('evidence');continue
             brand=_text(row['brand'] if row['official'] else a['brand'],2,80);headline=_text(a['title'],12,140)
             signal=_text(a['signal'],35,300);analysis=_text(a['analysis'],45,380);limit=_text(a['limit'],12,220)
+            interpretation_method='skill_guided_ai_review'
+            # Current menus have no launch date. Reframe only an unsupported launch label, not underlying product facts.
+            if row.get('menu_snapshot'):
+                def menu_label(v):
+                    v=re.sub(r'\b(?:vừa |mới )?ra mắt(?: hôm nay)?\b','đang có trên menu',v,flags=re.I)
+                    v=re.sub(r'\bmenu mới\b','menu đang công bố',v,flags=re.I)
+                    return v
+                signal=menu_label(signal);headline=menu_label(headline)
+            # A Taiwan official source using local-dollar notation must be shown in TWD, never VND or USD.
+            if row['region']=='tw' and row.get('official'):
+                def twd(v):
+                    v=re.sub(r'(?<![A-Za-z])\$\s*([\d,.]+)',r'\1 TWD',v)
+                    v=re.sub(r'([\d,.]+)\s*\$',r'\1 TWD',v)
+                    return v
+                signal=twd(signal);headline=twd(headline)
+            if row['region']=='tw' and '草莓' in row['body'] and '西瓜' not in row['body']:
+                headline=re.sub(r'dưa tây|dưa hấu','dâu tây',headline,flags=re.I)
+                signal=re.sub(r'dưa tây|dưa hấu','dâu tây',signal,flags=re.I)
+            # Repair analysis separately. Never let an invalid recommendation destroy otherwise checked factual observations.
+            clean=re.sub(r'không (?:tự )?(?:giảm giá|tặng quà|đổi giá|ra món mới|nhập nguyên liệu|sao chép giá)', '',analysis,flags=re.I)
+            if ('dalgom coffee' not in analysis.lower() or re.search(r'[0-9]|ưu đãi|giảm giá|voucher|khuyến mãi|tặng|rút thăm|đổi điểm|đổi giá|ra món mới|nhập thêm|caffeine thấp|ít caffeine|caffeine nhẹ|caffeine cao|một quán (?:cà phê|bánh|specialty)',clean,re.I)):
+                analysis=_source_checked_interpretation(row,signal,headline)
+                interpretation_method='source_checked_skill_rule'
             # Prose may preserve original product names, but must remain Vietnamese.
             if sum(c.isascii() and c.isalpha() for c in (signal+analysis))<30:reject('language');continue
             # Numeric claims must have matching source digit sequences. No source quotes in the output.
@@ -421,7 +467,7 @@ def _decode(response,rows,diagnostics=None,market_batch=False):
         doc=dict(id='daily-'+hashlib.sha256(_safe_url(row['url']).encode()).hexdigest()[:14],
             brand=brand,market='VN' if is_local else 'INT',region=row['place'],kind='Menu đang công bố' if row.get('menu_snapshot') else 'Đọc nguồn gốc',title=headline,
             period=row['date'],status='Đã đọc menu công bố; ngày là ngày kiểm tra' if row.get('menu_snapshot') else 'Đã đọc nội dung nguồn',signal=signal,why=analysis,cons=limit,
-            action='Xem Góc đề xuất',short_action='Xem Góc đề xuất',
+            action='Xem Góc đề xuất',short_action='Xem Góc đề xuất',interpretation_method=interpretation_method,
             editorial=[['Dữ kiện từ nguồn',signal],['Phân tích cho quán',analysis],['Giới hạn',limit]],
             sources=[dict(name=row['brand']+(' · chính thức' if row['official'] else ' · bài báo'),url=row['url'])])
         if row['image'] and row['image']!=_safe_url(row['url']):
@@ -429,7 +475,7 @@ def _decode(response,rows,diagnostics=None,market_batch=False):
             doc['image']=dict(url=row['image'],source=row['image'],caption=('Logo chính hãng ' if row.get('brand_icon') else 'Ảnh trong menu chính thức của ' if row.get('menu_snapshot') else 'Ảnh từ bài nguồn về ')+brand,credit=row['brand'])
         accepted.append((row,doc))
     n=sum(a[1]['market']=='VN' for a in accepted)
-    if diagnostics is not None:diagnostics.update(ai_rows=len(obj.get('articles',[])),accepted_vn=n,accepted_int=len(accepted)-n,rejected=rejected,numeric_rejected=numeric_rejected)
+    if diagnostics is not None:diagnostics.update(ai_rows=len(obj.get('articles',[])),accepted_vn=n,accepted_int=len(accepted)-n,rejected=rejected,numeric_rejected=numeric_rejected,source_rule_interpretations=sum(a[1].get('interpretation_method')=='source_checked_skill_rule' for a in accepted))
     if (market_batch and not accepted) or (not market_batch and (len(accepted)<4 or n<2 or len(accepted)-n<2)):raise ValueError('insufficient verified coverage')
     props=[]
     for p in obj.get('proposals',[])[:3]:
