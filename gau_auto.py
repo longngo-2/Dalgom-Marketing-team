@@ -66,7 +66,7 @@ def register_auto(app,store_factory,compact,report_copy):
         except Exception:
             store.redis.set(prefix+":status","failed",ex=172800)
     def market_probe_key(now,validation=False):
-        return PREFIX+("market-validation-v7:" if validation else "market-supplement:")+now.date().isoformat()
+        return PREFIX+("market-validation-v8:" if validation else "market-supplement:")+now.date().isoformat()
     def market_probe_read(store,now,validation=False):
         raw=store.redis.get(market_probe_key(now,validation))
         return json.loads(raw) if raw else {"state":"idle"}
@@ -85,6 +85,27 @@ def register_auto(app,store_factory,compact,report_copy):
             market_probe_save(store,now,{"state":"ready","report":doc,"source_checks":scan,"generated_on":"render"},validation)
         except Exception:
             market_probe_save(store,now,{"state":"failed"},validation)
+        finally:LOCK.release()
+    def single_key(now):
+        return PREFIX+"skill-article-v1:"+now.date().isoformat()
+    def single_read(store,now):
+        raw=store.redis.get(single_key(now))
+        return json.loads(raw) if raw else {"state":"idle"}
+    def single_save(store,now,result):
+        store.redis.set(single_key(now),json.dumps(result,ensure_ascii=False,separators=(",",":")),ex=172800)
+    def single_work(store,now):
+        scan={}
+        try:
+            from paper_updates import build_one_article
+            old=store.read("market",now.date().isoformat()) or {}
+            excluded=[src.get("url") for item in old.get("items",[]) for src in item.get("sources",[]) if isinstance(src.get("url"),str)]
+            report=build_one_article(now,excluded,scan)
+            if not report or len(report.get("items",[]))!=1:
+                single_save(store,now,{"state":"failed","source_checks":scan});return
+            compact(report_copy(report))
+            single_save(store,now,{"state":"ready","generated_on":"render","report":report,"source_checks":scan})
+        except Exception:
+            single_save(store,now,{"state":"failed","source_checks":scan})
         finally:LOCK.release()
     def acquire(store,prefix,max_attempts,probe=False):
         if probe and store.redis.get(prefix+":status")=="failed":store.redis.delete(prefix+":lock")
@@ -114,6 +135,36 @@ def register_auto(app,store_factory,compact,report_copy):
             current=status(store,now)
             key=os.environ.get("GAU_PUBLICATION_KEY","")
             authorized=bool(len(key)>=48 and hmac.compare_digest(request.headers.get("Authorization","").encode(),("Bearer "+key).encode()))
+            if request.args.get("probe_market") in ("article","article-publish"):
+                if not authorized:return jsonify(error="unauthorized"),401
+                if set(request.args)!={"probe_market"}:return jsonify(error="invalid request"),400
+                result=single_read(store,now)
+                if request.method=="GET":return jsonify(result),200
+                if request.content_length not in (None,0):return jsonify(error="invalid request"),400
+                if request.args["probe_market"]=="article-publish":
+                    if result.get("state")=="published":return jsonify(result),200
+                    if result.get("state")!="ready":return jsonify(error="not ready"),409
+                    if not LOCK.acquire(blocking=False):return jsonify(error="report running"),409
+                    try:
+                        doc=result["report"];stamp=now.date().isoformat();old=store.read("market",stamp)
+                        if not old or doc.get("source_method")!="verified_body_ai_editorial" or len(doc.get("editorial_skills",[]))!=12 or len(doc.get("items",[]))!=1:return jsonify(error="verified article or main edition missing"),409
+                        item=doc["items"][0];original=old.get("items",[])
+                        seen={x.get("url") for i in original for x in i.get("sources",[])}
+                        if item["sources"][0]["url"] in seen or len(original)>=40:return jsonify(error="article already included or edition full"),409
+                        merged={**old,"items":[item]+original,"title":old["title"][:85]+" · Gấu bổ sung "+now.strftime("%H:%M"),"checked_at":now.isoformat(timespec="seconds"),"supplement_generated_on":"render","supplement_editorial_skills":doc["editorial_skills"],"supplement_edition_id":doc["edition_id"]}
+                        compact(report_copy(merged))
+                        store.redis.set(single_key(now)+":original",json.dumps(old,ensure_ascii=False),ex=604800)
+                        receipt=store.put("market",merged,now.date())
+                        if store.read("market",stamp)!=merged:raise ValueError("publication readback failed")
+                        result.update(state="published",receipt=receipt,new_articles=1)
+                        single_save(store,now,result)
+                        return jsonify(result),200
+                    finally:LOCK.release()
+                if result.get("state") in ("running","ready","published"):return jsonify(result),200
+                if not LOCK.acquire(blocking=False):return jsonify(error="report running"),409
+                single_save(store,now,{"state":"running"})
+                threading.Thread(target=single_work,args=(store,now),daemon=True).start()
+                return jsonify(state="running"),202
             if request.args.get("probe_market")=="published":
                 if not authorized:return jsonify(error="unauthorized"),401
                 if request.method!="GET" or set(request.args)!={"probe_market"}:return jsonify(error="invalid request"),400
