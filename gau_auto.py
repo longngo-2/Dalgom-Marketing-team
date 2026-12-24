@@ -17,7 +17,7 @@ def register_auto(app,store_factory,compact,report_copy):
         fabi=state("fabi-day",previous)
         if not(os.environ.get("FABI_USERNAME") and os.environ.get("FABI_PASSWORD")) and fabi!="ready":fabi="disabled"
         market=state("market",today)
-        if market!="ready" and now.hour<8:market="not_due"
+        if market!="ready" and now.hour<6:market="not_due"
         return {"date":today,"fabi":fabi,"market":market,"fabi_probe":store.redis.get(PREFIX+"probe-v2:"+previous+":status") or "pending","fabi_stage":store.redis.get(PREFIX+"fabi-day:"+previous+":stage") or ""}
     def run_fabi(store,now,probe):
         previous=keys(now)[1]
@@ -51,10 +51,11 @@ def register_auto(app,store_factory,compact,report_copy):
         from paper_updates import build
         today=keys(now)[0];prefix=PREFIX+"market:"+today
         try:
-            doc=build(now)
-            if not doc or not doc.get("items"):raise ValueError("no verified market sources")
-            doc["title"]="Báo thị trường · "+now.strftime("%d/%m")
-            doc["edition_label"]="Báo sáng "+now.strftime("%d/%m")
+            prior=store.read("market",(now.date()-timedelta(days=1)).isoformat()) or {}
+            previous_urls=[src["url"] for item in prior.get("items",[]) for src in item.get("sources",[]) if isinstance(src,dict) and isinstance(src.get("url"),str)]
+            doc=build(now,previous_urls=previous_urls)
+            if not doc or not doc.get("items") or doc.get("source_method")!="verified_body_ai_editorial":raise ValueError("no verified market editorial")
+            doc["edition_label"]="Báo sáng "+now.strftime("%d/%m")+" · "+now.strftime("%H:%M")
             # Use authentic source links; never insert generated report illustrations.
             for item in doc["items"]:
                 item.pop("poster",None)
@@ -98,7 +99,7 @@ def register_auto(app,store_factory,compact,report_copy):
         today,previous=keys(now)
         try:
             # Isolate market and FABi; market runs even if FABi fails.
-            due_market=now.hour>=8 and not store.read("market",today)
+            due_market=now.hour>=6 and not store.read("market",today)
             if due_market and acquire(store,PREFIX+"market:"+today,4):run_market(store,now)
             configured=bool(os.environ.get("FABI_USERNAME") and os.environ.get("FABI_PASSWORD"))
             if configured and (probe or not store.read("fabi-day",previous)):
