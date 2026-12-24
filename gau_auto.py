@@ -66,7 +66,7 @@ def register_auto(app,store_factory,compact,report_copy):
         except Exception:
             store.redis.set(prefix+":status","failed",ex=172800)
     def market_probe_key(now,validation=False):
-        return PREFIX+("market-validation-v6:" if validation else "market-supplement:")+now.date().isoformat()
+        return PREFIX+("market-validation-v7:" if validation else "market-supplement:")+now.date().isoformat()
     def market_probe_read(store,now,validation=False):
         raw=store.redis.get(market_probe_key(now,validation))
         return json.loads(raw) if raw else {"state":"idle"}
@@ -114,6 +114,11 @@ def register_auto(app,store_factory,compact,report_copy):
             current=status(store,now)
             key=os.environ.get("GAU_PUBLICATION_KEY","")
             authorized=bool(len(key)>=48 and hmac.compare_digest(request.headers.get("Authorization","").encode(),("Bearer "+key).encode()))
+            if request.args.get("probe_market")=="published":
+                if not authorized:return jsonify(error="unauthorized"),401
+                if request.method!="GET" or set(request.args)!={"probe_market"}:return jsonify(error="invalid request"),400
+                doc=store.read("market",now.date().isoformat())
+                return jsonify(state="ready" if doc else "missing",report=doc),200
             if request.args.get("probe_market") in ("1","publish","validate"):
                 if not authorized:return jsonify(error="unauthorized"),401
                 if set(request.args)!={"probe_market"}:return jsonify(error="invalid request"),400
