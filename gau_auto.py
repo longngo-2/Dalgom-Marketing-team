@@ -69,7 +69,7 @@ def register_auto(app,store_factory,compact,report_copy):
         except Exception:
             store.redis.set(prefix+":status","failed",ex=172800)
     def market_probe_key(now,validation=False):
-        return PREFIX+("market-validation-v11:" if validation else "market-supplement:")+now.date().isoformat()
+        return PREFIX+("market-validation-v12:" if validation else "market-supplement:")+now.date().isoformat()
     def market_probe_read(store,now,validation=False):
         raw=store.redis.get(market_probe_key(now,validation))
         return json.loads(raw) if raw else {"state":"idle"}
@@ -173,31 +173,35 @@ def register_auto(app,store_factory,compact,report_copy):
                 if request.method!="GET" or set(request.args)!={"probe_market"}:return jsonify(error="invalid request"),400
                 doc=store.read("market",now.date().isoformat())
                 return jsonify(state="ready" if doc else "missing",report=doc),200
-            if request.args.get("probe_market") in ("1","publish","validate"):
+            if request.args.get("probe_market") in ("1","publish","validate","validate-publish"):
                 if not authorized:return jsonify(error="unauthorized"),401
                 if set(request.args)!={"probe_market"}:return jsonify(error="invalid request"),400
-                validation=request.args["probe_market"]=="validate"
+                validation=request.args["probe_market"] in ("validate","validate-publish")
                 result=market_probe_read(store,now,validation)
                 if request.method=="GET":return jsonify(result)
                 if request.content_length not in (None,0):return jsonify(error="invalid request"),400
-                if request.args["probe_market"]=="publish":
+                if request.args["probe_market"] in ("publish","validate-publish"):
                     if result.get("state")=="published":return jsonify(result),200
                     if result.get("state")!="ready":return jsonify(error="not ready"),409
                     if not LOCK.acquire(blocking=False):return jsonify(error="report running"),409
                     try:
                         doc=result["report"];stamp=now.date().isoformat();old=store.read("market",stamp)
+                        if validation:
+                            rows=doc.get("items",[])
+                            if doc.get("source_method")!="verified_body_ai_editorial" or sum(x.get("market")=="VN" for x in rows)!=4 or sum(x.get("market")=="INT" for x in rows)!=4 or len(doc.get("editorial_skills",[]))!=12 or not all(x.get("image",{}).get("url") for x in rows):
+                                return jsonify(error="full coverage and editorial verification required"),409
                         if not old:return jsonify(error="main edition missing"),409
                         original=old.get("items",[]);items=doc.get("items",[])
                         seen={x.get("url") for item in original for x in item.get("sources",[])}
                         new=[item for item in items if not any(x.get("url") in seen for x in item.get("sources",[]))]
                         if len(new)<1 or len(original)+len(new)>40:return jsonify(error="no new articles or edition full"),409
-                        merged={**old,"items":original+new,"title":old["title"]+" · Bổ sung "+now.strftime("%H:%M"),"checked_at":now.isoformat(timespec="seconds"),"supplement_generated_on":"render","supplement_edition_id":doc["edition_id"]}
+                        merged={**old,"items":original+new,"title":old["title"][:90]+" · Bổ sung "+now.strftime("%H:%M"),"checked_at":now.isoformat(timespec="seconds"),"supplement_generated_on":"render","supplement_edition_id":doc["edition_id"],"supplement_editorial_skills":doc.get("editorial_skills",[])}
                         compact(report_copy(merged))
-                        store.redis.set(market_probe_key(now)+":original",json.dumps(old,ensure_ascii=False),ex=604800)
+                        store.redis.set(market_probe_key(now,validation)+":original",json.dumps(old,ensure_ascii=False),ex=604800)
                         receipt=store.put("market",merged,now.date())
                         if store.read("market",stamp)!=merged:raise ValueError("publication readback failed")
                         result.update(state="published",new_articles=len(new),receipt=receipt)
-                        market_probe_save(store,now,result)
+                        market_probe_save(store,now,result,validation)
                         return jsonify(result),200
                     finally:LOCK.release()
                 if result.get("state") in ("running","ready","published"):return jsonify(result),200
