@@ -1,5 +1,5 @@
 """Fixed-date daily collection on Render, woken by an independent scheduler."""
-import json, os, sys, subprocess, threading, hmac
+import json, os, sys, subprocess, threading, hmac, re
 from datetime import datetime,timedelta
 from zoneinfo import ZoneInfo
 from flask import request,jsonify,session
@@ -97,14 +97,14 @@ def register_auto(app,store_factory,compact,report_copy):
         except Exception:
             market_probe_save(store,now,{"state":"failed"},validation)
         finally:LOCK.release()
-    def single_key(now):
-        return PREFIX+"skill-article-v3:"+now.date().isoformat()
-    def single_read(store,now):
-        raw=store.redis.get(single_key(now))
+    def single_key(now,run=""):
+        return PREFIX+"skill-article-v3:"+now.date().isoformat()+(":"+run if run else "")
+    def single_read(store,now,run=""):
+        raw=store.redis.get(single_key(now,run))
         return json.loads(raw) if raw else {"state":"idle"}
-    def single_save(store,now,result):
-        store.redis.set(single_key(now),json.dumps(result,ensure_ascii=False,separators=(",",":")),ex=172800)
-    def single_work(store,now):
+    def single_save(store,now,result,run=""):
+        store.redis.set(single_key(now,run),json.dumps(result,ensure_ascii=False,separators=(",",":")),ex=172800)
+    def single_work(store,now,run=""):
         scan={}
         try:
             from paper_updates import build_one_article
@@ -112,11 +112,11 @@ def register_auto(app,store_factory,compact,report_copy):
             excluded=[src.get("url") for item in old.get("items",[]) for src in item.get("sources",[]) if isinstance(src.get("url"),str)]
             report=build_one_article(now,excluded,scan)
             if not report or len(report.get("items",[]))!=1:
-                single_save(store,now,{"state":"failed","source_checks":scan});return
+                single_save(store,now,{"state":"failed","source_checks":scan},run);return
             compact(report_copy(report))
-            single_save(store,now,{"state":"ready","generated_on":"render","report":report,"source_checks":scan})
+            single_save(store,now,{"state":"ready","generated_on":"render","report":report,"source_checks":scan},run)
         except Exception:
-            single_save(store,now,{"state":"failed","source_checks":scan})
+            single_save(store,now,{"state":"failed","source_checks":scan},run)
         finally:LOCK.release()
     def acquire(store,prefix,max_attempts,probe=False):
         if probe and store.redis.get(prefix+":status")=="failed":store.redis.delete(prefix+":lock")
@@ -148,8 +148,10 @@ def register_auto(app,store_factory,compact,report_copy):
             authorized=bool(len(key)>=48 and hmac.compare_digest(request.headers.get("Authorization","").encode(),("Bearer "+key).encode()))
             if request.args.get("probe_market") in ("article","article-publish"):
                 if not authorized:return jsonify(error="unauthorized"),401
-                if set(request.args)!={"probe_market"}:return jsonify(error="invalid request"),400
-                result=single_read(store,now)
+                if set(request.args)-{"probe_market","run"} or len(request.args.getlist("run"))>1:return jsonify(error="invalid request"),400
+                run=request.args.get("run","")
+                if run and not re.fullmatch(r"[a-z0-9-]{1,24}",run):return jsonify(error="invalid run"),400
+                result=single_read(store,now,run)
                 if request.method=="GET":return jsonify(result),200
                 if request.content_length not in (None,0):return jsonify(error="invalid request"),400
                 if request.args["probe_market"]=="article-publish":
@@ -164,17 +166,17 @@ def register_auto(app,store_factory,compact,report_copy):
                         if item["sources"][0]["url"] in seen or len(original)>=40:return jsonify(error="article already included or edition full"),409
                         merged={**old,"items":[item]+original,"title":old["title"][:85]+" · Gấu bổ sung "+now.strftime("%H:%M"),"checked_at":now.isoformat(timespec="seconds"),"supplement_generated_on":"render","supplement_editorial_skills":doc["editorial_skills"],"supplement_edition_id":doc["edition_id"]}
                         compact(report_copy(merged))
-                        store.redis.set(single_key(now)+":original",json.dumps(old,ensure_ascii=False),ex=604800)
+                        store.redis.set(single_key(now,run)+":original",json.dumps(old,ensure_ascii=False),ex=604800)
                         receipt=store.put("market",merged,now.date())
                         if store.read("market",stamp)!=merged:raise ValueError("publication readback failed")
                         result.update(state="published",receipt=receipt,new_articles=1)
-                        single_save(store,now,result)
+                        single_save(store,now,result,run)
                         return jsonify(result),200
                     finally:LOCK.release()
                 if result.get("state") in ("running","ready","published"):return jsonify(result),200
                 if not LOCK.acquire(blocking=False):return jsonify(error="report running"),409
-                single_save(store,now,{"state":"running"})
-                threading.Thread(target=single_work,args=(store,now),daemon=True).start()
+                single_save(store,now,{"state":"running"},run)
+                threading.Thread(target=single_work,args=(store,now,run),daemon=True).start()
                 return jsonify(state="running"),202
             if request.args.get("probe_market")=="published":
                 if not authorized:return jsonify(error="unauthorized"),401
