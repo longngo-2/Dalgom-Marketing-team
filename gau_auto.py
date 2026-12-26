@@ -17,7 +17,10 @@ def register_auto(app,store_factory,compact,report_copy):
         fabi=state("fabi-day",previous)
         if not(os.environ.get("FABI_USERNAME") and os.environ.get("FABI_PASSWORD")) and fabi!="ready":fabi="disabled"
         market=state("market",today)
-        if market!="ready" and now.hour<6:market="not_due"
+        if market=="ready":
+            items=(store.read("market",today) or {}).get("items",[])
+            if sum(x.get("market")=="VN" for x in items)<4 or sum(x.get("market")=="INT" for x in items)<4:market="partial"
+        elif now.hour<6:market="not_due"
         return {"date":today,"fabi":fabi,"market":market,"fabi_probe":store.redis.get(PREFIX+"probe-v2:"+previous+":status") or "pending","fabi_stage":store.redis.get(PREFIX+"fabi-day:"+previous+":stage") or ""}
     def run_fabi(store,now,probe):
         previous=keys(now)[1]
@@ -51,9 +54,13 @@ def register_auto(app,store_factory,compact,report_copy):
         from paper_updates import build
         today=keys(now)[0];prefix=PREFIX+"market:"+today
         try:
-            prior=store.read("market",(now.date()-timedelta(days=1)).isoformat()) or {}
-            previous_urls=[src["url"] for item in prior.get("items",[]) for src in item.get("sources",[]) if isinstance(src,dict) and isinstance(src.get("url"),str)]
-            doc=build(now,previous_urls=previous_urls)
+            # Read seven prior editions. Compare primary story URLs, not logos shared by a brand.
+            history=[]
+            for days in range(1,8):
+                prior=store.read("market",(now.date()-timedelta(days=days)).isoformat()) or {}
+                history.extend(prior.get("items",[]))
+            previous_urls=[item["sources"][0]["url"] for item in history if item.get("sources") and isinstance(item["sources"][0].get("url"),str)]
+            doc=build(now,previous_urls=previous_urls,previous_items=history)
             if not doc or not doc.get("items") or doc.get("source_method")!="verified_body_ai_editorial":raise ValueError("no verified market editorial")
             vn=sum(1 for item in doc["items"] if item.get("market")=="VN")
             intl=sum(1 for item in doc["items"] if item.get("market")=="INT")
@@ -65,7 +72,7 @@ def register_auto(app,store_factory,compact,report_copy):
             compact(report_copy(doc))
             if not store.read("market",today):store.put("market",doc,now.date())
             if not store.read("market",today):raise ValueError("market publication missing")
-            store.redis.set(prefix+":status","ready",ex=172800)
+            store.redis.set(prefix+":status","ready" if vn>=4 and intl>=4 else "partial",ex=172800)
         except Exception:
             store.redis.set(prefix+":status","failed",ex=172800)
     def market_probe_key(now,validation=False):
