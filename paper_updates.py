@@ -267,6 +267,73 @@ def _woo_catalog_prices(html):
         if price>0 and (label,price) not in found:found.append((label,price))
     return found
 
+def _menu_price_facts(html, brand, woo):
+    """Only exact same-card prices; currency/size/tax are explicit source labels.
+    Reject a card if its structure or currency marker changes rather than guessing.
+    """
+    def plain(x):return ' '.join(unescape(re.sub(r'<[^>]+>',' ',x)).split())
+    def fmt(n):return f"{n:,}".replace(',','.')+'đ'
+    out=[]
+    if brand=='FLEUR Maison' and 'Prices in thousand đồng, VAT included.' in html:
+        for group in re.split(r'<div class="mnu__ch\b',html)[1:]:
+            if not re.search(r'<span>Grande</span>\s*<span>Venti</span>',group):continue
+            for item in re.findall(r'<li>(.*?)</li>',group,re.S):
+                name=re.search(r'<span class="mnu__n">\s*<b>(.*?)</b>',item,re.S)
+                desc=re.search(r'<small>(.*?)</small>',item,re.S)
+                amounts=re.findall(r'<span class="mnu__pr">(\d+)</span>',item)
+                if name and desc and len(amounts)==2:
+                    label=plain(name[1]); detail=plain(desc[1])
+                    if label in ('Lá Non','Cacao Muối') and detail in ('Matcha latte','Cocoa with milk, salted cream top'):
+                        text=label+(' (matcha latte)' if detail=='Matcha latte' else ' (cacao sữa, kem muối)')
+                        out.append((text,fmt(int(amounts[0])*1000)+' Grande / '+fmt(int(amounts[1])*1000)+' Venti, đã gồm VAT'))
+    elif brand=='Hoả Xa Cafe' and 'Đơn vị giá: nghìn đồng' in html:
+        for group in re.split(r'<section id="toa-',html)[1:]:
+            if not re.search(r'>Nhỏ</span>\s*<span[^>]*>Lớn</span>',group):continue
+            for item in re.findall(r'<li class="flex items-baseline[^>]*>(.*?)</li>',group,re.S):
+                name=re.match(r'\s*<span[^>]*>(.*?)</span>',item,re.S)
+                amounts=re.findall(r'<span class="w-10 text-right">(\d+)</span>',item)
+                if name and len(amounts) in (1,2):
+                    label=plain(name[1])
+                    if label in ('Cold Brew Chanh Vàng','Cold Brew Nho','Cold Brew Dứa'):
+                        value=fmt(int(amounts[0])*1000)
+                        if len(amounts)==2:value+=' nhỏ / '+fmt(int(amounts[1])*1000)+' lớn'
+                        out.append((label,value))
+    elif brand=='Selena Coffee':
+        for item in re.findall(r'<article\b[^>]*>(.*?)</article>',html,re.S):
+            name=re.search(r'<h3 class="font-display[^"]*"[^>]*>(.*?)</h3>',item,re.S)
+            amount=re.search(r'<span class="text-gold font-medium">([0-9]+)k</span>',item)
+            if name and amount:
+                label=plain(name[1])
+                if label in ('Matcha Kem Sữa','Cà Phê Kem Sữa','Socola Kem Sữa'):
+                    out.append((label,fmt(int(amount[1])*1000)))
+    elif brand=='Atelier Coffee' and 'Prices in VND, plus VAT and service charge (++).' in html:
+        for m in re.finditer(r'<h3[^>]*>([^<]*)</h3>\s*<p class="price"[^>]*>([0-9,]+)</p>',html):
+            label=plain(m[1])
+            if label in ('Espresso Tonic','Campfire Chocolate'):
+                out.append((label,fmt(int(m[2].replace(',','')))+' chưa gồm VAT và phí phục vụ'))
+    elif woo:
+        out=[(name,fmt(price)) for name,price in woo if 0<price and len(name)<=70]
+    return list(dict.fromkeys(out))
+
+
+def _apply_menu_price_facts(row, doc):
+    """Never publish a model's price association when exact card pairs exist."""
+    pairs=row.get('menu_price_facts') or []
+    if not row.get('menu_snapshot') or not pairs:return doc
+    # Prefer named cards already observed by the editor; fall back to source order.
+    named=norm(doc['title']+' '+doc['signal'])
+    focus=[p for p in pairs if norm(p[0]) in named]
+    chosen=(focus+[p for p in pairs if p not in focus])[:3]
+    # For a short source-specific comparison include the available cards together.
+    title=row['brand']+': giá niêm yết '+', '.join(x[0] for x in chosen[:2])
+    signal='Menu đang công bố: '+'; '.join(label+' '+price for label,price in chosen)+'.'
+    why=_source_checked_interpretation(row,signal,title)
+    limit='Giá niêm yết không cho biết sức bán, giá vốn hoặc lợi nhuận của từng món.'
+    return {**doc,'title':title[:140],'signal':signal,'why':why,'cons':limit,
+            'interpretation_method':'source_checked_catalog_rule','fact_review':'source_marker_verified',
+            'editorial':[['Dữ kiện từ nguồn',signal],['Phân tích cho quán',why],['Giới hạn',limit]]}
+
+
 def _menu(site,now,excluded):
     region,place,brand,url,marker=site
     if _story_url(url) in excluded:return []
@@ -286,6 +353,7 @@ def _menu(site,now,excluded):
         if brand=='Hoả Xa Cafe':
             body=re.sub(r'(?<=\D)\d+(?=\s|$)','',body)
         catalog=_woo_catalog_prices(html)
+        menu_prices=_menu_price_facts(html,brand,catalog)
         if len(catalog)>=4:
             body='; '.join(f"{label}: {price:,} ₫".replace(',','.') for label,price in catalog)[:1800]
         if brand=='Kite Coffee':
@@ -326,7 +394,7 @@ def _menu(site,now,excluded):
             is_logo=bool(logo)
         return [dict(region=region,place=place,brand=brand,url=url,source_title='Menu đang công bố: '+brand+(' · Seed Hotteok' if brand=='Paik’s Coffee' and 'menu_new' in url else ' · Black Velvet Matcha' if brand=='Paik’s Coffee' else ''),
                      date=now.date().isoformat(),body=body,image=_safe_url(urljoin(url,logo)) if logo else '',
-                     catalog_prices=catalog,official=True,brand_icon=is_logo or bool(re.search(r'logo[^/]*\.(?:svg|png|webp|jpg)',logo,re.I)),menu_snapshot=True)]
+                     catalog_prices=catalog,menu_price_facts=menu_prices,official=True,brand_icon=is_logo or bool(re.search(r'logo[^/]*\.(?:svg|png|webp|jpg)',logo,re.I)),menu_snapshot=True)]
     except Exception:return []
 
 
@@ -691,7 +759,7 @@ def _decode(response,rows,diagnostics=None,market_batch=False):
         if row['image'] and row['image']!=_safe_url(row['url']):
             doc['sources'].append(dict(name='Logo chính hãng' if row.get('brand_icon') else 'Ảnh gốc trong bài',url=row['image']))
             doc['image']=dict(url=row['image'],source=row['image'],caption=('Logo chính hãng ' if row.get('brand_icon') else 'Ảnh trong menu chính thức của ' if row.get('menu_snapshot') else 'Ảnh từ bài nguồn về ')+brand,credit=row['brand'])
-        doc=_fact_review(row,doc)
+        doc=_apply_menu_price_facts(row,_fact_review(row,doc))
         final_title=_localized_headline(doc['title'],doc['signal'])
         if not final_title or not _vi_prose(doc['signal']) or not _vi_prose(doc['why']):reject('localized-language');continue
         doc['title']=final_title
