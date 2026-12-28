@@ -827,18 +827,32 @@ def build(now, previous_urls=(), diagnostics=None, previous_items=()):
             if any(_same_story(doc,prior) for prior in previous_items) or any(_same_story(doc,earlier) for _,earlier in accepted+out):continue
             out.append((row,doc))
         return out
+    def encode_group(group):
+        return json.dumps([dict(i=i,brand=x['brand'],place=x['place'],date=x['date'],title=x['source_title'],menu_snapshot=bool(x.get('menu_snapshot')),allowed_digits=sorted(set(re.findall(r'[0-9]+',x['body']+' '+x['date']+' '+x['source_title']))),segments=[dict(n=j+1,text=v) for j,v in enumerate(x['segments'])]) for i,x in enumerate(group)],ensure_ascii=False,separators=(',',':'))
+    def groups_within_limit(group):
+        # Never abandon the whole issue solely because several legitimate source
+        # bodies do not fit into one model call. Keep evidence and its numbering.
+        batch=[]
+        for row in group:
+            if batch and len(encode_group(batch+[row]))>16500:
+                yield batch
+                batch=[]
+            if len(encode_group([row]))<=16500:
+                batch.append(row)
+        if batch:yield batch
     for market,group in (('VN',[x for x in selected if x['region'] in ('vn','hn')]),('INT',[x for x in selected if x['region'] not in ('vn','hn')])):
-        ctx=json.dumps([dict(i=i,brand=x['brand'],place=x['place'],date=x['date'],title=x['source_title'],menu_snapshot=bool(x.get('menu_snapshot')),allowed_digits=sorted(set(re.findall(r'[0-9]+',x['body']+' '+x['date']+' '+x['source_title']))),segments=[dict(n=j+1,text=v) for j,v in enumerate(x['segments'])]) for i,x in enumerate(group)],ensure_ascii=False,separators=(',',':'))
-        batch={}
-        if len(ctx)>16500:return None
-        try:
-            response=generate('insight',PROMPT,context=ctx,editorial=True)
-            title,articles,props=_decode(response,group,batch,market_batch=True)
-            titles.append(title);kept=fresh(articles);accepted.extend(kept)
-            if len(kept)==len(articles):proposals.extend(props[:1])
-        except Exception as exc:
-            batch.update(error_type=type(exc).__name__,reason=str(exc) if str(exc) in ('insufficient verified coverage','missing decision desk','bad text','missing text') else 'format-or-provider')
-        batch_results[market]=batch
+        checks=[]
+        for group_part in groups_within_limit(group):
+            batch={}
+            try:
+                response=generate('insight',PROMPT,context=encode_group(group_part),editorial=True)
+                title,articles,props=_decode(response,group_part,batch,market_batch=True)
+                titles.append(title);kept=fresh(articles);accepted.extend(kept)
+                if len(kept)==len(articles):proposals.extend(props[:1])
+            except Exception as exc:
+                batch.update(error_type=type(exc).__name__,reason=str(exc) if str(exc) in ('insufficient verified coverage','missing decision desk','bad text','missing text') else 'format-or-provider')
+            checks.append(batch)
+        batch_results[market]=checks
     if diagnostics is not None:diagnostics.update(stage='editorial-review',batches=batch_results)
     missing=[row for row in selected if _story_url(row['url']) not in {_story_url(x['url']) for x,_ in accepted}]
     # Prefer verified reserves over refeeding a rejected or repeated story; use existing repair budget.
@@ -856,16 +870,19 @@ def build(now, previous_urls=(), diagnostics=None, previous_items=()):
             retry.extend([r for r in missing if ('VN' if r['region'] in ('vn','hn') else 'INT')==market][:needed])
     missing=retry
     if missing:
-        repair={}
-        context=json.dumps([dict(i=i,brand=x['brand'],place=x['place'],date=x['date'],title=x['source_title'],menu_snapshot=bool(x.get('menu_snapshot')),allowed_digits=sorted(set(re.findall(r'[0-9]+',x['body']+' '+x['date']+' '+x['source_title']))),segments=[dict(n=j+1,text=v) for j,v in enumerate(x['segments'])]) for i,x in enumerate(missing)],ensure_ascii=False,separators=(',',':'))
-        try:
-            response=generate('insight',PROMPT+" Đây là lượt sửa các bài chưa đạt; bắt buộc viết đúng mọi i có nguồn. Chỉ dùng đúng các chữ số trong allowed_digits, giữ ngày và đơn vị gốc; nếu không chắc thì bỏ số hoàn toàn (không đổi sang chữ). Tên món và cơ chế từ nguồn có thật là đủ. Không đưa so sánh với quán giả định; tuyệt đối không đề nghị giảm giá, áp dụng voucher, tặng quà, ra món hay mua thêm vật dụng. Với khuyến mãi giới hạn theo giờ phải ghi các khung giờ trong nguồn. Ngoại tệ phải ghi đơn vị gốc.",context=context,editorial=True)
-            t,add,props=_decode(response,missing,repair,market_batch=True)
-            kept=fresh(add);accepted.extend(kept)
-            if len(kept)==len(add):proposals.extend(props[:max(0,2-len(proposals))])
-            if not titles:titles.append(t)
-        except Exception as exc:repair.update(error_type=type(exc).__name__)
-        if diagnostics is not None:diagnostics.update(repair=repair)
+        repairs=[]
+        for group_part in groups_within_limit(missing):
+            repair={}
+            try:
+                response=generate('insight',PROMPT+" Đây là lượt sửa các bài chưa đạt; bắt buộc viết đúng mọi i có nguồn. Chỉ dùng đúng các chữ số trong allowed_digits, giữ ngày và đơn vị gốc; nếu không chắc thì bỏ số hoàn toàn (không đổi sang chữ). Tên món và cơ chế từ nguồn có thật là đủ. Không đưa so sánh với quán giả định; tuyệt đối không đề nghị giảm giá, áp dụng voucher, tặng quà, ra món hay mua thêm vật dụng. Với khuyến mãi giới hạn theo giờ phải ghi các khung giờ trong nguồn. Ngoại tệ phải ghi đơn vị gốc.",context=encode_group(group_part),editorial=True)
+                t,add,props=_decode(response,group_part,repair,market_batch=True)
+                kept=fresh(add);accepted.extend(kept)
+                if len(kept)==len(add):proposals.extend(props[:max(0,2-len(proposals))])
+                if not titles:titles.append(t)
+            except Exception as exc:repair.update(error_type=type(exc).__name__)
+            repairs.append(repair)
+        if diagnostics is not None:diagnostics.update(repair=repairs)
+    if diagnostics is not None:diagnostics.update(accepted_vn=sum(a[1]['market']=='VN' for a in accepted),accepted_int=sum(a[1]['market']=='INT' for a in accepted))
     if sum(a[1]['market']=='VN' for a in accepted)<2 or sum(a[1]['market']=='INT' for a in accepted)<2:return None
     # Decision desk only: source-inspired measured tests for one location, not a forced discount.
     if len(proposals)<2:

@@ -474,6 +474,23 @@ def _pub_records(ledger, issue):
     return days, catalog
 
 
+def _week_shift_totals(days, end):
+    """Only combine validated minute-accurate C03 blocks for both weeks."""
+    total={"current":[[0,0] for _ in range(4)],"reference":[[0,0] for _ in range(4)]}
+    for i in range(7):
+        d=end-timedelta(days=i)
+        k=d.isoformat(); ref=(d-timedelta(days=7)).isoformat()
+        block=days.get(k,{}).get("shifts")
+        if not isinstance(block,dict) or block.get("reference")!=ref:return None
+        for side,key,field in (("current",k,"current"),("reference",ref,"previous")):
+            rows=block.get(field)
+            if not isinstance(rows,list) or len(rows)!=4 or not all(isinstance(r,list) and len(r)==2 and all(type(v) is int and v>=0 for v in r) for r in rows):return None
+            if [sum(r[j] for r in rows) for j in range(2)]!=days.get(key,{}).get("s"):return None
+            for n,row in enumerate(rows):
+                for j in range(2):total[side][n][j]+=row[j]
+    return total
+
+
 def _pub_paper(ledger, issue):
     """Private analysis; compare complete equal windows without imputing missing dates."""
     from calendar import monthrange
@@ -512,7 +529,7 @@ def _pub_paper(ledger, issue):
                 v[0] += qty
                 v[1] += revenue
         out.update(net=net, orders=orders, average=round(net/orders) if orders else None,
-                   missing_items=missing_items,
+                   missing_items=missing_items, qty=None if missing_items else sum(v[0] for v in products.values()),
                    items=[] if missing_items else [dict(name=sku_name(sku), qty=v[0], net=v[1])
                           for sku, v in sorted(products.items(), key=lambda item: (-item[1][0], -item[1][1], item[0]))[:5]],
                    products=products)
@@ -580,7 +597,7 @@ def _pub_paper(ledger, issue):
             shift_summary={'date':shift_day,'reference':reference_day,'current':a,'previous':b}
     return dict(snapshot=max(days,default=None),coverage_start=min(days,default=None),daily=public(daily),weekly=public(weekly),previous=public(previous),shift_summary=shift_summary,
                 same_weekday=compare("Ngày chốt so cùng thứ tuần trước",daily,period(yesterday-timedelta(days=7),1)),
-                comparisons=[rolling,weeks,month1,month2])
+                comparisons=[rolling,weeks,month1,month2],weekly_shifts=_week_shift_totals(days,end))
 
 
 
@@ -921,9 +938,16 @@ def _revenue_editions(today):
         for day, record in days.items():
             if record.get("p") is not None:
                 editions[day] = dict(date=day, title="Báo cáo doanh thu đã chốt", editorial=False)
+        # Publish the closed-week entry as soon as we have a full current
+        # week of A01, independent of market news and reference-week B04.
+        # If a daily import is late, still show the newest week with its gap.
+        last_sunday=today-timedelta(days=today.weekday()+1)
+        sunday=last_sunday.isoformat()
+        if any((last_sunday-timedelta(days=i)).isoformat() in days for i in range(7)):
+            editions.setdefault(sunday,dict(date=sunday,title="Báo cáo doanh thu đã chốt",editorial=False))["weekly"]=True
         for date_key in list(editions):
             day = date.fromisoformat(date_key)
-            if day.weekday() == 6 and all((day - timedelta(days=i)).isoformat() in days for i in range(14)):
+            if day.weekday() == 6 and all((day - timedelta(days=i)).isoformat() in days for i in range(7)):
                 editions[date_key]["weekly"] = True
     except (ValueError, TypeError):
         pass
@@ -1669,8 +1693,22 @@ def paper_sales():
                    for k in ("current", "reference")):
                 weekly.update(product_complete=True, gains=[], losses=[])
                 payload["weekly_editorial"] = verified
+        if not payload.get("weekly_editorial") and weekly.get("delta"):
+            # Assemble the weekly edition directly from the reconciled ledger,
+            # without waiting for Dot, a second export, or a market article.
+            a,b=weekly["current"],weekly["reference"]
+            delta=weekly["delta"]
+            money=lambda value:f"{value:,}".replace(",",".")+"đ"
+            sections=[
+                ["Kết quả tuần đã chốt",f"Doanh thu {money(a['net'])}, {a['orders']} hóa đơn, trung bình {money(a['average'] or 0)}/hóa đơn. Tuần trước {money(b['net'])}, {b['orders']} hóa đơn. Chênh lệch {money(delta['net'])}."],
+                ["Tách nguyên nhân số học",f"Phần chênh do lượng hóa đơn {money(delta.get('volume',0))}; phần do giá trị giỏ hàng {money(delta.get('basket',0))}. Đây là phân rã số học, không xác nhận nguyên nhân kinh doanh." if 'volume' in delta else "Chưa đủ hóa đơn để phân rã thay đổi."],
+                ["Món bán và phạm vi",f"Tổng số phần trên B04: {a['qty']} so với {b['qty']} tuần trước. Xem bảng món đóng góp tăng/giảm." if weekly.get("product_complete") else "A01 đủ hai tuần, nhưng B04 còn thiếu ngày; không xếp hạng món hoặc suy ra số phần bán."],
+
+                ["Thử nghiệm tuần tới","Quản lý chọn một ca và so cùng thứ tuần trước; đo số hóa đơn, tiền/hóa đơn và lãi góp. Đến cuối tuần đánh giá, dừng chương trình nếu tăng đơn nhưng lãi góp giảm."],
+            ]
+            payload["weekly_editorial"]={"end":issue.isoformat(),"title":"Doanh thu tuần "+issue.strftime("%d/%m")+" · đối chiếu FABi","sections":sections}
         return jsonify(weekly_comparison=weekly, weekly_editorial=payload.get("weekly_editorial"),
-                       snapshot=payload["snapshot"])
+                       snapshot=payload["snapshot"],weekly_shifts=payload.get("weekly_shifts"))
     try:
         archived = _editorial_snapshots().get(issue.isoformat())
         intraday = archived if archived is not None else json.loads(os.environ.get("FABI_PAPER_INTRADAY_V1", "null"))

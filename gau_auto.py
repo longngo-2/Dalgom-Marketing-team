@@ -53,6 +53,7 @@ def register_auto(app,store_factory,compact,report_copy):
     def run_market(store,now):
         from paper_updates import build
         today=keys(now)[0];prefix=PREFIX+"market:"+today
+        scan={}
         try:
             # Read seven prior editions. Compare primary story URLs, not logos shared by a brand.
             history=[]
@@ -60,7 +61,7 @@ def register_auto(app,store_factory,compact,report_copy):
                 prior=store.read("market",(now.date()-timedelta(days=days)).isoformat()) or {}
                 history.extend(prior.get("items",[]))
             previous_urls=[item["sources"][0]["url"] for item in history if item.get("sources") and isinstance(item["sources"][0].get("url"),str)]
-            doc=build(now,previous_urls=previous_urls,previous_items=history)
+            doc=build(now,previous_urls=previous_urls,previous_items=history,diagnostics=scan)
             if not doc or not doc.get("items") or doc.get("source_method")!="verified_body_ai_editorial":raise ValueError("no verified market editorial")
             vn=sum(1 for item in doc["items"] if item.get("market")=="VN")
             intl=sum(1 for item in doc["items"] if item.get("market")=="INT")
@@ -73,7 +74,11 @@ def register_auto(app,store_factory,compact,report_copy):
             if not store.read("market",today):store.put("market",doc,now.date())
             if not store.read("market",today):raise ValueError("market publication missing")
             store.redis.set(prefix+":status","ready" if vn>=4 and intl>=4 else "partial",ex=172800)
-        except Exception:
+        except Exception as exc:
+            # Non-sensitive counters only. No source bodies, private sales, or provider credentials.
+            detail={k:scan[k] for k in ('stage','reached','attempted','read_bodies','selected_vn','selected_int','accepted_vn','accepted_int') if k in scan}
+            detail['error_type']=type(exc).__name__
+            app.logger.warning("GAU market failed %s",json.dumps(detail,ensure_ascii=True))
             store.redis.set(prefix+":status","failed",ex=172800)
     def market_probe_key(now,validation=False):
         return PREFIX+("market-validation-v14:" if validation else "market-supplement:")+now.date().isoformat()

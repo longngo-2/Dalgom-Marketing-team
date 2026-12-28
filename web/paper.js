@@ -435,6 +435,11 @@
     if (!cmp.delta) {
       const coverage=p=>p.missing.length ? ((p.days||p.missing.length)-p.missing.length)+'/'+(p.days||p.missing.length)+' ngày' : 'đủ ngày';
       block.append(element('p','Chưa đủ dữ liệu: kỳ xem '+coverage(cmp.current)+', kỳ đối chiếu '+coverage(cmp.reference)+'. Không tính chênh lệch.'));
+      for(const [label,p] of [['Kỳ xem',cmp.current],['Kỳ đối chiếu',cmp.reference]]){
+        if(!p.missing.length&&Number.isFinite(p.net)){
+          block.append(reportTable(['Kỳ','Doanh thu thuần','Hóa đơn','Tiền/hóa đơn'],[[label,money(p.net),rate(p.orders),money(p.average)]]));
+        }
+      }
       const missing=element('details');
       missing.append(element('summary','Ngày còn thiếu'));
       for(const p of [cmp.current,cmp.reference]) if(p.missing.length)missing.append(element('p',range(p)+': '+p.missing.map(dayLabel).join(', ')));
@@ -590,6 +595,13 @@
         const chart=reportBars(cmp);
         if(chart)article.append(chart);
         article.append(renderCompare(cmp,{details:true}));
+        const sh=data.weekly_shifts;
+        if(sh&&Array.isArray(sh.current)&&Array.isArray(sh.reference)){
+          const labels=['07:00–12:30','12:30–17:30','17:30–23:00','Ngoài ca'];
+          article.append(element('h3','Bảng điểm ba ca · doanh thu và số đơn'));
+          article.append(reportTable(['Ca','Tuần này','Đơn','Tuần trước','Đơn','Δ tiền'],labels.map((name,i)=>[name,money(sh.current[i][0]),sh.current[i][1],money(sh.reference[i][0]),sh.reference[i][1],chgMoney(sh.current[i][0]-sh.reference[i][0])])));
+          article.append(reportTable(['Ca','Tiền/đơn tuần này','Tiền/giờ tuần này','Tiền/giờ tuần trước'],labels.slice(0,3).map((name,i)=>[name,sh.current[i][1]?money(Math.round(sh.current[i][0]/sh.current[i][1])):'–',money(Math.round(sh.current[i][0]/([5.5,5,5.5][i]*7))),money(Math.round(sh.reference[i][0]/([5.5,5,5.5][i]*7)))])));
+        }else article.append(element('p','Chưa đủ C03 đối chiếu cho hai tuần để chia ba ca; không ước tính giờ.','paper-range'));
       }
       const sections=Array.isArray(editorial?.sections)?editorial.sections:[];
       for(const [heading,text] of sections.filter((_,i)=>kind==='weeklyEdition'?i<3:i>=3)){
