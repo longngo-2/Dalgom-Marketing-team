@@ -338,3 +338,139 @@ body.paper-reader-mobile .workspace-header #workspace-title{
 
 .paper-spread:has(> .paper-spread-lead:only-child){grid-template-columns:minmax(0,1fr)}
 .paper-spread:has(> .paper-spread-lead:only-child) .paper-spread-lead{max-width:100%;min-width:0}
+
+/* Chuyên san mobile — kiểu 3 đã duyệt. Desktop retains the original paper. */
+body.paper-reader-mobile #workspace-panel{
+ background:#111b18!important;color:#f7f6f1;padding-bottom:0!important;
+}
+body.paper-reader-mobile .workspace-header{
+ background:#111b18!important;color:#f7f6f1;border:0!important;
+ padding:calc(5px + env(safe-area-inset-top)) 0 6px;
+}
+body.paper-reader-mobile .workspace-header>.workspace-container{
+ width:100%;display:grid;grid-template-columns:52px minmax(0,1fr) 64px;
+ align-items:center;gap:0;padding:0 8px;
+}
+body.paper-reader-mobile .workspace-header #return-island{
+ grid-column:1;margin:0;position:relative;display:grid;place-items:center;width:44px;height:44px;
+ background:transparent!important;border:0!important;box-shadow:none!important;color:#f7f6f1!important;
+}
+body.paper-reader-mobile #return-island::before{content:'‹';font:400 2.2rem/1 system-ui,sans-serif;color:#f7f6f1}
+body.paper-reader-mobile #return-island svg{display:none}
+body.paper-reader-mobile .workspace-header #workspace-title{
+ grid-column:2;text-align:center;font-size:0!important;color:white;min-width:0;
+}
+body.paper-reader-mobile #workspace-title::after{
+ content:'Gấu · Chuyên đề';font:700 clamp(1.03rem,4.8vw,1.25rem)/1.2 'Báo Serif',Georgia,serif;
+}
+.paper-mag-counter{display:none}
+body.paper-reader-mobile .paper-mag-counter:not([hidden]){
+ grid-column:3;display:block;text-align:center;color:#a4b6ac;font:500 .75rem/1.25 system-ui,sans-serif;
+}
+#workspace-paper.paper-mobile{
+ width:100%!important;max-width:none;padding:0!important;margin:0;
+ height:100%;background:#fff;color:#202722;
+ display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:0;
+}
+#workspace-paper.paper-mobile .paper-archive-bar{
+ background:#111b18;margin:0;padding:4px 12px 8px;min-height:38px;color:#dbe6dc;
+}
+#workspace-paper.paper-mobile.paper-mobile-reading .paper-archive-bar{display:none}
+#workspace-paper.paper-mobile .paper-archive-picker select{
+ border:1px solid #486253;border-radius:7px;background:#1b2c24;color:#eaf4eb;font-size:.78rem;
+}
+#workspace-paper.paper-mobile .paper-edition-options>summary{color:#b6c8b8;min-height:36px;padding:9px}
+#workspace-paper.paper-mobile .paper-options-popup{inset:42px 10px auto;background:#fff;color:#1f3426}
+#workspace-paper.paper-mobile #paper-status{
+ padding:.3rem .8rem;margin:0;color:#684116;background:#fff5dc;font-size:.73rem;
+}
+#workspace-paper.paper-mobile #paper-book{
+ grid-row:3;min-height:0!important;height:100%;width:100%;margin:0!important;
+}
+#workspace-paper.paper-mobile #paper-page{
+ width:100%;height:100%;min-height:0;margin:0!important;border:0!important;box-shadow:none!important;
+ border-radius:0;background:#fff;padding:18px 20px 26px;
+ color:#202722;--ink:#202722;--red:#365a46;--rule:#e0e5e0;
+ overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+ scrollbar-width:none;overflow-wrap:anywhere;
+}
+#workspace-paper.paper-mobile #paper-page::-webkit-scrollbar{display:none}
+#workspace-paper.paper-mobile #paper-page.paper-mag-story{padding:0!important}
+#workspace-paper.paper-mobile .paper-mag-hero{
+ min-height:156px;position:relative;isolation:isolate;display:flex;align-items:flex-end;
+ overflow:hidden;background:#17251d;color:#fff;
+}
+#workspace-paper.paper-mobile .paper-mag-hero.has-photo{
+ min-height:clamp(276px,45vh,350px);
+}
+.paper-mag-hero.has-photo::after{
+ content:'';position:absolute;inset:0;
+ background:linear-gradient(180deg,rgba(9,19,13,0) 13%,rgba(12,24,17,.28) 42%,rgba(10,20,14,.88) 100%);z-index:-1;
+}
+.paper-mag-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-2}
+.paper-mag-heading{position:relative;padding:22px 19px 21px;width:100%;max-width:780px}
+#workspace-paper.paper-mobile .paper-mag-tag{
+ display:inline-block;color:#e4f3d4;background:#264834;padding:5px 10px;border-radius:4px;
+ font:740 .72rem/1.25 system-ui,sans-serif;letter-spacing:.035em;text-transform:uppercase;
+}
+#workspace-paper.paper-mobile .paper-mag-title{
+ color:#fff;margin:10px 0 8px;font:750 clamp(1.78rem,8.1vw,2.18rem)/1.1 'Báo Serif',Georgia,serif;
+ letter-spacing:-.035em;text-shadow:0 2px 9px #0c1310;text-wrap:pretty;
+}
+#workspace-paper.paper-mobile .paper-mag-date{font:500 .82rem/1.3 system-ui,sans-serif;color:#d9e4db;margin:0}
+.paper-mag-body{padding:14px 20px 26px;background:white}
+#workspace-paper.paper-mobile .paper-mag-credit{font:450 .7rem/1.35 system-ui,sans-serif;color:#6d766e;margin:0 0 10px}
+#workspace-paper.paper-mobile .paper-mag-lead{
+ font:500 1.1rem/1.5 'Báo Serif',Georgia,serif;color:#3f463e;margin:.2rem 0 .85rem;
+ padding-bottom:12px;border-bottom:1px solid #dce1dc;
+}
+#workspace-paper.paper-mobile .paper-mag-subhead{
+ font:750 1.03rem/1.4 system-ui,sans-serif;color:#202722;margin:14px 0 5px;letter-spacing:-.015em
+}
+#workspace-paper.paper-mobile .paper-mag-copy{font:400 .97rem/1.63 system-ui,sans-serif;color:#303b34;margin:.45rem 0 1rem}
+.paper-mag-sources{font:.81rem/1.55 system-ui,sans-serif;color:#34634a;margin-top:14px;overflow-wrap:anywhere}
+.paper-mag-sources p{margin:.35rem 0}.paper-mag-sources a{color:#34634a;text-decoration:underline}
+.paper-mag-indexhead{padding:4px 0 15px;border-bottom:1px solid #e0e5df}
+#workspace-paper.paper-mobile .paper-mag-kicker{margin:0;color:#4c745b;font:650 .73rem/1.35 system-ui,sans-serif;letter-spacing:.025em}
+#workspace-paper.paper-mobile .paper-mag-index-title{font:750 2rem/1.1 'Báo Serif',Georgia,serif;margin:.25rem 0;color:#1c3025}
+#workspace-paper.paper-mobile .paper-mag-index-desc{color:#657169;font:450 .88rem/1.5 system-ui,sans-serif;margin:6px 0 0}
+#workspace-paper.paper-mobile .paper-mag-section{font:750 .82rem/1.4 system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#34634a;margin:22px 0 5px}
+#workspace-paper.paper-mobile .paper-mag-list-item{
+ width:100%;display:flex;gap:12px;align-items:center;min-height:76px;background:#fff!important;border:0!important;
+ border-bottom:1px solid #e4e9e3!important;border-radius:0!important;padding:12px 0!important;text-align:left;color:#202722!important;box-shadow:none!important;
+}
+.paper-mag-thumb{width:92px;height:65px;border-radius:6px;object-fit:cover;flex-shrink:0}
+.paper-mag-list-text{flex:1;min-width:0}.paper-mag-list-text small{display:block;color:#64816b;font:600 .7rem/1.3 system-ui,sans-serif;margin-bottom:4px}
+.paper-mag-list-text strong{display:block;font:700 1rem/1.35 system-ui,sans-serif;color:#202722;overflow-wrap:anywhere}
+.paper-mag-chevron{color:#64816b;font:400 1.55rem/1 system-ui,sans-serif}
+.paper-mag-index{display:none}
+#workspace-paper.paper-mobile .paper-controls{
+ grid-row:4;background:#111b18;color:#d9e4db;padding:0 10px calc(6px + env(safe-area-inset-bottom));
+ min-height:48px;width:100%;margin:0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;align-items:center;border:0;
+}
+#workspace-paper.paper-mobile #paper-count{display:none}
+#workspace-paper.paper-mobile .paper-controls button{
+ background:transparent!important;border:0!important;box-shadow:none!important;color:#c6d5c9!important;
+ padding:4px 5px!important;min-height:44px;font:500 .79rem/1.2 system-ui,sans-serif;white-space:nowrap;
+}
+#workspace-paper.paper-mobile #paper-prev{justify-self:start}
+#workspace-paper.paper-mobile #paper-next{justify-self:end}
+#workspace-paper.paper-mobile .paper-mag-index:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;grid-column:2;grid-row:1}
+#workspace-paper.paper-mobile .paper-mag-index-label{font-size:.7rem}
+.paper-mag-dots{display:flex;align-items:center;gap:5px}
+.paper-mag-dots i{display:block;width:5px;height:5px;border:1px solid #9aac9d;border-radius:50%}
+.paper-mag-dots i.active{background:#d8ebd7;border-color:#d8ebd7}
+#workspace-paper.paper-mobile .paper-page .paper-metrics td,#workspace-paper.paper-mobile .paper-page .paper-metrics th{font-size:.8rem;padding:.4rem .4rem;white-space:normal}
+#workspace-paper.paper-mobile .paper-page .paper-table-scroll{max-width:100%;overflow-x:auto;touch-action:pan-x pan-y}
+/* Remove all desktop page shadows/edges, including pseudo-elements, in phone reader. */
+body.paper-reader-mobile .workspace-header>.workspace-container{box-sizing:border-box;max-width:100%;grid-template-columns:52px minmax(0,1fr) 52px}
+#workspace-paper.paper-mobile #paper-book{box-sizing:border-box;border-radius:0;box-shadow:none;background:#fff;perspective:none}
+#workspace-paper.paper-mobile #paper-book::after{display:none}
+#workspace-paper.paper-mobile .paper-controls{box-sizing:border-box;max-width:100%}
+body.paper-reader-mobile #workspace-scroll{overflow:hidden!important;min-width:0}
+body.paper-reader-mobile .workspace-header #workspace-title{
+ display:flex;align-items:center;justify-content:center;height:44px!important;line-height:1!important;
+}
+body.paper-reader-mobile .paper-mag-counter:not([hidden]){
+ align-self:center;line-height:1.2;
+}

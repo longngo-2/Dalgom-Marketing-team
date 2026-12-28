@@ -24,40 +24,21 @@
   ];
   let latest = '', selected = '', index = 0, active = false, editions = new Map(), fullChecked = 0;
   let fullCheck = null, pending = null, sales = new Map(), warmRetries = 0;
-  const phone=window.matchMedia?.('(max-width: 950px) and (pointer: coarse)');
-  const paged=()=>!mini&&!!phone?.matches&&window.CSS?.supports?.('column-count','1')===true;
-  let leaf=0,leaves=1,layoutFrame=0,mobileOptions,wasMobile=false;
+  const phone=window.matchMedia?.('(max-width: 700px), (max-width: 950px) and (pointer: coarse)');
+  const paged=()=>!!phone?.matches;
+  let leaf=0,leaves=1,layoutFrame=0,mobileOptions,wasMobile=false,mobileCounter,mobileIndex,lastMobileKey='';
   function setMobileReader(on) {
     if(!document.body?.classList)return;
     document.body.classList.toggle('paper-reader-mobile',on);
     pane.classList.toggle('paper-mobile',on);
+    if(!on){pane.classList.remove('paper-mobile-reading');lastMobileKey='';by('return-island')?.setAttribute('aria-label','Về đảo');}
+    if(mobileCounter)mobileCounter.hidden=!on;
+    if(mobileIndex)mobileIndex.hidden=!on;
     if(mobileOptions&&on!==wasMobile)mobileOptions.open=false;
     wasMobile=on;
   }
-  function step(delta) {
-    if(paged()&&delta>0&&leaf<leaves-1)return {index,leaf:leaf+1};
-    if(paged()&&delta<0&&leaf>0)return {index,leaf:leaf-1};
-    return {index:index+delta,leaf:paged()&&delta<0?-1:0};
-  }
-  function paginate() {
-    leaves=1;
-    if(!paged()){leaf=0;return;}
-    const windowBox=element('div',null,'paper-leaf-window');
-    const columns=element('div',null,'paper-leaf-flow');
-    const nodes=Array.from(article.childNodes||article.children);
-    columns.append(...nodes);windowBox.append(columns);article.append(windowBox);
-    const width=columns.clientWidth;
-    if(width>0)leaves=Math.max(1,Math.ceil((columns.scrollWidth-1)/width));
-    leaf=leaf<0?leaves-1:Math.min(leaf,leaves-1);
-    columns.style.transform='translateX('+(-leaf*width)+'px)';
-    windowBox.scrollLeft=0;
-    // Prevent focus on a link that currently belongs to a different leaf.
-    const contentRect=windowBox.getBoundingClientRect?.();
-    if(contentRect)for(const link of columns.querySelectorAll?.('a,button,summary')||[]){
-      const rect=link.getBoundingClientRect();
-      if(rect.right<=contentRect.left+1||rect.left>=contentRect.right-1)link.tabIndex=-1;
-    }
-  }
+  function step(delta) {return {index:index+delta,leaf:0};}
+  function paginate(){leaf=0;leaves=1;}
   const paperQuery=new URLSearchParams(location.search||'');
   let landRevenue=['revenue','weekly'].includes(paperQuery.get('paper')), requestedIssue=paperQuery.get('issue')||'';
   const landWeekly=paperQuery.get('paper')==='weekly';
@@ -96,6 +77,11 @@
     launch.prepend(art);
     img.src='/paper-launch-icon.webp';
   }
+  const sharedHeader=document.querySelector('.workspace-header .workspace-container');
+  const readerBack=by('return-island');
+  readerBack?.addEventListener('click',e=>{if(active&&paged()&&index>0){e.preventDefault();e.stopImmediatePropagation();openPage(0);}},true);
+  if(sharedHeader){mobileCounter=element('span','','paper-mag-counter');mobileCounter.hidden=true;sharedHeader.append(mobileCounter);}
+  if(count.parentElement){mobileIndex=element('button','Mục lục','paper-mag-index');mobileIndex.type='button';mobileIndex.hidden=true;mobileIndex.onclick=()=>openPage(0);mobileIndex.setAttribute('aria-label','Mở mục lục số báo');count.parentElement.insertBefore?.(mobileIndex,count.nextSibling||null);}
   const extraButton=element('button','＋ Tạo số mới','paper-create');
   extraButton.type='button';
   extraButton.setAttribute('aria-label','Tạo số mới từ nguồn tin công khai');
@@ -209,7 +195,7 @@
     wrap.append(picture,element('figcaption',caption));
     return wrap;
   }
-  function figure(row, eager=false) {
+  function resolvePhoto(row) {
     const sources=sourceLinks(row || {});
     let photo = visuals.find(([needle]) => sources.some(link=>link.url.includes(needle)));
     if (row?.image?.url && typeof row.image.caption==='string' && typeof row.image.credit==='string') {
@@ -223,6 +209,10 @@
         }
       } catch {}
     }
+    return photo;
+  }
+  function figure(row,eager=false){
+    let photo=resolvePhoto(row);
     if (!photo && row?.id==='dec19-local') photo=[null,'/paper-hoang-cau.svg','Minh họa phố cà phê quanh Hoàng Cầu','Gấu Insight','hero'];
     if (!photo) return illustration(row);
     const img=element('img');
@@ -246,7 +236,8 @@
     const pages=[];
     for(const [n,local] of [true,false].entries()){
       const group=groups[n], rows=marketPages(report,local);
-      for(let start=0;start<rows.length;start++)pages.push({group,rows:rows.slice(start,start+1),part:start});
+      const perPage=paged()?1:2;
+      for(let start=0;start<rows.length;start+=perPage)pages.push({group,rows:rows.slice(start,start+perPage),part:start/perPage});
 
     }
     if(!isExtra(report))pages.push({group:groups[2],kind:'revenue'},{group:groups[2],kind:'daily'},{group:groups[2],kind:'weekly'},{group:groups[3],kind:'revenueDecisions'});
@@ -334,6 +325,65 @@
   }
   const salesArt=['compare','Ngày · Tuần · Tháng','Các kỳ đối chiếu trong FABi','Sơ đồ các kỳ báo cáo, không phải biểu đồ doanh thu.'];
   const deskArt=['desk','Thử trước, đo sau','Việc làm · chỉ số · lúc xem lại','Sơ đồ đọc đề xuất của ban biên tập.'];
+  function renderMobileStory(page,report){
+    const row=page.rows[0],photo=resolvePhoto(row);
+    const hero=element('header',null,'paper-mag-hero');
+    if(photo && photo[4]!=='hero'){
+      hero.classList.add('has-photo');
+      const img=element('img',null,'paper-mag-image');
+      img.alt=photo[2];img.referrerPolicy='no-referrer';img.decoding='async';img.fetchPriority='high';
+      img.addEventListener('error',()=>{img.remove();hero.classList.remove('has-photo');const caption=article.querySelector('.paper-mag-credit');if(caption)caption.textContent='Ảnh nguồn chưa tải được.';},{once:true});
+      img.src=photo[1];hero.append(img);
+    }
+    const cover=element('div',null,'paper-mag-heading');
+    const region=row.region||page.group;
+    cover.append(element('span',region+' · Chuyên đề','paper-mag-tag'),element('h2',row.title,'paper-mag-title'),
+      element('p',dayLabel(report.date)+' · Gấu Insight','paper-mag-date'));
+    hero.append(cover);article.append(hero);
+    const body=element('div',null,'paper-mag-body');
+    if(photo&&photo[4]!=='hero')body.append(element('p',photo[2]+' · Ảnh: '+photo[3],'paper-mag-credit'));
+    const lead=row.signal||row.summary;
+    if(lead)body.append(element('p',lead,'paper-mag-lead'));
+    const why=row.why||row.analysis;
+    if(why)body.append(element('h3','Phân tích','paper-mag-subhead'),element('p',why,'paper-mag-copy'));
+    for(const section of Array.isArray(row.editorial)?row.editorial:[]){
+      const title=Array.isArray(section)?section[0]:section?.title;
+      const value=Array.isArray(section)?section[1]:section?.text;
+      if(!title||!value||[lead,why,row.cons,row.limits].includes(value)||/góc đề xuất|quy trình gấu/i.test(title))continue;
+      body.append(element('h3',title,'paper-mag-subhead'),element('p',value,'paper-mag-copy'));
+    }
+    if(row.cons||row.limits)body.append(element('h3','Điều chưa biết','paper-mag-subhead'),element('p',row.cons||row.limits,'paper-mag-copy'));
+    const links=element('div',null,'paper-mag-sources');
+    for(const link of sourceLinks(row)){
+      const a=element('a',link.label);a.href=link.url;a.target='_blank';a.rel='noopener noreferrer';
+      const wrap=element('p');wrap.append('Nguồn: ',a);links.append(wrap);
+    }
+    body.append(links);article.append(body);
+  }
+  function renderMobileIndex(report,pages){
+    const head=element('div',null,'paper-mag-indexhead');
+    head.append(element('p','dalgom coffee · '+report.date,'paper-mag-kicker'),
+      element('h2',isRevenue(report)?report.title:'Gấu Insight','paper-mag-index-title'),
+      element('p',isRevenue(report)?'Đối chiếu FABi đã chốt':'Ấn bản hôm nay · chạm vào bài để đọc','paper-mag-index-desc'));
+    article.append(head);
+    for(const group of groups){
+      const list=pages.map((page,i)=>({page,n:i+1})).filter(x=>x.page.group===group);
+      if(!list.length)continue;
+      article.append(element('h3',group,'paper-mag-section'));
+      for(const {page,n} of list){
+        const row=page.rows?.[0];
+        const title=row?.title||(page.kind==='weeklyEdition'?'Phân tích tuần':page.kind==='revenueEdition'?'Doanh thu ngày chốt':page.desk===0?'Góc đề xuất':page.desk===1?'Phạm vi dữ liệu':page.kind==='daily'?'Doanh thu ngày':page.kind==='weekly'?'Chốt tuần':page.kind==='revenueDecisions'||page.kind==='weeklyDecisions'?'Việc nên làm':'Tổng quan doanh thu');
+        const item=element('button',null,'paper-mag-list-item');item.type='button';item.onclick=()=>openPage(n);
+        const thumb=row?resolvePhoto(row):null;
+        if(thumb&&thumb[4]!=='hero'){
+          const img=element('img',null,'paper-mag-thumb');img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.src=thumb[1];img.addEventListener('error',()=>img.remove(),{once:true});item.append(img);
+        }
+        const box=element('span',null,'paper-mag-list-text');
+        box.append(element('small',folio(n)+' · '+group),element('strong',title));
+        item.append(box,element('span','›','paper-mag-chevron'));article.append(item);
+      }
+    }
+  }
   function renderSpread(page,eager){
     article.append(element('h2',page.group,'paper-section-title'));
     const layout=element('div',null,'paper-spread');
@@ -683,8 +733,16 @@
     const pages=pageList(report),totalPages=pages.length+1;
     if(!preview)index=Math.min(index,pages.length);
     const page=pages[index-1];
+    const mobile=paged();
+    const renderKey=selected+':'+index;
+    const scrollBefore=mobile&&lastMobileKey===renderKey?article.scrollTop:0;
+    if(mobile)lastMobileKey=renderKey;
+    pane.classList.toggle('paper-mobile-reading',mobile&&index>0);
+    article.classList.toggle('paper-mag-story',mobile&&!!page?.rows);
     article.classList.toggle('paper-cover',index===0);
-    if(index===0){article.replaceChildren();renderCover(report,pages);}
+    if(mobile&&index===0){article.replaceChildren();renderMobileIndex(report,pages);}
+    else if(mobile&&page?.rows){article.replaceChildren();renderMobileStory(page,report);}
+    else if(index===0){article.replaceChildren();renderCover(report,pages);}
     else{
       const heading=element('div',null,'paper-folio');
       heading.append(jump(0,'Báo Gấu Insight','paper-link-button'),element('span',page.group+' · '+report.date),element('b',String(index).padStart(2,'0')));
@@ -694,8 +752,13 @@
       else if(page.rows)renderSpread(page,preview);
       else if(page.watch)renderWatch(page);
     }
-    book.hidden=false;gesture.hidden=false;
+    book.hidden=false;gesture.hidden=mobile;
     paginate();
+    if(mobile){
+      article.scrollTop=scrollBefore||0;
+      if(!preview)finishPage(report,pages);
+      return {report,pages,leaf,leaves};
+    }
     const corners=element('div',null,'paper-corners');
     if(index>0||leaf>0){const corner=jump(index-1,'','paper-corner paper-corner-left');corner.onclick=()=>turn(-1);corner.setAttribute('aria-label','Giở về trang trước');corners.append(corner);}
     if(index<totalPages-1||leaf<leaves-1){const corner=jump(index+1,'','paper-corner paper-corner-right');corner.onclick=()=>turn(1);corner.setAttribute('aria-label','Giở sang trang sau');corners.append(corner);}
@@ -708,11 +771,19 @@
     book.dataset.first=String(index===0&&leaf===0);book.dataset.last=String(index===totalPages-1&&leaf===leaves-1);
     prevButton.disabled=index===0&&leaf===0;nextButton.disabled=index===totalPages-1&&leaf===leaves-1;
     count.textContent=(index===0?'Trang nhất':index+' / '+(totalPages-1))+(leaves>1?' · '+(leaf+1)+'/'+leaves:'');
+    const stories=pages.filter(p=>p.rows).length,storyNumber=pages.slice(0,index).filter(p=>p.rows).length;
+    if(mobileCounter)mobileCounter.textContent=pages[index-1]?.rows?folio(storyNumber)+'/'+folio(stories):index===0?(stories?stories+' bài':'Báo quán'):'Báo quán';
+    if(mobileIndex){mobileIndex.replaceChildren(element('span',index===0?'Mục lục':'Mục lục','paper-mag-index-label'));
+      if(stories&&pages[index-1]?.rows){const dots=element('span',null,'paper-mag-dots');dots.setAttribute('aria-hidden','true');for(let i=1;i<=stories;i++)dots.append(element('i',null,i===storyNumber?'active':''));mobileIndex.append(dots);}
+      mobileIndex.disabled=index===0;
+    }
+    if(paged()){prevButton.textContent='‹ Bài trước';nextButton.textContent='Bài sau ›';readerBack?.setAttribute('aria-label',index>0?'Về mục lục':'Về đảo');}else{prevButton.textContent='‹ Trang trước';nextButton.textContent='Trang sau ›';readerBack?.setAttribute('aria-label','Về đảo');}
     count.parentElement.hidden=false;
     latestButton.hidden=!latest||selected===latest;
     latestButton.textContent=isRevenue(report)||isExtra(report)?'Mở báo thị trường mới nhất':'Số mới nhất';
     if(pages[index-1]?.kind)void loadSales(selected);
-    if(openFromLaunch&&!paged()&&index===0&&totalPages>1){
+    if(openFromLaunch&&paged()&&index===0&&totalPages>1){openFromLaunch=false;enterPending=false;openPage(1);}
+    else if(openFromLaunch&&!paged()&&index===0&&totalPages>1){
       openFromLaunch=false;enterPending=false;
       const date=selected;
       if(reduced()){openPage(1);return;}
@@ -720,7 +791,7 @@
       frame(()=>frame(()=>{if(active&&selected===date&&index===0&&!turning)openPage(1);}));
     }else if(enterPending){
       enterPending=false;openFromLaunch=false;
-      if(!reduced())oneShot(book,'paper-opening');
+      if(!paged()&&!reduced())oneShot(book,'paper-opening');
     }
   }
   async function loadSales(date) {
@@ -917,7 +988,7 @@
     if(!active || !selected || target<0 || target>=pageCount() || (target===index&&targetLeaf===leaf))return null;
     clearLeaf();
     const width=article.clientWidth,height=article.clientHeight;
-    if(reduced() || !canPeel() || !width || !height)return null;
+    if(paged() || reduced() || !canPeel() || !width || !height)return null;
     book.classList.remove('paper-opening');
     const from=index,fromLeaf=leaf,fromLeaves=leaves,forward=target>from||(target===from&&targetLeaf>fromLeaf);
     const scroll=by('workspace-scroll'),view=scroll?.getBoundingClientRect?.(),sheet=article.getBoundingClientRect?.();
@@ -989,6 +1060,7 @@
   function openPage(target,focus=false,targetLeaf=0) {
     if(!active || !selected || target<0 || target>=pageCount() || (target===index&&targetLeaf===leaf) || turning)return;
     if(paged()&&mobileOptions?.open)mobileOptions.open=false;
+    if(paged()){index=target;leaf=0;lastMobileKey='';render();if(focus)article.focus?.({preventScroll:true});return;}
     alignBook();
     const flow=prepareLeaf(target,null,targetLeaf);
     if(!flow){
@@ -1005,9 +1077,32 @@
   prevButton.onclick=()=>turn(-1);nextButton.onclick=()=>turn(1);
   edition.onchange=()=>{if(paged()&&mobileOptions)mobileOptions.open=false;select(edition.value);};
   latestButton.onclick=()=>select(latest);
+  // A touch-specific path makes horizontal story swipes reliable on iOS,
+  // without turning a vertical read into a page change or grabbing a table.
+  let touchStory=null;
+  book.addEventListener('touchstart',e=>{
+    if(!active||!paged()||turning||e.touches.length!==1||e.target.closest?.('a,select,input,button,.paper-table-scroll')){touchStory=null;return;}
+    const t=e.touches[0];touchStory={id:t.identifier,x:t.clientX,y:t.clientY,axis:null};
+  },{passive:true});
+  book.addEventListener('touchmove',e=>{
+    const start=touchStory;if(!start||e.touches.length!==1)return;
+    const t=Array.from(e.touches).find(t=>t.identifier===start.id);if(!t)return;
+    const dx=t.clientX-start.x,dy=t.clientY-start.y;
+    if(!start.axis && Math.max(Math.abs(dx),Math.abs(dy))>12)start.axis=Math.abs(dx)>Math.abs(dy)*1.5?'x':'y';
+    if(start.axis==='x'&&e.cancelable)e.preventDefault();
+  },{passive:false});
+  book.addEventListener('touchend',e=>{
+    const start=touchStory;touchStory=null;if(!start||start.axis==='y')return;
+    const t=Array.from(e.changedTouches).find(t=>t.identifier===start.id);if(!t)return;
+    const dx=t.clientX-start.x,dy=t.clientY-start.y;
+    if(Math.abs(dx)>=65&&Math.abs(dx)>Math.abs(dy)*1.5){
+      suppressClickUntil=0;turn(dx<0?1:-1);
+    }
+  },{passive:true});
+  book.addEventListener('touchcancel',()=>{touchStory=null;},{passive:true});
   book.addEventListener('pointerdown',e=>{
-    if(!active || !selected || turning || mini || e.isPrimary===false || e.button!==0) return;
-    if(e.target.closest?.('a,select,input,button:not(.paper-corner)')) return;
+    if(!active || !selected || turning || mini || (paged()&&e.pointerType==='touch') || e.isPrimary===false || e.button!==0) return;
+    if(e.target.closest?.('a,select,input,button:not(.paper-corner),.paper-table-scroll')) return;
     pointer={id:e.pointerId,x:e.clientX,y:e.clientY,at:e.timeStamp,move:null,flow:null,queued:false};
   });
   book.addEventListener('pointermove',e=>{
@@ -1043,12 +1138,12 @@
     const distance=cancelled?0:Math.max(0,dx*p.direction),elapsed=Math.max(1,e.timeStamp-p.at);
     const width=p.flow?.width||article.clientWidth||360;
     const quick=distance>=42&&elapsed<=245&&distance/elapsed>=.44;
-    const commit=!cancelled&&(quick||distance>=width*.41)&&Math.abs(dx)>Math.abs(dy)*1.15;
+    const commit=!cancelled&&(paged()?distance>=65&&(Math.abs(dx)>Math.abs(dy)*1.5):((quick||distance>=width*.41)&&Math.abs(dx)>Math.abs(dy)*1.15));
     suppressClickUntil=Date.now()+280;
     if(p.flow){
       if(!cancelled)draw(p.flow,distance,dy);
       settle(p.flow,commit,quick,e.timeStamp-(p.move?.at??0)<90?(p.velocity??distance/elapsed):0);
-    }else if(commit){index=p.target;leaf=p.leaf;render();}
+    }else if(commit){if(paged())openPage(p.target);else{index=p.target;leaf=p.leaf;render();}}
   }
   book.addEventListener('pointerup',e=>endPointer(e));
   book.addEventListener('pointercancel',e=>endPointer(e,true));
@@ -1058,7 +1153,7 @@
   article.addEventListener('click',e=>{
     if(index!==0||e.button>0)return;
     if(e.target.closest?.('a,button,select,input,textarea')||window.getSelection?.()?.isCollapsed===false)return;
-    if(paged())turn(1);else openPage(1);
+    if(!paged())openPage(1);
   });
   article.tabIndex=0;
   article.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turn(e.key==='ArrowRight'?1:-1,true);}});
