@@ -278,3 +278,52 @@ def paper(ledger, issue):
     return dict(snapshot=max(days,default=None),coverage_start=min(days,default=None),daily=public(daily),weekly=public(weekly),previous=public(previous),shift_summary=shift_summary,
                 same_weekday=compare("Ngày chốt so cùng thứ tuần trước",daily,period(yesterday-timedelta(days=7),1)),
                 comparisons=[rolling,weeks,month1,month2])
+
+
+def category_breakdown(current, reference, catalog):
+    """Build private units-first rows from complete reconciled SKU aggregates.
+
+    Adjustment quantities are not drinks. Unmapped items remain separate.
+    Never infer a missing period as zero; no checkout-shift SKU claims.
+    """
+    import unicodedata
+    def normalized(value):
+        return ' '.join(re.sub(r'[^a-z0-9]+',' ',unicodedata.normalize('NFKD',str(value).lower().replace('đ','d')).encode('ascii','ignore').decode()).split())
+    def group(name, category):
+        n,c=normalized(name),normalized(category)
+        if re.search(r'\b(doi sua|them sua|topping|extra shot|them shot|phu thu|doi size|add on|giam gia|discount)\b',n) or re.search(r'\b(topping|phu thu|add on)\b',c):
+            return 'Điều chỉnh / topping'
+        if re.search(r'\b(croffle|croissant|banh)\b',n+' '+c):return 'Bánh croffle'
+        if re.search(r'\b(matcha|milo|cacao|cocoa|chocolate|socola)\b',n+' '+c):return 'Matcha & Milo'
+        if re.search(r'\b(soda|smoothie|sinh to)\b',n+' '+c):return 'Soda & sinh tố'
+        if re.search(r'\b(ca phe|coffee|espresso|americano|ame|cold brew|coldbrew|bac siu|macchiato|nau|den da|hazelnut latte|cu latte)\b',n+' '+c):return 'Cà phê'
+        if re.search(r'\b(tra|olong|oolong|nhai|hibiscus|tea)\b',n+' '+c):return 'Trà'
+        if re.search(r'\blatte\b',n):return 'Cà phê'
+        return 'Món khác'
+    def complete(p):
+        return isinstance(p,dict) and not p.get('missing') and not p.get('missing_items') and isinstance(p.get('products'),dict)
+    if not complete(current):return None
+    prior=complete(reference)
+    a=current['products'];b=reference['products'] if prior else {}
+    grouped={}
+    if prior:keys=a.keys()|b.keys()
+    else:keys=a.keys()
+    for sku in keys:
+        labels=catalog.get(sku,[sku,''])
+        name=re.sub(r'[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]+','',str(labels[0])).strip() or sku
+        cat=group(name,labels[1] if len(labels)>1 else '')
+        ac,an=a.get(sku,(0,0));bc,bn=b.get(sku,(0,0))
+        row=dict(name=name,qty=ac,net=an,old_qty=bc if prior else None,old_net=bn if prior else None,
+                 delta_qty=ac-bc if prior else None,delta_net=an-bn if prior else None)
+        grouped.setdefault(cat,[]).append(row)
+    order=['Trà','Cà phê','Matcha & Milo','Soda & sinh tố','Bánh croffle','Món khác','Điều chỉnh / topping']
+    groups=[]
+    for cat in order:
+        rows=grouped.get(cat,[])
+        # Keep the verified main groups visible even if the complete period has zero sales.
+        if not rows and cat in ('Món khác','Điều chỉnh / topping'):continue
+        v={k:sum(r[k] for r in rows) if prior or k in ('qty','net') else None for k in ('qty','net','old_qty','old_net','delta_qty','delta_net')}
+        groups.append(dict(name=cat,**v,items=sorted(rows,key=lambda r:(-r['qty'],-r['net'],r['name']))))
+    return dict(current=current['end'],reference=reference['end'] if reference else None,reference_complete=prior,
+                qty=sum(g['qty'] for g in groups if g['name'] not in ('Điều chỉnh / topping','Món khác')),unknown_qty=sum(g['qty'] for g in groups if g['name']=='Món khác'),
+                groups=groups)

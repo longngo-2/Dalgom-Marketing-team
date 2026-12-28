@@ -542,6 +542,8 @@ def _pub_paper(ledger, issue):
 
     def compare(label, a, b):
         out = dict(label=label, current=public(a), reference=public(b))
+        # The authenticated report includes every reconciled SKU grouped by sold units.
+        out["categories"] = fabi_reports.category_breakdown(a,b,catalog)
         if a["missing"] or b["missing"]:
             return out
         dn, do = a["net"]-b["net"], a["orders"]-b["orders"]
