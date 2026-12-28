@@ -57,7 +57,7 @@ class EditorialRecovery(unittest.TestCase):
         def decode(response,group,diagnostics,market_batch):
             return 'Bản tin về đồ uống',[(r,dict(market='VN' if r['region']=='hn' else 'INT',brand=r['brand'],title='Món '+r['brand'],signal='Mô tả nguồn '+r['brand'],why='Phân tích',cons='Giới hạn',sources=[{'url':r['url']}])) for r in group],[]
         with ExitStack() as stack:
-            for name,val in [('WP_SITES',(None,)),('INDEXES',()),('MENU_SOURCES',()),('SITES',()),('RSS',())]:
+            for name,val in [('WP_SITES',(None,)),('INDEXES',()),('MENU_SOURCES',()),('SITES',()),('RSS',()),('PRESS_RESERVES',())]:
                 stack.enter_context(patch.object(p,name,val))
             stack.enter_context(patch.object(p,'_wp',return_value=rows))
             stack.enter_context(patch('dalgom_agents.editorial_skill_guides',return_value=(list(range(12)),[])))
@@ -67,3 +67,24 @@ class EditorialRecovery(unittest.TestCase):
             result=p.build(datetime(2026,12,28,9,0,tzinfo=p.HANOI))
         self.assertEqual(len(result['items']),8)
         self.assertGreater(len(calls),2)
+
+    def test_article_analysis_stays_on_subject(self):
+        import paper_updates as p
+        text=p._source_checked_interpretation({'brand':'SOLUS'},'Matcha Latte và Cold Whisk','Menu matcha tại SOLUS')
+        self.assertIn('SOLUS',text)
+        self.assertNotIn('dalgom coffee',text.lower())
+        self.assertGreater(len(text),130)
+        self.assertIn('Không nhắc dalgom coffee hoặc đưa khuyến nghị trong từng bài',p.PROMPT)
+
+    def test_neutral_article_passes_actual_editorial_validation(self):
+        import json
+        import paper_updates as p
+        row={'brand':'Cafe X','region':'hn','place':'Hà Nội','date':'2026-12-28','url':'https://example.com/a','source_title':'Menu Cafe X','official':True,'image':'https://example.com/a.jpg','body':'Menu niêm yết cà phê sữa và trà nhài. Cà phê sữa sử dụng espresso, trà nhài có hương hoa.','segments':['Menu công bố cà phê sữa và trà nhài.','Cà phê sữa sử dụng espresso, trà nhài có hương hoa.']}
+        signal='Menu Cafe X liệt kê cà phê sữa sử dụng espresso và trà nhài có hương hoa, hai lựa chọn được phân biệt theo nền đồ uống.'
+        analysis='Cafe X phân biệt các sản phẩm thông qua nền cà phê và nền trà. Mỗi nhóm tạo ra một hướng lựa chọn theo hương vị khác nhau, thay vì chỉ nhấn vào hình ảnh bên ngoài. Thông tin công bố chưa cho biết món nào được gọi nhiều hơn.'
+        doc={'title':'Menu đồ uống tại Hà Nội','articles':[{'i':0,'brand':'Cafe X','title':'Cafe X phân biệt cà phê sữa và trà nhài','signal':signal,'analysis':analysis,'limit':'Chưa có dữ liệu số bán hay giá vốn.','evidence':[1,2]}],'proposals':[]}
+        diagnostics={}
+        try: _,articles,_=p._decode(json.dumps(doc),[row],diagnostics,market_batch=True)
+        except ValueError: self.fail(str(diagnostics))
+        self.assertEqual(len(articles),1)
+        self.assertNotIn('dalgom coffee',articles[0][1]['why'].lower())

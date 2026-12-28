@@ -246,7 +246,7 @@
     const pages=[];
     for(const [n,local] of [true,false].entries()){
       const group=groups[n], rows=marketPages(report,local);
-      for(let start=0;start<rows.length;start+=2)pages.push({group,rows:rows.slice(start,start+2),part:start/2});
+      for(let start=0;start<rows.length;start++)pages.push({group,rows:rows.slice(start,start+1),part:start});
 
     }
     if(!isExtra(report))pages.push({group:groups[2],kind:'revenue'},{group:groups[2],kind:'daily'},{group:groups[2],kind:'weekly'},{group:groups[3],kind:'revenueDecisions'});
@@ -351,7 +351,7 @@
     for(const row of page.watch.filter(row=>row.action||row.limits||row.cons)){
       const note=element('section',null,'paper-teaser');
       note.append(element('h3',row.title));
-      if(row.action)note.append(element('p',row.action));
+
       if(row.limits||row.cons)note.append(element('p',row.limits||row.cons,'paper-range'));
       layout.append(note);
     }
@@ -368,7 +368,7 @@
     if(row.period)detailRows.push(['Thời gian',row.period]);
     if(row.status)detailRows.push(['Tình trạng',row.status]);
     const sourceWhy=row.why||row.analysis;
-    if(sourceWhy)detailRows.push(['So sánh / ý nghĩa',sourceWhy]);
+    if(sourceWhy)target.append(element('h4','Phân tích','paper-article-subhead'),element('p',sourceWhy,'paper-article-body'));
     if(row.cons||row.limits)detailRows.push(['Giới hạn',row.cons||row.limits]);
     if(detailRows.length){const facts=reportTable(['Dữ kiện','Nội dung'],detailRows);facts.classList.add('paper-market-facts');target.append(facts);}
     const sources=element('div',null,'paper-sources');

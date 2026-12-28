@@ -144,7 +144,9 @@ def register_auto(app,store_factory,compact,report_copy):
         try:
             # Isolate market and FABi; market runs even if FABi fails.
             due_market=now.hour>=6 and not store.read("market",today)
-            if due_market and acquire(store,PREFIX+"market:"+today,4):run_market(store,now)
+            if due_market and acquire(store,PREFIX+"market-press-v2:"+today,4):
+                store.redis.set(PREFIX+"market:"+today+":status","running",ex=420)
+                run_market(store,now)
             configured=bool(os.environ.get("FABI_USERNAME") and os.environ.get("FABI_PASSWORD"))
             if configured and (probe or not store.read("fabi-day",previous)):
                 p=PREFIX+("probe-v2" if probe else "fabi-day")+":"+previous
@@ -260,7 +262,7 @@ def register_auto(app,store_factory,compact,report_copy):
             probe=bool(authorized and request.args.get("probe")=="1")
             if not probe:
                 if request.headers.get("X-Gau-Schedule")!="1" or request.args:return jsonify(error="invalid request"),400
-                if now.hour>=10:return jsonify(current),200
+                if now.hour>=12 or (now.hour>=10 and current["market"]=="ready"):return jsonify(current),200
             if LOCK.acquire(blocking=False):
                 threading.Thread(target=work,args=(store,now,probe),daemon=True).start()
             return jsonify(status(store,now)),202

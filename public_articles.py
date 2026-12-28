@@ -10,6 +10,13 @@ from urllib.parse import urljoin, urlsplit
 import requests
 
 SITES = (
+    ('vn','Việt Nam','VnExpress','https://vnexpress.net/kinh-doanh',r'/[a-z0-9-]+-\d+\.html'),
+    ('vn','Việt Nam','Tuổi Trẻ','https://tuoitre.vn/kinh-doanh.htm',r'/[a-z0-9-]+-\d+\.htm'),
+    ('vn','Việt Nam','Thanh Niên','https://thanhnien.vn/kinh-te.htm',r'/[a-z0-9-]+-\d+\.htm'),
+    ('vn','Việt Nam','CafeF','https://cafef.vn/doanh-nghiep.chn',r'/[a-z0-9-]+-\d+\.chn'),
+    ('vn','Việt Nam','Znews','https://znews.vn/doi-song.html',r'/[a-z0-9-]+-post\d+\.html'),
+    ('kr','Hàn Quốc','Asia Business Daily','https://view.asiae.co.kr/en/',r'/en/article/\d+'),
+    ('kr','Hàn Quốc','Maeil Business Newspaper','https://www.mk.co.kr/en/business/',r'/en/business/\d+'),
     ('kr','Hàn Quốc','Asia Times','https://www.asiatime.co.kr/list/10',r'/article/\d+'),
     ('kr','Hàn Quốc','ET News','https://www.etnews.com/news/section.html?id1=60',r'/\d{14}'),
     ('cn','Trung Quốc','FoodTalks','https://www.foodtalks.cn/news',r'/news/\d+'),
