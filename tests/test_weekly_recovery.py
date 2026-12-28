@@ -65,6 +65,8 @@ class EditorialRecovery(unittest.TestCase):
             stack.enter_context(patch('dalgom_agents.generate',side_effect=generate))
             stack.enter_context(patch.object(p,'_decode',side_effect=decode))
             result=p.build(datetime(2026,12,28,9,0,tzinfo=p.HANOI))
+            supplement=p.build(datetime(2026,12,28,9,0,tzinfo=p.HANOI),target_counts={'VN':1,'INT':0})
+            self.assertEqual([a['market'] for a in supplement['items']],['VN'])
         self.assertEqual(len(result['items']),8)
         self.assertGreater(len(calls),2)
 

@@ -814,7 +814,7 @@ def _decode(response,rows,diagnostics=None,market_batch=False):
     return title,accepted,props
 
 
-def build(now, previous_urls=(), diagnostics=None, previous_items=()):
+def build(now, previous_urls=(), diagnostics=None, previous_items=(), target_counts=None):
     from dalgom_agents import generate,status,editorial_skill_guides,EDITORIAL_REQUIRED
     skill_ids,_=editorial_skill_guides()
     if diagnostics is not None:diagnostics.update(editorial_skills=list(skill_ids))
@@ -836,7 +836,8 @@ def build(now, previous_urls=(), diagnostics=None, previous_items=()):
     # Prioritize recent, illustrated, relevant official sources; do not fill pages with invisible images.
     rows=[r for r in rows if r.get('image') and (r['brand']!='Advertising Vietnam' or re.search(r'cà phê|trà sữa|matcha|coffee|tea shop|đồ uống',r['source_title'],re.I))]
     rows.sort(key=lambda r:(_recent(r['date'],now,14),r['region']=='hn',r['official'],r['region']=='kr',r['date']),reverse=True)
-    selected=[];seen=set();limits={'VN':4,'INT':4};origin_count={};menu_count={'VN':0,'INT':0}
+    targets={'VN':4,'INT':4} if target_counts is None else {k:max(0,min(4,int(target_counts.get(k,0)))) for k in ('VN','INT')}
+    selected=[];seen=set();limits=dict(targets);origin_count={};menu_count={'VN':0,'INT':0}
     # Keep recent genuine news as well as live menus; only fill with additional menu snapshots when news is scarce.
     for menu_cap in (2,4):
         for row in rows:
@@ -847,7 +848,7 @@ def build(now, previous_urls=(), diagnostics=None, previous_items=()):
             limits[market]-=1;seen.update([key,title]);origin_count[host]=origin_count.get(host,0)+1;selected.append(row)
             if row.get('menu_snapshot'):menu_count[market]+=1
     if diagnostics is not None:diagnostics.update(selected_vn=sum(x['region'] in ('vn','hn') for x in selected),selected_int=sum(x['region'] not in ('vn','hn') for x in selected),stage='coverage')
-    if sum(x['region'] in ('vn','hn') for x in selected)<2 or sum(x['region'] not in ('vn','hn') for x in selected)<2:
+    if (target_counts is None and (sum(x['region'] in ('vn','hn') for x in selected)<2 or sum(x['region'] not in ('vn','hn') for x in selected)<2)) or not selected:
         return None
     if not status().get('configured'):
         if diagnostics is not None:diagnostics.update(stage='ai-not-configured')
@@ -897,7 +898,7 @@ def build(now, previous_urls=(), diagnostics=None, previous_items=()):
     # Prefer verified reserves over refeeding a rejected or repeated story; use existing repair budget.
     retry=[]; used={_story_url(x['url']) for x in selected}
     for market in ('VN','INT'):
-        needed=4-sum(d['market']==market for _,d in accepted)
+        needed=targets[market]-sum(d['market']==market for _,d in accepted)
         candidates=[r for r in rows if ('VN' if r['region'] in ('vn','hn') else 'INT')==market and _story_url(r['url']) not in used]
         for r in candidates:
             if needed<=0:break
@@ -922,9 +923,9 @@ def build(now, previous_urls=(), diagnostics=None, previous_items=()):
             repairs.append(repair)
         if diagnostics is not None:diagnostics.update(repair=repairs)
     if diagnostics is not None:diagnostics.update(accepted_vn=sum(a[1]['market']=='VN' for a in accepted),accepted_int=sum(a[1]['market']=='INT' for a in accepted))
-    if sum(a[1]['market']=='VN' for a in accepted)<2 or sum(a[1]['market']=='INT' for a in accepted)<2:return None
+    if not accepted or (target_counts is None and (sum(a[1]['market']=='VN' for a in accepted)<2 or sum(a[1]['market']=='INT' for a in accepted)<2)):return None
     # Decision desk only: source-inspired measured tests for one location, not a forced discount.
-    if len(proposals)<2:
+    if target_counts is None and len(proposals)<2:
         local=next(d for _,d in accepted if d['market']=='VN')
         international=next(d for _,d in accepted if d['market']=='INT')
         if len(proposals)==0:
