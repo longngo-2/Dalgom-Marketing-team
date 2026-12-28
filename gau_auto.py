@@ -5,6 +5,7 @@ from zoneinfo import ZoneInfo
 from flask import request,jsonify,session
 HANOI=ZoneInfo("Asia/Ho_Chi_Minh")
 PREFIX="gau:auto:v1:"
+from paper_reader_policy import clean_issue,clean_story
 LOCK=threading.Lock()
 STAGES={"browser-install","browser-launch","fabi-login","fabi-current","fabi-previous","validation","timeout","unavailable","login-password-field","login-identifier-field","login-submit","login-origin","login-verification","login-rejected","login-not-completed","login-network","login-access-denied","login-field-interaction","login-store-scope","login-identifier-format","login-submit-disabled","login-submit-action","login-submit-missing","login-submit-overlay","login-submit-invisible","login-submit-unstable","login-browser-closed","login-field-state"}
 def register_auto(app,store_factory,compact,report_copy):
@@ -17,7 +18,7 @@ def register_auto(app,store_factory,compact,report_copy):
         fabi=state("fabi-day",previous)
         if not(os.environ.get("FABI_USERNAME") and os.environ.get("FABI_PASSWORD")) and fabi!="ready":fabi="disabled"
         market=state("market",today)
-        items=(store.read("market",today) or {}).get("items",[])
+        items=clean_issue(store.read("market",today) or {}).get("items",[])
         vn=sum(x.get("market")=="VN" for x in items);intl=sum(x.get("market")=="INT" for x in items)
         if market=="ready" and (vn<4 or intl<4):
             market="running" if store.redis.get(PREFIX+"market:"+today+":status")=="running" else "partial"
@@ -63,11 +64,13 @@ def register_auto(app,store_factory,compact,report_copy):
                 history.extend(prior.get("items",[]))
             previous_urls=[item["sources"][0]["url"] for item in history if item.get("sources") and isinstance(item["sources"][0].get("url"),str)]
             old=store.read("market",today)
-            original=(old or {}).get("items",[])
+            cleaned_old=clean_issue(old or {})
+            original=cleaned_old.get("items",[])
             missing={k:max(0,4-sum(item.get("market")==k for item in original)) for k in ("VN","INT")}
             if old:
+                history.extend(old.get("items",[]))
                 history.extend(original)
-                previous_urls.extend(item["sources"][0]["url"] for item in original if item.get("sources"))
+                previous_urls.extend(item["sources"][0]["url"] for item in old.get("items",[]) if item.get("sources"))
             doc=build(now,previous_urls=previous_urls,previous_items=history,diagnostics=scan,target_counts=missing if old else None)
             if not doc or not doc.get("items") or doc.get("source_method")!="verified_body_ai_editorial":raise ValueError("no verified market editorial")
             if old:
@@ -78,8 +81,9 @@ def register_auto(app,store_factory,compact,report_copy):
                         addition.append(item);missing[market]-=1
                 if not addition:raise ValueError("no verified supplementary story")
                 urls={x["sources"][0]["url"] for x in addition}
-                doc={**old,"items":original+addition,"checked_at":now.isoformat(timespec="seconds"),
-                     "articles_vi":old.get("articles_vi",[])+[x for x in doc.get("articles_vi",[]) if x.get("url") in urls]}
+                doc={**cleaned_old,"items":original+addition,"checked_at":now.isoformat(timespec="seconds"),
+                     "articles_vi":cleaned_old.get("articles_vi",[])+[x for x in doc.get("articles_vi",[]) if x.get("url") in urls]}
+            doc=clean_issue(doc)
             vn=sum(1 for item in doc["items"] if item.get("market")=="VN")
             intl=sum(1 for item in doc["items"] if item.get("market")=="INT")
             doc["summary"]=f"{vn+intl} bài đã đọc nguồn: {vn} Việt Nam / {intl} quốc tế."
@@ -90,7 +94,9 @@ def register_auto(app,store_factory,compact,report_copy):
                 item.pop("poster",None)
             compact(report_copy(doc))
             # Append only to the exact existing edition, preserve already verified stories.
-            if store.read("market",today)==old:store.put("market",doc,now.date())
+            if store.read("market",today)==old:
+                if old:store.redis.set(PREFIX+"market:"+today+":pre-reader-quality",json.dumps(old,ensure_ascii=False),ex=604800,nx=True)
+                store.put("market",doc,now.date())
             if store.read("market",today)!=doc:raise ValueError("market publication readback differs")
             store.redis.set(prefix+":status","ready" if vn>=4 and intl>=4 else "partial",ex=172800)
         except Exception as exc:
@@ -167,9 +173,9 @@ def register_auto(app,store_factory,compact,report_copy):
         today,previous=keys(now)
         try:
             # Isolate market and FABi; market runs even if FABi fails.
-            today_items=(store.read("market",today) or {}).get("items",[])
+            today_items=clean_issue(store.read("market",today) or {}).get("items",[])
             due_market=now.hour>=6 and any(sum(x.get("market")==k for x in today_items)<4 for k in ("VN","INT"))
-            if due_market and acquire(store,PREFIX+"market-press-fill-v1:"+today,4):
+            if due_market and acquire(store,PREFIX+"market-reader-quality-v1:"+today,4):
                 store.redis.set(PREFIX+"market:"+today+":status","running",ex=420)
                 run_market(store,now)
             configured=bool(os.environ.get("FABI_USERNAME") and os.environ.get("FABI_PASSWORD"))

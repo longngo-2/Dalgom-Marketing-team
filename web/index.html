@@ -5403,7 +5403,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     const b=element('button',text,cls);b.type='button';b.onclick=()=>openPage(target);
     return b;
   }
-  const groups=['Việt Nam','Quốc tế','Báo cáo quán','Góc quyết định'];
+  const groups=['Việt Nam','Quốc tế','Báo cáo quán','Góc đề xuất'];
   function pageList(report) {
     if(!report)return [];
     if(isWeekly(report))return [{group:groups[2],kind:"weeklyEdition"},{group:groups[3],kind:"weeklyDecisions"}];
@@ -5416,7 +5416,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
 
     }
     if(!isExtra(report))pages.push({group:groups[2],kind:'revenue'},{group:groups[2],kind:'daily'},{group:groups[2],kind:'weekly'},{group:groups[3],kind:'revenueDecisions'});
-    pages.push({group:groups[3],desk:0},{group:groups[3],desk:1});
+    if(report.editorial_desk?.[0]?.sections?.length)pages.push({group:groups[3],desk:0});
     return pages;
   }
   const pageCount=()=>pageList(editions.get(selected)).length+1;
@@ -5493,13 +5493,24 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     const lower=element('div',null,'paper-cover-below');
     const salesPage=pages.findIndex(page=>page.kind==='revenue');
     const deskPage=pages.findIndex(page=>page.desk===0);
-    if(salesPage>=0)lower.append(teaser(groups[2],'Chuyên đề: Đọc doanh thu quán','Nhìn từ một ngày đến cả tháng: khách gọi ít hóa đơn hơn hay mỗi bill thấp hơn?',salesPage+1,{art:salesArt}));
+    if(salesPage>=0)lower.append(teaser(groups[2],'Doanh thu quán','Nhìn từ một ngày đến cả tháng: khách gọi ít hóa đơn hơn hay mỗi bill thấp hơn?',salesPage+1,{art:salesArt}));
     if(deskPage>=0)lower.append(teaser(groups[3],report.editorial_desk?.[0]?.title||'Quán nên thử gì?',report.editorial_desk?.[0]?.intro||report.summary,deskPage+1,{art:deskArt}));
     if(report.coverage)lower.append(element('p',report.coverage,'paper-coverage'));
     article.append(lower);
   }
   const salesArt=['compare','Ngày · Tuần · Tháng','Các kỳ đối chiếu trong FABi','Sơ đồ các kỳ báo cáo, không phải biểu đồ doanh thu.'];
   const deskArt=['desk','Thử trước, đo sau','Việc làm · chỉ số · lúc xem lại','Sơ đồ đọc đề xuất của ban biên tập.'];
+  function appendNewsParagraphs(target,value,css) {
+    if(typeof value!=='string'||!value.trim())return;
+    const sentences=value.trim().replace(/([.!?…])\s+/g,'$1\u0001').split('\u0001');
+    let group=[];
+    const flush=()=>{if(group.length){target.append(element('p',group.join(' '),css));group=[];}};
+    for(const sentence of sentences){
+      if(group.length&&(group.join(' ').length+sentence.length>240||group.length>=2))flush();
+      group.push(sentence);
+    }
+    flush();
+  }
   function renderMobileStory(page,report){
     const row=page.rows[0],photo=resolvePhoto(row);
     const hero=element('header',null,'paper-mag-hero');
@@ -5512,22 +5523,22 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     }
     const cover=element('div',null,'paper-mag-heading');
     const region=row.region||page.group;
-    cover.append(element('span',region+' · Chuyên đề','paper-mag-tag'),element('h2',row.title,'paper-mag-title'),
+    cover.append(element('span',region,'paper-mag-tag'),element('h2',row.title,'paper-mag-title'),
       element('p',dayLabel(report.date)+' · Gấu Insight','paper-mag-date'));
     hero.append(cover);article.append(hero);
     const body=element('div',null,'paper-mag-body');
     if(photo&&photo[4]!=='hero')body.append(element('p',photo[2]+' · Ảnh: '+photo[3],'paper-mag-credit'));
     const lead=row.signal||row.summary;
-    if(lead)body.append(element('p',lead,'paper-mag-lead'));
+    if(lead)appendNewsParagraphs(body,lead,'paper-mag-lead');
     const why=row.why||row.analysis;
-    if(why)body.append(element('h3','Phân tích','paper-mag-subhead'),element('p',why,'paper-mag-copy'));
+    if(why)appendNewsParagraphs(body,why,'paper-mag-copy');
     for(const section of Array.isArray(row.editorial)?row.editorial:[]){
       const title=Array.isArray(section)?section[0]:section?.title;
       const value=Array.isArray(section)?section[1]:section?.text;
-      if(!title||!value||[lead,why,row.cons,row.limits].includes(value)||/góc đề xuất|quy trình gấu/i.test(title))continue;
-      body.append(element('h3',title,'paper-mag-subhead'),element('p',value,'paper-mag-copy'));
+      if(!title||!value||[lead,why,row.cons,row.limits].includes(value)||/^(góc đề xuất|quy trình gấu|giới hạn|điều chưa biết|dữ kiện từ nguồn|phân tích|phạm vi|tóm tắt|bối cảnh|ý nghĩa)/i.test(title))continue;
+      body.append(element('h3',title,'paper-mag-subhead'));appendNewsParagraphs(body,value,'paper-mag-copy');
     }
-    if(row.cons||row.limits)body.append(element('h3','Điều chưa biết','paper-mag-subhead'),element('p',row.cons||row.limits,'paper-mag-copy'));
+    
     const links=element('div',null,'paper-mag-sources');
     for(const link of sourceLinks(row)){
       const a=element('a',link.label);a.href=link.url;a.target='_blank';a.rel='noopener noreferrer';
@@ -5577,7 +5588,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
       const note=element('section',null,'paper-teaser');
       note.append(element('h3',row.title));
 
-      if(row.limits||row.cons)note.append(element('p',row.limits||row.cons,'paper-range'));
+      
       layout.append(note);
     }
     article.append(layout);
@@ -5593,8 +5604,8 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
     if(row.period)detailRows.push(['Thời gian',row.period]);
     if(row.status)detailRows.push(['Tình trạng',row.status]);
     const sourceWhy=row.why||row.analysis;
-    if(sourceWhy)target.append(element('h4','Phân tích','paper-article-subhead'),element('p',sourceWhy,'paper-article-body'));
-    if(row.cons||row.limits)detailRows.push(['Giới hạn',row.cons||row.limits]);
+    if(sourceWhy)appendNewsParagraphs(target,sourceWhy,'paper-article-body');
+    
     if(detailRows.length){const facts=reportTable(['Dữ kiện','Nội dung'],detailRows);facts.classList.add('paper-market-facts');target.append(facts);}
     const sources=element('div',null,'paper-sources');
     for (const link of sourceLinks(row)) {
@@ -5885,7 +5896,7 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
   }
   function renderDesk(report, deskIndex){
     const summary=report.editorial_desk?.[deskIndex];
-    article.append(element('h2',summary?.title||(deskIndex?'Sổ thử nghiệm tuần':'Từ tin thị trường đến quyết định')));
+    article.append(element('h2','Góc đề xuất'));
     article.append(illustration({art:deskArt}));
     if(summary?.intro)article.append(element('p',summary.intro,'paper-deck'));
     const body=element('div',null,'paper-columns');

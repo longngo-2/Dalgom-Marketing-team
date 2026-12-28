@@ -361,7 +361,7 @@ body.paper-reader-mobile .workspace-header #workspace-title{
  grid-column:2;text-align:center;font-size:0!important;color:white;min-width:0;
 }
 body.paper-reader-mobile #workspace-title::after{
- content:'Gấu · Chuyên đề';font:700 clamp(1.03rem,4.8vw,1.25rem)/1.2 'Báo Serif',Georgia,serif;
+ content:'Gấu Insight';font:700 clamp(1.03rem,4.8vw,1.25rem)/1.2 'Báo Serif',Georgia,serif;
 }
 .paper-mag-counter{display:none}
 body.paper-reader-mobile .paper-mag-counter:not([hidden]){
@@ -474,3 +474,6 @@ body.paper-reader-mobile .workspace-header #workspace-title{
 body.paper-reader-mobile .paper-mag-counter:not([hidden]){
  align-self:center;line-height:1.2;
 }
+
+#workspace-paper.paper-mobile .paper-mag-lead{border-bottom:0;padding-bottom:0;margin:.35rem 0 .95rem;font-size:1.02rem;line-height:1.58}
+#workspace-paper.paper-mobile .paper-mag-copy{margin:.72rem 0;font-size:.97rem;line-height:1.62}

@@ -25,7 +25,8 @@ SITES = (
     ('vn','Việt Nam','Gong Cha','https://gongcha.com.vn/category/tin-tuc/',r'/[\w%.-]+/'),
     ('vn','Việt Nam','Highlands Coffee','https://www.highlandscoffee.com.vn/vn/tin-tuc.html',r'/vn/[\w-]+\.html'),
 )
-TOPIC = re.compile('커피|말차|스타벅스|카페|딸기|디저트|라떼|음료|茶飲|茶饮|手搖|抹茶|咖啡|奶茶|飲品|饮品|星巴克|café|coffee|matcha|starbucks|latte|bakery|bubble tea|trà|bánh|mua|ra mắt|tặng|mới|ưu đãi|giảm|khuyến mãi|cà phê', re.I)
+from paper_reader_policy import FNB, fnb_headline
+TOPIC = FNB
 DAYS = timezone(timedelta(hours=7))
 _index = {}
 _body = OrderedDict()
@@ -100,7 +101,7 @@ def discover(site):
     for path,bits in page.links.items():
         url=urljoin(site[3],path).split('#')[0].split('?')[0]
         name=' '.join(' '.join(bits).split())
-        if url!=site[3] and permitted(site,url) and 8<=len(name)<=260 and TOPIC.search(name):
+        if url!=site[3] and permitted(site,url) and 8<=len(name)<=260 and fnb_headline(name):
             found[url]=dict(region=site[0],region_label=site[1],source=site[2],url=url,title=name)
         if len(found)>=3:break
     return list(found.values())

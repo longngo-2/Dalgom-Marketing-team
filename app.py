@@ -5,6 +5,7 @@ from cloudflare_ai import AgentError, IMAGE_MODEL, VISION_MODEL, configured as c
 from shop_menu import MENU_GROUPS
 from photo_relay import WORKER_ENDPOINTS as PHOTO_WORKER_ENDPOINTS, PhotoJobs, create_photo_blueprint
 from dalgom_agents import generate as agent_generate, status as agent_status, ROLE, brand_copy, report_copy
+from paper_reader_policy import clean_issue
 import requests
 import public_fanpage
 import zipfile
@@ -715,6 +716,7 @@ _archive_checked = 0
 _archive_commits = set()
 
 def _compact_report(report):
+    report=clean_issue(report)
     datetime.strptime(report["date"], "%Y-%m-%d")
     if report.get("version") != 1 or not isinstance(report.get("items"), list):
         raise ValueError("Invalid daily brief")
@@ -802,7 +804,7 @@ def _pull_daily():
             fresh=sorted(published,reverse=True)
             with _daily_lock:
                 for d in fresh[:30]:
-                    candidate=report_copy(published[d])
+                    candidate=clean_issue(report_copy(published[d]))
                     candidate["articles_vi"]=validated_articles(candidate)
                     entry=_compact_report(candidate)
                     if not _daily_cache["report"] or d >= _daily_cache["report"]["date"]:
@@ -821,7 +823,7 @@ def _pull_daily():
             for chunk in res.iter_content(16384):
                 data.extend(chunk)
                 if len(data)>250000: raise ValueError("report too large")
-        report=report_copy(json.loads(data))
+        report=clean_issue(report_copy(json.loads(data)))
         if report.get("version")!=1 or not isinstance(report.get("items"),list) or len(report["items"])>40 or not isinstance(report.get("date"),str): raise ValueError("invalid report")
         datetime.strptime(report["date"],"%Y-%m-%d")
         report["articles_vi"]=validated_articles(report)
@@ -976,7 +978,7 @@ def insight_daily():
     with _daily_lock:
         now=datetime.now(timezone(timedelta(hours=7)))
         expected=(now if now.hour>=9 else now-timedelta(days=1)).date().isoformat()
-        report=_daily_cache["report"]
+        report=clean_issue(_daily_cache["report"]) if _daily_cache["report"] else None
         if request.args.get("dates") == "1":
             dates = set(_archive)
             if report:
@@ -1620,7 +1622,7 @@ def publish_report():
         return jsonify(error="Publication store unavailable"),503
     if kind=="market":
         with _daily_lock:
-            candidate=report_copy(document)
+            candidate=clean_issue(report_copy(document))
             candidate["articles_vi"]=validated_articles(candidate)
             old=_daily_cache["report"]
             if not old or candidate["date"] >= old["date"]:
