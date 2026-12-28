@@ -149,7 +149,7 @@ def register_auto(app,store_factory,compact,report_copy):
         try:
             # Isolate market and FABi; market runs even if FABi fails.
             due_market=now.hour>=6 and not store.read("market",today)
-            if due_market and acquire(store,PREFIX+"market-press-v3:"+today,4):
+            if due_market and acquire(store,PREFIX+"market-press-v4:"+today,4):
                 store.redis.set(PREFIX+"market:"+today+":status","running",ex=420)
                 run_market(store,now)
             configured=bool(os.environ.get("FABI_USERNAME") and os.environ.get("FABI_PASSWORD"))

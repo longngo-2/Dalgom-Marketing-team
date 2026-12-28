@@ -107,7 +107,7 @@ def _vi_prose(text):
 
 
 def _localized_headline(title,signal):
-    if _vi_prose(title):return title
+    if _vi_prose(title) and len(title)<=140:return title
     # Recover a concise title only from the already validated Vietnamese factual prose.
     first=re.split(r'(?<=[.!?])\s+',signal,1)[0].rstrip('. ')
     if not _vi_prose(first):return ''
@@ -703,14 +703,20 @@ def _decode(response,rows,diagnostics=None,market_batch=False):
     accepted=[];seen=set();headlines=set();rejected={};numeric_rejected=[]
     def reject(reason):rejected[reason]=rejected.get(reason,0)+1
     for a in obj.get('articles',[]):
+        field='record'
         try:
             i=a['i']
             if type(i) is not int or not 0<=i<len(rows) or i in seen:reject('index');continue
             row=rows[i]
             evidence=a['evidence']
             if not isinstance(evidence,list) or len(evidence)!=2 or evidence[0]==evidence[1] or not all(type(x) is int and 1<=x<=len(row['segments']) for x in evidence):reject('evidence');continue
-            brand=_text(row['brand'] if row['official'] else a['brand'],2,80);headline=_text(a['title'],12,140)
-            signal=_text(a['signal'],35,300);analysis=_text(a['analysis'],45,380);limit=_text(a['limit'],12,220)
+            field='brand'
+            brand=_text(row['brand'] if row['official'] else a.get('brand',row['brand']),2,140)
+            field='title';headline=_text(a['title'],12,220)
+            field='signal';signal=_text(a['signal'],35,850)
+            field='analysis';analysis=_text(a['analysis'],45,1000)
+            field='limit';limit=_text(a['limit'],12,500)
+            field='factual-validation'
             interpretation_method='skill_guided_ai_review'
             # Current menus have no launch date. Reframe only an unsupported launch label, not underlying product facts.
             if row.get('menu_snapshot'):
@@ -777,7 +783,7 @@ def _decode(response,rows,diagnostics=None,market_batch=False):
             if 'dalgom coffee' in analysis.lower() or re.search(r'một quán (cà phê|bánh|specialty)|so với một quán|giá thấp hơn.*Hà Nội',analysis,re.I):reject('ungrounded-comparison');continue
             if norm(headline) in headlines:reject('duplicate');continue
             seen.add(i);headlines.add(norm(headline))
-        except (KeyError,TypeError,ValueError):reject('format');continue
+        except (KeyError,TypeError,ValueError) as exc:reject('format:'+field+':'+type(exc).__name__);continue
         is_local=row['region'] in ('vn','hn')
         doc=dict(id='daily-'+hashlib.sha256(_safe_url(row['url']).encode()).hexdigest()[:14],
             brand=brand,market='VN' if is_local else 'INT',region=row['place'],kind='Menu đang công bố' if row.get('menu_snapshot') else 'Đọc nguồn gốc',title=headline,

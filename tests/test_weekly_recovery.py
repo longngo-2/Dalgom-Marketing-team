@@ -82,6 +82,8 @@ class EditorialRecovery(unittest.TestCase):
         row={'brand':'Cafe X','region':'hn','place':'Hà Nội','date':'2026-12-28','url':'https://example.com/a','source_title':'Menu Cafe X','official':True,'image':'https://example.com/a.jpg','body':'Menu niêm yết cà phê sữa và trà nhài. Cà phê sữa sử dụng espresso, trà nhài có hương hoa.','segments':['Menu công bố cà phê sữa và trà nhài.','Cà phê sữa sử dụng espresso, trà nhài có hương hoa.']}
         signal='Menu Cafe X liệt kê cà phê sữa sử dụng espresso và trà nhài có hương hoa, hai lựa chọn được phân biệt theo nền đồ uống.'
         analysis='Cafe X phân biệt các sản phẩm thông qua nền cà phê và nền trà. Mỗi nhóm tạo ra một hướng lựa chọn theo hương vị khác nhau, thay vì chỉ nhấn vào hình ảnh bên ngoài. Thông tin công bố chưa cho biết món nào được gọi nhiều hơn.'
+        analysis=analysis+' '+analysis
+        self.assertGreater(len(analysis),380)
         doc={'title':'Menu đồ uống tại Hà Nội','articles':[{'i':0,'brand':'Cafe X','title':'Cafe X phân biệt cà phê sữa và trà nhài','signal':signal,'analysis':analysis,'limit':'Chưa có dữ liệu số bán hay giá vốn.','evidence':[1,2]}],'proposals':[]}
         diagnostics={}
         try: _,articles,_=p._decode(json.dumps(doc),[row],diagnostics,market_batch=True)
