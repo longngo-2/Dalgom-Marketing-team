@@ -77,6 +77,11 @@ def register_auto(app,store_factory,compact,report_copy):
         except Exception as exc:
             # Non-sensitive counters only. No source bodies, private sales, or provider credentials.
             detail={k:scan[k] for k in ('stage','reached','attempted','read_bodies','selected_vn','selected_int','accepted_vn','accepted_int') if k in scan}
+            def safe_checks(groups):
+                return [{k:v for k,v in x.items() if k in ('error_type','provider_code','reason','rejected','ai_rows','accepted_vn','accepted_int')} for x in groups[:4] if isinstance(x,dict)]
+            # Only validation categories and counters, never generated text.
+            detail["batches"]={k:safe_checks(v) for k,v in scan.get("batches",{}).items() if isinstance(v,list)}
+            detail["repair"]=safe_checks(scan.get("repair",[]))
             detail['error_type']=type(exc).__name__
             app.logger.warning("GAU market failed %s",json.dumps(detail,ensure_ascii=True))
             store.redis.set(prefix+":status","failed",ex=172800)
@@ -144,7 +149,7 @@ def register_auto(app,store_factory,compact,report_copy):
         try:
             # Isolate market and FABi; market runs even if FABi fails.
             due_market=now.hour>=6 and not store.read("market",today)
-            if due_market and acquire(store,PREFIX+"market-press-v2:"+today,4):
+            if due_market and acquire(store,PREFIX+"market-press-v3:"+today,4):
                 store.redis.set(PREFIX+"market:"+today+":status","running",ex=420)
                 run_market(store,now)
             configured=bool(os.environ.get("FABI_USERNAME") and os.environ.get("FABI_PASSWORD"))

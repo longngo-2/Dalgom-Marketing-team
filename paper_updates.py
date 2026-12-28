@@ -864,7 +864,7 @@ def build(now, previous_urls=(), diagnostics=None, previous_items=()):
         # bodies do not fit into one model call. Keep evidence and its numbering.
         batch=[]
         for row in group:
-            if batch and len(encode_group(batch+[row]))>16500:
+            if batch and (len(batch)>=2 or len(encode_group(batch+[row]))>16500):
                 yield batch
                 batch=[]
             if len(encode_group([row]))<=16500:
@@ -880,9 +880,12 @@ def build(now, previous_urls=(), diagnostics=None, previous_items=()):
                 titles.append(title);kept=fresh(articles);accepted.extend(kept)
                 if len(kept)==len(articles):proposals.extend(props[:1])
             except Exception as exc:
-                batch.update(error_type=type(exc).__name__,reason=str(exc) if str(exc) in ('insufficient verified coverage','missing decision desk','bad text','missing text') else 'format-or-provider')
+                batch.update(error_type=type(exc).__name__,provider_code=getattr(exc,'code',None),reason=str(exc) if str(exc) in ('insufficient verified coverage','missing decision desk','bad text','missing text') else 'format-or-provider')
             checks.append(batch)
         batch_results[market]=checks
+        if checks and all(x.get('provider_code') in (429,503) for x in checks):
+            if diagnostics is not None:diagnostics.update(stage='provider-unavailable',batches=batch_results)
+            return None
     if diagnostics is not None:diagnostics.update(stage='editorial-review',batches=batch_results)
     missing=[row for row in selected if _story_url(row['url']) not in {_story_url(x['url']) for x,_ in accepted}]
     # Prefer verified reserves over refeeding a rejected or repeated story; use existing repair budget.
@@ -909,7 +912,7 @@ def build(now, previous_urls=(), diagnostics=None, previous_items=()):
                 kept=fresh(add);accepted.extend(kept)
                 if len(kept)==len(add):proposals.extend(props[:max(0,2-len(proposals))])
                 if not titles:titles.append(t)
-            except Exception as exc:repair.update(error_type=type(exc).__name__)
+            except Exception as exc:repair.update(error_type=type(exc).__name__,provider_code=getattr(exc,'code',None))
             repairs.append(repair)
         if diagnostics is not None:diagnostics.update(repair=repairs)
     if diagnostics is not None:diagnostics.update(accepted_vn=sum(a[1]['market']=='VN' for a in accepted),accepted_int=sum(a[1]['market']=='INT' for a in accepted))

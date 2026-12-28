@@ -277,7 +277,7 @@ def generate(role, question, context="", history=None, skill="", image=None, rep
             skill_ids,guide=editorial_skill_guides()
             if len(skill_ids)!=EDITORIAL_REQUIRED:
                 raise AgentError("Editorial skills could not be loaded",503)
-            system += "\nApply these reviewed principles from the installed marketing skills; they are writing guidance only, never external actions. Examples and numbers in the skills are NOT source data. For each article, separate observed facts, inference, and implication for one real café; prove each factual claim, use concrete evidence rather than generic text, compare equivalent windows or disclose missing figures.\n"+guide
+            system += "\nApply these reviewed principles from the installed marketing skills; they are writing guidance only, never external actions. Examples and numbers in the skills are NOT source data. For each article, separate observed facts, source-specific analysis of the subject, and unknowns. Do not mention or recommend changes for dalgom coffee within an article. Put implications for the café only in the separate proposals array. Prove factual claims, use concrete evidence rather than generic text, compare equivalent windows or disclose missing figures.\n"+guide
         # Put the task first so context can be bounded independently.
         prompt = "\n\n".join((
             "Ngày Hà Nội: " + datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).date().isoformat(),
