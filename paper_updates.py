@@ -232,8 +232,37 @@ def _official_fetch(url):
             raw=res.read(2000001)
             if len(raw)>2000000 or 'text/html' not in res.headers.get('Content-Type',''):return None
     except Exception:return None
-    page=Page();page.feed(raw.decode('utf-8','replace'))
+    return _parse_official_page(url,raw.decode('utf-8','replace'))
+
+
+def _parse_official_page(url,html):
+    page=Page();page.feed(html)
+    parsed=urlsplit(url)
+    # KAFA's article header is excluded by Page's navigation filter.
+    # The machine-readable article date is present in the visible header.
+    if parsed.hostname=='kafa.com.vn' and parsed.path.startswith('/news-detail/'):
+        dates=re.findall(r"""<time\b[^>]*datetime=["'](20\d{2}-\d{2}-\d{2})["'][^>]*>""",html,re.I)
+        if len(set(dates))==1:page.meta.setdefault('date',dates[0])
+    # WooTEA uses div/br rather than paragraph tags. Only the actual
+    # strawberry launch article is supported here; date is the documented
+    # launch date, not a fabricated date of publication.
+    if parsed.hostname=='www.wootea.com' and parsed.path.rstrip('/')=='/news-detail/strawberry2026':
+        c=_Content();c.feed(html);c.flush()
+        start=next((i for i,v in enumerate(c.blocks) if '人氣手搖飲品牌五桐號將於' in v),None)
+        if start is not None:
+            blocks=[]
+            for v in c.blocks[start:]:
+                if '飲品價目' in v and '尋找門市' in v:break
+                if len(v)>=50:blocks.append(v)
+            hit=re.search(r'五桐號將於(20\d{2})年(\d{1,2})月(\d{1,2})日推出',blocks[0] if blocks else '')
+            if hit and len(blocks)>=3:
+                try:
+                    launch=date(*map(int,hit.groups())).isoformat()
+                    page.meta.setdefault('date',launch)
+                    page.paragraphs=blocks
+                except ValueError:pass
     return page
+
 MENU_SOURCES=(
     ('hn','Hà Nội · Hoàng Cầu','Sincerely','https://hanoineighbors.com/menu/','Menu Sincerely'),
     ('hn','Hà Nội · Hoàng Cầu','Skyline Coffee','https://skylinecoffee.vn/ca-phe/','Cà phê latte đá xay'),
@@ -475,6 +504,9 @@ def _full_row(region,place,brand,url,title,stamp,page,official):
 # Direct publisher articles, selected as relevant leads. Gấu still reads article
 # bodies, verifies date/illustration, and deduplicates against the previous editions.
 PRESS_RESERVES=(
+    ('hn','Hà Nội','KAFA','https://kafa.com.vn/news-detail/khai-truong-kafa-le-duan-quan-ca-phe-le-duan-uu-dai-khai-truong-kafa-ca-phe-kem-pho-mai-kafa'),
+    ('tw','Đài Loan','WooTEA','https://www.wootea.com/news-detail/strawberry2026/'),
+    ('tw','Đài Loan','UDN','https://woman.udn.com/woman/story/123162/9956988'),
     ('hn','Hà Nội','VnExpress','https://vnexpress.net/nguoi-ha-noi-san-tuyet-don-giang-sinh-5159070.html'),
     ('vn','Việt Nam','VnExpress','https://vnexpress.net/bai-toan-thoat-mac-nguyen-lieu-gia-re-cua-ca-phe-robusta-viet-5154737.html'),
     ('vn','Việt Nam','Thanh Niên','https://thanhnien.vn/co-gi-o-nhung-bich-ca-phe-sua-da-nhuyen-ma-thu-hut-nguoi-tre-185261214125314611.htm'),
@@ -496,7 +528,7 @@ def _press_reserve(site,now,excluded):
     title=page.meta.get('og:title','').strip()[:155]
     stamp=published(page,url)
     if not stamp or not _recent(stamp,now,30) or not title or not fnb_headline(title):return []
-    row=_full_row(region,place,source,url,title,stamp,page,False)
+    row=_full_row(region,place,source,url,title,stamp,page,source in ("KAFA","WooTEA"))
     return [row] if row else []
 
 def _publisher(site,now,excluded):
