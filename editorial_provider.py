@@ -5,6 +5,27 @@ from cloudflare_ai import AgentError, cloudflare_request, configured
 
 MODEL = "gemini-3.1-flash-lite"
 _URL = "https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent"
+_ARTICLE_SCHEMA = {
+    "type":"object", "properties":{
+        "title":{"type":"string","description":"Tiêu đề số báo bằng tiếng Việt"},
+        "articles":{"type":"array","maxItems":4,"items":{
+            "type":"object","properties":{
+                "i":{"type":"integer","minimum":0,"description":"Chỉ số chính xác i của nguồn"},
+                "brand":{"type":"string","description":"Tên hãng trong nguồn, không phải tên báo"},
+                "title":{"type":"string","description":"Tiêu đề tiếng Việt"},
+                "signal":{"type":"string","description":"Sapo 120–300 ký tự, viết bằng tiếng Việt; chỉ dữ kiện kiểm chứng"},
+                "analysis":{"type":"string","description":"Thân bài 180–380 ký tự; phân tích đúng chủ đề, không đề xuất cho dalgom coffee"},
+                "limit":{"type":"string","description":"Giới hạn dùng kiểm định nội bộ"},
+                "evidence":{"type":"array","minItems":2,"maxItems":2,
+                            "items":{"type":"integer","minimum":1},
+                            "description":"Chính xác HAI số nguyên khác nhau, lấy từ số n của hai đoạn nguồn chứa dữ kiện trong bài. Không viết trích dẫn hoặc chuỗi."}},
+            "required":["i","brand","title","signal","analysis","limit","evidence"]}},
+        "proposals":{"type":"array","maxItems":2,"items":{
+            "type":"object","properties":{"title":{"type":"string"},"text":{"type":"string"}},
+            "required":["title","text"]}}},
+    "required":["title","articles","proposals"]
+}
+
 _lock = threading.Lock()
 _blocked = {"gemini": 0.0, "cloudflare": 0.0}
 
@@ -17,7 +38,7 @@ def _gemini(payload):
         raise AgentError("Invalid public editorial payload", 400)
     data = {"systemInstruction": {"parts": [{"text": messages[0]["content"]}]},
             "contents": [{"role": "user", "parts": [{"text": messages[1]["content"]}]}],
-            "generationConfig": {"responseMimeType": "application/json", "temperature": 0.15,
+            "generationConfig": {"responseMimeType": "application/json", "responseJsonSchema": _ARTICLE_SCHEMA, "temperature": 0.15,
                                  "maxOutputTokens": 6500, "candidateCount": 1}}
     try:
         res = requests.post(_URL, headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"].strip()},
