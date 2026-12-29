@@ -14,6 +14,7 @@ from shop_menu import MENU
 from agent_workflows import workflow_prompt, workflow_catalog
 
 from cloudflare_ai import AgentError, TEXT_MODEL, VISION_MODEL, cloudflare_request, configured
+from editorial_provider import gemini_configured, request_editorial
 
 LIMIT = 30
 ROLE={
@@ -37,7 +38,7 @@ _state = {"day": "", "count": 0, "active": 0, "retry_until": 0.0, "status": "not
 def status():
     with _lock:
         return {
-            "configured": configured(), "provider": "Cloudflare Workers AI", "model": TEXT_MODEL,
+            "configured": configured() or gemini_configured(), "provider": "Cloudflare Workers AI", "editorial_provider": "Gemini + Cloudflare" if gemini_configured() else "Cloudflare", "model": TEXT_MODEL,
             "state": _state["status"], "used": _state["count"], "limit": LIMIT,
             "workflows": workflow_catalog(),
             "busy": _state["active"] > 0, "retry_after": max(0, int(_state["retry_until"] - time.monotonic())),
@@ -187,7 +188,7 @@ def editorial_skill_guides():
 def generate(role, question, context="", history=None, skill="", image=None, report=None, discussion=False, editorial=False):
     if role not in ROLE:
         raise AgentError("Gấu không hợp lệ.")
-    if not configured():
+    if not configured() and not (editorial and gemini_configured()):
         raise AgentError("Chưa có cấu hình Cloudflare Workers AI trên máy chủ.", 503)
     day = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     with _lock:
@@ -195,7 +196,7 @@ def generate(role, question, context="", history=None, skill="", image=None, rep
             _state.update(day=day, count=0, retry_until=0.0)
         if _state["count"] >= LIMIT:
             raise AgentError("dalgom coffee đã dùng hết lượt nội dung hôm nay. Hạn mức đặt lại lúc 07:00 giờ Việt Nam.", 429)
-        if _state["retry_until"] > time.monotonic():
+        if _state["retry_until"] > time.monotonic() and not (editorial and gemini_configured()):
             raise AgentError("Cloudflare đang giới hạn lượt. Hãy thử lại sau.", 429)
         _state["count"] += 1
         _state["active"] += 1
@@ -303,7 +304,10 @@ def generate(role, question, context="", history=None, skill="", image=None, rep
             payload["response_format"]={"type":"json_object"}
         if not image:
             payload["reasoning_effort"] = "medium" if discussion else "low"
-        data = cloudflare_request("/v1/chat/completions", json=payload, timeout=(5, 85 if editorial else 60))
+        if editorial:
+            data, model = request_editorial(payload)
+        else:
+            data = cloudflare_request("/v1/chat/completions", json=payload, timeout=(5, 60))
         try:
             answer = data["choices"][0]["message"]["content"]
         except (KeyError, IndexError, TypeError):
@@ -312,7 +316,7 @@ def generate(role, question, context="", history=None, skill="", image=None, rep
             raise AgentError("Cloudflare chưa trả câu trả lời. Thử rút gọn yêu cầu.", 502)
         with _lock:
             _state["status"] = "connected"
-        logging.info("DALGOM CF text ok role=%s model=%s", role, model)
+        logging.info("DALGOM text ok role=%s model=%s", role, model)
         return answer.strip() if editorial else brand_copy(answer.strip())
     except AgentError as error:
         with _lock:

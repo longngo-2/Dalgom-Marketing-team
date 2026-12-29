@@ -175,7 +175,11 @@ def register_auto(app,store_factory,compact,report_copy):
             # Isolate market and FABi; market runs even if FABi fails.
             today_items=clean_issue(store.read("market",today) or {}).get("items",[])
             due_market=now.hour>=6 and any(sum(x.get("market")==k for x in today_items)<4 for k in ("VN","INT"))
-            if due_market and acquire(store,PREFIX+"market-reader-quality-v1:"+today,4):
+            # A bounded extra recovery budget for the independent editorial provider.
+            # Preserve the previous attempts and the shared lock; never reset counters.
+            from editorial_provider import gemini_configured
+            max_market_attempts=6 if gemini_configured() else 4
+            if due_market and acquire(store,PREFIX+"market-reader-quality-v1:"+today,max_market_attempts):
                 store.redis.set(PREFIX+"market:"+today+":status","running",ex=420)
                 run_market(store,now)
             configured=bool(os.environ.get("FABI_USERNAME") and os.environ.get("FABI_PASSWORD"))
