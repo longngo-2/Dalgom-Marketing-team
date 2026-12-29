@@ -96,16 +96,18 @@ def fetch(url):
     return parser
 
 
-def discover(site):
+def discover(site, excluded=()):
     page=fetch(site[3])
     if not page:return []
     found={}
+    skipped={str(x).rstrip('/').casefold() for x in excluded}
     for path,bits in page.links.items():
         url=urljoin(site[3],path).split('#')[0].split('?')[0]
         name=' '.join(' '.join(bits).split())
+        if url.rstrip('/').casefold() in skipped:continue
         if url!=site[3] and permitted(site,url) and 8<=len(name)<=260 and fnb_headline(name):
             found[url]=dict(region=site[0],region_label=site[1],source=site[2],url=url,title=name)
-        if len(found)>=3:break
+        if len(found)>=(5 if excluded else 3):break
     return list(found.values())
 
 

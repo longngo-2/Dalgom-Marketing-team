@@ -505,6 +505,8 @@ def _full_row(region,place,brand,url,title,stamp,page,official):
 # Direct publisher articles, selected as relevant leads. Gấu still reads article
 # bodies, verifies date/illustration, and deduplicates against the previous editions.
 PRESS_RESERVES=(
+    ('kr','Hàn Quốc','The Sportschosun','https://www.sportschosun.com/life/2026-12-28/202612280100160680012041'),
+    ('tw','Đài Loan','NewsDaily','https://newsdaily.tw/news/fywhvjj0s94'),
     ('tw','Đài Loan','UDN','https://woman.udn.com/woman/story/123162/9966724'),
     ('tw','Đài Loan','TVBS Food','https://supertaste.tvbs.com.tw/pack/362949'),
     ('tw','Đài Loan','TVBS Food','https://supertaste.tvbs.com.tw/food/363107'),
@@ -541,7 +543,7 @@ def _press_reserve(site,now,excluded):
 
 def _publisher(site,now,excluded):
     rows=[]
-    for r in discover(site):
+    for r in discover(site, excluded=excluded):
         url=r['url']
         if _story_url(url) in excluded:continue
         body=fetch(url)
@@ -966,9 +968,37 @@ def build(now, previous_urls=(), diagnostics=None, previous_items=(), target_cou
                 if not titles:titles.append(t)
             except Exception as exc:repair.update(error_type=type(exc).__name__,provider_code=getattr(exc,'code',None))
             repairs.append(repair)
-            if repair.get('provider_code') in (429,503):break
+            if repair.get('provider_code') in (429,503):
+                provider_blocked=True
+                break
         if diagnostics is not None:diagnostics.update(repair=repairs)
-    if diagnostics is not None:diagnostics.update(accepted_vn=sum(a[1]['market']=='VN' for a in accepted),accepted_int=sum(a[1]['market']=='INT' for a in accepted))
+    # A rejected article is not a reason to throw away a whole issue. Try up
+    # to four unused sources one at a time, only while a region is short.
+    # Every model result still passes the full decoder, evidence and reader checks.
+    extras=[]
+    if not provider_blocked:
+        for row in rows:
+            market='VN' if row['region'] in ('vn','hn') else 'INT'
+            if sum(d['market']==market for _,d in accepted)>=targets[market]:continue
+            k=_story_url(row['url'])
+            if not k or k in used:continue
+            if len(extras)>=4:break
+            used.add(k)
+            step=min(240,max(75,len(row['body'])//2))
+            row['segments']=[row['body'][i:i+step] for i in range(0,len(row['body']),step)]
+            check={}
+            try:
+                response=generate('insight',PROMPT+" Viết một bài duy nhất, dựa trên chi tiết sản phẩm trong hai đoạn nguồn. Đưa tên món, thành phần, ngày hoặc giá nếu xác thực chính xác. Nếu số nguồn không chắc thì bỏ số đó hoàn toàn. Thân bài chỉ phân tích cách phối vị, cấu trúc danh mục, trải nghiệm hoặc cơ chế có thật; không lặp khuyến mãi, KHÔNG đề xuất giảm giá, voucher, tặng quà, bán món mới, không nhắc dalgom coffee trong thân bài. evidence là đúng hai số n khác nhau trong segments.",context=encode_group([row]),editorial=True)
+                t,add,props=_decode(response,[row],check,market_batch=True)
+                kept=fresh(add);accepted.extend(kept)
+                if len(kept)==len(add):proposals.extend(props[:max(0,2-len(proposals))])
+                if not titles:titles.append(t)
+            except Exception as exc:check.update(error_type=type(exc).__name__,provider_code=getattr(exc,'code',None))
+            extras.append(check)
+            if check.get('provider_code') in (429,503):break
+    if diagnostics is not None:
+        diagnostics["extra_repairs"]=extras
+        diagnostics.update(accepted_vn=sum(a[1]['market']=='VN' for a in accepted),accepted_int=sum(a[1]['market']=='INT' for a in accepted))
     # Never throw away already verified articles merely because a region is short.
     if not accepted:return None
     # Decision desk only: source-inspired measured tests for one location, not a forced discount.
