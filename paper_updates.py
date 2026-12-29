@@ -883,7 +883,7 @@ def build(now, previous_urls=(), diagnostics=None, previous_items=(), target_cou
             limits[market]-=1;seen.update([key,title]);origin_count[host]=origin_count.get(host,0)+1;selected.append(row)
             if row.get('menu_snapshot'):menu_count[market]+=1
     if diagnostics is not None:diagnostics.update(selected_vn=sum(x['region'] in ('vn','hn') for x in selected),selected_int=sum(x['region'] not in ('vn','hn') for x in selected),stage='coverage')
-    if (target_counts is None and (sum(x['region'] in ('vn','hn') for x in selected)<2 or sum(x['region'] not in ('vn','hn') for x in selected)<2)) or not selected:
+    if not selected:
         return None
     if not status().get('configured'):
         if diagnostics is not None:diagnostics.update(stage='ai-not-configured')
@@ -927,7 +927,8 @@ def build(now, previous_urls=(), diagnostics=None, previous_items=(), target_cou
         batch_results[market]=checks
         if checks and all(x.get('provider_code') in (429,503) for x in checks):
             if diagnostics is not None:diagnostics.update(stage='provider-unavailable',batches=batch_results)
-            return None
+            # Preserve valid coverage from the other market; retry only missing pages later.
+            continue
     if diagnostics is not None:diagnostics.update(stage='editorial-review',batches=batch_results)
     missing=[row for row in selected if _story_url(row['url']) not in {_story_url(x['url']) for x,_ in accepted}]
     # Prefer verified reserves over refeeding a rejected or repeated story; use existing repair budget.
@@ -958,9 +959,10 @@ def build(now, previous_urls=(), diagnostics=None, previous_items=(), target_cou
             repairs.append(repair)
         if diagnostics is not None:diagnostics.update(repair=repairs)
     if diagnostics is not None:diagnostics.update(accepted_vn=sum(a[1]['market']=='VN' for a in accepted),accepted_int=sum(a[1]['market']=='INT' for a in accepted))
-    if not accepted or (target_counts is None and (sum(a[1]['market']=='VN' for a in accepted)<2 or sum(a[1]['market']=='INT' for a in accepted)<2)):return None
+    # Never throw away already verified articles merely because a region is short.
+    if not accepted:return None
     # Decision desk only: source-inspired measured tests for one location, not a forced discount.
-    if target_counts is None and len(proposals)<2:
+    if target_counts is None and len(proposals)<2 and {d['market'] for _,d in accepted}=={'VN','INT'}:
         local=next(d for _,d in accepted if d['market']=='VN')
         international=next(d for _,d in accepted if d['market']=='INT')
         if len(proposals)==0:
