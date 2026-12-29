@@ -892,7 +892,7 @@ def build(now, previous_urls=(), diagnostics=None, previous_items=(), target_cou
     for row in selected:
         step=min(240,max(75,len(row['body'])//2))
         row['segments']=[row['body'][i:i+step] for i in range(0,len(row['body']),step)]
-    accepted=[];proposals=[];titles=[];batch_results={}
+    accepted=[];proposals=[];titles=[];batch_results={};provider_blocked=False
     def fresh(pairs):
         out=[]
         for row,doc in pairs:
@@ -913,6 +913,7 @@ def build(now, previous_urls=(), diagnostics=None, previous_items=(), target_cou
                 batch.append(row)
         if batch:yield batch
     for market,group in (('VN',[x for x in selected if x['region'] in ('vn','hn')]),('INT',[x for x in selected if x['region'] not in ('vn','hn')])):
+        if provider_blocked:break
         checks=[]
         for group_part in groups_within_limit(group):
             batch={}
@@ -924,12 +925,11 @@ def build(now, previous_urls=(), diagnostics=None, previous_items=(), target_cou
             except Exception as exc:
                 batch.update(error_type=type(exc).__name__,provider_code=getattr(exc,'code',None),reason=str(exc) if str(exc) in ('insufficient verified coverage','missing decision desk','bad text','missing text') else 'format-or-provider')
             checks.append(batch)
+            if batch.get('provider_code') in (429,503):
+                provider_blocked=True
+                break
         batch_results[market]=checks
-        if checks and all(x.get('provider_code') in (429,503) for x in checks):
-            if diagnostics is not None:diagnostics.update(stage='provider-unavailable',batches=batch_results)
-            # Preserve valid coverage from the other market; retry only missing pages later.
-            continue
-    if diagnostics is not None:diagnostics.update(stage='editorial-review',batches=batch_results)
+    if diagnostics is not None:diagnostics.update(stage='provider-unavailable' if provider_blocked else 'editorial-review',batches=batch_results)
     missing=[row for row in selected if _story_url(row['url']) not in {_story_url(x['url']) for x,_ in accepted}]
     # Prefer verified reserves over refeeding a rejected or repeated story; use existing repair budget.
     retry=[]; used={_story_url(x['url']) for x in selected}
@@ -945,7 +945,7 @@ def build(now, previous_urls=(), diagnostics=None, previous_items=(), target_cou
         if needed>0:
             retry.extend([r for r in missing if ('VN' if r['region'] in ('vn','hn') else 'INT')==market][:needed])
     missing=retry
-    if missing:
+    if missing and not provider_blocked:
         repairs=[]
         for group_part in groups_within_limit(missing):
             repair={}
@@ -957,6 +957,7 @@ def build(now, previous_urls=(), diagnostics=None, previous_items=(), target_cou
                 if not titles:titles.append(t)
             except Exception as exc:repair.update(error_type=type(exc).__name__,provider_code=getattr(exc,'code',None))
             repairs.append(repair)
+            if repair.get('provider_code') in (429,503):break
         if diagnostics is not None:diagnostics.update(repair=repairs)
     if diagnostics is not None:diagnostics.update(accepted_vn=sum(a[1]['market']=='VN' for a in accepted),accepted_int=sum(a[1]['market']=='INT' for a in accepted))
     # Never throw away already verified articles merely because a region is short.
