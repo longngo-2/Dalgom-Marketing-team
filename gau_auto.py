@@ -81,7 +81,14 @@ def register_auto(app,store_factory,compact,report_copy):
                         addition.append(item);missing[market]-=1
                 if not addition:raise ValueError("no verified supplementary story")
                 urls={x["sources"][0]["url"] for x in addition}
-                doc={**cleaned_old,"items":original+addition,"checked_at":now.isoformat(timespec="seconds"),
+                sections=[]
+                for edition in (cleaned_old,doc):
+                    for desk in edition.get("editorial_desk",[]):
+                        if desk.get("title")!="Góc đề xuất":continue
+                        for section in desk.get("sections",[]):
+                            if isinstance(section,dict) and section.get("title") and section.get("text") and section not in sections:
+                                sections.append(section)
+                doc={**cleaned_old,"editorial_desk":[{"title":"Góc đề xuất","sections":sections[:2]}],"items":original+addition,"checked_at":now.isoformat(timespec="seconds"),
                      "articles_vi":cleaned_old.get("articles_vi",[])+[x for x in doc.get("articles_vi",[]) if x.get("url") in urls]}
             doc=clean_issue(doc)
             vn=sum(1 for item in doc["items"] if item.get("market")=="VN")
@@ -99,6 +106,11 @@ def register_auto(app,store_factory,compact,report_copy):
                 store.put("market",doc,now.date())
             if store.read("market",today)!=doc:raise ValueError("market publication readback differs")
             store.redis.set(prefix+":status","ready" if vn>=4 and intl>=4 else "partial",ex=172800)
+            if vn<4 or intl<4:
+                safe={"vn":vn,"intl":intl,"read_bodies":scan.get("read_bodies"),"selected_vn":scan.get("selected_vn"),"selected_int":scan.get("selected_int")}
+                safe["batches"]={k:[{kk:vv for kk,vv in x.items() if kk in ("rejected","error_type","provider_code","accepted_vn","accepted_int")} for x in v] for k,v in scan.get("batches",{}).items()}
+                safe["repairs"]=[{kk:vv for kk,vv in x.items() if kk in ("rejected","error_type","provider_code","accepted_vn","accepted_int")} for x in scan.get("repair",[])]
+                app.logger.warning("GAU market partial %s",json.dumps(safe,ensure_ascii=True))
         except Exception as exc:
             # Non-sensitive counters only. No source bodies, private sales, or provider credentials.
             detail={k:scan[k] for k in ('stage','reached','attempted','read_bodies','selected_vn','selected_int','accepted_vn','accepted_int') if k in scan}

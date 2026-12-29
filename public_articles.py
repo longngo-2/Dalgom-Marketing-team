@@ -10,6 +10,8 @@ from urllib.parse import urljoin, urlsplit
 import requests
 
 SITES = (
+    ('tw','Đài Loan','TVBS Food','https://supertaste.tvbs.com.tw/food',r'/(?:food|pack)/\d+'),
+    ('tw','Đài Loan','CaVa','https://cava.tw/lifestyle/travel-food',r'/(?:topic/news|lifestyle/travel-food)/\d+'),
     ('vn','Việt Nam','VnExpress','https://vnexpress.net/kinh-doanh',r'/[a-z0-9-]+-\d+\.html'),
     ('vn','Việt Nam','Tuổi Trẻ','https://tuoitre.vn/kinh-doanh.htm',r'/[a-z0-9-]+-\d+\.htm'),
     ('vn','Việt Nam','Thanh Niên','https://thanhnien.vn/kinh-te.htm',r'/[a-z0-9-]+-\d+\.htm'),
