@@ -32,6 +32,25 @@ const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}cat
 window.dalgomLibraryContext=(question="")=>{const lib=read("dalgom-library-context-v1",{}),norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),words=[...new Set(norm(question).split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>=3&&!["cho","cua","nhung","muon","dalgom","coffee","viet","minh","nhat","moi","the","nay"].includes(w)))].slice(0,30),groups={};for(const k of ["own","competitor","reference"]){const entries=Array.isArray(lib[k])?lib[k]:[];const ranked=entries.map((e,i)=>{const title=norm(e.title),body=norm([e.notes,e.analysis,JSON.stringify(e.facebook||{})].join(" "));return {e,score:words.reduce((v,w)=>v+(title.includes(w)?4:0)+(body.includes(w)?1:0),0)+(e.confirmed&&k==="own"?2:0)-i*.02}}).sort((a,b)=>b.score-a.score);let budget=k==="own"?2400:1600;const selected=[];for(const {e} of ranked.slice(0,7)){const item={...e,analysis:String(e.analysis||"").slice(0,500),notes:String(e.notes||"").slice(0,350)};const size=JSON.stringify(item).length;if(size>budget&&selected.length)continue;if(size>budget){item.analysis=item.analysis.slice(0,180);item.facebook=undefined}selected.push(item);budget-=JSON.stringify(item).length;if(budget<180)break}groups[k]=selected}return groups};
 function context(question=""){const mat=read("dalgom-shop-material",{}),team=read("dalgom-team-room-v1",{}),rules=read("dalgom-department-rules-v1",[]);return JSON.stringify({brand:"dalgom coffee",shop:String(mat.text||"").slice(0,5500),library:window.dalgomLibraryContext(question),notes:Array.isArray(team.notes)?team.notes.slice(-5):[],rules:Array.isArray(rules)?rules.slice(-5):[]}).slice(0,14000)}
 const pending=new Map(),views=new Map(),drafts=new Map(),memory=new Map();
+const attachmentReads=new Set(),feedback=new Map();
+function busy(role){return pending.has(role)||attachmentReads.has(role)}
+function registerView(role,controller){
+ const list=views.get(role)||new Set();list.add(controller);views.set(role,list);
+}
+function publish(role,render=false,syncDraft=false){
+ const list=views.get(role);if(!list)return;
+ for(const view of list){
+  if(!view.connected()){list.delete(view);continue}
+  if(syncDraft)view.syncDraft();
+  if(render)view.paint();else view.controls();
+ }
+ if(!list.size)views.delete(role);
+}
+function setFeedback(role,text,failed=false){feedback.set(role,{text,failed});publish(role)}
+function requestStage(role,phase){
+ if(!pending.has(role))return;
+ setFeedback(role,phase==="request"?"Đang gửi yêu cầu và chờ phản hồi từ máy chủ.":"Đang kiểm tra kết nối…");
+}
 function signIn(){
  if(window.parent!==window && window.parent.dalgomSignIn)return window.parent.dalgomSignIn();
  if(document.querySelector("#login-again"))return;
@@ -108,7 +127,9 @@ window.dalgomPublicPage=async(status,root)=>{
 };
 window.dalgomAsk=async(role,question,opts={})=>{
  if(!names[role])throw Error("Phòng ban không hợp lệ.");
+ opts.onPhase?.("connection");
  const state=await getJSON("/api/agents/status");
+ opts.onPhase?.("request");
  const d=await getJSON("/api/agents/ask",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":state.csrf||""},body:JSON.stringify({role,question:String(question).slice(0,6000),context:opts.context?String(opts.context).slice(0,8000)+"\n"+context(question).slice(0,6200):context(question),history:opts.history||[],skill:opts.skill||"",image:opts.image||null,scan:opts.scan})});
  if(typeof d.answer!=="string"||!d.answer.trim())throw Error("AI chưa trả lời. Hãy gửi lại.");if(typeof opts.onResult==="function")opts.onResult(d);return d.answer;
 };
@@ -116,14 +137,14 @@ window.dalgomAgentImage=async file=>{
  if(!file||!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>20*1024*1024)throw Error("Chọn JPG, PNG hoặc WebP dưới 20 MB.");
  const bmp=await createImageBitmap(file);try{const ratio=Math.min(1,1280/Math.max(bmp.width,bmp.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(bmp.width*ratio));c.height=Math.max(1,Math.round(bmp.height*ratio));c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.82)}finally{bmp.close()}
 };
-const style=document.createElement("style");style.textContent=".dalgom-ai-chat{display:grid;gap:9px;padding:12px;border:1px solid #d7bfa7;border-radius:13px;background:#fffaf3;color:#543b32;font:14px/1.55 system-ui;min-width:0;align-content:start}.dalgom-ai-chat h3{margin:0;color:#962e40;font-size:16px}.dalgom-ai-chat .ai-log{display:grid;gap:8px;max-height:45dvh;min-height:50px;overflow:auto}.dalgom-ai-chat .ai-msg{padding:11px;border-radius:10px;background:#f1e6d8;white-space:pre-wrap;overflow-wrap:anywhere}.dalgom-ai-chat .ai-user{background:#e9d2ba;margin-left:10%}.dalgom-ai-chat .ai-msg strong{display:block;margin-bottom:4px;font-size:11px;color:#82554a}.dalgom-ai-chat form,.dalgom-ai-chat details{display:grid;gap:7px}.dalgom-ai-chat textarea{box-sizing:border-box;width:100%;padding:9px;border:1px solid #d6bca4;background:white;color:#543b32;border-radius:9px;font:inherit;resize:vertical}.dalgom-ai-chat button{border:0;border-radius:9px;background:#962e40;color:white;padding:9px 12px;cursor:pointer;font:600 13px system-ui;min-height:35px}.dalgom-ai-chat button:disabled{opacity:.5}.dalgom-ai-chat .ai-small{font-size:11px;color:#795f52}.dalgom-ai-chat .ai-tools{display:flex;gap:5px;flex-wrap:wrap}.dalgom-ai-chat .ai-tools button{background:#e7d5c2;color:#543b32}.dalgom-ai-chat input[type=file]{max-width:100%}.dalgom-ai-chat summary{cursor:pointer;color:#795f52}.dalgom-ai-chat p{margin:0}.dalgom-ai-chat .ai-status{font-size:12px;color:#962e40;min-height:17px}.dalgom-ai-chat .ai-examples{display:flex;gap:5px;flex-wrap:wrap}.dalgom-ai-chat .ai-examples button{font-size:11px;background:#ebddcc;color:#543b32;text-align:left}.dalgom-ai-chat .ai-msg button{display:block;margin-top:8px;padding:5px 8px;font-size:11px;min-height:26px;background:#e3d1bf;color:#543b32}@media(max-width:760px){.dalgom-ai-chat{padding:8px}.dalgom-ai-chat .ai-log{max-height:29dvh}}";document.head.append(style);
+const style=document.createElement("style");style.textContent=".dalgom-ai-chat{display:grid;gap:9px;padding:12px;border:1px solid #d7bfa7;border-radius:13px;background:#fffaf3;color:#543b32;font:14px/1.55 system-ui;min-width:0;align-content:start}.dalgom-ai-chat h3{margin:0;color:#962e40;font-size:16px}.dalgom-ai-chat .ai-log{display:grid;gap:8px;max-height:45dvh;min-height:50px;overflow:auto}.dalgom-ai-chat .ai-msg{padding:11px;border-radius:10px;background:#f1e6d8;white-space:pre-wrap;overflow-wrap:anywhere}.dalgom-ai-chat .ai-user{background:#e9d2ba;margin-left:10%}.dalgom-ai-chat .ai-msg strong{display:block;margin-bottom:4px;font-size:11px;color:#82554a}.dalgom-ai-chat form,.dalgom-ai-chat details{display:grid;gap:7px}.dalgom-ai-chat textarea{box-sizing:border-box;width:100%;padding:9px;border:1px solid #d6bca4;background:white;color:#543b32;border-radius:9px;font:inherit;resize:vertical}.dalgom-ai-chat button{border:0;border-radius:9px;background:#962e40;color:white;padding:9px 12px;cursor:pointer;font:600 13px system-ui;min-height:35px}.dalgom-ai-chat button:disabled{opacity:.5}.dalgom-ai-chat .ai-small{font-size:11px;color:#795f52}.dalgom-ai-chat .ai-tools{display:flex;gap:5px;flex-wrap:wrap}.dalgom-ai-chat .ai-tools button{background:#e7d5c2;color:#543b32}.dalgom-ai-chat input[type=file]{max-width:100%}.dalgom-ai-chat summary{cursor:pointer;color:#795f52}.dalgom-ai-chat p{margin:0}.dalgom-ai-chat .ai-status{font-size:12px;color:#962e40;min-height:17px}.dalgom-ai-chat .ai-examples{display:flex;gap:5px;flex-wrap:wrap}.dalgom-ai-chat .ai-examples button{font-size:11px;background:#ebddcc;color:#543b32;text-align:left}.dalgom-ai-chat .ai-msg button{display:block;margin-top:8px;padding:5px 8px;font-size:11px;min-height:26px;background:#e3d1bf;color:#543b32}@media(max-width:760px){.dalgom-ai-chat{padding:8px}.dalgom-ai-chat .ai-log{max-height:29dvh}}@media(prefers-reduced-motion:no-preference){.dalgom-ai-chat button{transition:background-color 120ms ease,opacity 120ms ease}.dalgom-ai-chat button:active:not(:disabled){transform:translateY(1px)}}.dalgom-ai-chat .ai-status{overflow-wrap:anywhere}.dalgom-ai-chat.is-working .ai-status{font-weight:600}";document.head.append(style);
 function history(role){if(!memory.has(role)){let h=read("dalgom-agent-history-v1-"+role,[]);memory.set(role,Array.isArray(h)?h:[])}return memory.get(role)}
 window.mountDalgomChat=(host,role,options={})=>{
  if(!host||!names[role])return;
- const key="dalgom-agent-history-v1-"+role;let image=files.get(role)?.image||null,reading=false;
- if(options.draft&&!pending.has(role)){
+ const key="dalgom-agent-history-v1-"+role;
+ if(options.draft&&!busy(role)){
    const previous=drafts.get(role)||read("dalgom-unsent-"+role,"");
-   if(!previous||previous===options.draft||confirm("Thay câu đang soạn bằng câu từ bản tin?"))drafts.set(role,options.draft);
+   if(!previous||previous===options.draft||confirm("Thay câu đang soạn bằng câu từ bản tin?")){drafts.set(role,options.draft);save("dalgom-unsent-"+role,options.draft)}
  }
  const panel=document.createElement("section");panel.className="dalgom-ai-chat";
  panel.dataset.role=role;
@@ -135,6 +156,7 @@ window.mountDalgomChat=(host,role,options={})=>{
    edit.type="button"; edit.textContent="Mở trong Chỉnh ảnh";edit.className="go-edit";
    send.textContent="Hỏi về ảnh";
    edit.onclick=async()=>{
+    if(busy(role))return;
     const transfer=window.dalgomSendToStudio || window.parent.dalgomSendToStudio;
     if(!transfer){status.textContent="Hãy dùng khung chỉnh ảnh ở đầu Studio.";return}
     const file=files.get(role)?.file;
@@ -147,7 +169,7 @@ window.mountDalgomChat=(host,role,options={})=>{
  }
  const draftKey="dalgom-unsent-"+role;
  input.value=drafts.get(role)||read(draftKey,"");
- input.oninput=()=>{views.set(role,controller);drafts.set(role,input.value);save(draftKey,input.value)};
+ input.oninput=()=>{if(busy(role))return;drafts.set(role,input.value);save(draftKey,input.value);if(feedback.get(role)?.failed){feedback.delete(role);publish(role)}};
  $(".ai-facts").value=read("dalgom-shop-material",{}).text||"";
  const full=!!window.dalgomUI,shortcuts=$(".ai-examples");
  const fileInput=$("input[type=file]"),label=fileInput.closest("label");
@@ -161,6 +183,7 @@ window.mountDalgomChat=(host,role,options={})=>{
    input.value=txt;input.oninput();input.focus();input.setSelectionRange(txt.length,txt.length);
  };
  const pin=button("Lưu câu",()=>{
+   if(busy(role))return;
    const value=input.value.trim();
    if(!value){status.textContent="Nhập câu bạn muốn dùng lại rồi bấm Lưu câu.";input.focus();return}
    const latest=[value,...pins.filter(t=>t!==value)].slice(0,5);
@@ -196,7 +219,7 @@ window.mountDalgomChat=(host,role,options={})=>{
    toolbar.append(label,pin,send);form.append(toolbar);
    if(form.querySelector('.go-edit'))form.append(form.querySelector('.go-edit'));
    const item=document.createElement('div');item.className="d-attach";form.prepend(item);
-   item.append(document.createElement("span"),button("×",()=>{files.delete(role);fileInput.value="";image=null;showFile()}));
+   item.append(document.createElement("span"),button("×",()=>{if(busy(role))return;files.delete(role);fileInput.value="";publish(role,false,true)}));
    item.lastChild.setAttribute("aria-label","Bỏ ảnh");
    showFile();
    const tools=$(".ai-tools");$(".ai-facts").parentNode.append(tools);
@@ -209,7 +232,7 @@ window.mountDalgomChat=(host,role,options={})=>{
    if($(".go-edit"))$(".go-edit").hidden=!file;
  }
  input.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing&&!e.shiftKey&&innerWidth>760){e.preventDefault();form.requestSubmit()}};
- function paint(message){choices();log.replaceChildren();const hist=history(role),job=pending.get(role);for(const m of [...hist.slice(-24),...(job?[{role:"user",text:job.q}]:[])]){const e=document.createElement("div");e.className="ai-msg "+(m.role==="user"?"ai-user":"");const b=document.createElement("strong");b.textContent=m.role==="user"?"Bạn":names[role];const body=m.role==="user"?document.createTextNode(window.dalgomBrand(m.text)):window.dalgomAnswer(m.text);e.append(b,body);if(m.role==="user"&&full)e.append(button("Dùng lại",()=>use(m.text)));if(m.role!=="user"){if(Array.isArray(m.sources)&&m.sources.length){const details=document.createElement("details");details.className="ai-evidence";const summary=document.createElement("summary");details.append(summary);for(const src of m.sources.slice(0,30)){
+ function paint(){choices();log.replaceChildren();const hist=history(role),job=pending.get(role);for(const m of [...hist.slice(-24),...(job?[{role:"user",text:job.q}]:[])]){const e=document.createElement("div");e.className="ai-msg "+(m.role==="user"?"ai-user":"");const b=document.createElement("strong");b.textContent=m.role==="user"?"Bạn":names[role];const body=m.role==="user"?document.createTextNode(window.dalgomBrand(m.text)):window.dalgomAnswer(m.text);e.append(b,body);if(m.role==="user"&&full)e.append(button("Dùng lại",()=>use(m.text)));if(m.role!=="user"){if(Array.isArray(m.sources)&&m.sources.length){const details=document.createElement("details");details.className="ai-evidence";const summary=document.createElement("summary");details.append(summary);for(const src of m.sources.slice(0,30)){
    const link=window.dalgomSourceLink(src?.url,window.dalgomBrand(src?.title||src?.source||'').slice(0,180));
    if(!link)continue;
    const line=document.createElement("div");
@@ -220,26 +243,56 @@ window.mountDalgomChat=(host,role,options={})=>{
    e.append(details);
  }}const c=document.createElement("button");c.type="button";c.textContent="Sao chép";c.onclick=async()=>{const readable=body.innerText||body.textContent;try{await navigator.clipboard.writeText(readable);c.textContent="Đã sao chép"}catch{const u=URL.createObjectURL(new Blob([readable],{type:"text/plain;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download="dalgom-"+role+".txt";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}};e.append(c)}log.append(e)}
  log.hidden=!hist.length&&!job;panel.classList.toggle("with-messages",!log.hidden);
- log.scrollTop=log.scrollHeight;if(log.lastElementChild?.querySelector(".bear-answer"))log.scrollTop+=log.lastElementChild.getBoundingClientRect().top-log.getBoundingClientRect().top;send.disabled=!!job;send.textContent=job?"Đang làm việc…":role==="hoa"?"Hỏi Gấu":"Gửi";input.disabled=!!job;if(message!==undefined)status.textContent=message;else if(job)status.textContent="Đang xử lý yêu cầu trong app."}
- const controller={paint,clear:()=>{input.value="";image=null;files.delete(role);fileInput.value="";showFile()}};views.set(role,controller);panel.dalgomActivate=()=>{views.set(role,controller);input.value=drafts.get(role)||read(draftKey,"");image=files.get(role)?.image||null;showFile();paint()};paint();
+ log.scrollTop=log.scrollHeight;if(log.lastElementChild?.querySelector(".bear-answer"))log.scrollTop+=log.lastElementChild.getBoundingClientRect().top-log.getBoundingClientRect().top;controls()}
+ function controls(){
+   const running=pending.has(role),reading=attachmentReads.has(role),locked=running||reading,info=feedback.get(role);
+   send.disabled=locked;input.disabled=locked;fileInput.disabled=locked;
+   pin.disabled=locked;$(".ai-clear").disabled=locked;
+   const remove=$(".d-attach button"),edit=$(".go-edit");if(remove)remove.disabled=locked;if(edit)edit.disabled=locked;
+   for(const button of shortcuts.querySelectorAll("button"))button.disabled=locked;
+   for(const button of saved.querySelectorAll("button"))button.disabled=locked;
+   send.textContent=running?"Đang chờ…":reading?"Đang đọc ảnh…":info?.failed?"Gửi lại":role==="hoa"?"Hỏi Gấu":"Gửi";
+   form.setAttribute("aria-busy",String(locked));panel.classList.toggle("is-working",running);
+   status.textContent=info?.text||"";
+ }
+ function syncDraft(){input.value=drafts.get(role)||read(draftKey,"");if(!files.has(role))fileInput.value="";showFile()}
+ const controller={paint,controls,syncDraft,connected:()=>panel.isConnected};registerView(role,controller);
+ panel.dalgomActivate=()=>{registerView(role,controller);syncDraft();paint()};paint();
  fileInput.onchange=async e=>{
-   const file=fileInput.files[0];if(!file)return;
-   reading=true;send.disabled=true;
+   const file=fileInput.files[0];if(!file||busy(role))return;
+   attachmentReads.add(role);setFeedback(role,"Đang chuẩn bị ảnh…");
    try{
-     const result=await window.dalgomAgentImage(file);
-     image=result;files.set(role,{image,file});showFile();status.textContent=full?"":"Đã chọn ảnh.";
-   }catch(err){e.target.value="";status.textContent=err.message}
-   finally{reading=false;send.disabled=pending.has(role)}
+     const image=await window.dalgomAgentImage(file);
+     files.set(role,{image,file});setFeedback(role,"Đã chọn ảnh.");
+   }catch(err){e.target.value="";setFeedback(role,err.message)}
+   finally{attachmentReads.delete(role);publish(role,false,true)}
  };
  $(".ai-save").onclick=()=>{status.textContent=save("dalgom-shop-material",{...read("dalgom-shop-material",{}),text:$(".ai-facts").value})?"Đã lưu cho các Gấu trên trình duyệt này.":"Chưa lưu được."};
- $(".ai-clear").onclick=()=>{if(pending.has(role))return;if(confirm("Xóa lịch sử của "+names[role]+"?")){memory.set(role,[]);save(key,[]);save(draftKey,"");drafts.delete(role);controller.clear();paint()}};
+ $(".ai-clear").onclick=()=>{if(busy(role))return;if(confirm("Xóa lịch sử của "+names[role]+"?")){memory.set(role,[]);save(key,[]);save(draftKey,"");drafts.delete(role);files.delete(role);feedback.delete(role);publish(role,true,true)}};
  form.onsubmit=async e=>{
- e.preventDefault();views.set(role,controller);const q=input.value.trim();if(!q||reading||pending.has(role))return;
- input.blur();pending.set(role,{q});drafts.set(role,q);paint("Đang xử lý yêu cầu…");window.dalgomRoleBusy?.(role,true);
- try{let evidence=[];const answer=await window.dalgomAsk(role,q,{history:history(role).slice(-12),image:files.get(role)?.image||null,context:options.context?.()||"",onResult:d=>{evidence=Array.isArray(d.sources)?d.sources:[]}});const next=[...history(role),{role:"user",text:q},{role:"assistant",text:answer,sources:evidence}].slice(-40);memory.set(role,next);const saved=save(key,next);drafts.delete(role);save(draftKey,"");pending.delete(role);controller.clear();views.get(role)?.clear();views.get(role)?.paint(saved?"":"Hoàn thành · chưa lưu được lịch sử.");
- }catch(err){pending.delete(role);views.get(role)?.paint("Chưa hoàn thành: "+err.message+" Yêu cầu vẫn được giữ.")}
- finally{window.dalgomRoleBusy?.(role,false)}
+ e.preventDefault();const q=input.value.trim();if(!q||busy(role))return;
+ input.blur();await submitRole(role,q,options);
  };
  return panel
 };
+async function submitRole(role,q,options={}){
+ if(!q||busy(role))return;
+ const key="dalgom-agent-history-v1-"+role,draftKey="dalgom-unsent-"+role;
+ const image=files.get(role)?.image||null;
+ pending.set(role,{q});drafts.set(role,q);save(draftKey,q);
+ feedback.set(role,{text:"Đang kiểm tra kết nối…",failed:false});publish(role,true,true);
+ window.dalgomRoleBusy?.(role,true);
+ try{
+  let evidence=[];
+  const answer=await window.dalgomAsk(role,q,{history:history(role).slice(-12),image,context:options.context?.()||"",onPhase:phase=>requestStage(role,phase),onResult:d=>{evidence=Array.isArray(d.sources)?d.sources:[]}});
+  const next=[...history(role),{role:"user",text:q},{role:"assistant",text:answer,sources:evidence}].slice(-40);
+  memory.set(role,next);const saved=save(key,next);drafts.delete(role);save(draftKey,"");files.delete(role);
+  feedback.set(role,{text:saved?"":"Hoàn thành · chưa lưu được lịch sử.",failed:false});
+ }catch(err){
+  // Do not append a phantom assistant message or discard attachments.
+  feedback.set(role,{text:"Chưa hoàn thành: "+err.message+" Yêu cầu vẫn được giữ.",failed:true});
+ }finally{
+  pending.delete(role);publish(role,true,true);window.dalgomRoleBusy?.(role,false);
+ }
+}
 })();

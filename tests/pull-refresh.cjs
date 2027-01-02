@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const vm = require('node:vm'), fs=require('node:fs');
-const handlers={}, winHandlers={};let calls=0,reloads=0;
+const handlers={}, winHandlers={};let calls=0,reloads=0,reading=false;
 class Element{
   constructor(){this.style={};this.parentElement=null;this.scrollTop=0;this.scrollHeight=400;this.clientHeight=300;this.ignored=false;}
   setAttribute(){}
@@ -13,7 +13,7 @@ target.parentElement=root;
 const flags=new Set(['workspace-open']);
 root.classList={contains:x=>flags.has(x)};
 const loc={hash:'#bao',reload:()=>reloads++};
-const context={Element,document:{body:root,createElement:()=>new Element,addEventListener:(e,h)=>handlers[e]=h,getElementById:()=>null},window:{scrollY:0,dalgomPaper:{refresh:()=>{calls++;return Promise.resolve()}},addEventListener:(e,h)=>winHandlers[e]=h},location:loc};
+const context={Element,document:{body:root,querySelector:()=>reading?{}:null,createElement:()=>new Element,addEventListener:(e,h)=>handlers[e]=h,getElementById:()=>null},window:{scrollY:0,dalgomPaper:{refresh:()=>{calls++;return Promise.resolve()}},addEventListener:(e,h)=>winHandlers[e]=h},location:loc};
 vm.runInNewContext(fs.readFileSync('web/pull-refresh.js','utf8'),context);
 async function swipe(dx,dy,{multi=false,ignore=false}={}){
   target.ignored=ignore;
@@ -25,6 +25,7 @@ async function swipe(dx,dy,{multi=false,ignore=false}={}){
 }
 (async()=>{
   await swipe(0,100);assert.equal(calls,1);
+  reading=true;await swipe(0,100);assert.equal(calls,1,'reader owns vertical scrolling');reading=false;
   await swipe(100,20);assert.equal(calls,1);
   await swipe(0,50);assert.equal(calls,1);
   target.scrollTop=25;await swipe(0,100);assert.equal(calls,1);target.scrollTop=0;
