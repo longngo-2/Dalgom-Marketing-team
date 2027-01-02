@@ -29,12 +29,17 @@
   let leaf=0,leaves=1,layoutFrame=0,mobileOptions,wasMobile=false,mobileCounter,mobileIndex,lastMobileKey='';
   // Safari's visual viewport can move independently of the layout viewport.
   // Keep only the reader shell anchored; never modify the article's own scroll.
-  let viewportFrame=0,lastReaderWidth=0,lastReaderHeight=0,readerRestoreFrame=0,touchStory=null;
+  let viewportFrame=0,lastReaderWidth=0,lastReaderHeight=0,readerRestoreFrame=0,heroWidth=0,touchStory=null;
   function fitReaderViewport() {
     if(!wasMobile||!active)return;
     const vv=window.visualViewport;
     if(vv&&Math.abs(vv.scale-1)>.01)return; // keep pinch-to-zoom accessible
     const height=vv?.height||window.innerHeight;
+    const width=document.documentElement.clientWidth;
+    // The photo hero uses viewport-proportional height, but must not shrink
+    // beneath a reading position when Safari toolbars expand. Recompute only
+    // on entering the reader or changing orientation/width.
+    if(width!==heroWidth&&height>0){heroWidth=width;document.documentElement.style.setProperty('--paper-hero-height',Math.min(350,Math.max(276,height*.45))+'px');}
     const keep=article.scrollTop,key=lastMobileKey,changed=height>0&&lastReaderHeight>0&&Math.abs(height-lastReaderHeight)>.5;
     if(height>0){lastReaderHeight=height;document.documentElement.style.setProperty('--paper-viewport-height',height+'px');}
     if(changed&&key){
@@ -61,7 +66,7 @@
     const changed=on!==wasMobile;
     wasMobile=on;
     if(on){if(changed){lastReaderWidth=document.documentElement.clientWidth;window.scrollTo(0,0);}fitReaderViewport();}
-    else{if(viewportFrame)cancelAnimationFrame(viewportFrame);if(readerRestoreFrame)cancelAnimationFrame(readerRestoreFrame);viewportFrame=0;readerRestoreFrame=0;lastReaderHeight=0;document.documentElement.style.removeProperty('--paper-viewport-height');document.documentElement.style.removeProperty('--paper-viewport-top');}
+    else{if(viewportFrame)cancelAnimationFrame(viewportFrame);if(readerRestoreFrame)cancelAnimationFrame(readerRestoreFrame);viewportFrame=0;readerRestoreFrame=0;lastReaderHeight=0;heroWidth=0;document.documentElement.style.removeProperty('--paper-hero-height');document.documentElement.style.removeProperty('--paper-viewport-height');document.documentElement.style.removeProperty('--paper-viewport-top');}
   }
   function step(delta) {return {index:index+delta,leaf:0};}
   function paginate(){leaf=0;leaves=1;}

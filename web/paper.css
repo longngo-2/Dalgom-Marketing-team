@@ -572,3 +572,9 @@ body.paper-reader-mobile #workspace-scroll{
 #workspace-paper.paper-mobile #paper-page{
  overscroll-behavior-y:none;overflow-anchor:none
 }
+
+/* Freeze photo geometry for a reading session; toolbar-only height changes
+   change the scroll viewport, not the content above the current paragraph. */
+#workspace-paper.paper-mobile .paper-mag-hero.has-photo{
+ min-height:var(--paper-hero-height,clamp(276px,45vh,350px))
+}
