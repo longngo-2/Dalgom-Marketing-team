@@ -2,7 +2,7 @@
   // The island has its own camera gestures. Only a visible non-island page participates.
   const root = document.body;
   const reader = () => document.getElementById('recipe-reader');
-  const allowed = () => location.hash !== '#dao' && !!location.hash &&
+  const allowed = () => !document.querySelector('#workspace-paper.paper-mobile.paper-mobile-reading:not([hidden])') && location.hash !== '#dao' && !!location.hash &&
     (root.classList.contains('workspace-open') || root.classList.contains('recipe-reading') || root.classList.contains('gau-chat-open'));
   const ignored = 'input,textarea,select,[contenteditable=true],button,a,canvas,iframe,[role=slider],[draggable=true]';
   const top = target => {

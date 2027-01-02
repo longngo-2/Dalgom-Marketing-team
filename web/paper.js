@@ -27,15 +27,35 @@
   const phone=window.matchMedia?.('(max-width: 700px), (max-width: 950px) and (pointer: coarse)');
   const paged=()=>!!phone?.matches;
   let leaf=0,leaves=1,layoutFrame=0,mobileOptions,wasMobile=false,mobileCounter,mobileIndex,lastMobileKey='';
+  // Safari's visual viewport can move independently of the layout viewport.
+  // Keep only the reader shell anchored; never modify the article's own scroll.
+  let viewportFrame=0,lastReaderWidth=0;
+  function fitReaderViewport() {
+    if(!wasMobile||!active)return;
+    const vv=window.visualViewport;
+    if(vv&&Math.abs(vv.scale-1)>.01)return; // keep pinch-to-zoom accessible
+    const height=vv?.height||window.innerHeight;
+    if(height>0)document.documentElement.style.setProperty('--paper-viewport-height',height+'px');
+    document.documentElement.style.setProperty('--paper-viewport-top',Math.max(0,vv?.offsetTop||0)+'px');
+    if(Math.abs(window.scrollY)>1)window.scrollTo(0,0);
+  }
+  function scheduleReaderViewport(){
+    if(!wasMobile||viewportFrame)return;
+    viewportFrame=requestAnimationFrame(()=>{viewportFrame=0;fitReaderViewport();});
+  }
   function setMobileReader(on) {
     if(!document.body?.classList)return;
     document.body.classList.toggle('paper-reader-mobile',on);
+    document.documentElement.classList.toggle('paper-viewport-locked',on);
     pane.classList.toggle('paper-mobile',on);
     if(!on){pane.classList.remove('paper-mobile-reading');lastMobileKey='';by('return-island')?.setAttribute('aria-label','Về đảo');}
     if(mobileCounter)mobileCounter.hidden=!on;
     if(mobileIndex)mobileIndex.hidden=!on;
     if(mobileOptions&&on!==wasMobile)mobileOptions.open=false;
+    const changed=on!==wasMobile;
     wasMobile=on;
+    if(on){if(changed){lastReaderWidth=window.innerWidth;window.scrollTo(0,0);}fitReaderViewport();}
+    else{if(viewportFrame)cancelAnimationFrame(viewportFrame);viewportFrame=0;document.documentElement.style.removeProperty('--paper-viewport-height');document.documentElement.style.removeProperty('--paper-viewport-top');}
   }
   function step(delta) {return {index:index+delta,leaf:0};}
   function paginate(){leaf=0;leaves=1;}
@@ -1184,6 +1204,11 @@
     const dx=t.clientX-start.x,dy=t.clientY-start.y;
     if(!start.axis && Math.max(Math.abs(dx),Math.abs(dy))>12)start.axis=Math.abs(dx)>Math.abs(dy)*1.5?'x':'y';
     if(start.axis==='x'&&e.cancelable)e.preventDefault();
+    else if(start.axis==='y'&&e.cancelable&&article.contains(e.target)){
+      // Prevent scroll chaining/rubber-band on older iOS at article edges only.
+      const atTop=article.scrollTop<=1, atBottom=article.scrollTop+article.clientHeight>=article.scrollHeight-1;
+      if((dy>0&&atTop)||(dy<0&&atBottom))e.preventDefault();
+    }
   },{passive:false});
   book.addEventListener('touchend',e=>{
     const start=touchStory;touchStory=null;if(!start||start.axis==='y')return;
@@ -1274,6 +1299,11 @@
   };
   const resizeReading=()=>{
     if(!active||(!paged()&&!pane.classList.contains('paper-mobile')))return;
+    scheduleReaderViewport();
+    // Pure height changes (browser chrome/keyboard) resize the CSS viewport,
+    // not the article DOM. Preserve the exact paragraph and scroll position.
+    if(paged()&&wasMobile&&lastReaderWidth===window.innerWidth)return;
+    lastReaderWidth=window.innerWidth;
     if(layoutFrame)clearTimeout(layoutFrame);
     layoutFrame=setTimeout(()=>{
       if(!active)return;
@@ -1283,6 +1313,9 @@
   };
   phone?.addEventListener?.('change',resizeReading);
   window.addEventListener?.('resize',resizeReading);
+  window.addEventListener?.('scroll',scheduleReaderViewport,{passive:true});
+  window.visualViewport?.addEventListener('resize',scheduleReaderViewport,{passive:true});
+  window.visualViewport?.addEventListener('scroll',scheduleReaderViewport,{passive:true});
   document.fonts?.ready?.then(resizeReading);
   const update=()=>{if(!document.hidden) void refresh(active);};
   if(location.hash!=='#bao') update();
