@@ -5202,15 +5202,46 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
   const phone=window.matchMedia?.('(max-width: 700px), (max-width: 950px) and (pointer: coarse)');
   const paged=()=>!!phone?.matches;
   let leaf=0,leaves=1,layoutFrame=0,mobileOptions,wasMobile=false,mobileCounter,mobileIndex,lastMobileKey='';
+  // Safari's visual viewport can move independently of the layout viewport.
+  // Keep only the reader shell anchored; never modify the article's own scroll.
+  let viewportFrame=0,lastReaderWidth=0,lastReaderHeight=0,readerRestoreFrame=0,heroWidth=0,touchStory=null;
+  function fitReaderViewport() {
+    if(!wasMobile||!active)return;
+    const vv=window.visualViewport;
+    if(vv&&Math.abs(vv.scale-1)>.01)return; // keep pinch-to-zoom accessible
+    const height=vv?.height||window.innerHeight;
+    const width=document.documentElement.clientWidth;
+    // The photo hero uses viewport-proportional height, but must not shrink
+    // beneath a reading position when Safari toolbars expand. Recompute only
+    // on entering the reader or changing orientation/width.
+    if(width!==heroWidth&&height>0){heroWidth=width;document.documentElement.style.setProperty('--paper-hero-height',Math.min(350,Math.max(276,height*.45))+'px');}
+    const keep=article.scrollTop,key=lastMobileKey,changed=height>0&&lastReaderHeight>0&&Math.abs(height-lastReaderHeight)>.5;
+    if(height>0){lastReaderHeight=height;document.documentElement.style.setProperty('--paper-viewport-height',height+'px');}
+    if(changed&&key){
+      // Reapply after CSS layout and after browser viewport adjustment; clamp only at the real end of the story.
+      const restore=()=>{if(active&&wasMobile&&lastMobileKey===key&&!touchStory)article.scrollTop=Math.min(keep,Math.max(0,article.scrollHeight-article.clientHeight));};
+      restore();if(readerRestoreFrame)cancelAnimationFrame(readerRestoreFrame);readerRestoreFrame=requestAnimationFrame(()=>{readerRestoreFrame=0;restore();});
+    }
+    document.documentElement.style.setProperty('--paper-viewport-top',Math.max(0,vv?.offsetTop||0)+'px');
+    if(Math.abs(window.scrollY)>1)window.scrollTo(0,0);
+  }
+  function scheduleReaderViewport(){
+    if(!wasMobile||viewportFrame)return;
+    viewportFrame=requestAnimationFrame(()=>{viewportFrame=0;fitReaderViewport();});
+  }
   function setMobileReader(on) {
     if(!document.body?.classList)return;
     document.body.classList.toggle('paper-reader-mobile',on);
+    document.documentElement.classList.toggle('paper-viewport-locked',on);
     pane.classList.toggle('paper-mobile',on);
     if(!on){pane.classList.remove('paper-mobile-reading');lastMobileKey='';by('return-island')?.setAttribute('aria-label','Về đảo');}
     if(mobileCounter)mobileCounter.hidden=!on;
     if(mobileIndex)mobileIndex.hidden=!on;
     if(mobileOptions&&on!==wasMobile)mobileOptions.open=false;
+    const changed=on!==wasMobile;
     wasMobile=on;
+    if(on){if(changed){lastReaderWidth=document.documentElement.clientWidth;window.scrollTo(0,0);}fitReaderViewport();}
+    else{if(viewportFrame)cancelAnimationFrame(viewportFrame);if(readerRestoreFrame)cancelAnimationFrame(readerRestoreFrame);viewportFrame=0;readerRestoreFrame=0;lastReaderHeight=0;heroWidth=0;document.documentElement.style.removeProperty('--paper-hero-height');document.documentElement.style.removeProperty('--paper-viewport-height');document.documentElement.style.removeProperty('--paper-viewport-top');}
   }
   function step(delta) {return {index:index+delta,leaf:0};}
   function paginate(){leaf=0;leaves=1;}
@@ -6348,17 +6379,21 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
   latestButton.onclick=()=>select(latest);
   // A touch-specific path makes horizontal story swipes reliable on iOS,
   // without turning a vertical read into a page change or grabbing a table.
-  let touchStory=null;
   book.addEventListener('touchstart',e=>{
     if(!active||!paged()||turning||e.touches.length!==1||e.target.closest?.('a,select,input,button,.paper-table-scroll')){touchStory=null;return;}
-    const t=e.touches[0];touchStory={id:t.identifier,x:t.clientX,y:t.clientY,axis:null};
+    const t=e.touches[0];touchStory={id:t.identifier,x:t.clientX,y:t.clientY,lastY:t.clientY,axis:null};
   },{passive:true});
   book.addEventListener('touchmove',e=>{
     const start=touchStory;if(!start||e.touches.length!==1)return;
     const t=Array.from(e.touches).find(t=>t.identifier===start.id);if(!t)return;
-    const dx=t.clientX-start.x,dy=t.clientY-start.y;
+    const dx=t.clientX-start.x,dy=t.clientY-start.y,stepY=t.clientY-start.lastY;start.lastY=t.clientY;
     if(!start.axis && Math.max(Math.abs(dx),Math.abs(dy))>12)start.axis=Math.abs(dx)>Math.abs(dy)*1.5?'x':'y';
     if(start.axis==='x'&&e.cancelable)e.preventDefault();
+    else if(start.axis==='y'&&e.cancelable&&article.contains(e.target)){
+      // Prevent scroll chaining/rubber-band on older iOS at article edges only.
+      const atTop=article.scrollTop<=1, atBottom=article.scrollTop+article.clientHeight>=article.scrollHeight-1;
+      if((stepY>0&&atTop)||(stepY<0&&atBottom))e.preventDefault();
+    }
   },{passive:false});
   book.addEventListener('touchend',e=>{
     const start=touchStory;touchStory=null;if(!start||start.axis==='y')return;
@@ -6449,6 +6484,11 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
   };
   const resizeReading=()=>{
     if(!active||(!paged()&&!pane.classList.contains('paper-mobile')))return;
+    scheduleReaderViewport();
+    // Pure height changes (browser chrome/keyboard) resize the CSS viewport,
+    // not the article DOM. Preserve the exact paragraph and scroll position.
+    if(paged()&&wasMobile&&lastReaderWidth===document.documentElement.clientWidth)return;
+    lastReaderWidth=document.documentElement.clientWidth;
     if(layoutFrame)clearTimeout(layoutFrame);
     layoutFrame=setTimeout(()=>{
       if(!active)return;
@@ -6458,6 +6498,9 @@ Trả lời gọn (tối đa khoảng 8 dòng, dùng gạch đầu dòng khi li�
   };
   phone?.addEventListener?.('change',resizeReading);
   window.addEventListener?.('resize',resizeReading);
+  window.addEventListener?.('scroll',scheduleReaderViewport,{passive:true});
+  window.visualViewport?.addEventListener('resize',scheduleReaderViewport,{passive:true});
+  window.visualViewport?.addEventListener('scroll',scheduleReaderViewport,{passive:true});
   document.fonts?.ready?.then(resizeReading);
   const update=()=>{if(!document.hidden) void refresh(active);};
   if(location.hash!=='#bao') update();
