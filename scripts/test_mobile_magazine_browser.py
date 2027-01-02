@@ -67,6 +67,21 @@ with sync_playwright() as p:
     mobile.screenshot(path=str(OUT/'mobile-story.png'))
     mobile.locator('#paper-page').evaluate('(el)=>el.scrollTop=300')
     assert mobile.locator('#paper-page').evaluate('(el)=>el.scrollTop')>0
+    before=mobile.locator('#paper-page').evaluate('(el)=>el.scrollTop')
+    print('before viewport change',mobile.evaluate('({w:innerWidth,cw:document.documentElement.clientWidth,vh:visualViewport.height,top:document.querySelector("#paper-page").scrollTop,client:document.querySelector("#paper-page").clientHeight,content:document.querySelector("#paper-page").scrollHeight})'),flush=True)
+    mobile.set_viewport_size({'width':390,'height':730})
+    mobile.wait_for_timeout(220)
+    print('after viewport change',mobile.evaluate('({w:innerWidth,cw:document.documentElement.clientWidth,vh:visualViewport.height,top:document.querySelector("#paper-page").scrollTop,client:document.querySelector("#paper-page").clientHeight,content:document.querySelector("#paper-page").scrollHeight})'),flush=True)
+    assert abs(mobile.locator('#paper-page').evaluate('(el)=>el.scrollTop')-before)<=1, 'browser chrome resize must not reset article position'
+    assert mobile.evaluate('window.scrollY===0 && document.documentElement.classList.contains("paper-viewport-locked")')
+    bounds=mobile.locator('#workspace-panel').bounding_box()
+    assert abs(bounds['y'])<=1 and abs(bounds['height']-730)<=2, bounds
+    mobile.evaluate('window.scrollTo(0,300)')
+    mobile.wait_for_timeout(80)
+    assert mobile.evaluate('window.scrollY===0')
+    mobile.set_viewport_size({'width':390,'height':844})
+    mobile.wait_for_timeout(180)
+    assert mobile.locator('#paper-page').evaluate('(el)=>el.scrollTop')==before
     mobile.locator('#paper-next').click()
     assert mobile.locator('.paper-mag-title').inner_text()=='Chuyên đề thử nghiệm 2'
     assert mobile.locator('#paper-page').evaluate('(el)=>el.scrollTop')==0
@@ -94,6 +109,7 @@ with sync_playwright() as p:
     desktop=browser.new_page(viewport={'width':1280,'height':900},has_touch=False,device_scale_factor=1,reduced_motion='reduce')
     open_fixture(desktop)
     assert not desktop.locator('#workspace-paper').evaluate("(x)=>x.classList.contains('paper-mobile')")
+    assert not desktop.evaluate('document.documentElement.classList.contains("paper-viewport-locked")')
     assert desktop.locator('.paper-mast').count()>0
     desktop.locator('#paper-next').click()
     assert desktop.locator('.paper-spread-lead').count()==1 and desktop.locator('.paper-spread-side').count()==1

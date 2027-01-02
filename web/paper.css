@@ -550,3 +550,31 @@ body.paper-reader-mobile .paper-mag-counter:not([hidden]){
  #paper-page .rev-dash .rev-group summary{padding:7px 0}
  #paper-page .rev-dash .rev-group-cols .rev-money{font-size:11px}
 }
+
+/* iOS magazine reader: one scrolling document, no root rubber-band or layout pan.
+   Mobile only; desktop paper keeps its original viewport and spread behavior. */
+html.paper-viewport-locked{
+ height:100%;overflow:hidden;overscroll-behavior:none
+}
+html.paper-viewport-locked body.paper-reader-mobile{
+ position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none
+}
+body.paper-reader-mobile #workspace-panel{
+ box-sizing:border-box;inset:var(--paper-viewport-top,0px) 0 auto;
+ height:100vh;height:100dvh;height:var(--paper-viewport-height,100dvh);
+ min-height:0;max-height:none;overflow:hidden;overscroll-behavior:none
+}
+body.paper-reader-mobile #workspace-scroll{
+ flex:1 1 0;min-height:0;overflow:hidden!important;overscroll-behavior:none
+}
+#workspace-paper.paper-mobile #paper-book,
+#workspace-paper.paper-mobile #paper-page{min-height:0;max-height:100%}
+#workspace-paper.paper-mobile #paper-page{
+ overscroll-behavior-y:none;overflow-anchor:none
+}
+
+/* Freeze photo geometry for a reading session; toolbar-only height changes
+   change the scroll viewport, not the content above the current paragraph. */
+#workspace-paper.paper-mobile .paper-mag-hero.has-photo{
+ min-height:var(--paper-hero-height,clamp(276px,45vh,350px))
+}
