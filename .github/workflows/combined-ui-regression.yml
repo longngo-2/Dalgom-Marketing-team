@@ -1,0 +1,30 @@
+name: Gấu combined UI regression
+on:
+  push:
+    branches: ['test/gau-ui-combined-20270102']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -r requirements.txt
+      - run: |
+          node --check web/paper.js
+          node --check web/pull-refresh.js
+          node --check web/agent-chat.js
+          for test in tests/*.cjs; do node "$test" || exit 1; done
+      - run: python -m unittest discover -s tests -p 'test_mobile_magazine_sync.py'
+      - run: python -m unittest discover -s tests -p 'test_paper_reader_policy.py'
+      - run: python -m unittest discover -s tests -p 'test_agent_workflows.py'
+      - run: python -m unittest discover -s tests -p 'test_refresh_release.py'
+      - run: python -m playwright install --with-deps chromium
+      - run: python scripts/test_mobile_magazine_browser.py
